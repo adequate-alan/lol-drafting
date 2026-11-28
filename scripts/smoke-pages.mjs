@@ -1609,7 +1609,14 @@ check("synergies: Bot Partners shows the explorer anchored on the rail champion"
 // One patch label (alan, 2026-10-12): the site writes Riot's 26.xx; Gol.gg's 16.xx stays in data and source URLs only.
 for (const path of ["/", "/pool/", "/meta/", "/pro-drafts/", "/pro-builds/", "/comps/", "/synergies/bot/", "/patch-notes/", "/insights/"]) {
   await open(path);
-  const shown = await page.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll("[title],[aria-label]")].map((e) => `${e.getAttribute("title") ?? ""} ${e.getAttribute("aria-label") ?? ""}`)].join("\n"));
+  // Riot's own change lines are left out: a value such as "17 / 16.5 / 16" (26.23 Syndra) is not a patch label.
+  const shown = await page.evaluate(() => {
+    const lines = [...document.querySelectorAll(".pn-lines")];
+    for (const l of lines) l.style.display = "none";
+    const body = document.body.innerText;
+    for (const l of lines) l.style.display = "";
+    return [body, ...[...document.querySelectorAll("[title],[aria-label]")].filter((e) => !e.closest(".pn-lines")).map((e) => `${e.getAttribute("title") ?? ""} ${e.getAttribute("aria-label") ?? ""}`)].join("\n");
+  });
   const hit = shown.match(/(^|[^\d.\/])1[56]\.\d{1,2}(?![\d.])/);
   check(`patch labels: ${path} shows Riot's 26.xx only`, !hit, hit?.[0] ?? "");
 }
