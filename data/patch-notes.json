@@ -58,8 +58,8 @@
             }
           ],
           "ref": "annie",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -95,8 +95,8 @@
             }
           ],
           "ref": "azir",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -122,7 +122,7 @@
           ],
           "ref": "bard",
           "category": "buff",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -159,8 +159,8 @@
             }
           ],
           "ref": "ezreal",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -185,8 +185,8 @@
             }
           ],
           "ref": "galio",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -218,7 +218,7 @@
           ],
           "ref": "gnar",
           "category": "buff",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -255,8 +255,8 @@
             }
           ],
           "ref": "ksante",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -281,8 +281,8 @@
             }
           ],
           "ref": "leblanc",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "nerf",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -313,8 +313,8 @@
             }
           ],
           "ref": "master-yi",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "nerf",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -363,8 +363,8 @@
             }
           ],
           "ref": "mel",
-          "category": "rework",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -395,8 +395,8 @@
             }
           ],
           "ref": "syndra",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "nerf",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -422,7 +422,7 @@
           ],
           "ref": "velkoz",
           "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -447,8 +447,8 @@
             }
           ],
           "ref": "vi",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-17T21:54:03.734Z"
         },
         {
@@ -541,7 +541,7 @@
           ],
           "ref": "aurelion-sol",
           "category": "buff",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -572,8 +572,8 @@
             }
           ],
           "ref": "corki",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -611,7 +611,7 @@
           ],
           "ref": "kayle",
           "category": "buff",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -655,7 +655,7 @@
           ],
           "ref": "locke",
           "category": "nerf",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -680,8 +680,8 @@
             }
           ],
           "ref": "maokai",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -859,7 +859,7 @@
           ],
           "ref": "mel",
           "category": "rework",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -897,7 +897,7 @@
           ],
           "ref": "naafiri",
           "category": "buff",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -928,8 +928,8 @@
             }
           ],
           "ref": "rumble",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -954,8 +954,8 @@
             }
           ],
           "ref": "shen",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -980,8 +980,8 @@
             }
           ],
           "ref": "smolder",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -1017,8 +1017,8 @@
             }
           ],
           "ref": "thresh",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "nerf",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -1055,7 +1055,7 @@
           ],
           "ref": "viktor",
           "category": "buff",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -1080,8 +1080,8 @@
             }
           ],
           "ref": "yasuo",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "nerf",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -1109,8 +1109,8 @@
             }
           ],
           "ref": "zaahen",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-11-03T20:16:21.992Z"
         },
         {
@@ -1266,7 +1266,7 @@
           },
           "ref": "varus",
           "category": "buff",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1290,8 +1290,8 @@
             }
           ],
           "ref": "azir",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1329,7 +1329,7 @@
           ],
           "ref": "caitlyn",
           "category": "nerf",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1355,7 +1355,7 @@
           ],
           "ref": "darius",
           "category": "buff",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1385,8 +1385,8 @@
             }
           ],
           "ref": "jinx",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "nerf",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1441,7 +1441,7 @@
           ],
           "ref": "lee-sin",
           "category": "nerf",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1514,7 +1514,7 @@
           ],
           "ref": "locke",
           "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1552,7 +1552,7 @@
           ],
           "ref": "miss-fortune",
           "category": "buff",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1590,7 +1590,7 @@
           ],
           "ref": "nidalee",
           "category": "nerf",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1615,8 +1615,8 @@
             }
           ],
           "ref": "nunu-willump",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1653,8 +1653,8 @@
             }
           ],
           "ref": "orianna",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1679,8 +1679,8 @@
             }
           ],
           "ref": "qiyana",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "nerf",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1712,7 +1712,7 @@
           ],
           "ref": "rammus",
           "category": "nerf",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1755,8 +1755,8 @@
             }
           ],
           "ref": "ryze",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1797,8 +1797,8 @@
             }
           ],
           "ref": "sion",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1834,8 +1834,8 @@
             }
           ],
           "ref": "taliyah",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1887,7 +1887,7 @@
           ],
           "ref": "taric",
           "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1912,8 +1912,8 @@
             }
           ],
           "ref": "tristana",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "nerf",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -1938,7 +1938,7 @@
           ],
           "ref": "twisted-fate",
           "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -2000,7 +2000,7 @@
           ],
           "ref": "varus",
           "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -2025,8 +2025,8 @@
             }
           ],
           "ref": "velkoz",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -2062,8 +2062,8 @@
             }
           ],
           "ref": "viktor",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "nerf",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -2099,8 +2099,8 @@
             }
           ],
           "ref": "wukong",
-          "category": "buff",
-          "categoryBasis": "riot-wording",
+          "category": "adjustment",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -2137,8 +2137,8 @@
             }
           ],
           "ref": "xin-zhao",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -2164,7 +2164,7 @@
           ],
           "ref": "yone",
           "category": "nerf",
-          "categoryBasis": "riot-wording",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -2189,8 +2189,8 @@
             }
           ],
           "ref": "zyra",
-          "category": "adjustment",
-          "categoryBasis": "riot-wording",
+          "category": "buff",
+          "categoryBasis": "reviewed",
           "updatedAt": "2026-10-24T09:18:45.724Z"
         },
         {
@@ -3953,7 +3953,7 @@
             }
           ],
           "ref": "cassiopeia",
-          "category": "nerf",
+          "category": "adjustment",
           "categoryBasis": "reviewed",
           "updatedAt": "2026-10-12T08:17:00.000Z"
         },

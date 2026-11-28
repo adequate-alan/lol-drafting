@@ -32,19 +32,85 @@ export function championsIn(sentence, champions) {
   return [...found];
 }
 
-// Riot's stated intent in its own note: a champion is a buff or a nerf only when the note says so one way and not the
-// other; anything mixed or unstated is an adjustment. A reviewed category (categoryBasis "reviewed") is kept by the
-// refresh as long as the entry's lines are unchanged.
-// First-person intent only: "indirect buffs", "since her nerfs" and the like describe history, not this patch.
-const BUFF = /\bwe(?:'re| are| will be|'ll)? (?:\w+ ){0,2}(?:buffing|tuning (?:him|her|them|it) up)|\bgiv(?:e|ing) (?:him|her|them|it) (?:a |some )?(?:\w+ )?(?:buff|bump|boost|helping hand|love)\b|\b(?:moderate|small|slight|light|minor|another) buff\b|\bspace for a buff\b|\bcompensat(?:e|ion|ing)\b|\binject (?:a bit )?more power\b/i;
-const NERF = /\bwe(?:'re| are| will be|'ll)? (?:\w+ ){0,2}(?:nerfing|toning|tapping|pulling back|hitting|going after|putting some restraints)|\b(?:moderate|small|slight|light|minor) nerf\b|\bdue a (?:\w+ )?nerf\b|\btoo (?:strong|reliable|performant)\b|\boverbuffed\b|\bconstrain/i;
-const REWORK = /\brework|\bvisual and gameplay update\b|\bVGU\b/i;
-export function championVerdict(context, summary = "") {
-  const s = `${summary} ${context}`;
-  if (REWORK.test(s)) return "rework";
-  const b = BUFF.test(s), n = NERF.test(s);
-  return b && !n ? "buff" : n && !b ? "nerf" : "adjustment";
+// Riot's direction for a champion entry, from its own note. Two readings, wording first:
+//  1. Riot's stated intent ("riot-wording"): what Riot says it is doing in this patch. Only present or forward intent
+//     counts; "his buffs from 26.21", "despite our prior nerf" and "the Hubris nerf this patch" describe history or
+//     another subject. Both directions stated ("tap down his jungle while compensating lane") is an adjustment, and
+//     so is wording beside a line that reads the other way (a shift of power, not one direction).
+//  2. Riot silent on direction ("stat-lines"): a buff or a nerf only when every line is a before ⇒ after on a value
+//     whose direction is known (damage, health, cooldown, cost, …) and all of them move the same way. One line that
+//     can't be read, a mixed set, or a note that calls the change a fix or quality of life stays an adjustment.
+// Until 2026-11-28 only a short list of phrases counted and everything else fell to "adjustment", which mislabelled
+// plain buffs ("give a little more fire-power", "we're giving him a few buffs", curly-apostrophe "we’re buffing").
+// A reviewed category (categoryBasis "reviewed") is kept by the refresh as long as the entry's lines are unchanged.
+const WE = String.raw`\bwe(?:'re| are| will be|'ll| want to| wanted to)?(?: also| now| just| are)?(?: \w+){0,3}? `;
+const OBJ = String.raw`(?:him|her|them|it|his|their|its|this|that|the|a|an|some)`;
+const BUFF = new RegExp([
+  String.raw`${WE}(?:buffing|buff ${OBJ}|tuning ${OBJ} up|tapping up|tapping ${OBJ} up|bringing ${OBJ} up|helping out|helping ${OBJ} out|restoring some)`,
+  String.raw`\bgiv(?:e|ing) (?:${OBJ} )?(?:\w+ ){0,4}?(?:buffs?|bump|boost|helping hand|love|strength|fire-?power|power|help|compensation)\b`,
+  String.raw`\b(?:moderate|small|slight|light|minor|another|generic) buff\b`,
+  String.raw`\b(?:space|room) for (?:a buff|buffs|power)\b|\bright time to buff\b|\btime to buff\b|\b(?:can|to) (?:just )?buff ${OBJ}\b`,
+  String.raw`\bcompensat(?:e|ed|ion|ing)\b|\binject (?:a bit )?more power\b|\bfollowing up with (?:a|another) buff\b|\bbuffing ${OBJ} back\b`,
+  String.raw`\bso we(?:'re| are) buffing\b|\bmore space to be better\b|\bhelp(?:s|ing)? out\b`,
+].join("|"), "i");
+const NERF = new RegExp([
+  String.raw`${WE}(?:nerfing|nerf ${OBJ}|toning|tapping (?:${OBJ} )?down|tamping|pulling back|pulling some power|hitting|going after|putting some restraints|slowing ${OBJ} roll|bringing ${OBJ} down|reverting the buff|partially reverting the buff|looking to tap down|targeting ${OBJ} (?:durability|flexibility))`,
+  String.raw`\b(?:moderate|small|slight|light|minor) nerf\b|\bdue a (?:\w+ )?nerf\b|\btime to nerf\b|\bwith a nerf\b|\bto nerf ${OBJ}\b`,
+  String.raw`\btap(?:ping)? (?:${OBJ} )?(?:\w+ )?down\b|\btamping down\b|\breverting the buff\b|\bgetting the same treatment\b`,
+  String.raw`\btoo (?:strong|reliable|performant|available)\b|\ba bit too much power\b|\boverbuffed\b|\bconstrain`,
+  String.raw`\bput(?:ting)? some restraints\b|\bmore vulnerable\b|\bless oppressive\b|\bbring ${OBJ} down\b`,
+].join("|"), "i");
+// Riot naming the change something other than a power move: never read from the lines alone.
+const NEUTRAL = /\bQoL\b|quality of life|\bbug ?fix|\bfixing (?:a|that|the) bug\b|\b(?:small|minor) error\b|won't have any (?:realistic|real|meaningful) impact|\bminimal impact\b|\bpower neutral\b|\bstandardiz/i;
+const REWORK = /\b(?:is|are) (?:getting|receiving) (?:a|an) (?:\w+ )?(?:rework|midscope|mid-scope|update)\b|\bmidscope (?:adjustment|update)\b|\bvisual and gameplay update\b|\bVGU\b|\b(?:we're|we are) reworking\b/i;
+
+// Values where more costs the champion, and values where more helps. A label outside both is not read.
+const LESS_IS_BETTER = /cooldown|mana cost|energy cost|health cost|\bcost\b|cast time|wind ?up|\bdelay\b|lockout|recharge/i;
+const MORE_IS_BETTER = /damage|health|heal|shield|armor|magic resist|\bmana\b|attack speed|move(?:ment)? speed|\bratio\b|\brange\b|duration|\bslow\b|\bstun\b|\broot\b|growth|regen|refund|ability power|attack damage|lethality|modifier|\bAD\b|\bAP\b|\bAR\b|\bMR\b|\bAS\b|per stack|monster cap/i;
+const AMBIGUOUS = /reduction|penalty|\bself\b|taken|enemy|against you|calculation|behavior|tooltip|bugfix|targeting/i;
+const nums = (s) => (s.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+
+/** One line's direction for the champion: 1 better, -1 worse, 0 unchanged, null when it can't be read. */
+export function lineDirection(change, groupTitle = "") {
+  const label = change.label ?? "";
+  if (!change.before || !change.after || !label || AMBIGUOUS.test(label)) return null;
+  const refund = /refund/i.test(label);
+  // "Mana: 45 / 50 ⇒ 45" under an ability is its cost; under Base Stats it is the pool.
+  const cost = !refund && (LESS_IS_BETTER.test(label) || (/^mana$/i.test(label.trim()) && !/base stats/i.test(groupTitle)));
+  if (!cost && !MORE_IS_BETTER.test(label)) return null;
+  // "1% per 5% bonus Attack Speed ⇒ 1% per 4%": a smaller divisor is more, so a rate written this way is not read.
+  if (/\bper \d/i.test(`${change.before} ${change.after}`)) return null;
+  const a = nums(change.before), b = nums(change.after);
+  if (!a.length || !b.length) return null;
+  let up = false, down = false;
+  if (a.length === b.length) a.forEach((x, i) => { if (b[i] > x) up = true; else if (b[i] < x) down = true; });
+  else if (b.length === 1 || a.length === 1) {
+    // A per-rank value flattened to one (or the reverse): readable only when the single value sits at one end.
+    const one = a.length === 1 ? a[0] : b[0], many = a.length === 1 ? b : a, sign = a.length === 1 ? 1 : -1;
+    for (const x of many) { if (sign * (x - one) > 0) up = true; else if (sign * (x - one) < 0) down = true; }
+  } else return null;
+  if (up && down) return null;
+  if (!up && !down) return 0;
+  return (up ? 1 : -1) * (cost ? -1 : 1);
 }
+
+/** { category, basis } for one champion entry. `groups` are the entry's line groups. */
+export function championRead(context, summary = "", groups = []) {
+  const s = `${summary} ${context}`.replace(/[’‘]/g, "'");
+  if (REWORK.test(s) || groups.some((g) => /\breworked\b/i.test(g.title ?? ""))) return { category: "rework", basis: "riot-wording" };
+  const dirs = groups.flatMap((g) => (g.changes ?? []).map((c) => lineDirection(c, g.title ?? "")));
+  const read = dirs.filter((d) => d === 1 || d === -1);
+  const anyUp = read.includes(1), anyDown = read.includes(-1), allUp = anyUp && !anyDown, allDown = anyDown && !anyUp;
+  const b = BUFF.test(s), n = NERF.test(s);
+  if (b && n) return { category: "adjustment", basis: "riot-wording" };
+  if (b) return { category: anyDown ? "adjustment" : "buff", basis: "riot-wording" };
+  if (n) return { category: anyUp ? "adjustment" : "nerf", basis: "riot-wording" };
+  if (NEUTRAL.test(s) || !dirs.length || dirs.some((d) => d === null)) return { category: "adjustment", basis: "riot-wording" };
+  if (allUp) return { category: "buff", basis: "stat-lines" };
+  if (allDown) return { category: "nerf", basis: "stat-lines" };
+  return { category: "adjustment", basis: "riot-wording" };
+}
+export const championVerdict = (context, summary = "", groups = []) => championRead(context, summary, groups).category;
 
 // ---------- items, runes, systems ----------
 
@@ -133,7 +199,7 @@ export function buildPatch(patchLabel, article, champions, { now, previous } = {
     if (kind === "champion") {
       const ref = resolve(s.name);
       if (!ref) warnings.push(`${patchLabel}: champion "${s.name}" is not in data/champions.json; kept without a link.`);
-      return { id: `champion-${ref ?? slug(s.name)}`, ...base, ...(ref ? { ref } : {}), category: championVerdict(base.context ?? "", s.summary), categoryBasis: "riot-wording" };
+      return { id: `champion-${ref ?? slug(s.name)}`, ...base, ...(ref ? { ref } : {}), ...(({ category, basis }) => ({ category, categoryBasis: basis }))(championRead(base.context ?? "", s.summary, base.groups)) };
     }
     if (kind === "item") {
       // Items are keyed by name (Riot's own label); the Data Dragon id is kept when the page's icon carries it.

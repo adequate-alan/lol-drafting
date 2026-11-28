@@ -464,8 +464,12 @@ Every recommendation, card and suggestion keeps these apart, in separate fields 
 - `data/patch-notes.json` (`PatchNotes` in `lib/schema.ts`) holds Riot's facts only: every line keeps Riot's full
   `text` and the exact `before` / `after` around its "⇒"; a value Riot didn't write is left out, never filled in or
   computed. Riot's reason is `context`. Champion buff / nerf / adjustment / rework follows Riot's stated intent:
-  `categoryBasis: "reviewed"` once a person checked it (26.16–26.20 on 2026-10-12), `"riot-wording"` when the daily
-  check classified it from first-person wording (unclear wording stays "adjustment").
+  `categoryBasis: "reviewed"` once a person checked it (26.16–26.20 on 2026-10-12, 26.21–26.23 on 2026-11-28 after
+  alan found plain buffs shown as "Adjusted"), `"riot-wording"` when the daily check classified it from Riot's
+  present-tense intent, `"stat-lines"` when Riot states no direction and every line is a readable value moving the
+  same way (`championRead`, `lineDirection` in `scripts/riot/normalize.mjs`). Both directions stated, wording beside
+  a line that reads the other way, a fix / QoL note or any unreadable line stays "adjustment"; history ("his buffs
+  from 26.21") never counts. A new patch keeps the reader's call until its own review.
 - **One patch, two spellings**: Riot writes 26.16, the client / Data Dragon / Gol.gg write 16.16. `lib/patch.ts`
   (`parsePatch`, `patchKey`, `comparePatch`, `samePatch`, `shortPatch`) is the one normalizer. **One label site-wide**
   (alan, 2026-10-12): every page, filter, drawer, tooltip, note and report shows Riot's 26.xx (`patchLabel` at display);
