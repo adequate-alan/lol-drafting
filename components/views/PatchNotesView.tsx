@@ -189,7 +189,7 @@ function Img({ src, size, className, fallback = null }: { src: string; size: num
 
 function Verdict({ e }: { e: PatchEntry }) {
   if (e.kind === "champion" && e.category)
-    return <span className={`pn-verdict v-${e.category}`} title={e.categoryBasis === "reviewed" ? "From Riot's stated intent, reviewed" : "From Riot's stated intent; not reviewed yet"}>{CATEGORY_LABEL[e.category]}</span>;
+    return <span className={`pn-verdict v-${e.category}`} title={e.categoryBasis === "reviewed" ? "From Riot's stated intent, reviewed" : e.categoryBasis === "stat-lines" ? "Riot states no direction; every listed value moves the same way. Not reviewed yet" : "From Riot's stated intent; not reviewed yet"}>{CATEGORY_LABEL[e.category]}</span>;
   const cats = e.categories ?? (e.category ? [e.category] : []);
   return <span className="pn-tags">{cats.map((c) => <span key={c} className="pn-tag">{CATEGORY_LABEL[c] ?? c}</span>)}</span>;
 }

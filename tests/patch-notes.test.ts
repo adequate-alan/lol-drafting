@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildPatch } from "@/scripts/riot/normalize.mjs";
+import { buildPatch, championRead, lineDirection } from "@/scripts/riot/normalize.mjs";
 import { blocks, parseArticle, parseIndex, sections, slug } from "@/scripts/riot/parse.mjs";
 import { INDEX_URL, refresh } from "@/scripts/riot/refresh.mjs";
 import { comparePatch, parsePatch, patchKey, samePatch, shortPatch } from "@/lib/patch";
@@ -122,6 +122,55 @@ describe("data/patch-notes.json", () => {
     expect(cat("26.18", "nautilus")).toMatchObject({ category: "nerf", categoryBasis: "reviewed" });
     expect(cat("26.20", "yunara")).toMatchObject({ category: "nerf", categoryBasis: "reviewed" });
     expect(cat("26.16", "camille")).toMatchObject({ category: "adjustment", categoryBasis: "reviewed" });
+  });
+  // alan, 2026-11-28: plain buffs showed as "Adjusted" because only a short list of phrases counted. Every champion
+  // entry of 26.21 to 26.23 was re-read against Riot's stored text and is "reviewed"; the reader below is what a new
+  // patch gets until its own review.
+  it("keeps the reviewed calls for 26.21 to 26.23", () => {
+    const cat = (p: string, id: string) => stored.patches.find((x) => x.patch === p)!.entries.find((e) => e.ref === id && !e.midPatch)!;
+    for (const [p, id, category] of [["26.23", "annie", "buff"], ["26.23", "azir", "buff"], ["26.23", "ezreal", "buff"], ["26.23", "leblanc", "nerf"],
+      ["26.23", "mel", "buff"], ["26.23", "velkoz", "adjustment"], ["26.22", "mel", "rework"], ["26.22", "thresh", "nerf"], ["26.22", "shen", "buff"],
+      ["26.21", "wukong", "adjustment"], ["26.21", "locke", "adjustment"], ["26.21", "taric", "adjustment"], ["26.21", "qiyana", "nerf"]] as const)
+      expect(cat(p, id), `${p} ${id}`).toMatchObject({ category, categoryBasis: "reviewed" });
+  });
+  it("never reads a reviewed buff as a nerf or a reviewed nerf as a buff", () => {
+    for (const p of stored.patches) for (const e of p.entries) {
+      if (e.kind !== "champion" || e.categoryBasis !== "reviewed") continue;
+      const read = championRead(e.context ?? "", "", e.groups).category;
+      if (read === "adjustment") continue; // the careful answer is always allowed
+      expect(read, `${p.patch} ${e.subject}`).toBe(e.category);
+    }
+  });
+});
+
+describe("a champion's buff / nerf reading", () => {
+  const line = (label: string, before: string, after: string) => ({ label, before, after, text: `${label}: ${before} ⇒ ${after}` });
+  const g = (title: string, ...changes: ReturnType<typeof line>[]) => [{ title, changes }];
+  it("reads Riot's stated intent, curly apostrophes included", () => {
+    expect(championRead("so we're looking to give a little more fire-power and also help support her burning Tibbers build.", "", g("R", line("Tibbers Health", "1150", "1275")))).toEqual({ category: "buff", basis: "riot-wording" });
+    expect(championRead("We’re buffing him in a way that helps out his top and jungle more.", "", g("Q", line("Damage", "75 (+2%)", "75 (+2.5%)"))).category).toBe("buff");
+    expect(championRead("we're tamping down her scaling ratio to make her less oppressive", "", g("Q", line("Ability Power Ratio", "40% AP", "35% AP"))).category).toBe("nerf");
+  });
+  it("does not take history or another subject for this patch's intent", () => {
+    // "the buff we gave her back in 26.17" is history; the change is the revert.
+    expect(championRead("so we’re partially reverting the buff we gave her back in 26.17.", "", g("Q", line("Damage", "80 / 110", "70 / 100"))).category).toBe("nerf");
+    expect(championRead("Despite our prior nerf, Thresh has remained at the very top, so it’s time for another.", "", g("R", line("Damage", "250 / 400", "200 / 350")))).toEqual({ category: "nerf", basis: "stat-lines" });
+    expect(championRead("Mel's rework has landed directionally as we hoped as a moderate buff. She could use a little more firepower, so we're giving a little more strength to her Q and W.", "", g("Q", line("Damage", "5", "6"))).category).toBe("buff");
+  });
+  it("keeps a shift of power, a fix and an unreadable line as an adjustment", () => {
+    expect(championRead("We’re looking to tap down his strength in the jungle while compensating for lane Wukong.", "", g("Base Stats", line("Health Regeneration", "3.5", "5.5"))).category).toBe("adjustment");
+    expect(championRead("we're giving Rumble in the Jungle some compensation.", "", g("Passive", line("Overheat Attack Speed", "50 - 130%", "30 - 100%"), line("Monster Cap", "65 - 150", "90 - 175"))).category).toBe("adjustment");
+    expect(championRead("We made a small error in Vel'Koz's math. This won't have any realistic impact on his power level.", "", g("R", line("Total Damage", "450 / 700 / 925", "450 / 700 / 950"))).category).toBe("adjustment");
+    expect(championRead("Same treatment as Taric.", "", [{ title: "R", changes: [{ label: "Reveal", text: "Reveal: Now reveals untargetable units." }] }]).category).toBe("adjustment");
+    expect(championRead("He isn't nearly as performant for everyone else.", "", g("W", line("Base Damage", "45 / 75", "45 / 85"), line("Charge Time Damage Increase", "10 / 80% damage", "10 / 75% damage"))).category).toBe("adjustment");
+  });
+  it("with Riot silent, reads a direction only when every line moves one way", () => {
+    expect(championRead("This should make his early scrapping more satisfying.", "", g("Q", line("Cooldown", "10 / 9 / 8 / 7 / 6s", "8 / 7.5 / 7 / 6.5 / 6s")))).toEqual({ category: "buff", basis: "stat-lines" });
+    expect(lineDirection(line("Mana", "45 / 50 / 55 / 60 / 65", "45"), "W - Path Maker")).toBe(1); // an ability's cost
+    expect(lineDirection(line("Mana", "480", "455"), "Base Stats")).toBe(-1); // the pool
+    expect(lineDirection(line("Cooldown Refund", "13%", "11%"), "W")).toBe(-1);
+    expect(lineDirection(line("Attack Speed Scaling", "1% per 5% bonus Attack Speed", "1% per 4% bonus Attack Speed"), "E")).toBeNull();
+    expect(lineDirection(line("Critical Strike Damage Reduction", "-10%", "-5%"), "Passive")).toBeNull();
   });
 });
 

@@ -606,7 +606,7 @@ export const PatchEntry = z.object({
     "jungle", "objectives", "minions", "turrets", "summoners", "role-quests", "map-economy", "other", "bugfix"]).optional(),
   categories: z.array(z.enum(["new", "removed", "stats", "cost", "effect"])).optional(), // items
   // Champions: "riot-wording" when read from Riot's note by the daily check, "reviewed" once a person checked it.
-  categoryBasis: z.enum(["riot-wording", "reviewed"]).optional(),
+  categoryBasis: z.enum(["riot-wording", "stat-lines", "reviewed"]).optional(),
   context: z.string().optional(), // Riot's stated reason, verbatim
   affects: z.array(ChampionId).optional(), // champions a system change or bug fix names
   groups: z.array(z.object({ title: z.string().optional(), icon: z.string().url().optional(), changes: z.array(PatchChangeLine).min(1) })).min(1),
