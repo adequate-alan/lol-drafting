@@ -451,6 +451,8 @@ await page.evaluate(() => localStorage.removeItem("theme"));
 await openEmptyRoom();
 const before = await page.evaluate(() => document.documentElement.dataset.theme);
 await page.locator(".theme-toggle").click();
+// the theme flips inside a View Transition, a frame after the click
+await page.waitForFunction((b) => document.documentElement.dataset.theme !== b, before, { timeout: 3000 }).catch(() => {});
 const after = await page.evaluate(() => document.documentElement.dataset.theme);
 await page.reload({ waitUntil: "networkidle" });
 const persisted = await page.evaluate(() => document.documentElement.dataset.theme);

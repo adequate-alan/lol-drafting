@@ -33,6 +33,16 @@ describe("shared motion system", () => {
     expect(tsx.filter(([, s]) => /transition:|animation:/.test(s)).map(([f]) => f)).toEqual([]);
   });
 
+  it("switches theme with one crossfade, never a transition on every element", () => {
+    const toggle = readFileSync(join(root, "components/ThemeToggle.tsx"), "utf8");
+    expect(toggle).toMatch(/startViewTransition/);
+    expect(toggle).toMatch(/prefers-reduced-motion/);
+    const rule = css.match(/\.theme-switching \*[^{]*\{([^}]*)\}/)?.[1] ?? "";
+    expect(rule.trim()).toBe("transition: none !important;");
+    expect(css).toMatch(/\.theme-vt::view-transition-new\(root\)[^{]*\{[^}]*var\(--dur-theme\)/);
+    expect(Number(css.match(/--dur-theme: (\d+)ms/)?.[1])).toBeLessThanOrEqual(250);
+  });
+
   it("defines each keyframe once (reduced-motion overrides aside)", () => {
     const names = [...outsideReduced.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]);
     expect(names.length).toBe(new Set(names).size);

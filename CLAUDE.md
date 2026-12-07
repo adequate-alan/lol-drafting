@@ -972,7 +972,11 @@ inconsistent, critique finds what is ineffective, polish improves what already w
   keyframes `from-*` / `to-*`, opacity only under reduced motion); `pop-in` stays for in-page reveals. Masked scroll
   edges (alan, 2026-12-07; `components/EdgeFade.tsx`, mounted once in the app layout): a `.tabs`, `.seg` or
   `.drawer-tabs` strip that scrolls sideways fades 24px on the side with more to see (`data-fade`), tab underlines kept;
-  never on data tables.
+  never on data tables. Theme switch (alan, 2026-12-07, the consolidated UI/UX audit): one `--dur-theme` (200ms)
+  crossfade of the whole page through a View Transition (`components/ThemeToggle.tsx`, `.theme-vt`), with
+  `.theme-switching` turning every element's own transition off for that one style pass; instant under reduced
+  motion, in a hidden tab or without View Transitions. Never a transition on every element again (it put 37,000
+  transitions on Pro Drafts: 3.3s before the new theme painted, 26s at 4x CPU; now about 0.36s / 1.4s).
 - **Persistent Draft Room** (alan, 2026-10-18; `lib/draft-persist.ts`, `tests/draft-persist.test.ts`, smoke "persistent
   room"): the room is a workspace. Both teams' slots, the highlighted role tab, the list filter and a chosen pro meta patch
   are kept in localStorage (`draft-room:board`) on every change, so other sections, a refresh or reopening the site bring
