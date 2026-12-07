@@ -94,7 +94,7 @@ export function DraftInsightsView({ data, names, drawerData, pairing }: { data: 
             options={[{ value: "", label: "Any champion" }, ...champs.map((c) => ({ value: c, label: names[c] ?? c }))]} />
           <Select label="Source" value={video ?? ""} onChange={(v) => update({ video: v || undefined, lesson: undefined })}
             options={[{ value: "", label: "Any video" }, ...videoList.map(([id, v]) => ({ value: id, label: `${v.role ? ROLE_WORD[v.role] : v.title} · ${creatorOf(id)}` }))]} />
-          <input type="search" placeholder="Search lessons" aria-label="Search lessons" value={q ?? ""} onChange={(e) => update({ q: e.target.value || undefined, lesson: undefined })} />
+          <input autoComplete="off" spellCheck={false} type="search" placeholder="Search lessons…" aria-label="Search lessons" value={q ?? ""} onChange={(e) => update({ q: e.target.value || undefined, lesson: undefined })} />
           {filtered && <span className="pn-modes"><button className="btn sm ghost" onClick={() => update({ category: undefined, champion: undefined, video: undefined, q: undefined, lesson: undefined })}>Clear filters</button></span>}
         </>}
         {view !== "pairings" && openPair && <button className="btn sm ins-back" onClick={() => update({ view: "pairings" }, true)} title="Return to the pairing you had open">← Back to {openPair}</button>}

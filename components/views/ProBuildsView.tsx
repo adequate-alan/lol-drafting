@@ -181,7 +181,7 @@ export function ProBuildsView({ index, names, events, drawerData }: {
       {home && (
         // The overview's controls drive the champion browser and the recent builds below.
         <div className="builds-home-tools">
-          <input type="search" className="builds-search" placeholder="Search champions or players…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search champions or players" />
+          <input autoComplete="off" spellCheck={false} type="search" className="builds-search" placeholder="Search champions or players…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search champions or players" />
           <div className="seg" role="group" aria-label="Role">
             {([undefined, ...ROLES] as (Role | undefined)[]).map((r) => (
               <button key={r ?? "all"} type="button" className={homeRole === r ? "active" : undefined} aria-pressed={homeRole === r} onClick={() => update({ role: r })}>{r ? ROLE_NAME[r] : "All"}</button>
@@ -196,7 +196,7 @@ export function ProBuildsView({ index, names, events, drawerData }: {
         <nav className="pick-rail" aria-label="Champions with recorded builds">
           {!home && (
             <div className="rail-tools">
-              <input type="search" placeholder="Champ or player" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search champions or players" />
+              <input autoComplete="off" spellCheck={false} type="search" placeholder="Champ or player…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search champions or players" />
               <Select label="Role" value={railRole} onChange={(v) => setRailRole(v as Role | "")}
                 options={[{ value: "", label: "All roles" }, ...ROLES.map((r) => ({ value: r, label: ROLE_NAME[r] }))]} />
             </div>

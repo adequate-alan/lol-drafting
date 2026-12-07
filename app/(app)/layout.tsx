@@ -9,9 +9,10 @@ import { UpdateNotice } from "@/components/UpdateNotice";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="app">
+      <a className="skip-link" href="#main">Skip to content</a>
       <Sidebar />
       <div className="main-col">
-        <main className="main">{children}</main>
+        <main className="main" id="main" tabIndex={-1}>{children}</main>
         <footer className="site-foot">
           Draft Assistant was created under Riot Games&apos; &quot;Legal Jibber Jabber&quot; policy using assets owned by Riot Games.
           Riot Games does not endorse or sponsor this project. Gen.G and GenRang are trademarks of Gen.G Esports and

@@ -1085,7 +1085,7 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
         <span className="slot-text">
           {roleTag}
           <span className="picker">
-            <input ref={input} value={text} placeholder={preview ? names[preview] : current ? `Replace ${current}` : ally ? "Pick champion" : "Enemy pick"} aria-label={ally ? `${role} champion` : `Enemy ${role} champion`}
+            <input autoComplete="off" spellCheck={false} ref={input} value={text} placeholder={preview ? names[preview] : current ? `Replace ${current}…` : ally ? "Pick champion…" : "Enemy pick…"} aria-label={ally ? `${role} champion` : `Enemy ${role} champion`}
               role="combobox" aria-autocomplete="list" aria-expanded={open && matches.length > 0} aria-controls={listId}
               aria-activedescendant={open && matches[hi] ? `${listId}-${matches[hi].id}` : undefined}
               onChange={(e) => { setText(e.target.value); setOpen(true); setHi(0); if (list.current) list.current.scrollTop = 0; }}

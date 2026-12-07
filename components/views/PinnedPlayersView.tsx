@@ -85,7 +85,7 @@ export function PinnedPlayersView({ names, events, drawerData }: { names: Record
       <div className="split builds-split">
         <nav className="pick-rail pinned-rail" aria-label="Pinned players">
           <div className="rail-tools one">
-            <PinPicker kind="player" value="" placeholder="Find a player" options={directory.map((p) => [p.id, p.label])} onChange={(id) => id && open(id)} />
+            <PinPicker kind="player" value="" placeholder="Find a player…" options={directory.map((p) => [p.id, p.label])} onChange={(id) => id && open(id)} />
           </div>
           <ul>
             <li>
