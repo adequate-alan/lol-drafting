@@ -875,6 +875,13 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-group + .dw-group { margin-top: var(--s4); }
 .dw-rows { display: grid; gap: 1px; }
 .dw-note { margin: var(--s3) 0 0; }
+/* Creator lane tips on a champion card: label column + one sentence each, credit line under them. Neutral rule: not a layer. */
+.dw-tips { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s4); margin: 0; }
+.dw-tips dt { font-size: var(--fs-xs); font-weight: var(--w-strong); color: var(--text-muted); padding-top: 2px; }
+.dw-tips dd { margin: 0; }
+.dw-tip-credit { margin: var(--s3) 0 0; }
+.dw-tip-credit a { color: var(--accent-text); }
+.dw-tip-credit a:hover { color: var(--text); }
 .dw-tier-reason { margin: 0 0 var(--s3); }
 /* Rows: a partner, a game, a change. One line of name, one of detail, a chevron; the whole row is the control. */
 .dw-row {

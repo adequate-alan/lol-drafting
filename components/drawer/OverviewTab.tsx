@@ -6,6 +6,7 @@ import { PriorityHistory } from "@/components/ProPriority";
 import { ProposedTag } from "@/components/ProposedSynergy";
 import { pct } from "@/components/ui";
 import { PinnedPlayers } from "@/components/drawer/PinnedPlayers";
+import { PlayingAgainst } from "@/components/drawer/PlayingAgainst";
 import { PartnerRow, Section, TIER_LABEL, roleName, type DrawerEnv } from "@/components/drawer/parts";
 import { buildsLink, FLAG_TEXT } from "@/lib/drawer";
 import { shortDate } from "@/lib/evidence";
@@ -57,6 +58,9 @@ export function OverviewTab({ env, champ, tier }: { env: DrawerEnv; champ?: Cham
 
       {/* Pinned players before the general sample (alan, 2026-10-13: personal relevance first). */}
       <PinnedPlayers key={`${env.id}-${role}`} env={env} />
+
+      {/* Creator lane tips for this champion (alan, 2026-12-07): attributed, display only, after his own records. */}
+      <PlayingAgainst tip={env.data.tips[env.id]} name={name(env.id)} />
 
       <Section layer="pro" title="Pro evidence" end={more("pro", "Games and priority")}>
         {latest ? (
