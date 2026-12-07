@@ -66,6 +66,8 @@
   --dur-pop-out: 90ms;   /*                                      out */
   --dur-panel: 220ms;    /* drawer, bottom sheets, mobile navigation, pinned mini board: in */
   --dur-panel-out: 160ms; /*                                                              out */
+  --dur-theme: 200ms;    /* the theme switch: one crossfade of the whole page */
+  --ease-move: cubic-bezier(.4, 0, .2, 1); /* crossfades and on-screen moves */
   --t-fast: var(--dur-hover) ease-out;
   --t-med: var(--dur-select) var(--ease-out);
 
@@ -2897,10 +2899,12 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 }
 
 /* ---------- 8. Motion ---------- */
-/* Theme switch: colors cross-fade briefly (ThemeToggle sets the class) */
-.theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after {
-  transition: background-color var(--dur-select) ease-out, border-color var(--dur-select) ease-out, color var(--dur-select) ease-out, fill var(--dur-select) ease-out !important;
-}
+/* Theme switch: one crossfade of the whole page (ThemeToggle, a View Transition). While data-theme flips no element
+   runs its own transition, so the change is one style pass; never a transition on every element (Pro Drafts: 37,000). */
+.theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+.theme-vt::view-transition { pointer-events: none; }
+.theme-vt::view-transition-group(root) { animation: none; }
+.theme-vt::view-transition-old(root), .theme-vt::view-transition-new(root) { animation-duration: var(--dur-theme); animation-timing-function: var(--ease-move); }
 /* Reduced motion: nothing slides, scales or travels; surfaces still fade so the change of state stays legible. */
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-panel: 140ms; --dur-panel-out: 100ms; --dur-pop: 100ms; }
