@@ -67,6 +67,8 @@
   --dur-panel: 220ms;    /* drawer, bottom sheets, mobile navigation, pinned mini board: in */
   --dur-panel-out: 160ms; /*                                                              out */
   --dur-theme: 200ms;    /* the theme switch: one crossfade of the whole page */
+  --dur-slide: 180ms;    /* a tab or segment highlight sliding to the new option (components/SlideSelection.tsx) */
+  --dur-swap: 160ms;     /* the section a tab switches, and a new page, fading in (opacity only) */
   --ease-move: cubic-bezier(.4, 0, .2, 1); /* crossfades and on-screen moves */
   --t-fast: var(--dur-hover) ease-out;
   --t-med: var(--dur-select) var(--ease-out);
@@ -593,6 +595,15 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
   -webkit-mask-image: var(--fade); mask-image: var(--fade); }
 [data-fade~="l"] { --fade-l: 24px; }
 [data-fade~="r"] { --fade-r: 24px; }
+/* Sliding selection (alan, 2026-12-07; components/SlideSelection.tsx): one copy of the highlight (.sw-ind) slides from
+   the old option to the new one while the real one is held back (.sw-hold); the section or page fades in (.sw-in). */
+.sw-run { position: relative; isolation: isolate; }
+.sw-run > :not(.sw-ind) { position: relative; z-index: 1; }
+.sw-ind { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; }
+.sw-run > a, .sw-run > button, .sw-run > .drawer-tab, .sw-run > .role-tab { transition: color var(--t-fast) !important; }
+.sw-run > .sw-hold { border-bottom-color: transparent !important; }
+.seg.sw-run > .sw-hold { background: transparent !important; box-shadow: none !important; }
+.sw-in { animation: fade-in var(--dur-swap) var(--ease-out); }
 .tabs[data-fade], .drawer-tabs[data-fade] {
   -webkit-mask-image: var(--fade), linear-gradient(#000, #000); mask-image: var(--fade), linear-gradient(#000, #000);
   -webkit-mask-size: 100% calc(100% - 1px), 100% 1px; mask-size: 100% calc(100% - 1px), 100% 1px;

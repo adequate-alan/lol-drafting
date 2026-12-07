@@ -967,6 +967,11 @@ inconsistent, critique finds what is ineffective, polish improves what already w
   and never re-keys on its own URL writes (`markOwnQuery`), so a lock keeps the tab, filter, open rows, focus and undo.
   Coarse pointers get 32-40px controls and invisible hit margins; desktop density is unchanged. The row's "Why" chevron
   (`.fit-toggle`) gets a 44px-tall invisible margin on touch (2026-12-07), so a near miss expands rather than previews.
+  Sliding selection (alan, 2026-12-07, state-change gap pass; `components/SlideSelection.tsx`, mounted once in the app
+  layout, `.sw-ind`, `--dur-slide` 180ms, `--dur-swap` 160ms): on `.tabs`, `.seg`, `.drawer-tabs` and Draft Room role tabs the
+  highlight (`.active`) slides from the old option to the new one; the state changes at once and only an inert copy moves.
+  Section tabs (`.tabs`, `.drawer-tabs`) fade the new section in and a route change fades `main.main` in (opacity only);
+  `.seg` filters and role tabs slide only. Tables, sorts and filters never fade. Reduced motion: no slide, fades kept.
   Origin-aware menus (alan, 2026-12-07): every dropdown, popover and hover card arrives from its trigger and leaves back
   toward it (`data-from` below / above / right / left from `place()` in `components/Popover.tsx`, `.select-menu.above`;
   keyframes `from-*` / `to-*`, opacity only under reduced motion); `pop-in` stays for in-page reveals. Masked scroll
