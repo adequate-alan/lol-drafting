@@ -8,15 +8,19 @@ import { useEffect, useState } from "react";
 import { PopoverSurface } from "./Popover";
 import { useLeave } from "./useLeave";
 
-const SHOW_MS = 350, SWITCH_MS = 60;
+// Skip delay (alan, 2026-12-07, video 4 rule 8): once one tip has shown, the next opens after SWITCH_MS, with no
+// entrance, as long as the pointer reaches it within WARM_MS of the last tip closing (crossing the gap between two
+// icons no longer restarts the full delay).
+const SHOW_MS = 300, SWITCH_MS = 60, WARM_MS = 400;
 const INTERACTIVE = "a[href], button, input, select, textarea, summary, label, [role='button'], [role='tab'], [tabindex]:not([tabindex='-1'])";
 
 export function TipLayer() {
-  const [tip, setTip] = useState<{ el: HTMLElement; text: string }>();
+  const [tip, setTip] = useState<{ el: HTMLElement; text: string; warm: boolean }>();
   useEffect(() => {
     const parked = new WeakMap<Element, string>();
     let current: HTMLElement | undefined;
     let shown = false;
+    let warmUntil = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const restore = (el: HTMLElement) => {
       const t = parked.get(el);
@@ -28,15 +32,16 @@ export function TipLayer() {
       clearTimeout(timer);
       if (current) restore(current);
       current = undefined;
+      if (shown) warmUntil = Date.now() + WARM_MS;
       shown = false;
       setTip(undefined);
     };
-    const show = (el: HTMLElement, text: string, park: boolean, delay: number) => {
+    const show = (el: HTMLElement, text: string, park: boolean, delay: number, warm = false) => {
       if (current && current !== el) restore(current);
       if (park) { parked.set(el, text); el.removeAttribute("title"); }
       current = el;
       clearTimeout(timer);
-      timer = setTimeout(() => { shown = true; setTip({ el, text: text.trim() }); }, delay);
+      timer = setTimeout(() => { shown = true; setTip({ el, text: text.trim(), warm }); }, delay);
     };
     const titled = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>("[title]") : null);
 
@@ -51,7 +56,8 @@ export function TipLayer() {
       if (!el) { if (current) hide(); return; }
       const text = el.getAttribute("title") ?? "";
       if (!text.trim()) return;
-      show(el, text, true, shown ? SWITCH_MS : SHOW_MS);
+      const warm = shown || Date.now() < warmUntil;
+      show(el, text, true, warm ? SWITCH_MS : SHOW_MS, warm);
     };
     const out = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || !current) return;
@@ -95,7 +101,7 @@ export function TipLayer() {
   const shown = useLeave(tip);
   if (!shown.shown) return null;
   return (
-    <PopoverSurface anchor={shown.shown.el} role="tooltip" className="tip" align="center" onAway={() => setTip(undefined)} leaving={shown.leaving} onGone={shown.end}>
+    <PopoverSurface anchor={shown.shown.el} role="tooltip" className={shown.shown.warm ? "tip warm" : "tip"} align="center" onAway={() => setTip(undefined)} leaving={shown.leaving} onGone={shown.end}>
       {shown.shown.text}
     </PopoverSurface>
   );

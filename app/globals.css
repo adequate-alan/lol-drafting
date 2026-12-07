@@ -70,6 +70,7 @@
   --dur-confirm: 600ms;  /* a confirmed action's one-time ring: held, then faded out (a fresh lock) */
   --dur-slide: 180ms;    /* a tab or segment highlight sliding to the new option (components/SlideSelection.tsx) */
   --dur-swap: 160ms;     /* the section a tab switches, and a new page, fading in (opacity only) */
+  --dur-release: 160ms;  /* a pressed button (scale .97) returning to rest; the press itself uses --dur-hover */
   --ease-move: cubic-bezier(.4, 0, .2, 1); /* crossfades and on-screen moves */
   --t-fast: var(--dur-hover) ease-out;
   --t-med: var(--dur-select) var(--ease-out);
@@ -561,8 +562,11 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
   display: inline-flex; align-items: center; gap: var(--s3); height: var(--control-h); padding: 0 var(--s5);
   font: inherit; color: var(--text); white-space: nowrap; cursor: pointer;
   background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r);
-  transition: border-color var(--t-fast), background var(--t-fast), color var(--t-fast);
+  transition: border-color var(--t-fast), background var(--t-fast), color var(--t-fast), transform var(--dur-release) var(--ease-out);
 }
+/* Press feedback (alan, 2026-12-07, video 4 rule 2): buttons dip to .97 while held (100ms in, 160ms back). Buttons and
+   icon buttons only, never chips, tabs, rows or cards; off under reduced motion. */
+.btn:active:not(:disabled):not([aria-disabled="true"]), .icon-btn:active:not(:disabled) { transform: scale(.97); transition-duration: var(--dur-hover); }
 .btn:hover { border-color: var(--accent); background: var(--surface-hover); color: var(--text); text-decoration: none; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
 .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-contrast); }
@@ -573,6 +577,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .icon-btn {
   display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border-radius: var(--r-sm);
   border: 0; background: transparent; color: var(--text-faint); cursor: pointer; font: inherit; font-size: 15px; line-height: 1;
+  transition: transform var(--dur-release) var(--ease-out);
 }
 .icon-btn:hover { color: var(--text); background: var(--surface-sunken); }
 
@@ -692,10 +697,12 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
    moves away from it (`data-from`, set by `place` in components/Popover.tsx; `.above` on dropdowns), and leaves back
    toward it. Same 3px and timings as before, only the direction follows the trigger. A surface not yet placed keeps the
    plain pop-in. In-page reveals (disclosures, previews) keep pop-in: they have no trigger to come from. */
-@keyframes from-below { from { opacity: 0; transform: translateY(-3px); } }
-@keyframes from-above { from { opacity: 0; transform: translateY(3px); } }
-@keyframes from-right { from { opacity: 0; transform: translateX(-3px); } }
-@keyframes from-left { from { opacity: 0; transform: translateX(3px); } }
+/* Entrance scale (alan, 2026-12-07, video 4 rule 1): a surface that opens from a trigger also grows from .97 at its
+   transform-origin (the trigger side), so it reads as coming out of the control, not appearing beside it. */
+@keyframes from-below { from { opacity: 0; transform: translateY(-3px) scale(.97); } }
+@keyframes from-above { from { opacity: 0; transform: translateY(3px) scale(.97); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(-3px) scale(.97); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(3px) scale(.97); } }
 @keyframes to-below { to { opacity: 0; transform: translateY(-2px); } }
 @keyframes to-above { to { opacity: 0; transform: translateY(2px); } }
 @keyframes to-right { to { opacity: 0; transform: translateX(-2px); } }
@@ -705,6 +712,8 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .popover[data-from="right"] { animation-name: from-right; transform-origin: left; }
 .popover[data-from="left"] { animation-name: from-left; transform-origin: right; }
 .popover.hovercard.swap[data-from] { animation: none; }
+/* A tip opened inside the skip-delay window (components/TipLayer.tsx) appears at once, without an entrance. */
+.popover.tip.warm, .popover.tip.warm[data-from] { animation: none; }
 /* Closing (components/useLeave.ts): the surface fades back toward its trigger, faster than it came, and takes no pointer
    or focus. A swapped hover card leaves the same way. Sheets and their scrim follow the drawer's exit. */
 @keyframes pop-out { to { opacity: 0; transform: translateY(2px); } }
@@ -2973,6 +2982,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
     .sidebar.open { opacity: 1; transition: opacity var(--dur-panel) ease-out, visibility 0s; }
   }
   .check-mark { transform: none; }
+  .btn:active, .icon-btn:active { transform: none; }
   .select-chevron, .disclosure > summary::before, .fit-toggle svg, .match-row .row-chevron { transition: none; }
   html { scroll-behavior: auto; }
 }
@@ -2992,6 +3002,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, .source-links a, .cc-more > summary,
 .pop-trigger, .side-mascot, .player-chip b, .site-foot-links a { transition: color var(--t-fast), background-color var(--t-fast), border-color var(--t-fast), text-decoration-color var(--t-fast); }
 .seg a, .seg button, .icon-btn, .fit-toggle { transition: color var(--t-fast), background-color var(--t-fast), box-shadow var(--t-fast); }
+.icon-btn { transition: color var(--t-fast), background-color var(--t-fast), box-shadow var(--t-fast), transform var(--dur-release) var(--ease-out); }
 .lu-swaps { transition: opacity var(--t-fast), color var(--t-fast), background-color var(--t-fast); }
 .cc-more > summary:hover { color: var(--text); }
 .source-links a:hover { color: var(--text); }

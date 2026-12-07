@@ -14,6 +14,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useDirectionalSwap } from "./useDirectionalSwap";
 import { ChampIcon } from "@/components/ui";
 import { BuildsTab } from "@/components/drawer/BuildsTab";
 import { OverviewTab } from "@/components/drawer/OverviewTab";
@@ -231,7 +232,9 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
     patch: changes.length,
   };
   const env: DrawerEnv = { id, role, name, data, index, comp, context, games, saved, proposed, history, changes, builds, patch, setPatch, setTab, inspect, select, canSelect: !!onSelect };
-  const step = (d: 1 | -1) => comp && select({ id: comp.slots[ROLES[(ROLES.indexOf(role) + d + 5) % 5]], role: ROLES[(ROLES.indexOf(role) + d + 5) % 5] });
+  const panelRef = useRef<HTMLDivElement>(null);
+  const slide = useDirectionalSwap(panelRef, [id, role]);
+  const step = (d: 1 | -1) => comp && (slide(d), select({ id: comp.slots[ROLES[(ROLES.indexOf(role) + d + 5) % 5]], role: ROLES[(ROLES.indexOf(role) + d + 5) % 5] }));
   const prev = trail.at(-1);
 
   return (
@@ -288,7 +291,7 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
         {detail ? (
           <PairingView env={env} partner={detail} onBack={back} />
         ) : (
-          <div role="tabpanel" id={`${titleId}-panel-${tab}`} aria-labelledby={`${titleId}-tab-${tab}`} className="drawer-panel">
+          <div role="tabpanel" id={`${titleId}-panel-${tab}`} aria-labelledby={`${titleId}-tab-${tab}`} className="drawer-panel" ref={panelRef}>
             {tab === "overview" && <OverviewTab env={env} champ={champ} tier={tier} />}
             {tab === "synergies" && <SynergiesTab env={env} />}
             {tab === "pro" && <ProTab env={env} />}

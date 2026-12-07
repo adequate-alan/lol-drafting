@@ -10,6 +10,7 @@ import { ChampionProvider } from "@/components/ChampionInteraction";
 import type { DrawerContext } from "@/lib/drawer";
 const PATCH_NOTES: DrawerContext = { page: "patch-notes" };
 import { Disclosure } from "@/components/Disclosure";
+import { useDirectionalSwap } from "@/components/useDirectionalSwap";
 import { InteractiveChampion } from "@/components/InteractiveChampion";
 import { Select } from "@/components/Select";
 import { ChampIcon, PageHeader, SectionHeader } from "@/components/ui";
@@ -71,6 +72,9 @@ export function PatchNotesView({ notes, names, implications, kitReview = {}, dra
   const changedChampions = useMemo(() => [...new Set(patches.flatMap((p) => p.entries.filter((e) => e.kind === "champion" && e.ref).map((e) => e.ref!)))]
     .sort((a, b) => (names[a] ?? a).localeCompare(names[b] ?? b)), [patches, names]);
 
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const slide = useDirectionalSwap(bodyRef, [current?.patch]);
+
   if (!current) return <><PageHeader title="Patch Notes" /><p className="muted">No patch notes recorded yet.</p></>;
   const range = compareRange(patches, notes.firstPatch, get("from"), get("to"));
   const opts = [...patches].reverse().map((p) => ({ value: p.patch, label: p.patch }));
@@ -88,10 +92,10 @@ export function PatchNotesView({ notes, names, implications, kitReview = {}, dra
       <div className="toolbar pn-tools">
         {view === "patch" && !champion && <>
           <span className="pn-step">
-            <button className="icon-btn" aria-label="Previous patch" title={older ? `Patch ${older.patch}` : "No earlier patch"} disabled={!older} onClick={() => older && set("patch", older.patch)}>‹</button>
+            <button className="icon-btn" aria-label="Previous patch" title={older ? `Patch ${older.patch}` : "No earlier patch"} disabled={!older} onClick={() => { if (older) { slide(-1); set("patch", older.patch); } }}>‹</button>
             <Select label="Patch" value={current.patch} onChange={(v) => set("patch", v === latest.patch ? undefined : v)}
               options={patches.map((p, n) => ({ value: p.patch, label: `${p.patch}${n === 0 ? " (latest)" : ""}` }))} />
-            <button className="icon-btn" aria-label="Next patch" title={newer ? `Patch ${newer.patch}` : "Latest patch"} disabled={!newer} onClick={() => newer && set("patch", newer.patch === latest.patch ? undefined : newer.patch)}>›</button>
+            <button className="icon-btn" aria-label="Next patch" title={newer ? `Patch ${newer.patch}` : "Latest patch"} disabled={!newer} onClick={() => { if (newer) { slide(1); set("patch", newer.patch === latest.patch ? undefined : newer.patch); } }}>›</button>
           </span>
           <nav className="seg" aria-label="Change type">
             <button className={!kind ? "active" : undefined} onClick={() => set("kind", undefined)}>All</button>
@@ -119,7 +123,7 @@ export function PatchNotesView({ notes, names, implications, kitReview = {}, dra
       {view === "compare" ? <Compare range={range} names={names} />
         : champion ? <History id={champion} patches={patches} names={names} implications={implications} kitReview={kitReview} />
         : (
-          <div className="pn-body">
+          <div className="pn-body" ref={bodyRef}>
             {KINDS.filter(([k]) => visible.some((e) => e.kind === k)).map(([k, label]) => {
               const list = visible.filter((e) => e.kind === k);
               return (
