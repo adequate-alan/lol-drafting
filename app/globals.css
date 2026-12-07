@@ -233,6 +233,15 @@ b, strong { font-weight: var(--w-strong); }
 .nav-item.active { background: var(--side-surface); color: var(--side-accent); }
 .nav-item.active::before { content: ""; position: absolute; left: calc(-1 * var(--s3)); top: 0; bottom: 0; width: 3px; background: var(--side-accent); }
 .nav-item.active svg { color: var(--side-accent); opacity: 1; }
+/* The current-section marker (components/Sidebar.tsx): the active item's surface and gold bar, drawn once and slid to
+   the new section over --dur-slide (alan, 2026-12-07). Reduced motion: it moves without sliding. */
+.nav.marked { position: relative; isolation: isolate; }
+.nav.marked > .nav-group { position: relative; z-index: 1; }
+.nav-marker { position: absolute; left: 0; top: 0; z-index: 0; border-radius: var(--r); background: var(--side-surface); pointer-events: none; }
+.nav-marker::before { content: ""; position: absolute; left: calc(-1 * var(--s3)); top: 0; bottom: 0; width: 3px; background: var(--side-accent); }
+.nav-marker.moving { transition: transform var(--dur-slide) var(--ease-out), height var(--dur-slide) var(--ease-out), width var(--dur-slide) var(--ease-out); }
+.nav.marked .nav-item.active { background: transparent; }
+.nav.marked .nav-item.active::before { content: none; }
 .sidebar-foot { margin-top: auto; display: grid; gap: var(--s3); padding-top: var(--s3); }
 .side-mascot { display: flex; align-items: center; gap: var(--s4); padding: var(--s2) var(--s4); border-radius: var(--r); color: var(--side-text); }
 .side-mascot:hover { background: var(--side-surface); color: var(--side-text-strong); text-decoration: none; }
@@ -2918,6 +2927,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .theme-vt::view-transition-old(root), .theme-vt::view-transition-new(root) { animation-duration: var(--dur-theme); animation-timing-function: var(--ease-move); }
 /* Reduced motion: nothing slides, scales or travels; surfaces still fade so the change of state stays legible. */
 @media (prefers-reduced-motion: reduce) {
+  .nav-marker.moving { transition: none; }   /* the sidebar marker moves without sliding */
   :root { --dur-panel: 140ms; --dur-panel-out: 100ms; --dur-pop: 100ms; }
   @keyframes pop-in { from { opacity: 0; } }
   @keyframes pop-out { to { opacity: 0; } }

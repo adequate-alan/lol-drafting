@@ -972,6 +972,7 @@ inconsistent, critique finds what is ineffective, polish improves what already w
   highlight (`.active`) slides from the old option to the new one; the state changes at once and only an inert copy moves.
   Section tabs (`.tabs`, `.drawer-tabs`) fade the new section in and a route change fades `main.main` in (opacity only);
   `.seg` filters and role tabs slide only. Tables, sorts and filters never fade. Reduced motion: no slide, fades kept.
+  Sidebar marker (alan, 2026-12-07, same pass; `.nav-marker` in `components/Sidebar.tsx`): the current section's surface and gold bar are one element that slides to the new section over `--dur-slide` (first placement and resizes don't animate); reduced motion moves it without sliding.
   Origin-aware menus (alan, 2026-12-07): every dropdown, popover and hover card arrives from its trigger and leaves back
   toward it (`data-from` below / above / right / left from `place()` in `components/Popover.tsx`, `.select-menu.above`;
   keyframes `from-*` / `to-*`, opacity only under reduced motion); `pop-in` stays for in-page reveals. Masked scroll
