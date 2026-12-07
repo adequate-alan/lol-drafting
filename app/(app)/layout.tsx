@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ScrollKeeper } from "@/components/ScrollKeeper";
 import { EdgeFade } from "@/components/EdgeFade";
+import { SlideSelection } from "@/components/SlideSelection";
 import { Sidebar } from "@/components/Sidebar";
 import { TipLayer } from "@/components/TipLayer";
 import { UpdateNotice } from "@/components/UpdateNotice";
@@ -26,6 +27,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <TipLayer />
       <ScrollKeeper />
       <EdgeFade />
+      <SlideSelection />
     </div>
   );
 }
