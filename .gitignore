@@ -15,3 +15,7 @@ next-env.d.ts
 reports/player-portrait-candidates.json
 reports/portrait-candidates/
 visual-check/
+
+# Playwright CLI scratch output (.claude/skills/browser-check); run it from a scratch folder, never commit these
+.playwright-cli/
+.playwright/
