@@ -1,0 +1,387 @@
+## UI
+
+- **Don't make pages busier with each feature** (alan, 2026-10-11). New data should make existing elements more useful
+  through hover (ChampionHoverCard), expansion (`components/Disclosure.tsx`, row detail) or the drawer, not a new
+  permanent panel. Explanatory footnotes, method notes and research sections go behind a Disclosure.
+  Folding must not hide evidence a drafting decision rests on: a recommendation's reasons, its pro evidence and
+  counters, warnings and Comp Check stay visible; a collapsed section always shows its count in the summary.
+- **The 2026-10-11 design is the baseline** (alan, PR #59). No broad redesigns and no changes for visual novelty.
+  Before a UI change, say how it helps a drafter (usability, density, consistency, clarity); if it doesn't, skip it.
+  Use Impeccable audit / critique / polish for targeted refinements (see above). Data, calculations and features stay.
+- Design system (2026-10-11 cleanup): `app/globals.css` is one consolidated file (tokens → base → shell → type →
+  primitives → interaction → pages → motion). Extend a primitive before adding page CSS; no inline `style` for spacing.
+  Uppercase only for page titles (h1) and role codes; every other label shares the sentence-case `.label` style. Source
+  links carry their refresh status in the tooltip; only a pending external claim is marked inline ("· pending").
+  Every page that shows champions wraps them in `ChampionProvider`, so hover card, drawer and mobile sheet match.
+  Contrast (Impeccable pass, 2026-10-12): every text token, `--text-faint` included, is at least 4.5:1 on the page
+  surfaces in both themes, and the light focus ring is deep champagne (3:1 minimum); express a quieter state with a token
+  colour, never by stacking opacity on faint text. On phones each team row fits 390px without scrolling (the slot being
+  picked fills the row) and every locked slot keeps its own Change button.
+  Risk tags use the caution amber; oxblood is enemy and Counters only. No eyebrow labels, hero-metric strips or side
+  stripes thicker than 1px (Impeccable craft floor), except the Pro Drafts draft-side strip below.
+- **Champion drawer** (alan, 2026-10-12, "interactive scouting panel"; `components/ChampionDrawer.tsx`, tabs in
+  `components/drawer/`, helpers in `lib/drawer.ts`, `tests/champion-drawer.test.ts`): one shared drawer for every page.
+  Sticky header (portrait, name, role, pool tier, role switches, expand control), tabs Overview | Synergies | Pro |
+  Builds | Patch (the last tab is remembered for the next open), 440px on desktop (`.drawer.wide` 720px, localStorage
+  `drawer:wide`), full-width sheet on phones. Less visible at once, more on demand: a partner row opens the pairing in
+  place (`PairingView`: saved status or proposed reason, alan's read when it names the partner, draft logic from
+  attributes, tradeoffs, the recorded games with both, "View <partner>", "Draft this pair" outside the room) with its
+  own history entry, so browser Back and "Back to <champion>" return to the champion; a recorded game expands into its
+  compact detail (both drafts when recorded, side, result, bans, Pro Drafts and the player's build); a patch bar or
+  patch button shows that patch's exact statistics and sample; an observed pairing shows the games behind it; a patch
+  change expands to every Riot line and reason. The footer is context-aware (`drawerActions`, `DrawerContext` passed by
+  each page through `ChampionProvider`): never "Use in Draft Room" inside the Draft Room (locking stays the row's own
+  action; Pro Builds links carry `from`), Pro Drafts leads with "Inspect this game's build" for the open game, and no
+  page links to itself. Never a second build renderer: the Builds tab is a gateway (counts, latest patch, recent
+  players, exact-game links). Every tab keeps the three layers in separate blocks.
+- **Pro Drafts side strips** (alan, 2026-10-11): each row has a 3px strip on its far left, `--team-blue` / `--team-red`
+  for the side recorded for that game (`ProDraft.side`, from the Gol.gg game page via `data/pro-games.json`; stored LCK
+  drafts inherit it from their game source's `sides`, backfilled once on 2026-10-11 by `scripts/backfill-lck-sides.mjs`,
+  which is not part of the daily refresh), neutral `--border-strong` when no side is recorded, with the side named on hover. The side comes from
+  each game, never from team identity, listing order or which team is named first (`lib/draft-side.ts`,
+  `tests/pro-sides.test.ts`); filters keep each row's side. Both sides of a game pair blue first.
+- **Pro Drafts match browser** (alan, 2026-10-13; `groupGames` in `lib/draft-side.ts`, `tests/pro-sides.test.ts`, smoke
+  "pro drafts"): one game is one visual unit. Each game is a `<tbody class="game-rows">` holding its blue row then its
+  red row under one shared game cell (`rowSpan`; stage and game number, then tournament short name, patch and date),
+  then the team cell (side strip, team name, W / L `.res` tag) and the five picks (28px `--icon-row` portraits, role
+  only in the header). No opponent, read or source columns: a game a filter shows from one side keeps its game cell and
+  says "vs Opponent" under the team; read notes and Gol.gg sources live in the open game's panel. A stronger rule
+  separates games, none sits inside one; the whole game tints on hover, the open game is gold, and the inspected
+  team's name is gold in the table and the panel. The toolbar counts games (team drafts in the tooltip) and the
+  freshness line is one compact line (`ProFreshness compact`, details in its tooltip). Below 760px the same markup
+  reflows into a match list (game line, two team lines with portraits only; names in the hover card and drawer). On phones (alan, 2026-10-24) the games scroll with the page (no inner scroll box), off-screen games skip layout
+  (`content-visibility`), the menus fold behind one Filters button (count, Clear and pinned chips stay out), hover tints
+  only where a pointer hovers, rows are memoized (`GameRows`) so a tap re-renders only the changed games, and the tapped
+  game keeps its place when an open game above it folds.
+  Rows carry no side tooltip (alan, 2026-10-13: the strip already says it); a visually hidden "Blue side:" / "Red
+  side:" in the team cell names it for screen readers, and the open game labels each team's side. Champion hover cards
+  stay. **Pins** (alan, 2026-10-13): Team, Champion, Tournament and Series are typeable `PinPicker`s
+  (`components/PlayerPicker.tsx`, kinds `team` / `champion` / `event` / `series`); Role stays a `Select`. Team and
+  tournament pins are the same localStorage lists Pro Builds uses (tournaments by event id; the URL keeps the name);
+  champion and series pins are `pro-drafts:pinned-*`. Pinned items lead their menu, appear as one quiet line of
+  one-click filter chips under the menus (only when something is pinned), and a pinned team is starred in the table.
+  **Gol.gg-style rows** (alan, 2026-10-16; `bansOf`, `pickedFirst`, `banPhases`, `newSince` in `lib/pro-drafts-game.ts`):
+  under each team name its five bans as small muted 20px portraits (Gol.gg's order, split 3 | 2 as Gol.gg draws the ban
+  phases), picks stay the larger interactive portraits; bans stay compact in the open game too. A "1st pick" tag marks
+  the team carrying Gol.gg's First Pick mark (alan, 2026-11-07: quieter than W / L, which leads; both sit in fixed slots
+  at the right of the team cell so the result lines up row to row; "1st" on phones only, for width) (from the game record, LCK archive records included), never inferred; an
+  unmarked game shows none and the open game says so. A Stage menu appears once a tournament with several stages is
+  chosen. Worlds games this browser had not seen on its last visit get a "New" marker and a toolbar count
+  (localStorage `pro-drafts:seen-worlds`, kept for the visit in sessionStorage; the first visit flags nothing), and the
+  games the latest refresh added are always marked too (alan, 2026-10-31; `latestBatch`, the newest import day,
+  `checkedOn` on the game record).
+- **Player names** (alan, 2026-11-02; `gamePlayers` / `playerOf` in `lib/pro-drafts-game.ts`, tests in
+  `tests/pro-drafts-game.test.ts` and `tests/pick-order.test.ts`): each pick in Pro Drafts names its player (Gol.gg's
+  name from the recorded builds, `data/pro-builds.json`) as a quiet line under the champion in the game rows (hidden on
+  phones with the champion names), the open game's Composition and Draft order, and a Player breakdown in the Pick order
+  tab (keyed by Gol.gg player id). A name attaches only when the build's champion is the record's pick in that side and
+  role, and the record's side is the row's team (same name, or the archive's short name with the same five picks); no
+  recorded build, no name (LCK finals G3, 82964), never guessed.
+- **Pro Drafts game inspection** (alan, 2026-10-12; `lib/pro-drafts-game.ts`, `tests/pro-drafts-game.test.ts`): a row
+  click (or its game link) opens the whole game in place, unfolded under its own two rows (alan, 2026-10-16; above the
+  table only when the filters hide the game; `?id=`; clicking the open row again or Escape folds it, focus back on the
+  game link). Every Pro Drafts change is a history write (open / close push, filters and builds replace), never a route
+  change, so nothing reloads and the scroll stays put: both teams blue first, each with
+  side strip, result, bans and five champion buttons (`gameView`; a stored draft whose other side is not stored shows
+  one team and says so). Each champion is a button that opens that player's exact recorded build for that game in the
+  same panel, `?build=<draft id>:<ROLE>` (`buildParam`, `buildFor`: game id + recorded side + role, never row position),
+  rendered by `GameDetail` (one build renderer with Pro Builds and Pinned Players) with "Open full Pro Builds". Another
+  champion swaps the build in place; Enter / Space on the open one closes it; another game row carries the role to that
+  row's team (`carryBuild`); a stale `build` leaves the URL. A game with no recorded builds (LCK finals G3, 82964) says
+  "No builds recorded for this game" with the buttons disabled; a missing player build says so, never filled in. The
+  build rows load as their own chunk on first use. Never a second build UI.
+- **Pro Drafts draft order** (alan, 2026-10-24; `draftOrder` in `lib/pro-drafts-game.ts`, `DraftOrderView` in
+  `components/views/ProDraftsView.tsx`, tests in `tests/pro-drafts-game.test.ts`, smoke "Draft order"): the open game has
+  a Composition | Draft order switch (`?view=order`, kept while browsing games; Composition is the default). Draft order
+  lists the picks in time order, blue column left, red right, one line per turn (B1, "R2 · R3", …; a paired turn's two
+  picks are never ordered), "First pick" on turn 1 and "Last pick" on turn 10, the first ban phase, First rotation, the
+  second ban phase and Second rotation, each champion with its role and the same build buttons. Rebuilt only from both
+  teams' `pickOrder` and the First Pick mark of the game record whose teams match; otherwise "Pick order unavailable"
+  with the reason (no mark, role-order page, no record). A later pick is an "observed response", never a counter.
+- **Pro Drafts pick order** (alan, 2026-10-24; `lib/pick-order.ts` pure and shared with Meta, `components/PickOrderStats.tsx`,
+  `tests/pick-order.test.ts`, smoke "Pick order"): Pro Drafts' second tab, Games | Pick order (`?tab=order`). One
+  compact champion table from verified chronological records only (`orderedPicks`: the First Pick mark and both teams'
+  `pickOrder`; others are counted as "left out", never inferred). Grouped by rotation by default (alan's choice): Picks,
+  First rotation (picks 1–6), Second rotation (7–9), Last pick (10), First pick (turn 1), first-rotation share per side;
+  the Position menu drills into exact turns (Pick 1, Picks 2–3, 4–5, 6, 7, 8–9, 10, each naming the first-pick or second
+  team; side is its own filter: blue, red, first-pick team, second team). Patch, tournament, stage, team, champion, role
+  and sort filters in the URL. A row opens its picks per position and a breakdown by patch, tournament stage (`scopeKey`:
+  Worlds Play-In / Swiss / Knockouts) or team, each line with its sample. Every count shows "n/of", under 5 picks is
+  marked; W–L is context only, never a sort or a priority claim.
+- **Analyst perspectives** (alan, 2026-11-01; `data/analyst-commentary.json`, `AnalystCommentary` in `lib/schema.ts`,
+  `lib/analyst-commentary.ts`, `components/AnalystPerspectives.tsx`, `tests/analyst-commentary.test.ts`, smoke "analyst:"):
+  attributed opinions of named analysts (YamatoCannon and Caedrel co-streams of BLG vs HLE, games 83692 / 83693, plus three post-game lines from Yamato's Day 8 rundown on 83693, alan 2026-11-01; new videos go through a review in the thread first),
+  not an evidence layer and apart from Pro Evidence and General Draft Logic. Never read by scoring, rankings, Synergies,
+  Counters, kits, pool tiers, Comp Library or pro draft records; never promoted into a drafting rule. One record per
+  observation: Gol.gg game id, analyst, video and timestamp (seconds, inside the video's captions), phase (draft or
+  post-game only), kind, a one-sentence paraphrase, and each champion mentioned as what it was in that game (a side's pick,
+  a side's ban, or an option a side did not take): two champions in one sentence are never teammates by default (Caedrel's
+  Orianna + Jarvan IV was a hypothetical for BLG; HLE picked Jarvan IV). `check` covers only a factual sub-claim against
+  recorded games (corroborated / contradicted / unverifiable), and speculation about a team's reasons is its own status.
+  A game's result never marks a draft read right or wrong. Two analysts answering the same question (`topic`, `stance`) show
+  a quiet "agrees" / "differs"; disagreements are shown, never resolved. In the open Pro Drafts game only: a collapsed
+  "Analyst perspectives (n)" row (hidden without commentary), the text a separate chunk loaded on first open, grouped by
+  analyst, draft before post-game, each line linked to its video moment. Transcripts come from YouTube captions fetched on
+  alan's Mac with yt-dlp (YouTube answers Claude's cloud environments with a bot check); garbled, cut-off, in-game or
+  ambiguous lines go in `excluded` with the reason. Expanding to more analysts or games waits on alan's review.
+- **Draft Insights** (alan, 2026-11-12; `/insights/`, sidebar "Draft Insights"; `data/draft-insights.json`, `DraftInsights` in
+  `lib/schema.ts`, `lib/draft-insights.ts`, `components/views/DraftInsightsView.tsx`, `tests/draft-insights.test.ts`, smoke
+  "insights:"): drafting lessons from videos alan approved (four TheRealRaven matchup-tree guides, Master+ ranked, 26.21–26.22;
+  research and the Draft Room review in `docs/draft-insights/`). A learning layer, not an evidence layer: never read by
+  scoring, rankings, Synergies, Counters, kits, pool tiers or Comp Library. Each lesson has principle, why, example (video or
+  illustrative), when, limits, optional site note and disagreement, claims each with a basis (game mechanic, creator stat
+  with its patch, creator opinion, interpretation) and source moments inside the video; one creator's agreement with
+  himself is never presented as consensus. Lessons view (topic, champion, video, text filters in the URL; `?lesson=` opens
+  and marks one) and Videos view (summary, lessons by timestamp, chapters). Transcripts are never republished. Selective
+  "Learn why" links (`FINDING_LESSONS`, `COUNTER_NO_READ_LESSON`) from Comp Check findings and the Counter card's no-reason
+  read: links only. Visual pass (alan, 2026-11-12): one reading column with a sticky lesson index; each lesson leads with a
+  `takeaway`, its visual (archetype `groups` with portraits, plan and how they fare; `matchups`, versus or duo pair, with the
+  side the example favours and any creator stat with its patch; or a small `showcase`), "Use it when" and a short `caveat`,
+  then the full explanation behind a Disclosure. Every group and matchup names its video moment and uses only the champions
+  the video names for that point; a champion sits in one group per lesson and hybrids go in the group's note. `?video=`
+  shows the video's intro and its lessons in video order. Commentary on one pro game goes to Analyst perspectives instead. New videos go through a review in the
+  thread first; never auto-ingest a creator.
+- **Draft Insights layout** (alan, 2026-11-14; `insightsView` in `lib/draft-insights.ts`, smoke "insights: opens on Explore
+  Pairings"): three connected views, Explore Pairings | Learn Concepts | Video Library. `/insights/` opens Pairings; an
+  explicit `?view=` wins; a link naming a lesson, topic, champion, video or search without a view still opens Lessons.
+  Each view keeps its own parameters in the URL while another is shown; moving between views (a pairing's lesson, a
+  lesson's "Explore this pair" / "Try it in Pairings", "← Back to <pair>") is a history step, filters replace. Pairings
+  is a workspace: nothing chosen = a centred start (two slots, quick-start pairs from saved records and the newest
+  recorded games, labelled as shortcuts, never a ranking; the picker opens only on a slot click); with a champion, the
+  partner lists on the left and the open pair, comparison or a short guide on the right (sticky from 1100px, stacked
+  below; Synergies keeps the stacked explorer). Lessons are compact rows (title, takeaway, champion strip) that open in
+  place under a topic chip row (no sticky index); a linked lesson arrives open. A pairing lists a lesson only when the
+  lesson names the pair or the champion's archetype group, or the written read cites it. Videos are a two-column source
+  list. IA only: no score, kit, saved pairing or pool tier reads any of it.
+- **Pairing Explorer** (alan, 2026-11-13; `lib/pairings.ts`, `components/PairingExplorer.tsx`, `data/pairing-notes.json`,
+  `tests/pairings.test.ts`, smoke "pairings:"; audit script `scripts/pairing-audit.ts`): Bot + Support first. Choose an ADC
+  or a support by portrait, see partners in three groups that never merge (Saved preferences in record order, Observed in
+  pro games not saved by teams then games, Other kit-compatible options from the proposed layer), open one pair (Synergy
+  status, Draft logic: lane plan / why it works / strengths / weaknesses / power curve, Pro evidence with games, teams,
+  W–L "game results, not lane results", events and patches, small sample under 3 teams, Creator lessons labelled solo
+  queue with their patch) and compare two partners ("not a ranking"). Draft logic is a written read
+  (`pairing-notes.json`, champion-specific, unreviewed, never cites pro frequency) or `duoRead` from the stored kits, each
+  line naming its kit values. Recorded games are `getPairGames` (tracked tournaments plus LCK archive records, each team
+  draft once). Draft Insights `?view=pairings&bot=&support=&from=&compare=`; Synergies Bot / Support "Partners" tab
+  (`?view=partners&partner=&compare=`, anchored on the rail champion); Draft Room preview shows a "Lane plan" line with
+  "Pairing details" when the other half of the bot lane is locked. "Use in Draft Room" writes the pair into the stored
+  board (`withPair`, every other pick kept) and opens the room; nothing locks from the explorer. Synergies' Pro pairings
+  tables count from the recorded games (games, teams, W–L, events, latest), workbook citations without a game listed
+  under "Cited without a recorded game"; the stored `observedProPairings` only list `proAlternatives` for display (never scored). Nothing that scores, orders or picks candidates reads it (tested).
+  **Mid + Jungle** (alan, 2026-11-14; `LANES`, `savedCore`, `coreRead`, `pairRead` in `lib/pairings.ts`): the same explorer
+  for the mid + jungle core, same three groups. Draft Insights `?view=pairings&lane=mid-jungle&mid=&jungle=` (a Bot +
+  Support | Mid + Jungle switch); Synergies Mid and Jungle "Partners" tab. Each champion has its own saved record, so a
+  link can sit on the mid's record, the jungler's or both and the two may rank it differently: a card shows the anchor's
+  own record first (then partners whose record lists the anchor, tagged "<partner>'s record"), and the open pair names
+  both records ("Saved alternative on Vex's record · Vi's record does not list Vex"). Draft logic is `coreRead` from the
+  stored kits (who starts and who follows, early priority, damage mix, frontline, power curve; no written notes yet),
+  General Draft Logic, never a score. An unsaved pair offers "Compare with <saved preferred pair>".
+- **Gen.G Finals hub** (alan, 2026-11-14; `lib/finals.ts`, `getFinals` in `lib/data.ts`, `components/FinalsHub.tsx`,
+  `components/FinalsLab.tsx`, `components/GengViews.tsx`, `tests/finals.test.ts`, smoke "finals:"): the Gen.G page has two
+  views, Worlds 2026 (default) and the LCK 2026 Playoffs archive (`?view=lck`), never mixed. The Worlds view is the
+  Worlds 2026 Grand Final hub (Gen.G vs Bilibili Gaming): header, Road to the Finals (each main-event series from the
+  game records, newest first, side / result / First Pick mark per game, links to Pro Drafts' draft order, the comp
+  check's identity as analysis), the Gen.G vs BLG draft preview (player matchups and pools from the recorded builds,
+  bans by and against, first rotation, blind picks and blind / response by role from the pick-order engine, repeated
+  Mid + Jungle and Bot + Support pairs, comp identities, generated "Notable differences", presence table) and the Finals
+  Draft Lab (choose champions each team has played; it only builds a Draft Room link, Gen.G as the team, BLG as confirmed
+  enemies; no analysis of its own). Observed Pro Evidence: every count has its denominator, frequency is never strength,
+  nothing scores. The page follows the records and needs no code change after the final: no final game = "Scheduled";
+  some = "n games recorded so far" (never "live": there is no live source); three wins = the result, the champion named
+  for either team (Gen.G are finalists until then), plus "The final, draft by draft" (picks, new picks, bans, new bans
+  against each team's earlier games). The preview is always counted over the main event before the final (`preFinal`),
+  so it stays the pre-final read. A final game is Gen.G vs BLG at the main event in a final stage or dated from
+  2026-11-14 (`isFinalGame`). Schedule, venue and the watch link (`FINAL_INFO`) were supplied by alan and are labelled
+  as supplied, not as Gol.gg records. Team logos (alan, 2026-11-14, "use the
+  team logos"; `components/TeamLogo.tsx`, `assets/teams/`): the hub header shows both finalists' own logos, unaltered, on
+  an ivory tile in both themes, fixed size: Gen.G's shield (Wikipedia / Commons File:Gen.G Logo.svg, public domain,
+  trademarked) and Bilibili Gaming's current logo (Wikipedia File:Bilibili Gaming logo (2021).png, a non-free logo
+  there, used to name the team), both fetched once on a GitHub runner; the footer names both trademarks. Finals hub
+  only: no other team gets a logo and none is typed or drawn from memory. The Draft Room
+  shows one `.finals-notice` line linking to the hub until the result is recorded, then drops it on its own.
+  **Top + Jungle** (alan, 2026-11-14; `savedTop`, `topRead`, `LANE_KEYS` in `lib/pairings.ts`): the third pairing type on
+  the same explorer (Bot + Support | Mid + Jungle | Top + Jungle; `?view=pairings&lane=top-jungle&top=&jungle=`; the two
+  jungle pairings share `jungle`, so the jungler carries across). Saved = the junglers on the top's saved record
+  (`top.json` `surrounding.jungle`, one list: "Saved pairing", no preferred / alternative; junglers keep no list of
+  tops, so a jungler anchor lists the tops whose record names it). Observed = recorded games with both, games and unique
+  teams, never saved. Draft logic is `topRead` from the stored kits (gank setup and who follows, early 2v2, tower dives,
+  wave priority, side pressure against objective control, gold, damage mix, power curve), each line naming its values;
+  never a lane matchup, win rate or ranking. `laneOf("JUNGLE")` stays the mid + jungle core: anything starting from a
+  jungler in the top pairing passes its lane. No score, order or saved record reads it.
+  **Top-lane matchups** (alan, 2026-11-14; `lib/top-matchups.ts` pure, `components/TopMatchups.tsx`, `topLanes` in
+  `lib/data.ts`, `tests/top-matchups.test.ts`, smoke "matchups:"): on the existing Synergies Top "Matchups" tab, above
+  the pro matchups; no separate dashboard. One top's lane opponents from the stored DPM top rows (the Counter data,
+  unchanged, Counter thresholds: favourable 52%+ and difficult 48% or less with 300+ games, strong at 54 / 46, the rest
+  "Relatively even" or "Too few games to say"; a pair only the opponent's page lists is turned round and marked). One
+  opponent opens in place (`?vs=`) with its layers in separate blocks: Ranked statistic (DPM), Kit read (`matchupRead`,
+  run for the side the statistic favours, both sides shown; never sees the win rate) with "Early against late" from the
+  two stored curves, With a jungler (`jungleAngles`: can the opponent leave a gank, who holds whom, who has the early
+  wave, whose side time is on; names no jungler, the enemy jungler is not modelled), Pro evidence (recorded games in
+  the scope, game results not lanes) and the creator's top class lesson. "Picked blind" is counts over the qualified
+  lanes and the hardest ones beside the saved blind grade: never a safety rating, never a guaranteed counter, no
+  invented win rate. Synergies Top also has a "Junglers" tab (the explorer anchored on the top). Draft Room: with a
+  top locked the lane-matchups line links "<top> lane matchups · jungle partners" (enemy top or not), the Top matchup
+  card links to the opened matchup and says "if X is their top" while the enemy role is not confirmed, and a previewed
+  jungler (or a top beside a locked jungler) shows a "Gank plan" line with "Pairing details". Links and labels only: no
+  score, order, counter threshold or saved record changes, and nothing that scores reads `top-matchups` (tested).
+- **Identity-first headers** (alan, 2026-10-12, DPM.LOL as the hierarchy reference, never its branding or layout): a
+  player or champion page leads with the subject, on one surface, not a card: a large portrait or champion icon, a
+  large Space Grotesk name (`--fs-4xl` for a player profile, `--fs-3xl` elsewhere), team and role in medium weight
+  under it, metadata smaller and muted, numbers in JetBrains Mono. The Pinned Players profile is the reference
+  (`.player-head`, 170–220px on desktop with the `hero` 144px avatar; `xl` on phones): name, pin, "Team · Role",
+  one quiet line of recorded totals (`.player-facts`: games, W–L, win rate from 3 games and flagged under 5,
+  champions, latest appearance), then one view at a time, Overview | Champions | Match history | Builds (`?view=`,
+  `.tabs` buttons with roving focus; a link naming a champion opens on Champions). The same `ChampionTable` and
+  `MatchTable` render in every view; a column that repeats one value on every row (team, role) is left out. The
+  same principles reached Pro Builds (`.builds-head`, `GameHeader` with the `lg` avatar), the Synergies scouting
+  header, the Pro Drafts open-game head (`.game-panel-head`) and the Gen.G roster strip (`xl` portraits). Team logos
+  are not shown (trademarks; the Finals hub's two finalists are the one exception) and real names are not shown (no verified source): never type
+  either from memory. Comp Library and the champion drawer were left alone.
+- **Champion Synergies** (`/synergies/<tab>/`, sidebar "Synergies"; alan renamed it from First Pick on 2026-10-10) is
+  the champion synergy and pairing reference: rail, role tabs, saved / proposed partners, pro pairings, "Open in Draft
+  Room". One tab per role, Top | Jungle | Mid | Bot | Support (alan, 2026-10-12; `components/views/synergy-tabs.ts`,
+  `tests/synergy-tabs.test.ts`); each role's records stay on their own tab. Top and Support also list the Comp Library
+  shells that hold the pick (folded). Old `/first-pick/…` URLs forward there with their query, and the retired
+  `/synergies/mid-jungle/` forwards to Mid or Jungle by `?role=` or the champion (`components/Forward.tsx`). The name **First Pick** is
+  reserved for a future blind-pick feature (blind-pick safety, counterpick vulnerability, flexibility, draft priority);
+  don't reuse it for synergy content.
+  **Synergies navigation** (alan, 2026-10-13; `lib/synergy-nav.ts`, `tests/synergy-nav.test.ts`, smoke "synergies nav"): the
+  sidebar's Synergies link and `/synergies/` open the role being researched, never "I'm playing": Draft Room's highlighted
+  role or the last Synergies tab viewed, whichever came last (sessionStorage `synergies:role`), Top otherwise. Draft Room
+  keeps a chosen role tab in `?focus=` and restores the role it left highlighted on an empty board in the same tab
+  (`draft-room:active-role`). Explicit role URLs and champion links are unaffected.
+- Gen.G ivory + champagne gold + black design system (alan, 2026-10-10: no navy; light mode is the strongest Gen.G look,
+  dark mode is warm near-black; primitives `--ivory`, `--champagne`, `--black`, etc. mapped to semantic tokens; role
+  colors only in the small role marker; Pro evidence a muted gray-teal); every color, spacing, radius and type size is a token in `app/globals.css`
+  (`:root[data-theme="light" | "dark"]`). Components use tokens only; don't add raw hex values in components.
+- Gold (`--accent`) marks selection and importance. Each layer keeps its own treatment: Synergy = strongest (gold rule;
+  CSS/class name `clash` is historical),
+  Pro = muted gray-teal evidence styling, Logic = neutral gray. Don't restyle one layer to look like another.
+- Shared pieces live in `components/ui.tsx` (PageHeader, Panel, SourceBadge, ChampIcon, ChampionRow, DataTable,
+  WarningBadge, Metric), `components/ChampionDrawer.tsx` (champion + role drawer, optional comp context; links in
+  `lib/comp-links.ts`; data from `getDrawerData()`), `components/ChampionInteraction.tsx` (ChampionProvider + ChampionHoverCard; `InteractiveChampion`
+  in `components/InteractiveChampion.tsx` makes Chip/Duo hover-for-card, click-for-drawer inside a provider; zero layout
+  shift: no scale, no border-width or padding change on hover), `components/Select.tsx` (the one dropdown for every filter menu; no native `<select>`, no per-page dropdown styles; the Draft Room champion picker is separate), `components/Sidebar.tsx` and `components/ThemeToggle.tsx`. Type (alan, 2026-10-10): Space Grotesk (`--font-display`; titles, nav, tabs, buttons, labels, champion names; OFL, self-hosted from `assets/fonts` via `next/font/local` in `app/layout.tsx`), Inter (`--font`) for body copy, JetBrains Mono (`--font-mono`) only for numbers. No font CDN (the Adobe Fonts kit was removed). Champion icons are Data Dragon squares
+  (`lib/champion-icons.ts`; patch resolved at build time in `next.config.ts`), loaded by the browser, with initials as
+  the fallback. No champion images are stored in the repo.
+- GenRang (Gen.G's mascot, alan 2026-10-10) is a brand accent only: sidebar foot, Gen.G page header, Draft Room empty
+  state. `components/GenRang.tsx` imports `assets/genrang*.webp` (cropped from Gen.G's artwork: figure only, never the
+  sponsor logos). The footer credits Riot and Gen.G; keep both lines.
+- Each build writes `out/version.json` (commit SHA, `lib/build-id.mjs`); `components/UpdateNotice.tsx` polls it and offers a refresh after a new deploy.
+- `scripts/smoke-pages.mjs` runs against the live Pages URL after every deploy (the `smoke` job in pages.yml).
+- **Popovers and tooltips** (alan, 2026-10-11): one foundation, `components/Popover.tsx`. Every hint, hover card and
+  popover uses the `.popover` surface (tokens only, both themes) and its placement (fixed portal, flips to stay in the
+  viewport, caps its height and scrolls inside, zero layout shift). **A tooltip adds context, never repeats what is already visible** (alan, 2026-10-13): a hint that
+  only restates a visible name, label or value (a portrait's player name and photo credit, say) is removed, not restyled;
+  stats, builds and match context stay. Plain-text hints stay `title="…"` in markup;
+  `components/TipLayer.tsx` (mounted once in the app layout) renders them in the themed `.popover.tip`, on hover, keyboard
+  focus or a tap on plain text. Anything richer or with links is a `<Popover>`: hover opens, the pointer can move in,
+  click pins, Enter pins and moves focus in, Escape closes and returns focus, touch opens a bottom sheet. ChampionHoverCard
+  shares the surface and placement. Draft Room uses it for the Pro evidence card (`components/EvidenceCards.tsx`,
+  `lib/pro-evidence.ts`, `tests/pro-evidence.test.ts`: each counted game newest first, teams, side, result, both drafts
+  only when recorded; current enemy picks on the other team are an observed matchup, never a counter; pick order is not
+  recorded, so no game is shown as a response), the Counter card and the comp-fit breakdown. Don't build page-specific
+  tooltips.
+- **Interaction polish** (alan, 2026-10-16): smoothness from not reloading first. In-page filters, tabs and views write
+  history (`history.pushState` / `replaceState`, read back through `useSearchParams`), never `router.push` / `replace`;
+  the sidebar marks the clicked section at once (and closes the phone menu) before the page arrives; Disclosure bodies
+  settle in with `pop-in`. Site-wide pass (alan, 2026-10-16, "Interaction, Motion & UX Polish"): every arriving surface
+  also leaves (`components/useLeave.ts`: hover cards, popovers and sheets, tips, Select and PinPicker menus keep their last
+  content for a `.leaving` fade on `--dur-pop-out`, inert, no pointer; re-opening takes over at once; a leaving PinPicker
+  keeps the rows it showed). Back / Forward between pages restores each page's scroll, the window and its own scroll boxes
+  (`components/ScrollKeeper.tsx`, mounted once in the app layout: `.table-wrap.tall`, `.pick-rail ul` or
+  `[data-keep-scroll]`, by URL, recorded on scroll and on link clicks); a fresh link starts at the top and in-page history
+  steps keep their own handling. A filter, sort or search puts its results' scroll box back to the top (`resultsToTop`
+  in `lib/motion.ts`; opening a row or game never does). Draft Room shows a lock at once and ranks from deferred copies
+  of the board (`useDeferredValue`; removals and Clear rank at once; since 2026-12-07 a first pick is deferred too, and the list keeps the starting views, marked busy, until it catches up (`listStarted`), which took the first lock on a slow phone from about 700ms to about 350ms); while it catches up the list is
+  `aria-busy`, dims only past a selection beat and never locks a champion already taken.
+- **Motion and interaction system** (alan, 2026-10-12, Impeccable interaction pass; `tests/interaction.test.ts`, smoke
+  "Interaction and motion audit"): smooth is not the same as animated. Every duration is a token in `app/globals.css`
+  "Motion": hover 100ms, tabs / selection 140ms, dropdowns / popovers 140ms in and 90ms out, drawers / sheets / mobile nav
+  220ms in and 160ms out, `--ease-out` arrivals and `--ease-in` exits; no literal durations in CSS or components.
+  Selecting, locking and filtering change state instantly (only a fresh lock acknowledges itself); only arriving surfaces
+  move. Reduced motion keeps fades and drops movement (no global kill); JS scrolling uses `scrollBehavior()` from
+  `lib/motion.ts`. The drawer exits before unmounting and returns focus to its opener; on phones it has a scrim and holds
+  the page still. Every dropdown is a fixed portal placed by `menuPlace` (`components/Select.tsx`; PinPicker too), opens
+  on click / typing / arrows, never on focus. Tab lists and option strips use `components/roving.ts` (one Tab stop, arrow
+  keys). Hover cards swap in place between neighbours. Draft Room derives everything from the board in one `useMemo`
+  and never re-keys on its own URL writes (`markOwnQuery`), so a lock keeps the tab, filter, open rows, focus and undo.
+  Coarse pointers get 32-40px controls and invisible hit margins; desktop density is unchanged. The row's "Why" chevron
+  (`.fit-toggle`) gets a 44px-tall invisible margin on touch (2026-12-07), so a near miss expands rather than previews.
+  Sliding selection (alan, 2026-12-07, state-change gap pass; `components/SlideSelection.tsx`, mounted once in the app
+  layout, `.sw-ind`, `--dur-slide` 180ms, `--dur-swap` 160ms): on `.tabs`, `.seg`, `.drawer-tabs` and Draft Room role tabs the
+  highlight (`.active`) slides from the old option to the new one; the state changes at once and only an inert copy moves.
+  Section tabs (`.tabs`, `.drawer-tabs`) fade the new section in and a route change fades `main.main` in (opacity only);
+  `.seg` filters and role tabs slide only. Tables, sorts and filters never fade. Reduced motion: no slide, fades kept.
+  Sidebar marker (alan, 2026-12-07, same pass; `.nav-marker` in `components/Sidebar.tsx`): the current section's surface and gold bar are one element that slides to the new section over `--dur-slide` (first placement and resizes don't animate); reduced motion moves it without sliding.
+  Origin-aware menus (alan, 2026-12-07): every dropdown, popover and hover card arrives from its trigger and leaves back
+  toward it (`data-from` below / above / right / left from `place()` in `components/Popover.tsx`, `.select-menu.above`;
+  keyframes `from-*` / `to-*`, opacity only under reduced motion); `pop-in` stays for in-page reveals. Masked scroll
+  edges (alan, 2026-12-07; `components/EdgeFade.tsx`, mounted once in the app layout): a `.tabs`, `.seg` or
+  `.drawer-tabs` strip that scrolls sideways fades 24px on the side with more to see (`data-fade`), tab underlines kept;
+  never on data tables. Theme switch (alan, 2026-12-07, the consolidated UI/UX audit): one `--dur-theme` (200ms)
+  crossfade of the whole page through a View Transition (`components/ThemeToggle.tsx`, `.theme-vt`), with
+  `.theme-switching` turning every element's own transition off for that one style pass; instant under reduced
+  motion, in a hidden tab or without View Transitions. Never a transition on every element again (it put 37,000
+  transitions on Pro Drafts: 3.3s before the new theme painted, 26s at 4x CPU; now about 0.36s / 1.4s).
+- **Persistent Draft Room** (alan, 2026-10-18; `lib/draft-persist.ts`, `tests/draft-persist.test.ts`, smoke "persistent
+  room"): the room is a workspace. Both teams' slots, the highlighted role tab, the list filter and a chosen pro meta patch
+  are kept in localStorage (`draft-room:board`) on every change, so other sections, a refresh or reopening the site bring
+  the draft back (a restored board is written back to the URL). A URL naming a board (a role slot, `?vs=`, `?shell=`)
+  always wins and replaces what was stored; only a bare room URL restores. Clear draft empties the stored picks. Stored ids
+  are checked against the roster, each champion once, allies first. "I'm playing" keeps its own key; nothing here scores.
+- **Phone Comp Check line** (alan, 2026-10-12): below 1180px the Draft Room shows one line under the board and in the
+  pinned mini board (`CompSummaryLine`, `lib/comp-summary.ts`, `tests/comp-summary.test.ts`): the open role's top needs
+  and the worst non-minor weak point, "No major weak points" when clean, "Early read" with two picks, nothing actionable
+  before that. Never a score; a tap jumps to the full Comp Check.
+- **Meta / Research folding** (alan, 2026-10-12): Pro priority, its filters and the Tournaments table stay open; Tournament
+  comparison, both pairing tables, Recent drafts and Research notes are folded section Disclosures with counts.
+- Warning severity (critical / caution) for the `lib/evaluate.ts` rule checks is a display grouping only, shown with `?legacy=1`; the Draft Room header badge counts the plan read (critical / needed / weaknesses).
+- Comp Check (`components/CompCheck.tsx`) shows the comp-analysis engine (`lib/model-v2/analyze.ts`, `tests/comp-analysis.test.ts`):
+  identity, win condition, ranked weak points, role needs with best fix vs best overall, timing, and the compact grid.
+  Siege (`siegeOf`, alan 2026-10-10) is its own metric, not Poke: structure pressure first, then range, waveclear,
+  poke and disengage; it feeds the Poke / siege identity.
+  **Plan-aware Comp Check, the default since alan's approval (2026-10-14)** (`lib/model-v2/plan.ts`,
+  `tests/comp-plan.test.ts`): one plan read (`usePlanRead` in `components/CompCheck.tsx`, computed once per board) drives
+  the rail, the phone line (`lib/comp-summary.ts`), the header badge (`CompStatus`) and which grid cells are marked
+  (`planFlags`; the numbers stay kit facts), so no two surfaces disagree. Best fix / Best overall stay the ranking's and
+  say "From the recommendation ranking"; candidate-row reasons stay the ranking's. The previous rule list and the
+  `lib/evaluate.ts` rule checks show only with `?legacy=1` (debugging). **Incomplete read** (alan, 2026-10-16): a locked
+  pick with no kit is never an empty slot. `analyzePlan` lists it in `unread`, keeps only gaps that stand whoever plays
+  that role (one unread pick; none with two), marks plan jobs it could cover "Not read yet" and counts the rest in
+  `withheld`; the badge, phone line and rail say "Incomplete read", never "No major weak points". Display only, no
+  score change. Known limitation: the shared identity engine
+  reads Gen.G Gwen / Aatrox / Akali / Ashe / Seraphine as split (three side laners) though it was drafted to skirmish; it
+  keeps its critical stall gap (test), never a lineup exception; the fix is a plan-local reading of ambiguous
+  identities, never a change to the shared identity engine without alan. The read asks whether the comp is missing something its own win condition needs. Jobs per plan
+  (front-to-back, dive, poke, protect, pick, skirmish, wombo, split, tempo, scaling) and every current rule re-read as
+  critical, weakness or accepted tradeoff with its reason; a rule merges into a plan job only when that job is reported
+  missing, so nothing is silently dropped (`merged` names the job). Bot duo reads only (Mid/Jungle pair facts showed no
+  signal). alan's review (2026-10-14): following an engage is four things (`followOf`: all-in, ranged, joins, extended
+  trade; kit values unchanged), so a carry who only follows from range gets a minor "ranged follow-up, not an all-in";
+  an early-game carry who commits real damage inside the lockdown (`commits`: curve.early 3 with burst or sustained damage 2+; Draven, Lucian, Caitlyn) finishes the all-in and gets no note, not a lane-bully label (alan, 2026-11-12); the read is structural, and enemy picks only tag a finding "exploited" / "less relevant" (`exposure`), never its
+  tier; with four picks a critical gap an available champion closes is "Needed from the <role>" with the champions
+  that close it (saved-bot support rule applied, others theoretical), real severity only at five. Accuracy pass (alan,
+  2026-10-14, "critical = a serious inability to execute the plan"): one frontliner is a frontline and missing depth is
+  a weakness unless disengage covers it; protection counts points (strong protector 1.5, an engage that also protects
+  0.5, a self-protecting carry 0.5); split has one splitter and the four stall with waveclear plus space (disengage,
+  catch threats, globals); a carry who stops a dive alone and a covered rule whose plan job is met are weaknesses; a
+  lone bruiser with an enchanter is thin, not missing; anti-engage one short is a weakness. A fixer must fix the gap
+  within the same plan (`fifthPick`: fixes / switches / eases / unresolved); a pick that only changes the plan is named
+  apart (`switches`), never as a fix. Kit corrections are proposed to alan, never applied to clear a warning.
+  **Dive vs wombo** (alan, 2026-10-27; `ReadOpts.strategy` in `lib/model-v2/analyze.ts`, `tests/dive-wombo.test.ts`): dive
+  is reaching and collapsing on priority targets, wombo overlapping AoE that wins a grouped fight; several AoE abilities
+  alone never make a comp wombo. In a dive, a catch diver's crowd control (Qiyana, Nocturne, Pantheon) is not a wombo
+  layer; primary AoE engagers who dive (Kennen, Jarvan IV, Rakan) count for both. Read by Comp Check, the plan read, Comp
+  Library and discovery only; the ranking keeps the default read (scores unchanged). `fightRoles` (alan, 2026-10-29) names
+  how a fight starts in the comp read: Teamfight engage (`fightStart: "primary"`), Dive start (a starter who commits onto
+  a target: backline access 2+ at range 0–1), Catch start (crowd control or displacement without going in: range 1+, or
+  backline access under 2) and Follow-up; a starter can be both dive and catch (Ahri, Vex, Gragas), and neither is called
+  secondary to teamfight engage. Displacement is not a stored kit value, so Lee Sin's kick and K'Sante's ult read as dive only. Never scored;
+  validation: `npx tsx scripts/diagnostics/plan-validate.ts` and `plan-review.ts`.
+  **Protected carry** (alan, 2026-10-26; `protectTarget` in `lib/model-v2/analyze.ts`, `tests/comp-carry.test.ts`): who a
+  protect read is built around, never the first peel-dependent champion in role order: an approved comp's named carry
+  (an archetype's `carry`, through `readLineup` and discovery `carries`), else a stored `needs-peel` flag over the kit
+  heuristic, a carry who peels herself (Anivia) secondary; equal candidates are a dual carry, both named, no primary.
+  Damage share never decides. The protected carry is not always the only damage: other ranged threats are named, and a
+  front-to-back second identity adds who holds the front. Text and the plan read only: every score keeps `slots.find(needsPeel)`.
