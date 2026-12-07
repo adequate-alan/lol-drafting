@@ -109,7 +109,7 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 - **Come from somewhere.** A menu, popover or overlay arrives from its trigger and leaves toward it. Nothing scales from 0: start at 0.95 or more, or at the source element's own size.
 - **No bounce, squash, arcs or rubber-banding.** Scroll overscroll stays native.
 - **The theme switch is one crossfade** through View Transitions, never a transition on every element.
-- **Sliding selection** (pending the UI/UX audit's open PRs): on tab bars, segmented switches and chip rows, the highlight slides from the old option to the new one (180ms, `--dur-slide`, `cubic-bezier(.16,1,.3,1)`). The state changes at once and only an inert copy of the highlight moves. Section switches (main tabs, sub-tabs, drawer tabs) fade the new section in (160ms, `--dur-swap`, opacity only). Tables, sorts, filters and search results never fade. Reduced motion: no slide.
+- **Sliding selection**: on tab bars, segmented switches and chip rows, the highlight slides from the old option to the new one (180ms, `--dur-slide`, `cubic-bezier(.16,1,.3,1)`). The state changes at once and only an inert copy of the highlight moves. Section switches (main tabs, sub-tabs, drawer tabs) fade the new section in (160ms, `--dur-swap`, opacity only). Tables, sorts, filters and search results never fade. Reduced motion: no slide.
 - **Precision:** tabular figures for numbers that compare or change; concentric radii (inner = outer − padding); masked edges on sideways scrollers, never on data tables; `text-wrap: balance` on multi-line headings.
 - **Targets:** 44px on touch (visible or an invisible hit margin), unchanged desktop density.
 - **Animate `transform` and `opacity` only**, list transitioned properties explicitly (never `transition: all`), and keep animations interruptible.
@@ -121,7 +121,7 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 - **Menus, popovers and hover cards** arrive from their trigger (`data-from`) and leave toward it.
 - **Masked edges** on `.tabs`, `.seg` and `.drawer-tabs` strips only.
 - **Locks:** the 140ms acknowledgement in the slot, nothing more.
-- **Sidebar marker** (pending the UI/UX audit's open PR): the current section's surface and gold bar are one element that slides to the new section over `--dur-slide`. The first placement and resizes don't animate. With reduced motion it moves without sliding.
+- **Sidebar marker**: the current section's surface and gold bar are one element that slides to the new section over `--dur-slide`. The first placement and resizes don't animate. With reduced motion it moves without sliding.
 - **Reduced motion:** no slide; short opacity fades stay.
 - **Never:** stagger in candidate lists, Pro Drafts, Meta, Pick order or any table.
 
