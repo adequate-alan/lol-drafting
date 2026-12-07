@@ -37,7 +37,8 @@
   **Playing against** (alan, 2026-12-07, "take the insight for each champion and put it on the champ";
   `components/drawer/PlayingAgainst.tsx`, `lib/champion-tips.ts`, `data/champion-tips.json`, `tests/champion-tips.test.ts`):
   on the Overview, after Synergy and pinned players, a champion with a record shows a creator's lane tips against it
-  (Strong / Weak / Trick, one sentence each) with "<creator>'s read · Watch at m:ss" linking the champion's chapter. No
+  (Strong / Weak / Trick, one sentence each; labels coloured `--danger`, `--success` and `--accent-text`, the patch-verdict
+  red and green plus gold, never oxblood, alan 2026-12-07) with "<creator>'s read · Watch at m:ss" linking the champion's chapter. No
   embed, no thumbnail. Attributed opinion like Analyst perspectives, not an evidence layer (`.layer.guide`, neutral
   rule): never read by a score, a ranking, Counters or a saved pairing. Each video is paraphrased from its captions and
   added by hand when alan sends it; garbled caption lines are left out, never guessed. First video: TheRealRaven, "How

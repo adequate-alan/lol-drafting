@@ -10,9 +10,9 @@ export function PlayingAgainst({ tip, name }: { tip?: CardTip; name: string }) {
   return (
     <Section layer="guide" title={`Playing against ${name}`} end={<span className="xs faint">{roleName(tip.role)} lane</span>} className="dw-against">
       <dl className="dw-tips small">
-        <dt>Strong</dt><dd>{tip.strength}</dd>
-        <dt>Weak</dt><dd>{tip.weakness}</dd>
-        <dt>Trick</dt><dd>{tip.trick}</dd>
+        <dt className="t-strong">Strong</dt><dd>{tip.strength}</dd>
+        <dt className="t-weak">Weak</dt><dd>{tip.weakness}</dd>
+        <dt className="t-trick">Trick</dt><dd>{tip.trick}</dd>
       </dl>
       <p className="xs muted dw-tip-credit">
         {tip.creator}&apos;s read · <a href={tip.href} target="_blank" rel="noopener noreferrer" title={`${tip.title} (${shortDate(tip.uploaded)})`}>Watch at <span className="tnum">{tip.time}</span> ↗</a>

@@ -879,6 +879,10 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-tips { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s4); margin: 0; }
 .dw-tips dt { font-size: var(--fs-xs); font-weight: var(--w-strong); color: var(--text-muted); padding-top: 2px; }
 .dw-tips dd { margin: 0; }
+/* Colour tells the three lines apart (alan, 2026-12-07): the threat in the patch-verdict red, the opening in its green, the trick in gold. */
+.dw-tips dt.t-strong { color: var(--danger); }
+.dw-tips dt.t-weak { color: var(--success); }
+.dw-tips dt.t-trick { color: var(--accent-text); }
 .dw-tip-credit { margin: var(--s3) 0 0; }
 .dw-tip-credit a { color: var(--accent-text); }
 .dw-tip-credit a:hover { color: var(--text); }
