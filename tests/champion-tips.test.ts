@@ -44,7 +44,7 @@ describe("champion tips on the card", () => {
     const html = renderToStaticMarkup(createElement(PlayingAgainst, { tip: cards.caitlyn, name: "Caitlyn" }));
     expect(html).toContain("Playing against Caitlyn");
     expect(html).toContain("Bot lane");
-    for (const label of ["Strong", "Weak", "Trick"]) expect(html).toContain(`<dt>${label}</dt>`);
+    for (const label of ["Strong", "Weak", "Trick"]) expect(html).toContain(`<dt class="t-${label.toLowerCase()}">${label}</dt>`);
     expect(html).toContain("TheRealRaven");
     expect(html).toContain('href="https://www.youtube.com/watch?v=37ynidQoMUM&amp;t=191s"');
     expect(html).toContain('rel="noopener noreferrer"');
