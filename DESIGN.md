@@ -141,8 +141,8 @@ Rules in the pinned Vercel guidelines that this site deliberately does not follo
 
 Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read only at its own step, so nothing loads globally.
 
-1. **Direction.** This file is the brief. For a new kind of problem, read one or two matching sections of a relevant system in [Awesome Design MD](https://github.com/VoltAgent/awesome-design-md) (from a clone; never copy a file into this repo), decide, and record the rule here with a date. Borrow principles, never another product's look.
-2. **Visual reference.** When Alan sends a screenshot of something he likes, write down five things before coding: its **text**; its **type** (size and weight relationships, line height, tracking, display vs body contrast); its **spacing** (gaps, padding, gutters, rhythm between blocks); its **components** (size, radius, fill vs outline, borders, shadows, icons, hover and press); and its **colour logic** (background, surfaces, accent, text tiers, borders). Map each to an existing token, and name any new token it would need before adding one.
+1. **Direction.** This file is the brief. For a new kind of problem, read one or two matching sections of a relevant system in [Awesome Design MD](https://github.com/VoltAgent/awesome-design-md) (from a clone; never copy a file into this repo), decide, and record the rule here with a date. Borrow principles, never another product's look. [Taste Skill](https://github.com/Leonxlnx/taste-skill) is not used here (see "Tools reviewed" below).
+2. **Visual reference.** When Alan sends a screenshot of something he likes, write down five things before coding: its **text**; its **type** (size and weight relationships, line height, tracking, display vs body contrast); its **spacing** (gaps, padding, gutters, rhythm between blocks); its **components** (size, radius, fill vs outline, borders, shadows, icons, hover and press); and its **colour logic** (background, surfaces, accent, text tiers, borders). Map each to an existing token, and name any new token it would need before adding one. This is the study step of [Image-to-Code](https://github.com/Leonxlnx/imagegen-skills) applied to a real screenshot; its generate-an-image-first pipeline is not used.
 3. **Standards.** This file for the look; `CLAUDE.md` for product rules that must not be undone.
 4. **Implement.** Use the tokens and the motion standard below. Preserve every feature, calculation, figure, data source and image.
 5. **Review.** Run `/ui-lint <changed files>` (the pinned Vercel Web Interface Guidelines, `.claude/skills/ui-lint`) and drop findings the exceptions below cover. When layout or hierarchy is in question, add Impeccable critique or polish as `CLAUDE.md` describes.
@@ -158,3 +158,17 @@ Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read 
    ```
 
    It prints which views changed and any sideways scroll at phone widths or console errors, and writes `visual-check/report.html` with before/after pairs. Keep `visual-check/` out of commits.
+
+   To click through a changed flow or read one state by hand, use `/browser-check` (Playwright CLI against a local build, `.claude/skills/browser-check`). It explores; the smoke test and the before/after pass above stay the record.
+
+### Tools reviewed (Dec 7, 2026)
+
+The five tools Alan sent, and where each one sits. This file and `CLAUDE.md` outrank all of them.
+
+| Tool | Status | Why |
+| --- | --- | --- |
+| [Vercel Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) | In the repo as `/ui-lint` (step 5) | The pinned `command.md` is byte-identical to the one this skill bundles (same commit and SHA-256). MIT. |
+| [Playwright CLI](https://github.com/microsoft/playwright-cli) | `/browser-check` (step 6), installed per session, nothing committed | Text-first interactive checks of a local build. Apache-2.0. Not a dependency and not in CI. |
+| [Awesome Design MD](https://github.com/VoltAgent/awesome-design-md) | Reference only (step 1) | 134 other products' design systems. Read a section from a clone for a new kind of problem; never copy one in. MIT. |
+| [Image-to-Code](https://github.com/Leonxlnx/imagegen-skills) | Reference only (step 2) | Its study discipline is step 2. The skill itself generates landing-page comps first and builds to match them, which is a redesign route, and needs image generation. MIT. |
+| [Taste Skill](https://github.com/Leonxlnx/taste-skill) | Not adopted | Built for marketing sites: one section per screen, hero entrances, hover lifts and photo zooms, dealt scroll moments, stock photographs. Each conflicts with this file (dense panels, hover never shifts layout, no stagger or entrances on data). It also installs a stop hook that runs its own finish gate on every session, and ships 41 MB of assets. MIT. |
