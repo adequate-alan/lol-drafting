@@ -250,6 +250,16 @@ b, strong { font-weight: var(--w-strong); }
   max-width: 1680px; margin: 0 var(--s7); padding: var(--s2) 0 var(--s3);
   font-size: var(--fs-2xs); line-height: 1.4; color: var(--text-muted);
 }
+.site-foot-links { display: flex; flex-wrap: wrap; gap: 2px var(--s4); margin-top: var(--s1); }
+.site-foot-links a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; padding-block: 2px; }
+.site-foot-links a:hover { color: var(--text); }
+@media (max-width: 960px) { .site-foot-links a { padding-block: 6px; } }
+/* About & data page: reading width, the site's own type */
+.about { max-width: 760px; }
+.about h2 { margin: var(--s6) 0 var(--s2); }
+.about p, .about li { line-height: 1.55; }
+.about ul { padding-left: 1.2em; margin: 0 0 var(--s3); }
+.about li { margin-bottom: var(--s1); }
 @media (max-width: 960px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .topbar {
@@ -1463,6 +1473,7 @@ button.mini-slot:hover { border-color: var(--text-faint); }
 .sig.theory { color: var(--text-faint); }
 .sig.risk { color: var(--caution); }
 .sig.prio { color: var(--pro); opacity: .85; }
+:root[data-theme="light"] .sig.prio { opacity: 1; } /* 3.8:1 at .85 on the light page; 4.5:1+ at full (site review, 2026-12-07) */
 .sig.rot, .sig.blind, .sig.meta { color: var(--pro); }
 .sig.tier { color: var(--text); }
 .sig.tier.out { color: var(--text-faint); font-weight: 400; }

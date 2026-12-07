@@ -68,7 +68,7 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
   const ongoing = events.filter((e) => e.status === "ongoing");
 
   const sortHead = (k: SortKey, label: string, num = true, cls = "") => (
-    <th className={`${num ? "num" : ""} ${cls}`.trim() || undefined}><button className={`sort ${sort === k ? "active" : ""}`} aria-sort={sort === k ? "descending" : undefined}
+    <th className={`${num ? "num" : ""} ${cls}`.trim() || undefined} aria-sort={sort === k ? "descending" : undefined}><button className={`sort ${sort === k ? "active" : ""}`}
       onClick={() => set("sort", k === "tier" ? undefined : k)}>{label}{sort === k ? " ↓" : ""}</button></th>
   );
 
@@ -107,8 +107,8 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
               return (
                 <Fragment key={key}>
                   <tr id={`pool-${r.role}-${r.id}`} className={`role-${r.role} pool-row ${isOpen ? "open" : ""}`} onClick={() => setOpen(isOpen ? undefined : key)}
-                    tabIndex={0} aria-expanded={isOpen} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(isOpen ? undefined : key); } }}>
-                    <td><ChampionRow id={r.id} name={names[r.id] ?? r.id} role={r.role} /></td>
+                    tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(isOpen ? undefined : key); } }}>
+                    <td><ChampionRow id={r.id} name={names[r.id] ?? r.id} role={r.role} /><span className="sr-only">{isOpen ? ", details shown" : ", press Enter for details"}</span></td>
                     <td className="hide-sm"><span className={`role-tag role-${r.role}`}>{r.role}</span></td>
                     <td><span className={`tier ${r.tier}`}>{TIER_LABEL[r.tier]}</span></td>
                     <td className="num" title={r.stat && !event ? `${r.stat.event.short} ${patchLabel(r.stat.event.patch)} tournament stats` : undefined}>{s ? <>{s.picks}{s.lowSample && <span className="low" title="Fewer than 5 picks">*</span>}{(roleUnconfirmed(r.stat!, r.role) || allRoles(r.stat!)) && <span className="xs faint" title="Champion-wide tournament total; the source does not split it by role"> all roles</span>}</> : DASH}</td>
