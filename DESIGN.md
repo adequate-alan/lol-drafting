@@ -1,0 +1,158 @@
+---
+name: Draft Assistant
+description: A League of Legends drafting assistant. Dense, evidence-first panels in Gen.G ivory, champagne gold and black.
+colors:
+  ivory: "#FFF8EE"
+  cream: "#F9F3E7"
+  near-white: "#FFFDF8"
+  champagne: "#D2B983"
+  champagne-strong: "#C5A75F"
+  champagne-deep: "#7E6426"
+  black: "#090909"
+  black-2: "#111215"
+  black-3: "#18191D"
+  cream-text: "#F7F1E7"
+  taupe: "#6B6255"
+  taupe-light: "#AAA398"
+  oxblood: "#8A4A44"
+  light-bg: "{colors.ivory}"
+  light-text: "{colors.black}"
+  light-accent: "{colors.champagne-strong}"
+  light-focus: "{colors.champagne-deep}"
+  dark-bg: "#090A0C"
+  dark-surface: "{colors.black-2}"
+  dark-raised: "{colors.black-3}"
+  dark-text: "{colors.cream-text}"
+  dark-accent: "{colors.champagne}"
+  caution-light: "#8E5A1C"
+  caution-dark: "#DDAA6A"
+  team-blue-light: "#3F6FA3"
+  team-blue-dark: "#6E9BCB"
+typography:
+  body:
+    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
+    fontSize: "13px"
+    lineHeight: 1.4
+  display:
+    fontFamily: "Space Grotesk, Inter, sans-serif"
+    use: "titles, navigation, tabs, buttons, labels, champion names"
+  numbers:
+    fontFamily: "JetBrains Mono Variable, JetBrains Mono, ui-monospace, monospace"
+  weights: { title: 700, strong: 600, control: 500 }
+  scale: [10px, 11px, 12px, 13px, 14px, 15px, 18px, 22px, 30px, 36px]
+rounded:
+  sm: "2px"
+  base: "2px"
+  lg: "3px"
+  avatar: "6px"
+spacing:
+  scale: [2px, 4px, 6px, 8px, 12px, 16px, 20px, 24px, 32px]
+  section-gap: "24px"
+  card-padding: "12px"
+  sidebar: "200px"
+  row: "32px"
+  control: "30px"
+  control-sm: "24px"
+---
+
+# Design System: Draft Assistant
+
+The tokens live in section 1 of `app/globals.css`, which is the source of truth; this file explains them. Page-by-page decisions and their history are in `docs/claude/ui.md`.
+
+## Overview
+
+One cohesive system since Oct 11, 2026, with the Comp Library page as the reference. The data is the decoration: champions, picks and evidence carry the page, and chrome stays quiet.
+
+- **Three evidence layers, each with its own treatment:** Synergy = a gold rule, Pro = muted gray-teal, Logic = neutral slate. They never merge visually (see `CLAUDE.md`, "Three layers, never merged").
+- **Don't make pages busier with each feature.** New data makes existing elements more useful through hover cards, expansion (`Disclosure`) or the drawer, not a new permanent panel. Folding never hides the evidence a drafting decision rests on.
+- **The Oct 11 design is the baseline.** No broad redesigns or changes for visual novelty; say how a UI change helps a drafter before making it.
+
+Explicitly rejected: generic SaaS dashboards, eyebrow labels, hero-metric strips, side stripes thicker than 1px (except the Pro Drafts side strip), navy, and decoration in gold.
+
+## Colors
+
+- **Gold (`--accent`)** marks selection, preferred picks and primary actions, never decoration.
+- **Oxblood** is enemy and Counters only. **Caution amber** is risk. **Team blue / red** mark the recorded draft side.
+- Components use semantic tokens only; no raw hex outside section 1 of `globals.css`.
+- Every text token, `--text-faint` included, is at least 4.5:1 on page surfaces in both themes. The light focus ring is deep champagne (3:1 minimum). A quieter state uses a token colour, never opacity stacked on faint text.
+
+## Typography
+
+- Inter for body, Space Grotesk for titles, navigation, tabs, buttons, labels and champion names, JetBrains Mono for numbers (tabular by nature). All self-hosted.
+- Weights 700 (titles), 600 (strong), 500 (controls).
+- Uppercase only for page titles (h1) and role codes; every other label uses the sentence-case `.label` style.
+
+## Layout
+
+- Sidebar 200px; rows 32px; controls 30px (24px small); section gap 24px; card padding 12px.
+- Extend a primitive before adding page CSS; no inline `style` for spacing.
+- On phones, each team row fits 390px without scrolling and every locked slot keeps its own Change button.
+
+## Shapes and elevation
+
+- Radii are deliberately tight: 2px for controls, 3px for panels, 6px for a player's portrait.
+- Panels separate by surface and a 1px border. Hover never shifts layout: no scale, no border-width or padding change.
+
+## Components
+
+- Every page that shows champions wraps them in `ChampionProvider`, so the hover card, drawer and mobile sheet match.
+- One shared champion drawer for every page; one hover-card system; `Disclosure` for secondary detail, always showing its count when collapsed.
+
+## Motion and interaction standard
+
+From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequate, Draft Assistant and the portfolio; the site block after them overrides where it says so.
+
+- **Frequency decides motion.** Actions done many times a session (sort, filter, select, edit, drag, lock) change state instantly. Only arriving surfaces move, and only rare actions (theme, lightbox) may take more than 140ms.
+- **No artificial delay.** Nothing waits before it responds: no anticipation wind-ups, no stagger on data, no delay on a primary result. A secondary element may finish after the primary one (at most 60ms).
+- **Arrive with a strong ease-out, leave faster with an ease-in.** Arrival `cubic-bezier(.16,1,.3,1)`; exit `cubic-bezier(.4,0,1,1)` at about 70% of the arrival; on-screen moves and crossfades `cubic-bezier(.4,0,.2,1)`.
+- **Durations:** hover 100ms, selection 140ms, menus and popovers at most 140ms in and 90ms out, panels at most 220ms in and 160ms out, theme 200ms. Never over 250ms for anything opened repeatedly.
+- **Come from somewhere.** A menu, popover or overlay arrives from its trigger and leaves toward it. Nothing scales from 0: start at 0.95 or more, or at the source element's own size.
+- **No bounce, squash, arcs or rubber-banding.** Scroll overscroll stays native.
+- **The theme switch is one crossfade** through View Transitions, never a transition on every element.
+- **Sliding selection**: on tab bars, segmented switches and chip rows, the highlight slides from the old option to the new one (180ms, `--dur-slide`, `cubic-bezier(.16,1,.3,1)`). The state changes at once and only an inert copy of the highlight moves. Section switches (main tabs, sub-tabs, drawer tabs) fade the new section in (160ms, `--dur-swap`, opacity only). Tables, sorts, filters and search results never fade. Reduced motion: no slide.
+- **Precision:** tabular figures for numbers that compare or change; concentric radii (inner = outer − padding); masked edges on sideways scrollers, never on data tables; `text-wrap: balance` on multi-line headings.
+- **Targets:** 44px on touch (visible or an invisible hit margin), unchanged desktop density.
+- **Animate `transform` and `opacity` only**, list transitioned properties explicitly (never `transition: all`), and keep animations interruptible.
+
+### Draft Assistant
+
+- **Tokens** in `app/globals.css`: `--ease-out`, `--ease-in`, `--ease-move`, `--dur-hover` 100, `--dur-select` 140, `--dur-pop` 140 / `--dur-pop-out` 90, `--dur-panel` 220 / `--dur-panel-out` 160, `--dur-theme` 200.
+- **Theme:** a 200ms View Transition crossfade. Never a per-element transition again.
+- **Menus, popovers and hover cards** arrive from their trigger (`data-from`) and leave toward it.
+- **Masked edges** on `.tabs`, `.seg` and `.drawer-tabs` strips only.
+- **Locks:** the 140ms acknowledgement in the slot, nothing more.
+- **Sidebar marker**: the current section's surface and gold bar are one element that slides to the new section over `--dur-slide`. The first placement and resizes don't animate. With reduced motion it moves without sliding.
+- **Reduced motion:** no slide; short opacity fades stay.
+- **Never:** stagger in candidate lists, Pro Drafts, Meta, Pick order or any table.
+
+## UI checklist exceptions
+
+Rules in the pinned Vercel guidelines that this site deliberately does not follow. `/ui-lint` drops findings these cover.
+
+- **Title Case for headings and buttons:** not followed. Uppercase for page titles and role codes, sentence case everywhere else.
+- **Page rubber-band suppression (`overscroll-behavior: none` on `<html>`):** not followed; page overscroll stays native (motion standard). `overscroll-behavior: contain` inside drawers, sheets and modals is followed.
+- **Key handlers on interactive elements:** native `<button>`, `<a>` and form controls already have them; the rule applies to custom controls only.
+- **URL reflects state:** followed. Pages already read filters from the URL with `useSearchParams`; new filters and tabs do the same where they don't add history noise.
+- **Copy rules:** the site never names Claude, AI or how a recommendation was produced (`CLAUDE.md`, User-facing copy); this outranks any checklist copy rule.
+
+## Design workflow
+
+Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read only at its own step, so nothing loads globally.
+
+1. **Direction.** This file is the brief. For a new kind of problem, read one or two matching sections of a relevant system in [Awesome Design MD](https://github.com/VoltAgent/awesome-design-md) (from a clone; never copy a file into this repo), decide, and record the rule here with a date. Borrow principles, never another product's look.
+2. **Visual reference.** When Alan sends a screenshot of something he likes, write down five things before coding: its **text**; its **type** (size and weight relationships, line height, tracking, display vs body contrast); its **spacing** (gaps, padding, gutters, rhythm between blocks); its **components** (size, radius, fill vs outline, borders, shadows, icons, hover and press); and its **colour logic** (background, surfaces, accent, text tiers, borders). Map each to an existing token, and name any new token it would need before adding one.
+3. **Standards.** This file for the look; `CLAUDE.md` for product rules that must not be undone.
+4. **Implement.** Use the tokens and the motion standard below. Preserve every feature, calculation, figure, data source and image.
+5. **Review.** Run `/ui-lint <changed files>` (the pinned Vercel Web Interface Guidelines, `.claude/skills/ui-lint`) and drop findings the exceptions below cover. When layout or hierarchy is in question, add Impeccable critique or polish as `CLAUDE.md` describes.
+6. **Verify.** Run the repo's browser checks, then capture the changed pages before and after at 1440, 1024, 768, 390 and 375 wide in both themes and attach the pairs to the PR. Check no sideways scroll at 375, names wrap between words, touch targets of at least 44px on coarse pointers, visible focus, and contrast. A change that adds or alters motion also gets the 4× CPU timing and reduced-motion check. Re-run only what failed while fixing, and reuse a result when no file changed.
+
+   Before/after command (no new dependencies; uses the Playwright already installed):
+
+   ```bash
+   git worktree add /tmp/before origin/main
+   npm run build && mv out /tmp/after-out   # then build main in /tmp/before the same way (npm ci && npm run build)
+   node tools/visual-check.mjs --before /tmp/before/out --after /tmp/after-out --base /lol-drafting --pages /,/meta/,/pro-drafts/,/comps/
+   git worktree remove /tmp/before
+   ```
+
+   It prints which views changed and any sideways scroll at phone widths or console errors, and writes `visual-check/report.html` with before/after pairs. Keep `visual-check/` out of commits.

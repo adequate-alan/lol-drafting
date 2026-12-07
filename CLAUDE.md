@@ -78,7 +78,7 @@ These sections moved word for word into `docs/claude/` on Dec 7, 2026 (alan) so 
 | Player portraits | `docs/claude/player-portraits.md` | changing portraits or their sources |
 | Patch Notes | `docs/claude/patch-notes.md` | changing Patch Notes |
 | Weekly Comp Library discovery | `docs/claude/comp-library-discovery.md` | changing the Comp Library or its discovery job |
-| UI rules and page-by-page decisions | `docs/claude/ui.md` | any UI change (with `DESIGN.md` once it exists) |
+| UI rules and page-by-page decisions | `docs/claude/ui.md` | any UI change, together with `DESIGN.md` (tokens, motion, design workflow) |
 
 ## Locked saved pairings (enforced by `tests/locked-conclusions.test.ts`)
 
