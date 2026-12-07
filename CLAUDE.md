@@ -952,7 +952,7 @@ inconsistent, critique finds what is ineffective, polish improves what already w
   `[data-keep-scroll]`, by URL, recorded on scroll and on link clicks); a fresh link starts at the top and in-page history
   steps keep their own handling. A filter, sort or search puts its results' scroll box back to the top (`resultsToTop`
   in `lib/motion.ts`; opening a row or game never does). Draft Room shows a lock at once and ranks from deferred copies
-  of the board (`useDeferredValue`; first pick, removals and Clear rank at once); while it catches up the list is
+  of the board (`useDeferredValue`; removals and Clear rank at once; since 2026-12-07 a first pick is deferred too, and the list keeps the starting views, marked busy, until it catches up (`listStarted`), which took the first lock on a slow phone from about 700ms to about 350ms); while it catches up the list is
   `aria-busy`, dims only past a selection beat and never locks a champion already taken.
 - **Motion and interaction system** (alan, 2026-10-12, Impeccable interaction pass; `tests/interaction.test.ts`, smoke
   "Interaction and motion audit"): smooth is not the same as animated. Every duration is a token in `app/globals.css`
@@ -965,7 +965,8 @@ inconsistent, critique finds what is ineffective, polish improves what already w
   on click / typing / arrows, never on focus. Tab lists and option strips use `components/roving.ts` (one Tab stop, arrow
   keys). Hover cards swap in place between neighbours. Draft Room derives everything from the board in one `useMemo`
   and never re-keys on its own URL writes (`markOwnQuery`), so a lock keeps the tab, filter, open rows, focus and undo.
-  Coarse pointers get 32-40px controls and invisible hit margins; desktop density is unchanged.
+  Coarse pointers get 32-40px controls and invisible hit margins; desktop density is unchanged. The row's "Why" chevron
+  (`.fit-toggle`) gets a 44px-tall invisible margin on touch (2026-12-07), so a near miss expands rather than previews.
 - **Persistent Draft Room** (alan, 2026-10-18; `lib/draft-persist.ts`, `tests/draft-persist.test.ts`, smoke "persistent
   room"): the room is a workspace. Both teams' slots, the highlighted role tab, the list filter and a chosen pro meta patch
   are kept in localStorage (`draft-room:board`) on every change, so other sections, a refresh or reopening the site bring

@@ -210,11 +210,12 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // A lock shows at once (alan, 2026-10-16, interaction polish): the board, slots and tabs follow `draft` / `enemy`
   // immediately, and the ranking below reads deferred copies, so re-ranking never holds the lock back (it was a 300-400ms
   // task on a slow phone). Until it catches up the list is marked busy and keeps its previous rows.
-  // Only a lock on a board already in play is deferred: a first pick, a removal or Clear changes which roles and views
-  // exist, so those rank at once rather than show a list for the wrong board.
+  // A removal or Clear ranks at once. A first pick is deferred like any other lock (alan, 2026-12-07, UI/UX audit: it was
+  // a 650-730ms task on a slow phone); the list below follows the deferred board (`listStarted`), so for that beat it
+  // keeps showing the starting views, marked busy, never a started view over starting rows.
   const deferredDraft = useDeferredValue(draft), deferredRead = useDeferredValue(foeRead);
   const inPlay = (d: Draft, e: EnemyRead) => Object.values(d).some(Boolean) || e.placements.length > 0;
-  const deferOk = inPlay(draft, foeRead) && inPlay(deferredDraft, deferredRead) && ROLES.every((r) => !(deferredDraft[r] && !draft[r]));
+  const deferOk = inPlay(draft, foeRead) && ROLES.every((r) => !(deferredDraft[r] && !draft[r]));
   const dDraft = deferOk ? deferredDraft : draft, dRead = deferOk ? deferredRead : foeRead;
   const ranking = dDraft !== draft || dRead !== foeRead;
   // Every enemy champion is taken, placed or not.
@@ -255,6 +256,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const open = ROLES.filter((r) => !draft[r]);
   const lockedCount = ROLES.length - open.length;
   const started = lockedCount > 0 || enemyIds.length > 0;
+  // The recommendation list's views follow the board it was ranked from (the deferred copy above).
+  const listStarted = Object.values(dDraft).some(Boolean) || enemyIds.length > 0;
   // One plan read for every Comp Check surface (rail, phone line, header badge). The rule warnings above stay for the
   // ?legacy=1 debugging view only.
   const planRead = usePlanRead(dDraft, enemyIds, data.champions, data.botPairings);
@@ -273,7 +276,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
 
   // The role being picked: the one the user chose, else the open lane partner of a locked pick, else the open role
   // with the strongest fit.
-  const topScore = (r: Role) => recs[r]?.[0]?.score ?? (started ? -99 : -99 - ROLES.indexOf(r)); // nothing locked: Top first
+  const topScore = (r: Role) => recs[r]?.[0]?.score ?? (listStarted ? -99 : -99 - ROLES.indexOf(r)); // nothing locked: Top first
   const partnered = open.filter((r) => PARTNER[r] && draft[PARTNER[r]!]);
   const active: Role | undefined = focus && open.includes(focus) ? focus
     : [...(partnered.length ? partnered : open)].sort((a, b) => topScore(b) - topScore(a))[0];
@@ -329,17 +332,17 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   }, []);
   // Nothing locked: only the starting views apply, each in its own order (real counts, lib/starting-picks.ts).
   const startView: StartView = START_FILTERS.some((f) => f.key === filter) ? filter as StartView : "all";
-  const viewFilter: Filter = started ? filter : startView;
+  const viewFilter: Filter = listStarted ? filter : startView;
   // A new role or filter starts collapsed again.
   const listKey = `${active}-${filter}`;
   const [shownFor, setShownFor] = useState(listKey);
   if (shownFor !== listKey) { setShownFor(listKey); setShowAll(false); }
   const activeCounters: RoleCounters | undefined = active ? counters[active] : undefined;
-  const shownRows = started ? activeRows.filter((c) => hasSignal(c, filter))
+  const shownRows = listStarted ? activeRows.filter((c) => hasSignal(c, filter))
     : active ? startingCandidates(sortForView(starting[active] ?? [], startView), active, roomPatch ? priorityMarks(drawerData.priority, roomPatch) : {}) : [];
   const visibleRows = viewFilter === "all" && !showAll ? shownRows.slice(0, ROW_LIMIT) : shownRows;
   // The first starting pick outside your pool gets a divider in the Recommended order.
-  const firstOut = !started && startView === "all" ? visibleRows.find((c) => !c.meta?.tier && visibleRows.some((x) => x.meta?.tier))?.champion : undefined;
+  const firstOut = !listStarted && startView === "all" ? visibleRows.find((c) => !c.meta?.tier && visibleRows.some((x) => x.meta?.tier))?.champion : undefined;
   const scope = roomPatch ? patchLabel(roomPatch) : undefined;
   const choosePatch = (p: string) => { const next = p === defaultPatch(drawerData.priority) ? undefined : p; setChosenPatch(next); update(draft, foes, next); };
   const proIds = active ? (proAll[active] ?? []).map((s) => s.champion) : [];
@@ -349,7 +352,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // advice from the same DPM rows (labels only).
   const laneAlts = active ? [...new Set(LANE[active].flatMap((r) => foeRead.possible[r] ?? []))].filter((id) => !laneFoes.includes(id)) : [];
   const ifCounters = useMemo(() => {
-    if (!active || !started) return [];
+    if (!active || !listStarted) return [];
     return LANE[active].flatMap((r) => (dRead.possible[r] ?? []).flatMap((id) => {
       const board = dRead.alt[id]?.[r];
       if (!board) return [];
@@ -357,8 +360,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       const list = rc ? rc.counters.filter((c) => !c.theoretical).slice(0, 3).map((c) => c.champion) : [];
       return rc ? [{ id, role: r, list, coverage: list.length ? undefined : rc.coverage }] : [];
     }));
-  }, [active, started, dRead, dDraft, data, fits]);
-  const countOf = (f: Filter) => !active ? 0 : started ? (f === "all" ? activeRows.length : activeRows.filter((c) => hasSignal(c, f)).length)
+  }, [active, listStarted, dRead, dDraft, data, fits]);
+  const countOf = (f: Filter) => !active ? 0 : listStarted ? (f === "all" ? activeRows.length : activeRows.filter((c) => hasSignal(c, f)).length)
     : sortForView(starting[active] ?? [], f as StartView).length;
 
   const cards: CardRecord[] = ROLES.flatMap((role): CardRecord[] => {
@@ -480,7 +483,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                   <div className={`fit-role role-${active} ${ranking ? "ranking" : ""}`.trim()} aria-busy={ranking || undefined} role="tabpanel" aria-label={`${ROLE_LABEL[active]} recommendations`} onKeyDown={rowKeys}>
                     <div className="fit-context">
                       <div className="seg fit-filters" role="group" aria-label="Show recommendations by signal">
-                        {(started ? FILTERS : START_FILTERS).map((f) => {
+                        {(listStarted ? FILTERS : START_FILTERS).map((f) => {
                           const n = countOf(f.key);
                           const off = (f.key === "counter" && !activeCounters) || (f.key === "blind" && !n && !(starting[active] ?? []).some((s) => s.blind != null));
                           return (
@@ -491,7 +494,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                           );
                         })}
                       </div>
-                      {started && (
+                      {listStarted && (
                         <Select label="Pro meta filters" className={`fit-meta ${META_FILTERS.some((f) => f.key === filter) ? "on" : ""}`.trim()} value={META_FILTERS.some((f) => f.key === filter) ? filter : ""}
                           options={[{ value: "", label: "Pro meta" }, ...META_FILTERS.map((f) => ({ value: f.key, label: `${f.label} · ${countOf(f.key)}` }))]}
                           onChange={(v) => setFilter((v || "all") as Filter)} />
@@ -500,7 +503,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                         ? <span className="vs" title={laneFoeNote(active, foeRead, names)}>vs {laneFoes.map((id, i) => <span key={id}>{i > 0 && " + "}<b>{names[id]}</b>{foeRead.placements.find((p) => p.id === id)?.status !== "confirmed" && <span className="faint"> (likely)</span>}</span>)}
                           {laneAlts.length > 0 && <span className="faint"> · or {laneAlts.map((id) => names[id] ?? id).join(", ")}</span>}</span>
                         : enemyIds.length ? <span className="vs muted">vs {enemyIds.map((id) => names[id]).join(" · ")}</span> : null}
-                      {started ? <span className="order-note xs faint" title={ORDER_NOTE}>Preferred, then comp fit</span>
+                      {listStarted ? <span className="order-note xs faint" title={ORDER_NOTE}>Preferred, then comp fit</span>
                         : <span className="order-note xs faint" title={START_NOTE}>Pro meta starting picks</span>}
                     </div>
                     {scope && (
@@ -531,7 +534,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                         names={names} proCtx={proCtx} busy={simBusy} collapsed={cmpFolded} onCollapse={setCmpFolded} onLock={lockCandidate}
                         onRemove={(id) => setCompare(toggleCompare(compare, active, id))} onClear={() => setCompare({ ...compare, [active]: [] })} onOpen={(id) => setDrawer({ id, role: active })} />
                     )}
-                    {!started && !visibleRows.length && startView === "all"
+                    {!listStarted && !visibleRows.length && startView === "all"
                       ? <div className="rec-empty start"><GenRang size={44} /><span>No recorded pro picks for {ROLE_LABEL[active]}{scope ? ` on patch ${scope}` : ""}. Lock a pick and recommendations for the open role appear here.</span></div>
                       : visibleRows.length
                         ? visibleRows.map((c) => (
