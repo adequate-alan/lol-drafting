@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SYNERGIES_ROLE_EVENT, sessionStore, storedSynergiesRole, synergiesNavHref } from "@/lib/synergy-nav";
 import { GenRang } from "./GenRang";
 import { ThemeToggle } from "./ThemeToggle";
@@ -86,6 +86,33 @@ export function Sidebar() {
   const sectionOf = (href: string) => href.split("?")[0].split("/").slice(0, 2).join("/") || "/";
   const routeActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(sectionOf(href)));
   const active = (href: string) => (pending ? sectionOf(pending) === sectionOf(href) : routeActive(href));
+  // The current-section marker slides from the old section to the new one (alan, 2026-12-07: it jumped). One marker
+  // (.nav-marker: the item's surface and the gold bar) is placed on the active item; the first placement and a resize
+  // don't animate. The active item itself keeps its colour; its own surface and bar are drawn by the marker instead.
+  const nav = useRef<HTMLElement>(null);
+  const marker = useRef<HTMLSpanElement>(null);
+  const placed = useRef(false);
+  const place = (animate: boolean) => {
+    const n = nav.current, m = marker.current;
+    if (!n || !m) return;
+    const it = n.querySelector<HTMLElement>(".nav-item.active");
+    if (!it) { m.hidden = true; placed.current = false; return; }
+    const nr = n.getBoundingClientRect(), r = it.getBoundingClientRect();
+    m.classList.toggle("moving", animate && placed.current && !m.hidden);
+    m.hidden = false;
+    m.style.width = `${r.width}px`;
+    m.style.height = `${r.height}px`;
+    m.style.transform = `translate(${r.left - nr.left}px, ${r.top - nr.top}px)`;
+    placed.current = true;
+  };
+  useLayoutEffect(() => place(true));
+  useEffect(() => {
+    const n = nav.current;
+    if (!n || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => place(false));
+    ro.observe(n);
+    return () => ro.disconnect();
+  }, []);
   const go = (e: React.MouseEvent, href: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || routeActive(href)) return;
     setPending(href);
@@ -105,7 +132,8 @@ export function Sidebar() {
       {open && <button className="scrim" aria-label="Close navigation" onClick={() => setOpen(false)} />}
       <aside id="sidebar" className={`sidebar ${open ? "open" : ""}`}>
         <Brand />
-        <nav className="nav" aria-label="Sections">
+        <nav className="nav marked" aria-label="Sections" ref={nav}>
+          <span className="nav-marker" aria-hidden="true" ref={marker} hidden />
           {GROUPS.map(([group, links]) => (
             <div key={group} className="nav-group">
               <div className="nav-label">{group}</div>
