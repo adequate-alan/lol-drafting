@@ -33,7 +33,7 @@ export interface DrawerEnv {
   canSelect: boolean;
 }
 
-export type Layer = "clash" | "pro" | "logic";
+export type Layer = "clash" | "pro" | "logic" | "guide"; // guide: attributed creator tips, not an evidence layer
 
 /** A titled block of one layer; `end` sits at the right of the label (a count, a link). */
 export function Section({ layer, title, end, children, className = "", tip }: { layer: Layer; title: ReactNode; end?: ReactNode; children: ReactNode; className?: string; tip?: string }) {

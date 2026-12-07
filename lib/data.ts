@@ -14,6 +14,7 @@ import { buildPatchIndex } from "./patch-changes";
 import { counterFreshness, newestPatch, type CounterFreshness } from "./counter-freshness";
 import { storedKitQueue } from "./kit-review";
 import { commentaryCounts } from "./analyst-commentary";
+import { tipsByChampion } from "./champion-tips";
 import { championIndex, type ChampionBuilds } from "./pro-builds";
 import { withoutConfirmed } from "./proposed";
 import { lessonBook, newestPatchOf, pairGames, type PairGame } from "./pairings";
@@ -87,6 +88,8 @@ export const getPatchIndex = () => (patchIndex ??= buildPatchIndex(getPatchNotes
 export const getCommentaryCounts = () => commentaryCounts(load("analyst-commentary.json"));
 /** Draft Insights: lessons from approved creator videos. Read by the Draft Insights page only; never by a score or a ranking. */
 export const getDraftInsights = () => load("draft-insights.json");
+/** Creator lane tips per champion, for the champion drawer only (lib/champion-tips.ts); never read by a score or a ranking. */
+export const getChampionTips = () => tipsByChampion(load("champion-tips.json"));
 // Pairing Explorer (alan, 2026-11-13): every recorded team draft once (tracked events, the LCK archive and the stored drafts
 // of games neither holds), the written pair reads and the Draft Insights moments it links. Observed Pro Evidence, General
 // Draft Logic and learning material, each in its own field; nothing here is read by a score or a ranking.
@@ -214,6 +217,7 @@ export function getDrawerData() {
     priority: getPriority(),
     patches: getPatchIndex(),
     builds: getBuildIndex(),
+    tips: getChampionTips(), // creator lane tips per champion (attributed opinion, display only)
     buildGames: getBuildGames(), // games with recorded builds, so a recorded game can offer its builds
     shells: getLibrary().shells.map((s) => ({ id: s.id, name: s.name, kind: s.kind, slots: Object.fromEntries(ROLES.map((r) => [r, s.slots[r].champion])) as Record<Role, string> })),
   };

@@ -1,6 +1,7 @@
 // Champion drawer (alan, 2026-10-12): the scouting panel's pure helpers. Context-aware actions, the pairing detail's
 // layers, the game detail's integrity (nothing filled in) and the links into the full pages. Browser-level checks of
 // the same flows (tabs, nested pairing, Back, patch bars, context actions) run in scripts/smoke-pages.mjs after deploy.
+import { tipsByChampion } from "@/lib/champion-tips";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -34,6 +35,7 @@ function drawerData(): DrawerData {
     proposed: withoutConfirmed(load("proposed-synergy.json"), { botPairings, midJungle, topPicks }).records,
     priority: priorityData(load("meta.json"), proGames, load("pro-drafts.json")),
     patches: buildPatchIndex(load("patch-notes.json")),
+    tips: tipsByChampion(load("champion-tips.json")),
     builds: championIndex(builds.builds, [...proGames.games, ...(builds.games ?? [])]),
     buildGames: [...new Set(builds.builds.map((b) => b.game))],
     shells: shells.map((s) => ({ id: s.id, name: s.name, kind: s.kind, slots: Object.fromEntries(Object.entries(s.slots).map(([r, v]) => [r, v.champion])) as Record<Role, string> })),

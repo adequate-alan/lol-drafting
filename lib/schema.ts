@@ -790,6 +790,31 @@ export const DraftInsights = z.object({
 export type DraftInsights = z.infer<typeof DraftInsights>;
 export type DraftInsight = z.infer<typeof DraftInsight>;
 
+// ---------- champion-tips.json (alan, 2026-12-07: "take the insight for each champion and put it on the champ") ----------
+// Lane tips paraphrased from a creator's video, one record per champion the video covers, shown on that champion's card
+// (components/drawer/PlayingAgainst.tsx). Attributed opinion like Analyst Commentary: not an evidence layer, never read
+// by a score, a ranking, Counters or a saved pairing. `t` is the chapter start, so the credit links the exact moment.
+export const ChampionTip = z.object({
+  champion: ChampionId,
+  video: z.string(), // key in `videos`
+  t: z.number().int().nonnegative(), // seconds into the video
+  strength: z.string().min(20).max(220), // when the champion is strong, and what to do about it
+  weakness: z.string().min(20).max(220), // the window to fight
+  trick: z.string().min(20).max(220), // the video's one trick against the champion
+});
+export const ChampionTips = z.object({
+  note: z.string(),
+  creators: z.record(z.string(), z.object({ name: z.string(), url: z.string().url() })),
+  videos: z.record(z.string(), z.object({
+    creator: z.string(), title: z.string(), url: z.string().url(), uploaded: Day, duration: z.number().int().positive(),
+    captions: z.enum(["manual", "auto"]),
+    role: Role, // the lane the video is about
+    stance: z.literal("against"), // the tips are for playing against the champion
+  })),
+  tips: z.array(ChampionTip),
+});
+export type ChampionTips = z.infer<typeof ChampionTips>;
+
 // ---------- pairing-notes.json (General Draft Logic, alan 2026-11-13: Pairing Explorer) ----------
 // Written reads of specific pairs (lane plan, ability interactions, strengths, weaknesses, power curve), kept apart from
 // alan's saved records and from pro evidence. Analysis, unreviewed: never read by a score, a ranking or a saved record.
@@ -832,4 +857,5 @@ export const Files = {
   "analyst-commentary.json": AnalystCommentary,
   "draft-insights.json": DraftInsights,
   "pairing-notes.json": PairingNotes,
+  "champion-tips.json": ChampionTips,
 } as const;

@@ -551,6 +551,11 @@ await page.locator(".theme-toggle").click();
   const labels = await page.locator(".drawer .layer-label").allTextContents();
   const pinIdx = labels.findIndex((l) => /Pinned players/.test(l)), proIdx = labels.findIndex((l) => /Pro evidence/.test(l));
   check("drawer: a pinned player with games on the champion shows before Pro evidence (Ruler, Ashe)", pinIdx >= 0 && pinIdx < proIdx && /Ruler/.test(await text(".dw-pinned")), labels.join(" | "));
+  // Creator lane tips on the card (alan, 2026-12-07): its own block after pinned players, credited with the moment.
+  const against = await text(".dw-against");
+  const againstHref = await page.locator(".dw-against a").getAttribute("href").catch(() => null);
+  const againstIdx = labels.findIndex((l) => /Playing against Ashe/.test(l));
+  check("drawer: Ashe shows Playing against (Strong, Weak, Trick) before Pro evidence, linked to its moment in the video", againstIdx > pinIdx && againstIdx < proIdx && /Strong[\s\S]*Weak[\s\S]*Trick/.test(against) && /TheRealRaven/.test(against) && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]+&t=127s$/.test(againstHref ?? ""), `${againstIdx} ${againstHref}`);
   await page.locator(".dw-pin .dw-row").first().click().catch(() => {});
   const pinGame = await page.locator(".dw-pin.open .dw-detail a.dw-row").first().getAttribute("href").catch(() => "");
   check("drawer: a pinned player's game opens that exact build (champion, role, game, player)", /champion=ashe&role=BOT&game=\d+&player=685/.test(pinGame ?? ""), pinGame);

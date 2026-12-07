@@ -1,0 +1,295 @@
+{
+  "note": "Lane tips paraphrased from creator videos alan asked to have on champion cards (2026-12-07). Attributed opinion, not an evidence layer: never read by a score, a ranking, Counters or a saved pairing. Written from the video's automatic captions; lines the captions garbled were left out, not guessed.",
+  "creators": {
+    "therealraven": {
+      "name": "TheRealRaven",
+      "url": "https://www.youtube.com/@TheRealRavennn"
+    }
+  },
+  "videos": {
+    "37ynidQoMUM": {
+      "creator": "therealraven",
+      "title": "How to Beat Every ADC In League (One Trick For Each)",
+      "url": "https://www.youtube.com/watch?v=37ynidQoMUM",
+      "uploaded": "2026-12-07",
+      "duration": 1955,
+      "captions": "auto",
+      "role": "BOT",
+      "stance": "against"
+    }
+  },
+  "tips": [
+    {
+      "champion": "aphelios",
+      "video": "37ynidQoMUM",
+      "t": 65,
+      "strength": "Wins long fights with Severum (red) and Crescendum (white). Back off until one of those guns runs out before an all-in.",
+      "weakness": "No gun abilities until level 2. Trade every time he steps up to last hit at level 1.",
+      "trick": "Gravitum (purple) still slows from his off hand, and he can swap to it and root in a moment. Track both guns he is holding."
+    },
+    {
+      "champion": "ashe",
+      "video": "37ynidQoMUM",
+      "t": 127,
+      "strength": "Volley slows harder than her attacks, and one hit lets her lane walk you down. Each arrow stops on the first enemy, so stand behind minions.",
+      "weakness": "No dash or stun before level 6 and a long Volley cooldown early. If she fires it at the wave and misses you, go in.",
+      "trick": "Her arrow explodes around the champion it hits, so don't stand next to your support or right behind your frontline. The stun is shorter the less it travelled, so fight close to her."
+    },
+    {
+      "champion": "caitlyn",
+      "video": "37ynidQoMUM",
+      "t": 191,
+      "strength": "Her trap roots, and her next headshot on a trapped target has extra range. Check the lane brush and keep a defensive spell for a trap or net.",
+      "weakness": "She loses once you reach her. The net is her only escape, has a long cooldown and usually isn't levelled first, so walk up when it's wasted.",
+      "trick": "In a brush her attacks count double toward a headshot. Don't trade with a Caitlyn who has been sitting in brush or has a headshot ready."
+    },
+    {
+      "champion": "corki",
+      "video": "37ynidQoMUM",
+      "t": 249,
+      "strength": "Gatling Gun strips armor and magic resist while it sprays. Walk out of the cone and wait for it to end before trading.",
+      "weakness": "His trades rely on Gatling Gun, so all-in when the spray ends. Valkyrie is his only escape and a knock-up stops it mid-flight.",
+      "trick": "Every third rocket is the big one, with more damage, range and blast. Count two small ones, then dodge or stand behind a minion. He is also open when he has run out of rockets."
+    },
+    {
+      "champion": "draven",
+      "video": "37ynidQoMUM",
+      "t": 310,
+      "strength": "Stand Aside knocks you away and stops a dash in its tracks. Never dash at him while it is up; make him use it first.",
+      "weakness": "Each axe lands on a marker both teams can see, and he has to walk there. Aim skill shots at the marker and hit him as he steps up for it.",
+      "trick": "His damage is almost all basic attacks, so early Plated Steelcaps make his long trades much weaker. Consider them on your first back."
+    },
+    {
+      "champion": "ezreal",
+      "video": "37ynidQoMUM",
+      "t": 364,
+      "strength": "Mystic Shot pokes from long range but stops on the first enemy it hits. Last hit from behind your minions.",
+      "weakness": "Arcane Shift is his only escape and has a long cooldown. If he blinks forward, turn on him where he lands.",
+      "trick": "Every Q he lands, even on minions, shortens all his cooldowns, Arcane Shift included. Trade hard right after he uses it, before he can Q it back."
+    },
+    {
+      "champion": "hwei",
+      "video": "37ynidQoMUM",
+      "t": 430,
+      "strength": "His E then W eye locks onto the nearest enemy champion he can see and roots the first enemy it hits. Stand behind your tank support so it locks onto them.",
+      "weakness": "Very weak at levels 1 to 3. Push the wave and fight him then, and trade right after he has used a spell.",
+      "trick": "Severing Bolt (Q then W) only deals its big finishing damage if you are alone or can't move, and minions count as company. When low, stand next to your minions."
+    },
+    {
+      "champion": "jhin",
+      "video": "37ynidQoMUM",
+      "t": 480,
+      "strength": "From level 6 Curtain Call can kill an immobile carry who stays in lane at half health. Without a dash, respect it or heal up before farming low.",
+      "weakness": "Four shots, then a reload where he can't attack. Count his shots and step up as he fires the fourth.",
+      "trick": "Deadly Flourish only roots while the flower mark is over your head, and the mark only shows when his W is ready or nearly ready. A hit with no flower means W is down."
+    },
+    {
+      "champion": "jinx",
+      "video": "37ynidQoMUM",
+      "t": 541,
+      "strength": "One takedown gives her a burst of move speed that fades over a few seconds. Don't hand her the first kill of a fight.",
+      "weakness": "She rarely wins lane. Play aggressive and push the wave into her tower early.",
+      "trick": "Flame Chompers can't root for the first half second after she throws them. If they land at your feet, you can keep walking straight through."
+    },
+    {
+      "champion": "kaisa",
+      "video": "37ynidQoMUM",
+      "t": 590,
+      "strength": "Icathian Rain splits its missiles between nearby enemies, so a champion standing alone takes all of them. Fight next to your minions.",
+      "weakness": "Her only dash is her ultimate and she struggles to trade early. Trade every time she walks up to last hit, before her items.",
+      "trick": "Her ultimate can dash to anyone marked with plasma in the last few seconds, and her support's stun, root or hook applies that mark. The moment you can move again, walk back to your team."
+    },
+    {
+      "champion": "kalista",
+      "video": "37ynidQoMUM",
+      "t": 638,
+      "strength": "With her bound support she wins 2v2 trades through Sentinel's max health damage. Trade when her support has walked away, not when both can reach you.",
+      "weakness": "She wants you to run. Champions who turn and fight up close beat her, so go on her instead of trading at range.",
+      "trick": "Pierce passes through a minion it kills and carries every spear in it to you, then Rend rips them all out. Don't stand behind a cannon minion she has been attacking."
+    },
+    {
+      "champion": "karthus",
+      "video": "37ynidQoMUM",
+      "t": 693,
+      "strength": "Strong with engage supports and Exhaust, because a slowed target can't dodge Lay Waste. With Nautilus or Leona beside him, let the wave come to you at levels 1 to 3.",
+      "weakness": "Wall of Pain is his only crowd control and has a long cooldown. Once it is used, walk up and hit him while dodging Q, which lands a moment after the cast.",
+      "trick": "A one-for-one trade is good for him: he keeps casting for about seven seconds after dying and usually takes the wave. Leave his Q range the moment you get the kill."
+    },
+    {
+      "champion": "kog-maw",
+      "video": "37ynidQoMUM",
+      "t": 747,
+      "strength": "From level 6 Living Artillery hits from very far away every couple of seconds, and much harder on low health targets. Be careful when low.",
+      "weakness": "Usually behind in lane, and his power starts with his first item. Push and trade early.",
+      "trick": "He saves W for the moment you step up for a minion. Bait it out, back off for about eight seconds, then force trades when the glow ends and his range is short again."
+    },
+    {
+      "champion": "lucian",
+      "video": "37ynidQoMUM",
+      "t": 793,
+      "strength": "Very dangerous with Nami or Milio, walking you down with their buffs. Step back when his support buffs him and fight when the buffs fade or the support is out of position.",
+      "weakness": "His dash is his only escape. Engage right after he uses it.",
+      "trick": "He saves his dash to dodge your hook or root, but he can't cast it during Piercing Light, which takes about half a second at low levels. Hook him then."
+    },
+    {
+      "champion": "lux",
+      "video": "37ynidQoMUM",
+      "t": 841,
+      "strength": "Poke builds can one-shot a carry, and Light Binding starts the combo. Keep two minions between you and her while farming.",
+      "weakness": "No mobility, and Light Binding is her only root. When it misses or lands on minions, fight before it comes back.",
+      "trick": "She lands Q by slowing you with E first. When she spends E on the wave her Q has no setup, so walk up, trade and sidestep the Q."
+    },
+    {
+      "champion": "mel",
+      "video": "37ynidQoMUM",
+      "t": 892,
+      "strength": "Each hit stores damage on you, shown as a line on your health bar, and below that line her next hit executes. Back off until it fades after about five seconds.",
+      "weakness": "Her root holds much shorter at close range, and long throws are slow enough to sidestep. Hit her during its cooldown.",
+      "trick": "Her W absorbs projectiles and still deals some damage back, which can set up her execute when you are low. Save key abilities, like Ashe's arrow, for after she has used it."
+    },
+    {
+      "champion": "miss-fortune",
+      "video": "37ynidQoMUM",
+      "t": 955,
+      "strength": "Her best trade is short: attack, Double Up, attack. Don't stand behind the minion she is hitting, because Q bounces to you.",
+      "weakness": "Bullet Time is a three second channel in a fixed cone while she stands still. Walk sideways out of it, then hit her.",
+      "trick": "Love Tap's bonus damage only applies when she hits a new target. If she keeps shooting only you, the later shots are normal attacks, so trade back then."
+    },
+    {
+      "champion": "nilah",
+      "video": "37ynidQoMUM",
+      "t": 1005,
+      "strength": "Her W makes basic attacks miss her for a couple of seconds. When she presses it to all-in, use spells or walk away until it ends.",
+      "weakness": "She has to walk up to farm, and her W dodges only basic attacks. Poke her with spells and fight once both of her dashes are used.",
+      "trick": "Her ultimate spins for a second before it pulls you in, and a stun won't cancel it. Save your dash or Flash for it, since it also heals her."
+    },
+    {
+      "champion": "samira",
+      "video": "37ynidQoMUM",
+      "t": 1061,
+      "strength": "Any stun, root or knock-up on you, even from her support, lets her dash in. Against a hook or stun support, stay behind your minions.",
+      "weakness": "She loses long poke trades early, and Blade Whirl only blocks projectiles. Poke from range and keep crowd control that isn't a projectile for after her dash.",
+      "trick": "A root doesn't end Inferno Trigger: she keeps spinning but can't walk. If a root is all you have, use it to kite out of the circle until it runs out."
+    },
+    {
+      "champion": "sivir",
+      "video": "37ynidQoMUM",
+      "t": 1114,
+      "strength": "With Ricochet on, her attacks bounce off your minions onto you, even into a brush.",
+      "weakness": "Spell Shield is her only answer to crowd control and has a long cooldown. Bait it with your cheapest spell and keep the ones that matter for when it is down.",
+      "trick": "Her shield only blocks a tether such as Karma's W or Morgana's ultimate as it attaches. Once the chain is on, the root or stun at the end goes through, so go in as soon as she is chained."
+    },
+    {
+      "champion": "smolder",
+      "video": "37ynidQoMUM",
+      "t": 1162,
+      "strength": "His Q upgrades at 25, 125 and 225 stacks, each a power spike. Lanes that can't hit back let him stack freely, so trade early and often.",
+      "weakness": "Very weak before 25 stacks. His flight is his only escape, has a long cooldown, and a stun or root ends it early, so hold yours for it.",
+      "trick": "Every spell he lands on you gives a stack, and after 25 stacks his Q splashes around its target. Step away from the minion he is aiming Q at."
+    },
+    {
+      "champion": "swain",
+      "video": "37ynidQoMUM",
+      "t": 1234,
+      "strength": "At level 6 with Exhaust he wins almost every long 2v2. Don't trade into Demonic Ascension; step out of its range and let it run out.",
+      "weakness": "Before level 6 he loses long fights to marksmen, and Nevermore is his only root. When it misses, walk up and keep attacking.",
+      "trick": "Nevermore detonates on the first enemy it touches on the way back, minions included, and roots everyone next to it. He aims at your wave on purpose, so don't stand beside your minions."
+    },
+    {
+      "champion": "syndra",
+      "video": "37ynidQoMUM",
+      "t": 1298,
+      "strength": "Unleashed Power throws every sphere near her at one target and nearly one-shots a marksman. Stay out of range when you are low or several spheres are out.",
+      "weakness": "Early on Dark Sphere has one charge, and she has little other damage. Step up when she misses it.",
+      "trick": "Scatter the Weak pushes any sphere straight away from her to stun, and spheres stay on the ground for several seconds. Never stand on the line from Syndra through a sphere."
+    },
+    {
+      "champion": "tristana",
+      "video": "37ynidQoMUM",
+      "t": 1351,
+      "strength": "Minions she kills with an attack explode and splash you, so she shoves and chips at once. Don't stand next to low health minions.",
+      "weakness": "She needs health to all-in and plays poorly from behind. Poke her early so she can't afford to jump on you.",
+      "trick": "She jumps on you and plants her bomb in mid-air; the landing counts as a hit, so three more set it off. Use your stun or dash while she is in the air, or at least before the bomb detonates."
+    },
+    {
+      "champion": "twitch",
+      "video": "37ynidQoMUM",
+      "t": 1402,
+      "strength": "At level 1, leaving stealth gives him a big attack speed boost and he wins most early 2v2s. Don't walk into an unwarded lane brush at level 1.",
+      "weakness": "Once he leaves stealth his Q is down for a while. Step back for the seconds he has the attack speed, then trade.",
+      "trick": "With his poison on you, brush and fog won't hide you: Contaminate lights up when a poisoned enemy is near. Get far away or wait about six seconds for the poison to drop."
+    },
+    {
+      "champion": "varus",
+      "video": "37ynidQoMUM",
+      "t": 1453,
+      "strength": "He wins lane by poking each time you last hit. Last hit from the side of the wave and dodge Piercing Arrow instead of tanking it.",
+      "weakness": "Before level 6 his only crowd control is the slow from Hail of Arrows, on a long cooldown. Once it is used, walk at him: poke builds are weak in an all-in.",
+      "trick": "Hail of Arrows cuts healing inside it, including Heal and your support's heals. Leave the zone first, then use your healing."
+    },
+    {
+      "champion": "vayne",
+      "video": "37ynidQoMUM",
+      "t": 1503,
+      "strength": "Her early all-in is stronger than it looks, especially with Ghost. Below half health, be very careful stepping up for last hits.",
+      "weakness": "Her wave clear is poor. Push her under her turret and keep her there, and don't overstep for trades.",
+      "trick": "Good Vaynes hold their level 2 skill point and put it in Condemn when you stand near a wall, so stay off walls at level 2. She can also Condemn, then Flash to change the angle."
+    },
+    {
+      "champion": "velkoz",
+      "video": "37ynidQoMUM",
+      "t": 1561,
+      "strength": "His Q slows you and his ultimate follows right after. When Q touches you, move sideways at once, not straight back.",
+      "weakness": "His E is his only stun and is slow to land at long range. Step out of the circle, then engage: he has no stun and no peel until it is back.",
+      "trick": "His passive needs three hits for its true damage, and a basic attack restarts the timer. With two stacks on you, back off out of his attack range until they drop."
+    },
+    {
+      "champion": "viktor",
+      "video": "37ynidQoMUM",
+      "t": 1611,
+      "strength": "His Q shields him and empowers his next attack. When Q hits you, step out of his attack range and don't trade into the shield.",
+      "weakness": "At levels 1 to 3 his damage is mostly his Q. Once the empowered attack is used, keep fighting: he only wins short trades that early.",
+      "trick": "Gravity Field does nothing for a moment after landing and needs longer still to stun, so walk out at once. It stuns you only once; after that you can walk through it."
+    },
+    {
+      "champion": "xayah",
+      "video": "37ynidQoMUM",
+      "t": 1658,
+      "strength": "Featherstorm makes her untargetable, so she can dodge your biggest spell. Bait it out before using your engage or ultimate.",
+      "weakness": "She can't have her root at level 1, and long range beats her. Trade hard at level 1 and poke from range.",
+      "trick": "Double Daggers drops only two feathers and she needs three to root. The third comes from her next attack, which flies through you, so step sideways off that line. She can recall it before it lands."
+    },
+    {
+      "champion": "yasuo",
+      "video": "37ynidQoMUM",
+      "t": 1720,
+      "strength": "Usually paired with a knock-up support, since his ultimate works off any allied knock-up. Respect his level 2 and 3 all-in and avoid their support while his ultimate is up.",
+      "weakness": "He does little at level 1 and needs a wave to dash through. Hit him at level 1 and keep the wave near your tower.",
+      "trick": "Wind Wall has a very long cooldown and is levelled last, so it stays small and barely moves. Throw past its edge from the side, or save your best skill shots until it is used."
+    },
+    {
+      "champion": "yunara",
+      "video": "37ynidQoMUM",
+      "t": 1773,
+      "strength": "At levels 1 and 2 she keeps her Q nearly charged on the wave, and one attack on you turns it on. Don't trade with her without your support.",
+      "weakness": "Weak at levels 3 to 5 and right after her Q ends, because she can't charge it again right away. Go in then.",
+      "trick": "She uses E and W right before her ultimate because it gives both back. While her ultimate is ready, don't all-in her carelessly."
+    },
+    {
+      "champion": "zeri",
+      "video": "37ynidQoMUM",
+      "t": 1817,
+      "strength": "After her ultimate hits someone, her Q chains through nearby enemies. Once she ults, spread out from your support and minions.",
+      "weakness": "Before level 6 she wants short trades and loses long ones, so stay and fight when she dashes in. Without her dash, her Q only hits the first enemy in front of her.",
+      "trick": "Her dash only travels far when cast against a wall. In the open it is a short hop, so start your all-in where she has no wall."
+    },
+    {
+      "champion": "ziggs",
+      "video": "37ynidQoMUM",
+      "t": 1875,
+      "strength": "Bouncing Bomb explodes near your minions and hits you beside them, so stand away from the wave. Satchel Charge also finishes low health turrets.",
+      "weakness": "His all-in is weak, and engage supports beat him at levels 2 to 5. When your support goes in, follow at once.",
+      "trick": "Satchel is his only escape. A root won't stop him throwing it, but he doesn't fly if he is rooted when it explodes. Root first, then follow with damage."
+    }
+  ]
+}
