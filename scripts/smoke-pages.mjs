@@ -477,7 +477,7 @@ await page.locator(".theme-toggle").click();
   check("pool: patch filter (old 16.16 link shows 26.16)", r.length > 0 && r.every((x) => x[9] === "26.16"), `${r.length} rows`);
   await open("/pool/");
   await page.fill("input[type=search]", "locke"); r = await rows();
-  check("pool: search", r.length === 1 && r[0][0].endsWith("Locke"), r.map((x) => x[0]).join(", "));
+  check("pool: search", r.length === 1 && r[0][0].replace(/, (press Enter for details|details shown)$/, "").endsWith("Locke"), r.map((x) => x[0]).join(", "));
   await page.fill("input[type=search]", "");
   for (const [label, i] of [["Picks", 3], ["Bans", 4], ["Presence", 5], ["Win rate", 6]]) {
     await page.click(`th button.sort:has-text("${label}")`);
