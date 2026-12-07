@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ScrollKeeper } from "@/components/ScrollKeeper";
 import { Sidebar } from "@/components/Sidebar";
 import { TipLayer } from "@/components/TipLayer";
@@ -13,6 +14,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           Draft Assistant was created under Riot Games&apos; &quot;Legal Jibber Jabber&quot; policy using assets owned by Riot Games.
           Riot Games does not endorse or sponsor this project. Gen.G and GenRang are trademarks of Gen.G Esports and
           the Bilibili Gaming logo is a trademark of Bilibili Gaming; this project is not affiliated with either team.
+          <nav className="site-foot-links" aria-label="Site information">
+            <Link href="/about/">About &amp; data</Link>
+            <Link href="/about/#privacy">Privacy</Link>
+            <a href="https://github.com/adequate-alan/lol-drafting" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </nav>
         </footer>
       </div>
       <UpdateNotice />
