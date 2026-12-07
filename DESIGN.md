@@ -121,6 +121,7 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 - **Menus, popovers and hover cards** arrive from their trigger (`data-from`) and leave toward it.
 - **Masked edges** on `.tabs`, `.seg` and `.drawer-tabs` strips only.
 - **Locks:** the 140ms acknowledgement in the slot, nothing more.
+- **Sidebar marker** (pending the UI/UX audit's open PR): the current section's surface and gold bar are one element that slides to the new section over `--dur-slide`. The first placement and resizes don't animate. With reduced motion it moves without sliding.
 - **Reduced motion:** no slide; short opacity fades stay.
 - **Never:** stagger in candidate lists, Pro Drafts, Meta, Pick order or any table.
 
