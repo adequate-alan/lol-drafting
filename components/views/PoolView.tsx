@@ -87,7 +87,7 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
           options={[{ value: "", label: "All tournaments" }, ...events.map((e) => ({ value: e.id, label: `${e.short}${e.status === "ongoing" ? " (ongoing)" : ""}` }))]} />
         <Select label="Patch" value={patch ?? ""} onChange={(v) => set("patch", v ? patchLabel(v) : undefined)}
           options={[{ value: "", label: "All patches" }, ...patches.map((p) => ({ value: p, label: patchLabel(p) }))]} />
-        <input type="search" placeholder="Search" aria-label="Search champions" value={get("q") ?? ""} onChange={(e) => set("q", e.target.value || undefined)} />
+        <input autoComplete="off" spellCheck={false} type="search" placeholder="Search champions…" aria-label="Search champions" value={get("q") ?? ""} onChange={(e) => set("q", e.target.value || undefined)} />
         <span className="count">{rows.length} champions</span>
       </div>
       <div className="table-wrap tall pool-table">

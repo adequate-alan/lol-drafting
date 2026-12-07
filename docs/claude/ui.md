@@ -385,3 +385,5 @@
   heuristic, a carry who peels herself (Anivia) secondary; equal candidates are a dual carry, both named, no primary.
   Damage share never decides. The protected carry is not always the only damage: other ranged threats are named, and a
   front-to-back second identity adds who holds the front. Text and the plan read only: every score keeps `slots.find(needsPeel)`.
+
+- **/ui-lint fixes (alan, 2026-12-07):** a "Skip to content" link (`.skip-link`, first in the app layout, hidden until keyboard focus) jumps to `<main id="main">`; `<meta name="theme-color" id="theme-color">` follows the theme (#FFF8EE light, #090A0C dark), set by the head script before paint and by ThemeToggle; every search box has `autoComplete="off"`, `spellCheck={false}` and a placeholder ending in "…".

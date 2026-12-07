@@ -28,6 +28,8 @@ export function ThemeToggle() {
     const apply = () => {
       root.classList.add("theme-switching");
       root.dataset.theme = target;
+      const meta = document.getElementById("theme-color") as HTMLMetaElement | null;
+      if (meta) meta.content = target === "dark" ? "#090A0C" : "#FFF8EE";
       try { localStorage.setItem("theme", target); } catch { /* private mode: still switches for this visit */ }
     };
     // a newer switch owns the classes; an older one finishing (or skipped by it) leaves them alone

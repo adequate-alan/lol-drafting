@@ -143,7 +143,7 @@ export function SynergiesView({ tab, names, sources, events, stats, draftLabels,
       </nav>
       <div className="split">
         <nav className="pick-rail" aria-label={`${TABS[tab]} champions`}>
-          <input type="search" placeholder="Search champions or partners" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search champions" />
+          <input autoComplete="off" spellCheck={false} type="search" placeholder="Search champions or partners…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search champions" />
           {topScope && <TopRailTools scope={topScope} set={(k, v) => { if (k === "patch") storePatch(v); replaceQuery(topScope.href({ [k]: v })); }} />}
           <ul ref={rail}>
             {shown.map((x) => {

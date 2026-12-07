@@ -101,7 +101,7 @@ export function PatchNotesView({ notes, names, implications, kitReview = {}, dra
           <Select label="Champion" value={champion ?? ""} onChange={(v) => set("champion", v || undefined)}
             options={[{ value: "", label: "Any champion" }, ...changedChampions.map((c) => ({ value: c, label: names[c] ?? c }))]} />
         )}
-        {view === "patch" && !champion && <input type="search" placeholder="Search changes" aria-label="Search this patch" value={get("q") ?? ""} onChange={(e) => set("q", e.target.value || undefined)} />}
+        {view === "patch" && !champion && <input autoComplete="off" spellCheck={false} type="search" placeholder="Search changes…" aria-label="Search this patch" value={get("q") ?? ""} onChange={(e) => set("q", e.target.value || undefined)} />}
         {view === "compare" && <>
           <Select label="From" showLabel value={range.lo} onChange={(v) => set("from", v)} options={opts} />
           <Select label="To" showLabel value={range.hi} onChange={(v) => set("to", v)} options={opts} />

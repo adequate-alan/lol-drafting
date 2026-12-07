@@ -328,7 +328,7 @@ function Picker({ role, lane, champions, saved: records, data, names, current, t
   return (
     <div className="px-picker" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}>
       <div className="px-picker-head">
-        <input ref={input} type="search" value={q} placeholder={`Search ${ROLE_PLURAL[role]}`} aria-label={`Search ${ROLE_PLURAL[role]}`} onChange={(e) => setQ(e.target.value)}
+        <input autoComplete="off" spellCheck={false} ref={input} type="search" value={q} placeholder={`Search ${ROLE_PLURAL[role]}…`} aria-label={`Search ${ROLE_PLURAL[role]}`} onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && shown[0] && shown[0].id !== taken) onPick(shown[0].id); }} />
         <button type="button" className="btn sm ghost" onClick={onClose}>Close</button>
       </div>

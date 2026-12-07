@@ -224,7 +224,7 @@ export function CompsView({ names, sources, drafts, allShells, extras, evidence,
       <PageHeader title="Comp Library" />
       <CompFreshness lastAddition={lastAddition} />
       <div className="filters comp-filters">
-        <input type="search" className="comp-search" placeholder="Champion or comp" aria-label="Search comps by champion or name"
+        <input autoComplete="off" spellCheck={false} type="search" className="comp-search" placeholder="Champion or comp…" aria-label="Search comps by champion or name"
           value={query.get("q") ?? ""} onChange={(e) => set({ q: e.target.value || undefined })} />
         <span className="filter-group"><span className="filter-label">Type</span>
           <span className="seg" role="group" aria-label="Type">{KINDS.map(([k, l]) => (

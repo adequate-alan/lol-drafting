@@ -21,12 +21,14 @@ export const metadata: Metadata = {
 };
 
 // Runs before first paint so a saved (or OS) theme never flashes the other one.
-const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}`;
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.getElementById("theme-color");if(m)m.content=t==="dark"?"#090A0C":"#FFF8EE"}catch(e){document.documentElement.dataset.theme="light"}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={grotesk.variable} suppressHydrationWarning>
       <head>
+        {/* the phone browser bar follows the theme; the script below and ThemeToggle keep it in step (/ui-lint, Dec 7) */}
+        <meta name="theme-color" id="theme-color" content="#FFF8EE" />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>{children}</body>

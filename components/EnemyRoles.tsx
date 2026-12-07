@@ -181,7 +181,7 @@ export function EnemyAdd({ champions, taken, byName, full, onAdd }: {
   );
   return (
     <span className="enemy-add picker">
-      <input ref={input} value={text} placeholder="Enemy champion" aria-label="Add an enemy champion (role placed automatically)"
+      <input autoComplete="off" spellCheck={false} ref={input} value={text} placeholder="Enemy champion…" aria-label="Add an enemy champion (role placed automatically)"
         role="combobox" aria-autocomplete="list" aria-expanded={matches.length > 0} aria-controls="enemy-add-list"
         aria-activedescendant={matches[hi] ? `enemy-add-${matches[hi].id}` : undefined}
         onChange={(e) => { setText(e.target.value); setHi(0); if (listRef.current) listRef.current.scrollTop = 0; }} onKeyDown={onKey} onBlur={() => close()} />
