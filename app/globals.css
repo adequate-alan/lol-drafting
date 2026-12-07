@@ -2984,3 +2984,21 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .pool-table tbody tr.pool-row.open > td, .hub-table tbody tr.click-row.open > td { background: var(--accent-subtle); }
 .prop-fold { margin-top: 0; }
 .prop-fold > .disclosure-body { max-width: none; }
+
+/* Hover polish (Dec 7, five-tool improvement pass; DESIGN.md: hover feedback over --dur-hover, colour only, never on
+   data). Hovers that snapped now ease, and a few controls that had no hover get one. Colour changes stay with reduced
+   motion, like every other hover here; nothing moves. */
+.click-row > td, .pool-row > td { transition: background-color var(--t-fast); }
+th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, .source-links a, .cc-more > summary,
+.pop-trigger, .side-mascot, .player-chip b, .site-foot-links a { transition: color var(--t-fast), background-color var(--t-fast), border-color var(--t-fast), text-decoration-color var(--t-fast); }
+.seg a, .seg button, .icon-btn, .fit-toggle { transition: color var(--t-fast), background-color var(--t-fast), box-shadow var(--t-fast); }
+.lu-swaps { transition: opacity var(--t-fast), color var(--t-fast), background-color var(--t-fast); }
+.cc-more > summary:hover { color: var(--text); }
+.source-links a:hover { color: var(--text); }
+.lineup:not(.linking) .lu-slot:not(.is-open):not(.is-swapped) .lu-champ:hover .champ { box-shadow: 0 0 0 2px var(--border-strong); }   /* the ring it already eased toward; open, swapped and linking rings win */
+/* Champion, item and patch-note icons fade in over 120ms the first time each one loads on the page (fadeInOnce in
+   lib/icon-fade.ts: a Web Animation from onLoad, so no class changes; a source already seen, and reduced motion, never fade). */
+/* Load jump (Dec 7): pages that read the URL render on the client, so the static page holds only its header until the
+   view mounts and the footer is painted in view, then pushed off (layout shift ~0.12–0.15 on phones and tablets). While
+   the main area holds nothing but that header, it keeps a screen's height so the footer starts below the fold. */
+.main:not(:has(> :not(template, .page-header))) { min-height: 100vh; }

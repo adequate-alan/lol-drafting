@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { championIconUrl } from "@/lib/champion-icons";
 import type { Role } from "@/lib/schema";
+import { fadeInOnce } from "@/lib/icon-fade";
 
 export type IconSize = "xs" | "sm" | "md" | "ml" | "lg" | "xl" | "xxl";
 
@@ -22,7 +23,7 @@ export function ChampIcon({ id, name, role, size = "sm" }: { id?: string; name: 
   return (
     <span className={`champ ${size} ${role ? `role-${role}` : ""}`} aria-hidden="true" data-icon={!id ? undefined : failed ? "failed" : "image"} data-champ={id}>
       <span className="mono">{champInitials(name)}</span>
-      {id && !failed && <img key={id} ref={img} src={championIconUrl(id, name)} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setFailedId(id)} />}
+      {id && !failed && <img key={id} ref={img} src={championIconUrl(id, name)} alt="" loading="lazy" decoding="async" draggable={false} onLoad={fadeInOnce} onError={() => setFailedId(id)} />}
     </span>
   );
 }

@@ -11,6 +11,7 @@ import {
 import type { PatchAssets } from "@/lib/schema";
 import { ItemChangeCard, markClass, markLabel, useItemMark } from "@/components/ItemChanges";
 import { Popover } from "@/components/Popover";
+import { fadeInOnce } from "@/lib/icon-fade";
 
 export type IconSize = "xs" | "sm" | "md" | "lg";
 export const SKILLS: Skill[] = ["Q", "W", "E", "R"];
@@ -22,7 +23,7 @@ export function Icon({ src, label, tip, size = "md", dim, struck, chosen, classN
   const [bad, setBad] = useState<string>();
   return (
     <span className={`bicon ${size} ${dim ? "dim" : ""} ${struck ? "struck" : ""} ${chosen ? "chosen" : ""} ${className}`} title={tip === "" ? undefined : tip ?? label}>
-      {src && bad !== src ? <img key={src} src={src} alt={label} loading="lazy" decoding="async" draggable={false} onError={() => setBad(src)} />
+      {src && bad !== src ? <img key={src} src={src} alt={label} loading="lazy" decoding="async" draggable={false} onLoad={fadeInOnce} onError={() => setBad(src)} />
         : <span className="bicon-fallback" aria-label={label}>{label.slice(0, 2)}</span>}
     </span>
   );
