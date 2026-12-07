@@ -139,7 +139,7 @@ export function Sidebar() {
               <div className="nav-label">{group}</div>
               {links.map(([section, label, icon]) => { const href = section === "/synergies" ? synergies : section; return (
                 <Link key={section} href={href} className={`nav-item ${active(href) ? "active" : ""}`} aria-current={active(href) ? "page" : undefined} onClick={(e) => go(e, href)}>
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">{icon}</svg>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
                   {label}
                 </Link>
               ); })}

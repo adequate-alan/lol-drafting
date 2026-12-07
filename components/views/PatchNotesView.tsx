@@ -20,6 +20,7 @@ import { CATEGORY_LABEL } from "@/lib/patch-changes";
 import type { Implications } from "@/lib/patch-implications";
 import type { KitReviewItem } from "@/lib/kit-review";
 import type { PatchEntry, PatchNote, PatchNotes } from "@/lib/schema";
+import { fadeInOnce } from "@/lib/icon-fade";
 
 type Kind = PatchEntry["kind"];
 const KINDS: [Kind, string][] = [["champion", "Champions"], ["item", "Items"], ["rune", "Runes"], ["system", "Systems"]];
@@ -184,7 +185,7 @@ function Img({ src, size, className, fallback = null }: { src: string; size: num
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => { if (ref.current?.complete && ref.current.naturalWidth === 0) setFailed(true); }, [src]);
   if (failed) return <>{fallback}</>;
-  return <img ref={ref} className={className} src={src} alt="" loading="lazy" decoding="async" width={size} height={size} onError={() => setFailed(true)} />;
+  return <img ref={ref} className={className} src={src} alt="" loading="lazy" decoding="async" width={size} height={size} onLoad={fadeInOnce} onError={() => setFailed(true)} />;
 }
 
 function Verdict({ e }: { e: PatchEntry }) {
