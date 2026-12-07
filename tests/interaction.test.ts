@@ -40,7 +40,7 @@ describe("shared motion system", () => {
 
   it("reduced motion removes movement but keeps fades, instead of a global kill", () => {
     expect(reduced).not.toMatch(/animation-duration: 1ms|transition-duration: 1ms/);
-    for (const k of ["pop-in", "drawer-in", "drawer-out", "sheet-in", "lock-in"]) {
+    for (const k of ["pop-in", "drawer-in", "drawer-out", "sheet-in", "lock-in", "from-below", "from-above", "from-right", "from-left", "to-below", "to-above"]) {
       const body = reduced.match(new RegExp(`@keyframes ${k} \\{([^}]*\\})`))?.[1] ?? "";
       expect(body, k).toMatch(/opacity/);
       expect(body, k).not.toMatch(/transform/);

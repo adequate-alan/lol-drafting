@@ -20,7 +20,8 @@ export const SHOW_MS = 180, SWITCH_MS = 110, HIDE_MS = 160;
 const M = 8, GAP = 6;
 
 export type Placement = "below" | "beside";
-export interface Place { top: number; left: number; maxHeight?: number }
+/** `from`: the side of the anchor the surface opened on, so it can enter from its trigger (app/globals.css, `data-from`). */
+export interface Place { top: number; left: number; maxHeight?: number; from: "below" | "above" | "right" | "left" }
 
 /**
  * Where a w × h surface goes next to anchor `a`, always inside the viewport and never over the anchor.
@@ -32,14 +33,14 @@ export function place(a: DOMRect, w: number, h: number, side: Placement = "besid
   const clampY = (y: number) => Math.min(Math.max(M, y), vh - h - M);
   const clampX = (x: number) => Math.min(Math.max(M, x), vw - w - M);
   if (side === "beside") {
-    if (a.right + GAP + w + M <= vw) return { left: a.right + GAP, top: clampY(a.top - 4) };
-    if (a.left - GAP - w >= M) return { left: a.left - GAP - w, top: clampY(a.top - 4) };
+    if (a.right + GAP + w + M <= vw) return { left: a.right + GAP, top: clampY(a.top - 4), from: "right" };
+    if (a.left - GAP - w >= M) return { left: a.left - GAP - w, top: clampY(a.top - 4), from: "left" };
   }
   const left = clampX(align === "center" ? a.left + a.width / 2 - w / 2 : a.left);
   const below = vh - a.bottom - GAP - M, above = a.top - GAP - M;
-  if (h <= below) return { left, top: a.bottom + GAP };
-  if (h <= above) return { left, top: a.top - GAP - h };
-  return below >= above ? { left, top: a.bottom + GAP, maxHeight: below } : { left, top: M, maxHeight: above };
+  if (h <= below) return { left, top: a.bottom + GAP, from: "below" };
+  if (h <= above) return { left, top: a.top - GAP - h, from: "above" };
+  return below >= above ? { left, top: a.bottom + GAP, maxHeight: below, from: "below" } : { left, top: M, maxHeight: above, from: "above" };
 }
 
 /** True on touch-first devices (no hover): popovers open as a bottom sheet there. */
@@ -99,7 +100,7 @@ export function PopoverSurface({ anchor, children, className = "", side = "below
       {sheet && <div className={`popover-scrim ${leaving ? "leaving" : ""}`.trim()} onClick={leaving ? undefined : onAway} aria-hidden="true" />}
       <div ref={ref} id={leaving ? undefined : id} role={role} tabIndex={role === "dialog" && !leaving ? -1 : undefined} aria-label={label} aria-modal={sheet && !leaving ? true : undefined}
         aria-hidden={leaving || undefined} inert={leaving || undefined} className={`popover ${sheet ? "sheet" : ""} ${className} ${leaving ? "leaving" : ""}`.replace(/ +/g, " ").trim()}
-        style={style} onPointerEnter={leaving ? undefined : onEnter} onPointerLeave={leaving ? undefined : onLeave} onAnimationEnd={onGone}>
+        style={style} data-from={sheet ? undefined : pos?.from} onPointerEnter={leaving ? undefined : onEnter} onPointerLeave={leaving ? undefined : onLeave} onAnimationEnd={onGone}>
         {children}
       </div>
     </>,

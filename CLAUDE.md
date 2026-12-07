@@ -967,6 +967,12 @@ inconsistent, critique finds what is ineffective, polish improves what already w
   and never re-keys on its own URL writes (`markOwnQuery`), so a lock keeps the tab, filter, open rows, focus and undo.
   Coarse pointers get 32-40px controls and invisible hit margins; desktop density is unchanged. The row's "Why" chevron
   (`.fit-toggle`) gets a 44px-tall invisible margin on touch (2026-12-07), so a near miss expands rather than previews.
+  Origin-aware menus (alan, 2026-12-07): every dropdown, popover and hover card arrives from its trigger and leaves back
+  toward it (`data-from` below / above / right / left from `place()` in `components/Popover.tsx`, `.select-menu.above`;
+  keyframes `from-*` / `to-*`, opacity only under reduced motion); `pop-in` stays for in-page reveals. Masked scroll
+  edges (alan, 2026-12-07; `components/EdgeFade.tsx`, mounted once in the app layout): a `.tabs`, `.seg` or
+  `.drawer-tabs` strip that scrolls sideways fades 24px on the side with more to see (`data-fade`), tab underlines kept;
+  never on data tables.
 - **Persistent Draft Room** (alan, 2026-10-18; `lib/draft-persist.ts`, `tests/draft-persist.test.ts`, smoke "persistent
   room"): the room is a workspace. Both teams' slots, the highlighted role tab, the list filter and a chosen pro meta patch
   are kept in localStorage (`draft-room:board`) on every change, so other sections, a refresh or reopening the site bring
