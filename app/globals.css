@@ -584,6 +584,18 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .tabs a.active { color: var(--text); border-color: var(--accent); }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--r); }
 .seg.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+/* Masked scroll edges (alan, 2026-12-07; components/EdgeFade.tsx): a tab or option strip that scrolls sideways
+   fades on the side with more to see, never on data tables. Tab underlines (the last 1px) stay unmasked. */
+[data-fade] { --fade-l: 0px; --fade-r: 0px;
+  --fade: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+  -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+[data-fade~="l"] { --fade-l: 24px; }
+[data-fade~="r"] { --fade-r: 24px; }
+.tabs[data-fade], .drawer-tabs[data-fade] {
+  -webkit-mask-image: var(--fade), linear-gradient(#000, #000); mask-image: var(--fade), linear-gradient(#000, #000);
+  -webkit-mask-size: 100% calc(100% - 1px), 100% 1px; mask-size: 100% calc(100% - 1px), 100% 1px;
+  -webkit-mask-position: top, bottom; mask-position: top, bottom;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .seg a, .seg button {
   display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 var(--s4); border: 0; border-radius: var(--r-sm);
   background: transparent; color: var(--text-muted); font-size: var(--fs-sm); white-space: nowrap; cursor: pointer;
@@ -615,9 +627,9 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
   position: fixed; z-index: 70; margin: 0; padding: var(--s1); list-style: none; overflow-y: auto; overscroll-behavior: contain;
   font-size: var(--fs-sm); color: var(--text); scrollbar-width: thin;
   background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--r); box-shadow: var(--shadow-menu);
-  animation: pop-in var(--dur-pop) var(--ease-out);
+  animation: from-below var(--dur-pop) var(--ease-out); transform-origin: top;
 }
-.select-menu.above { animation-name: pop-in-up; }
+.select-menu.above { animation-name: from-above; transform-origin: bottom; }
 .select-option { display: flex; align-items: center; gap: var(--s3); min-height: 26px; padding: 0 var(--s4) 0 var(--s3); border-radius: var(--r-sm); cursor: pointer; white-space: nowrap; transition: background var(--t-fast); }
 .select-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .select-check { flex: none; width: 10px; height: 10px; color: var(--accent-text); visibility: hidden; }
@@ -649,11 +661,31 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 /* Moving between neighbouring champions swaps the card's content in place: no second entrance. */
 .popover.hovercard.swap { animation: none; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(3px); } }
-@keyframes pop-in-up { from { opacity: 0; transform: translateY(-3px); } }
-/* Closing (components/useLeave.ts): the surface fades where it is, faster than it came, and takes no pointer or focus.
-   A swapped hover card leaves the same way. Sheets and their scrim follow the drawer's exit. */
+/* Origin-aware (alan, 2026-12-07): a menu, popover or hover card enters from the side of the trigger it opened on and
+   moves away from it (`data-from`, set by `place` in components/Popover.tsx; `.above` on dropdowns), and leaves back
+   toward it. Same 3px and timings as before, only the direction follows the trigger. A surface not yet placed keeps the
+   plain pop-in. In-page reveals (disclosures, previews) keep pop-in: they have no trigger to come from. */
+@keyframes from-below { from { opacity: 0; transform: translateY(-3px); } }
+@keyframes from-above { from { opacity: 0; transform: translateY(3px); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(-3px); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(3px); } }
+@keyframes to-below { to { opacity: 0; transform: translateY(-2px); } }
+@keyframes to-above { to { opacity: 0; transform: translateY(2px); } }
+@keyframes to-right { to { opacity: 0; transform: translateX(-2px); } }
+@keyframes to-left { to { opacity: 0; transform: translateX(2px); } }
+.popover[data-from="below"] { animation-name: from-below; transform-origin: top; }
+.popover[data-from="above"] { animation-name: from-above; transform-origin: bottom; }
+.popover[data-from="right"] { animation-name: from-right; transform-origin: left; }
+.popover[data-from="left"] { animation-name: from-left; transform-origin: right; }
+.popover.hovercard.swap[data-from] { animation: none; }
+/* Closing (components/useLeave.ts): the surface fades back toward its trigger, faster than it came, and takes no pointer
+   or focus. A swapped hover card leaves the same way. Sheets and their scrim follow the drawer's exit. */
 @keyframes pop-out { to { opacity: 0; transform: translateY(2px); } }
 .popover.leaving, .popover.hovercard.swap.leaving, .select-menu.leaving { animation: pop-out var(--dur-pop-out) var(--ease-in) forwards; pointer-events: none; }
+.select-menu.leaving, .popover.leaving[data-from="below"] { animation-name: to-below; }
+.select-menu.above.leaving, .popover.leaving[data-from="above"] { animation-name: to-above; }
+.popover.leaving[data-from="right"] { animation-name: to-right; }
+.popover.leaving[data-from="left"] { animation-name: to-left; }
 .popover.sheet.leaving { animation: sheet-out var(--dur-panel-out) var(--ease-in) forwards; }
 .popover-scrim.leaving { animation: fade-out var(--dur-panel-out) var(--ease-in) forwards; pointer-events: none; }
 .popover:focus-visible { box-shadow: var(--shadow-pop), var(--focus-ring); }
@@ -2873,8 +2905,15 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-panel: 140ms; --dur-panel-out: 100ms; --dur-pop: 100ms; }
   @keyframes pop-in { from { opacity: 0; } }
-  @keyframes pop-in-up { from { opacity: 0; } }
   @keyframes pop-out { to { opacity: 0; } }
+  @keyframes from-below { from { opacity: 0; } }
+  @keyframes from-above { from { opacity: 0; } }
+  @keyframes from-right { from { opacity: 0; } }
+  @keyframes from-left { from { opacity: 0; } }
+  @keyframes to-below { to { opacity: 0; } }
+  @keyframes to-above { to { opacity: 0; } }
+  @keyframes to-right { to { opacity: 0; } }
+  @keyframes to-left { to { opacity: 0; } }
   @keyframes drawer-in { from { opacity: 0; } }
   @keyframes drawer-out { to { opacity: 0; } }
   @keyframes sheet-in { from { opacity: 0; } }

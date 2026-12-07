@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 import { ChampionDrawer, compLinks, poolTier, useDrawerIndex, type CompContext, type DrawerContext, type DrawerIndex, type DrawerTarget } from "@/components/ChampionDrawer";
 import { ChampIcon } from "@/components/ChampIcon";
 import { ChampionCtx } from "@/components/InteractiveChampion";
-import { HIDE_MS, place, SHOW_MS, SWITCH_MS } from "@/components/Popover";
+import { HIDE_MS, place, SHOW_MS, SWITCH_MS, type Place } from "@/components/Popover";
 import { useLeave } from "@/components/useLeave";
 import { proLinks, savedLinks, type Slots } from "@/lib/comp-links";
 import type { DrawerData } from "@/lib/data";
@@ -133,7 +133,7 @@ export function ChampionHoverCard({ target, anchor, data, index, focus, comp, si
   leaving?: boolean; onGone?: (e: React.AnimationEvent) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ top: number; left: number } | undefined>(undefined);
+  const [pos, setPos] = useState<Place | undefined>(undefined);
   const champ = index.champs[target.id];
   const role = target.role ?? champ?.roles[0] ?? "MID";
   const name = index.names[target.id] ?? target.id;
@@ -158,7 +158,7 @@ export function ChampionHoverCard({ target, anchor, data, index, focus, comp, si
   return createPortal(
     <div ref={ref} className={`popover hovercard ${swap ? "swap" : ""} ${leaving ? "leaving" : ""}`.replace(/ +/g, " ").trim()} role="tooltip"
       aria-hidden={leaving || undefined} onPointerEnter={onEnter} onPointerLeave={onLeave} onAnimationEnd={onGone}
-      style={pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: "hidden" }}>
+      style={pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: "hidden" }} data-from={pos?.from}>
       <div className="hc-head">
         <ChampIcon id={target.id} name={name} role={role} size="md" />
         <div className="hc-title">
