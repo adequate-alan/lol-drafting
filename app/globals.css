@@ -67,6 +67,7 @@
   --dur-panel: 220ms;    /* drawer, bottom sheets, mobile navigation, pinned mini board: in */
   --dur-panel-out: 160ms; /*                                                              out */
   --dur-theme: 200ms;    /* the theme switch: one crossfade of the whole page */
+  --dur-confirm: 600ms;  /* a confirmed action's one-time ring: held, then faded out (a fresh lock) */
   --dur-slide: 180ms;    /* a tab or segment highlight sliding to the new option (components/SlideSelection.tsx) */
   --dur-swap: 160ms;     /* the section a tab switches, and a new page, fading in (opacity only) */
   --ease-move: cubic-bezier(.4, 0, .2, 1); /* crossfades and on-screen moves */
@@ -979,6 +980,9 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .pin-btn:focus-visible { box-shadow: var(--focus-ring); }
 .pin-icon { flex: none; width: 12px; height: 12px; fill: none; stroke: var(--text-faint); stroke-width: 1.1; stroke-linejoin: round; vertical-align: -1px; margin-right: 3px; }
 .pin-icon.on { fill: var(--accent); stroke: var(--accent); }
+/* A pin that was just turned on settles in once (components/ConfirmPin.tsx); unpinning is instant. */
+.pin-btn[data-just] .pin-icon.on { animation: pin-on var(--dur-slide) var(--ease-out); }
+@keyframes pin-on { from { transform: scale(.6); opacity: .4; } }
 .rail-player { color: var(--text); }
 .player-options { margin: 0; padding: 0; list-style: none; }
 .pinned-only { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 26px; padding: 0 var(--s3); margin-bottom: var(--s1);
@@ -1405,7 +1409,20 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .role-menu-actions { justify-content: flex-start; }
 .fit-if { margin-top: 0; }
 /* A pick just locked here acknowledges itself once; picks restored from a link or Back to Draft Room sit still. */
-.draft-slot.locked.fresh .slot-icon { animation: lock-in var(--dur-select) var(--ease-out) both; }
+.draft-slot.locked.fresh .slot-icon { animation: lock-in var(--dur-slide) var(--ease-out) both; }
+/* Lock confirmation (alan, 2026-12-07): every locked slot carries a small lock beside its role; on a fresh lock its
+   shackle drops shut and the slot rings once, the ring fading out over --dur-confirm. Nothing waits on it: the lock is
+   applied before the first frame. Reduced motion: the lock is shown closed and the ring is skipped. */
+.slot-lock { flex: none; margin-left: 1px; color: var(--accent-text); overflow: visible; }
+.draft-slot.enemy .slot-lock { color: var(--enemy); }
+.draft-slot.fresh .slot-lock-shackle { animation: lock-shut var(--dur-slide) var(--ease-in) both; } /* ease-in: a shackle snaps shut */
+@keyframes lock-shut { from { transform: translateY(-3.5px); } }
+.draft-slot.locked.fresh:not(.enemy) { animation: lock-ring var(--dur-confirm) linear; }
+.draft-slot.enemy.locked.fresh { animation: lock-ring-enemy var(--dur-confirm) linear; }
+@keyframes lock-ring { 0%, 30% { box-shadow: inset 0 2px 0 var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent); } }
+@keyframes lock-ring-enemy { 0%, 30% { box-shadow: inset 0 2px 0 var(--enemy-line), 0 0 0 3px color-mix(in srgb, var(--enemy-line) 55%, transparent); } }
+.mini-slot.locked.fresh .champ { animation: lock-in var(--dur-slide) var(--ease-out) both, mini-ring var(--dur-confirm) linear; }
+@keyframes mini-ring { 0%, 30% { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 1px; } to { outline: 2px solid transparent; outline-offset: 4px; } }
 @keyframes lock-in { from { opacity: .5; transform: scale(.94); } }
 .draft-slot input { width: 100%; height: 26px; padding: 0 var(--s3); font-size: var(--fs-sm); background: transparent; border-color: transparent; }
 .draft-slot input:hover { border-color: transparent; }
@@ -2948,6 +2965,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   @keyframes sheet-in { from { opacity: 0; } }
   @keyframes sheet-out { to { opacity: 0; } }
   @keyframes lock-in { from { opacity: .5; } }
+  .draft-slot.fresh .slot-lock-shackle, .draft-slot.locked.fresh, .mini-slot.locked.fresh .champ, .pin-btn[data-just] .pin-icon.on { animation: none; }
   .draft-mini, .draft-mini.show { transform: none; }
   @media (max-width: 960px) {
     .sidebar, .sidebar.open { transform: none; }

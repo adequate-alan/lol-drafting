@@ -460,7 +460,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
 
       {/* Narrow screens put Comp Check below the list: one line says what the draft is missing, here and pinned */}
       <CompSummaryLine read={planRead} active={active} className="cc-summary-board" preview={previewLine} />
-      <MiniBoard show={pinned} draft={draft} enemy={enemy} active={active} names={names} onActivate={setFocus}
+      <MiniBoard show={pinned} draft={draft} enemy={enemy} active={active} names={names} onActivate={setFocus} fresh={fresh}
         summary={<CompSummaryLine read={planRead} active={active} className="cc-summary-mini" preview={previewLine} />} />
 
       <div className="draft-layout">
@@ -1046,7 +1046,10 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
     else if (editing && !text && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); remove(); }
   };
   const cls = `draft-slot ${ally ? `role-${role}` : "enemy"} ${value ? "locked" : "open"} ${active ? "active" : ""} ${mine ? "mine" : ""} ${fresh ? "fresh" : ""} ${value && provisional ? "provisional" : ""}`;
-  const roleTag = <span className={`role-tag role-${role}`}>{role}{mine && <span className="slot-you">You</span>}{value && tagNote && <span className="slot-auto">{tagNote}</span>}</span>;
+  // A locked slot carries a small lock beside its role; a fresh lock closes its shackle and rings the slot once
+  // (alan, 2026-12-07, "when i click lock shouldnt there be an animation").
+  const lockGlyph = value && !provisional ? <svg className="slot-lock" key={value} viewBox="0 0 12 12" width="11" height="11" fill="none" aria-hidden="true"><path className="slot-lock-shackle" d="M3.8 5.5V4a2.2 2.2 0 0 1 4.4 0v1.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /><rect x="2.3" y="5.5" width="7.4" height="5" rx="1.2" fill="currentColor" /></svg> : null;
+  const roleTag = <span className={`role-tag role-${role}`}>{role}{lockGlyph}{mine && <span className="slot-you">You</span>}{value && tagNote && <span className="slot-auto">{tagNote}</span>}</span>;
 
   if (value && !editing) {
     const name = names[value] ?? value;
@@ -1116,8 +1119,8 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
   );
 }
 
-function MiniBoard({ show, draft, enemy, active, names, onActivate, summary }: {
-  show: boolean; draft: Draft; enemy: (string | undefined)[]; active?: Role; names: Record<string, string>; onActivate: (r: Role) => void; summary?: React.ReactNode;
+function MiniBoard({ show, draft, enemy, active, names, onActivate, summary, fresh }: {
+  show: boolean; draft: Draft; enemy: (string | undefined)[]; active?: Role; names: Record<string, string>; onActivate: (r: Role) => void; summary?: React.ReactNode; fresh?: string;
 }) {
   const cell = (id: string | undefined, role: Role, ally: boolean) => {
     const on = ally && role === active;
@@ -1125,7 +1128,7 @@ function MiniBoard({ show, draft, enemy, active, names, onActivate, summary }: {
     const title = `${ally ? "" : "Enemy "}${ROLE_LABEL[role]}${id ? `: ${names[id] ?? id}` : ""}`;
     return ally && !id
       ? <button key={role} className={`mini-slot role-${role} ${on ? "active" : ""}`} title={`Pick ${ROLE_LABEL[role]}`} onClick={() => onActivate(role)}>{body}</button>
-      : <span key={role} className={`mini-slot ${ally ? `role-${role}` : "enemy"} ${id ? "locked" : ""}`} title={title}>{body}</span>;
+      : <span key={`${role}:${id ?? ""}`} className={`mini-slot ${ally ? `role-${role}` : "enemy"} ${id ? "locked" : ""} ${id && fresh === `${ally ? "ally" : "enemy"}:${role}` ? "fresh" : ""}`} title={title}>{body}</span>;
   };
   return (
     <div className={`draft-mini ${show ? "show" : ""}`} inert={!show} aria-label="Draft summary">
