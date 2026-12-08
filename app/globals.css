@@ -1127,6 +1127,10 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 /* Pinned Players (/pro-builds/pinned/, components/views/PinnedPlayersView.tsx): rail of pinned players, overview table,
    one profile with champions, that champion's builds and the match history */
 .builds-views { font-size: var(--fs-sm); }
+/* Pro Builds views as tabs in the title row (audit M8): the tab look without a row of their own. No rule under them
+   (the page header has its own), the open view keeps its gold underline, and the row is no taller than the old segment. */
+.title-row .tabs.builds-views { align-self: flex-end; gap: var(--s5); margin: 0; border-bottom: 0; overflow: visible; }
+.title-row .tabs.builds-views a { height: 28px; margin-bottom: 0; }
 .builds-views .count { color: var(--text-faint); font-family: var(--font-mono); font-size: var(--fs-xs); }
 .rail-tools.one { grid-template-columns: minmax(0, 1fr); }
 .pinned-rail { gap: 0; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
