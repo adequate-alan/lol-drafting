@@ -186,19 +186,19 @@ const GameRows = memo(function GameRows({ g, meta, href, isOpen, openId, fresh, 
   const first = g.rows[0].d;
   const n = /G\d+$/i.exec(first.seriesGame)?.[0];
   return (
-    <tbody className={`game-rows ${isOpen ? "selected" : ""}`.trim()} data-game={g.key} aria-label={`${first.team} vs ${first.opponent}, ${first.seriesGame}`}>
+    <tbody role="rowgroup" className={`game-rows ${isOpen ? "selected" : ""}`.trim()} data-game={g.key} aria-label={`${first.team} vs ${first.opponent}, ${first.seriesGame}`}>
       {g.rows.map(({ d, pair, side }, i) => (
-        <tr key={d.id} className={`clickable side-${side} ${pair} ${d.id === openId ? "selected" : ""}`.replace(/\s+/g, " ").trim()} data-side={side} aria-selected={d.id === openId}
+        <tr role="row" key={d.id} className={`clickable side-${side} ${pair} ${d.id === openId ? "selected" : ""}`.replace(/\s+/g, " ").trim()} data-side={side} aria-selected={d.id === openId}
           onClick={(e) => { if ((e.target as HTMLElement).closest("a, button")) return; onOpen(d); }}>
           {i === 0 && (
-            <td className="game-cell" rowSpan={g.rows.length}>
+            <td role="cell" className="game-cell" rowSpan={g.rows.length}>
               <Link className="cell-link" href={href} prefetch={false} aria-expanded={isOpen} title={`${d.team} vs ${d.opponent} · ${d.seriesGame}`} onClick={(e) => onOpen(d, e)}>
                 <span className="game-name truncate">{n && d.stage ? `${d.stage} ${n}` : d.seriesGame}{fresh && <span className="new-tag">New</span>}</span>
                 <span className="game-meta-line xs muted">{meta}</span>
               </Link>
             </td>
           )}
-          <td className="team-cell">
+          <td role="cell" className="team-cell">
             {/* The strip carries the side visually (no hover tooltip, alan 2026-10-13); this names it for screen readers. */}
             <span className="sr-only">{SIDE_LABEL[side]}: </span>
             <span className="team-line">
@@ -213,7 +213,7 @@ const GameRows = memo(function GameRows({ g, meta, href, isOpen, openId, fresh, 
             <Bans ids={bansOf(d, facts)} names={names} team={d.team} />
             {!g.paired && <span className="team-vs xs muted truncate">vs {d.opponent}</span>}
           </td>
-          {ROLES.map((r) => <td key={r} className="pick-cell"><ChampionRow id={d.picks[r]} name={names[d.picks[r]] ?? d.picks[r]} role={r} hit={d.picks[r] === champion} sub={playerOf(d, r, facts)?.name} /></td>)}
+          {ROLES.map((r) => <td role="cell" key={r} className="pick-cell"><ChampionRow id={d.picks[r]} name={names[d.picks[r]] ?? d.picks[r]} role={r} hit={d.picks[r] === champion} sub={playerOf(d, r, facts)?.name} /></td>)}
         </tr>
       ))}
     </tbody>
@@ -502,15 +502,15 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
         )}
       </form>
       <div className="table-wrap tall drafts-table">
-        <table>
-          <thead><tr><th className="game-cell">Game</th><th className="team-cell">Team</th>{ROLES.map((r) => <th key={r}><span className={`role-tag role-${r}`}>{r}</span></th>)}</tr></thead>
+        <table role="table">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" className="game-cell">Game</th><th role="columnheader" className="team-cell">Team</th>{ROLES.map((r) => <th role="columnheader" key={r}><span className={`role-tag role-${r}`}>{r}</span></th>)}</tr></thead>
           {games.map((g) => {
             const isOpen = g.rows.some((r) => r.d.id === f.id);
             return (
               <Fragment key={g.key}>
               <GameRows g={g} meta={gameMeta(g.rows[0].d)} href={link(g.rows[0].d)} isOpen={isOpen} openId={isOpen ? f.id : undefined} fresh={fresh.has(gameIdOf(g.rows[0].d))}
                 pinned={pinnedTeams} champion={f.champion} names={names} facts={facts} onOpen={onOpen} />
-              {isOpen && panel && <tbody className="game-expand"><tr><td colSpan={7}><div className="game-expand-inner">{panel}</div></td></tr></tbody>}
+              {isOpen && panel && <tbody role="rowgroup" className="game-expand"><tr role="row"><td role="cell" colSpan={7}><div className="game-expand-inner">{panel}</div></td></tr></tbody>}
               {!isOpen && closing?.key === g.key && (
                 <tbody className="game-expand closing" aria-hidden="true" inert><tr><td colSpan={7}>
                   <div className="game-expand-inner" onAnimationEnd={() => setClosing(undefined)}>{closing.node}</div>

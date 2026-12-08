@@ -2404,6 +2404,25 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .game-panel-meta .source-links a { margin-left: var(--s2); }
 .game-team.inspecting .game-team-name { color: var(--accent-text); }
 .filters-toggle { display: none; }
+/* Pro Drafts speed (alan, 2026-12-08, audit H5). A real table sizes its columns from every cell, so 186 games were laid
+   out and painted before the first one showed, and again whenever a game opened or a filter changed (layout 350ms of a
+   1.4s arrival). Above phone width the table keeps its markup and its look but each game is its own grid with the same
+   fixed columns, which lets games off screen skip layout and paint until they come near (content-visibility). Every
+   game stays in the page: browser find, filters, the open game and the scroll position work as before. Roles are set
+   in the markup so the table still reads as a table. */
+@media (min-width: 761px) {
+  .drafts-table table { display: block; min-width: calc(var(--drafts-game-col) + var(--drafts-team-col) + 5 * 150px); }
+  .drafts-table thead, .drafts-table tbody.game-rows { display: grid; grid-template-columns: var(--drafts-game-col) var(--drafts-team-col) repeat(5, minmax(150px, 1fr)); }
+  .drafts-table thead { position: sticky; top: 0; z-index: 4; }
+  .drafts-table thead tr, .drafts-table tbody.game-rows tr { display: contents; }
+  .drafts-table thead th, .drafts-table tbody.game-rows td { display: flex; align-items: center; box-sizing: border-box; height: auto; min-height: var(--row-h); }
+  .drafts-table thead th { min-height: 30px; }
+  .drafts-table tbody.game-rows .team-cell { display: block; }
+  .drafts-table tbody.game-rows .game-cell { grid-row: span 2; }
+  .drafts-table tbody.game-rows:not(:has(tr + tr)) .game-cell { grid-row: auto; }
+  .drafts-table tbody.game-expand, .drafts-table tbody.game-expand tr, .drafts-table tbody.game-expand td { display: block; }
+  .drafts-table tbody.game-rows { content-visibility: auto; contain-intrinsic-size: auto 101px; }
+}
 /* Phones: a compact match view. The header row goes, each game is a block: game line, then each team as a line with
    its name, result and five portraits (the name is in the hover card, drawer and icon tooltip). The list scrolls with
    the page, not inside a box of its own (a scroll box in a scrolling page traps the thumb), and games off screen skip
