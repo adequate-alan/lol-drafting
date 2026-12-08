@@ -38,8 +38,6 @@ import { whyOff } from "./whyOff";
 import { duoRead, explorerHref, kitsById, noteFor, topRead, type ChampionKit } from "@/lib/pairings";
 import type { PairingNote } from "@/lib/schema";
 import { rovingIndex, rovingKeys } from "./roving";
-import { Bans } from "./Bans";
-import { BANNED, addBan, banRefusal, bansParam, removeBan, takenText, unbanned, unbannedByRole } from "@/lib/bans";
 import { isLaneRole, PAIR_LABEL, USAGE_LABEL, type MidPair, type TopUsageMark, type TopUsageMarks } from "@/lib/top-draft";
 import { boardTraits, TRAIT_LABEL, type CompResponse, type TraitHit } from "@/lib/jungle-context";
 import { comparePatch } from "@/lib/patch";
@@ -47,6 +45,8 @@ import { COMPARE_MAX, effectLine, pruneCompare, readCompare, sameCompare, tabSto
 import { ComparePanel, EffectList, PreviewBlock } from "./CandidateCompare";
 import type { BlindLine } from "@/lib/top-blind";
 import { applyRole, counterClaim, enemyPicksParam, placeInSlot, readEnemy, type EnemyPick, type EnemyRead, type Placement, type RoleAction } from "@/lib/enemy-roles";
+import { Bans } from "./Bans";
+import { BANNED, addBan, banRefusal, bansParam, removeBan, takenText, unbanned, unbannedByRole } from "@/lib/bans";
 import { EnemyAdd, EnemyRoleMenu, UnplacedEnemies, roleTagNote, laneFoeNote } from "./EnemyRoles";
 
 const ROLE_LABEL: Record<Role, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" };
@@ -325,7 +325,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const previewLine = previewId && effects[previewId] && effects[previewId].plan.kind !== "none" ? { name: names[previewId] ?? previewId, text: effectLine(effects[previewId]) } : undefined;
   const togglePreview = (id: string) => { if (active) setPreviewed(previewId === id ? undefined : { role: active, id }); };
   const toggleCompareOf = (id: string) => { if (active) { setCompare(toggleCompare(compare, active, id)); setCmpFolded(false); } };
-  const lockCandidate = (id: string) => { if (active && !blocked.includes(id)) lock(active, id); };
+  const lockCandidate = (id: string) => { if (active && !takenNow.includes(id)) lock(active, id); };
   // Back on an empty board in this tab (the sidebar's Draft Room link): highlight the role left highlighted (read before
   // the effect below records this render's role).
   useEffect(() => {
