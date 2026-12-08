@@ -1396,6 +1396,39 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 /* ===== Draft Room: draft board on top, picks for the open role (~70%) beside the Comp Check rail (~30%),
    research below. Gold = my team and the role being picked; oxblood = the enemy. ===== */
 .draft-head { align-items: center; margin-bottom: var(--s4); }
+.draft-status, .draft-btns { display: contents; }
+/* Phone header (alan, 2026-12-08): two rows that never change height or move. Row one is the title with the comp
+   status at its right; row two is the pick counter with Copy link and Clear draft pinned at the right, so Undo is
+   exactly where Clear draft was at every pick count. The counter may break onto two short lines inside the button
+   row's height; more status badges than fit scroll sideways instead of adding a row. */
+@media (max-width: 620px) {
+  .draft-head { flex-wrap: wrap; align-items: center; gap: 0 var(--s4); }
+  .draft-head .actions { display: contents; }
+  .draft-head .titles { order: 0; flex: none; }
+  .draft-head h1 { white-space: nowrap; }
+  /* One line that scrolls sideways when it must. The content is pushed right with an auto margin (not justify-content,
+     which would put the first badge out of reach), and an overflowing strip fades at the edge that has more. */
+  .draft-status { order: 1; flex: 1 1 0; display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; border-radius: var(--r-sm); }
+  .draft-status::-webkit-scrollbar { display: none; }
+  .draft-status > * { flex: none; flex-wrap: nowrap; white-space: nowrap; margin-left: auto; }
+  .draft-status[data-more="end"] { mask-image: linear-gradient(to left, transparent, #000 28px); }
+  .draft-status[data-more="start"] { mask-image: linear-gradient(to right, transparent, #000 28px); }
+  .draft-status[data-more="both"] { mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+  .draft-status:focus-visible { mask-image: none; }
+  /* Touch targets: the buttons look 32px tall and take taps 44px tall. The extra reach stops halfway across the gap
+     between them, so the two never overlap. */
+  .draft-btns .btn { position: relative; }
+  .draft-btns .btn > span:not(.sr-only)::after { content: ""; position: absolute; inset: -7px calc(var(--s4) / -2); }
+  .draft-head::after { content: ""; order: 2; flex: 0 0 100%; height: var(--s2); }
+  .draft-count { order: 3; flex: 1 1 0; min-width: 0; line-height: 14px; }
+  .draft-count > span { white-space: pre; }
+  .draft-btns { order: 4; flex: none; display: flex; gap: var(--s4); }
+}
+/* Narrowest phones: the counter is two short lines ("5/5 locked" over "5 enemy") beside the buttons, never a row of its own. */
+@media (max-width: 350px) {
+  .draft-count > span { display: block; }
+  .draft-count > .sep { display: none; }
+}
 /* The draft a link replaced, offered back (UI audit C1). A plain status line with two buttons: no toast, no timer. */
 .draft-prior { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: 0 0 var(--s4); padding: var(--s2) var(--s3);
   border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface-raised); font-size: var(--fs-sm); color: var(--text-muted); }

@@ -19,6 +19,7 @@ import { ChampionDrawer, useDrawerIndex, type DrawerTarget } from "./ChampionDra
 import { CompCheck, CompStatus, CompSummaryLine, planFlags, useCandidateReads, usePlanRead, type SiegeCell } from "./CompCheck";
 import { ChampionHoverCard, useHoverIntent } from "./ChampionInteraction";
 import { useLeave } from "./useLeave";
+import { StatusStrip } from "./StatusStrip";
 import { GenRang } from "./GenRang";
 import { PairingCard, type CardRecord } from "./PairingCard";
 import { proposedCard } from "@/lib/proposed";
@@ -454,13 +455,16 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       <header className="page-header draft-head">
         <div className="titles"><h1 ref={title} tabIndex={-1}>Draft Room</h1></div>
         <div className="actions">
-          <span className="xs muted tnum">{lockedCount}/5 locked{enemyIds.length ? ` · ${enemyIds.length} enemy` : ""}</span>
-          {lockedCount >= 2 && <CompStatus read={planRead} />}
-          <CopyLink title="Copy a link that opens this draft" disabledReason={started ? undefined : "Lock a pick to share this draft"}
-            href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes), bans }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
-          {cleared
-            ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={() => { update(cleared.draft, cleared.enemy, chosenPatch, cleared.bans); setCompare(cleared.compare); setCleared(undefined); }}><span className="sw-in">Undo clear</span></button>
-            : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : bans.length ? "Unlock every pick on both teams and lift the bans" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { dropPrior(); setCleared({ draft, enemy: foes, compare, bans }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, [], chosenPatch, []); })}>Clear draft</button>}
+          <span className="draft-count xs muted tnum"><span>{lockedCount}/5 locked</span>{enemyIds.length > 0 && <><span className="sep"> · </span><span>{enemyIds.length} enemy</span></>}</span>
+          {/* On a phone the header is two fixed rows (globals.css ".draft-head" phone block): title + comp status, then counter + buttons. */}
+          <StatusStrip>{lockedCount >= 2 && <CompStatus read={planRead} />}</StatusStrip>
+          <span className="draft-btns">
+            <CopyLink title="Copy a link that opens this draft" disabledReason={started ? undefined : "Lock a pick to share this draft"}
+              href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes), bans }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
+            {cleared
+              ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={() => { update(cleared.draft, cleared.enemy, chosenPatch, cleared.bans); setCompare(cleared.compare); setCleared(undefined); }}><span className="sw-in">Undo clear</span></button>
+              : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : bans.length ? "Unlock every pick on both teams and lift the bans" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { dropPrior(); setCleared({ draft, enemy: foes, compare, bans }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, [], chosenPatch, []); })}><span>Clear draft</span></button>}
+          </span>
           <span className="sr-only" role="status">{cleared ? "Draft cleared. Undo clear is available." : ""}</span>
         </div>
       </header>

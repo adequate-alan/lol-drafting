@@ -705,6 +705,23 @@ await open("/?jungle=vi&bot=caitlyn");
   await page.mouse.move(2, 2);
   await page.setViewportSize({ width: 1280, height: 720 });
 }
+// Phone header (alan, 2026-12-08): Copy link and Clear draft sit in the same place at every pick count, and Undo
+// appears exactly where Clear draft was; the header never changes height.
+{
+  const m = await browser.newPage({ viewport: { width: 320, height: 760 }, hasTouch: true, isMobile: true });
+  const where = () => m.evaluate(() => [...document.querySelectorAll(".draft-btns > button"), document.querySelector(".draft-head")].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((v) => Math.round(v)).join(","); }).join(" | "));
+  const seen = [];
+  for (const q of ["", "?jungle=vi&bot=caitlyn&vs=mid:syndra", "?top=aatrox&jungle=vi&mid=ahri&bot=caitlyn&support=nami&vs=top:gnar,jungle:sejuani,mid:syndra,bot:jhin,support:rell"]) {
+    await m.goto(`${base}/${q}`, { waitUntil: "networkidle" });
+    seen.push(await where());
+  }
+  await m.getByRole("button", { name: "Clear draft", exact: true }).click();
+  await m.waitForTimeout(150);
+  const undo = await m.getByRole("button", { name: "Undo clear", exact: true }).count();
+  seen.push(await where());
+  check("phone header: the two buttons and the header hold still from 0/5 to 5/5 and through Clear draft", undo === 1 && new Set(seen).size === 1, seen.join(" || "));
+  await m.close();
+}
 // Off buttons say why (alan, 2026-12-08): Clear draft on an empty board is focusable, does nothing, and its tip is the reason.
 await open("/");
 {
