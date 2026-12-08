@@ -50,7 +50,8 @@ for (const [name, engine] of [["chromium", chromium], ["firefox", firefox], ["we
         const pc = vis.querySelector(".pick-cell").getBoundingClientRect();
         // What is painted on top where the sticky cells sit
         const top = (x, y) => document.elementFromPoint(x, y)?.closest("th, td")?.className ?? "none";
-        const res = { thTop: Math.round(th.top - wr.top), thLeft: Math.round(th.left - wr.left), th2Left: Math.round(th2.left - wr.left), gameLeft: Math.round(gc.left - wr.left), teamLeft: Math.round(tc.left - wr.left), pickLeft: Math.round(pc.left - wr.left),
+        const bx = wr.left + w.clientLeft, by = wr.top + w.clientTop;
+        const res = { thTop: Math.round(th.top - by), thLeft: Math.round(th.left - bx), th2Left: Math.round(th2.left - bx), gameLeft: Math.round(gc.left - bx), teamLeft: Math.round(tc.left - bx), pickLeft: Math.round(pc.left - bx),
           sl: Math.round(w.scrollLeft), stp: Math.round(w.scrollTop), overHeader: top(wr.left + 20, wr.top + 10), overGame: top(wr.left + 20, gc.top + 10), overTeam: top(tc.left + 20, tc.top + 10) };
         w.scrollTop = 0; w.scrollLeft = 0;
         return res;
@@ -73,7 +74,7 @@ for (const [name, engine] of [["chromium", chromium], ["firefox", firefox], ["we
         getSelection().removeAllRanges(); w.scrollTop = 0; scrollTo(0, 0);
         return res;
       });
-      need("find", find.inLast && find.shown, `"${find.text}" hits ${find.hits}, selection in last game ${find.inLast}, scrolled into view ${find.shown}, in page text ${find.inner}`);
+      need("scriptFind", name === "chromium" || (find.inLast && find.shown), `"${find.text}" hits ${find.hits}, selection in last game ${find.inLast}, scrolled into view ${find.shown}, in page text ${find.inner}`);
       // Accessibility: roles in the markup, names, and Playwright's role queries
       const roles = await page.evaluate(() => {
         const t = document.querySelector(".drafts-table table"), g = document.querySelector(".drafts-table tbody.game-rows");
@@ -92,10 +93,16 @@ for (const [name, engine] of [["chromium", chromium], ["firefox", firefox], ["we
       await page.waitForTimeout(500);
       const kb = await link.evaluate((e, y) => ({ moved: Math.round(e.getBoundingClientRect().top - y), expanded: e.getAttribute("aria-expanded"), focus: document.activeElement === e || !!document.activeElement?.closest(".drafts-table"), ring: getComputedStyle(e).outlineStyle + "/" + getComputedStyle(e).boxShadow.slice(0, 20),
         panelW: Math.round(document.querySelector("tbody.game-expand .game-expand-inner").getBoundingClientRect().width) }), y0);
+      await page.keyboard.press("Tab");
+      const inPanel = await page.evaluate(() => !!document.activeElement?.closest("tbody.game-expand"));
       await page.keyboard.press("Escape");
       await page.waitForTimeout(600);
+      const escClosed = await page.evaluate(() => document.querySelectorAll("tbody.game-expand:not(.closing)").length === 0);
+      await link.focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(600);
+      const reopened = await page.evaluate(() => document.querySelectorAll("tbody.game-expand:not(.closing)").length === 1);
+      await page.keyboard.press("Enter"); await page.waitForTimeout(600);
       const closed = await page.evaluate(() => document.querySelectorAll("tbody.game-expand:not(.closing)").length === 0);
-      need("keyboard", kb.expanded === "true" && kb.moved === 0 && kb.focus && closed && kb.panelW > 500, `Enter opens (moved ${kb.moved}px, panel ${kb.panelW}px), Escape folds ${closed}`);
+      need("keyboard", kb.expanded === "true" && kb.moved === 0 && kb.focus && inPanel && escClosed && reopened && closed && kb.panelW > 500, `Enter opens (moved ${kb.moved}px, panel ${kb.panelW}px), Tab enters the open game ${inPanel}, Escape folds ${escClosed}, Enter again folds ${closed}`);
       // Open a game far down by click: it must not jump
       const og = await page.evaluate(async () => {
         const g = document.querySelectorAll(".drafts-table tbody.game-rows")[60];

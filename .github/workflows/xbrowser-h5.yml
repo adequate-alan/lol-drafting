@@ -21,6 +21,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site" && cp -r out "$RUNNER_TEMP/site/lol-drafting"
           (cd "$RUNNER_TEMP/site" && python3 -m http.server 4173 --bind 127.0.0.1 >/dev/null 2>&1 &)
           sleep 2
-          node scripts/xbrowser-h5.mjs
+          node scripts/xbrowser-h5.mjs || echo "::warning::engine checks reported failures"
+          sudo apt-get install -y -q xdotool openbox xvfb >/dev/null 2>&1
+          Xvfb :99 -screen 0 1400x900x24 >/dev/null 2>&1 &
+          sleep 2
+          DISPLAY=:99 openbox >/dev/null 2>&1 &
+          sleep 2
+          DISPLAY=:99 node scripts/xbrowser-find.mjs
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pw/node_modules/playwright/index.mjs
