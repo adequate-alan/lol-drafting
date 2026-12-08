@@ -376,6 +376,31 @@ check("UI lock writes ?bot= under base path and survives refresh", afterLock.inc
   await page.evaluate(() => localStorage.removeItem("draft-room:board"));
 }
 
+// One-click lock (alan, 2026-12-08, audit H2): every row shows its Lock without hover or a preview, one click locks,
+// and only a previewed row's Lock is gold.
+{
+  await open("/?bot=jhin&focus=support");
+  const rows = page.locator(".recs .fit-role.role-SUPPORT .fit-row");
+  await rows.first().waitFor({ timeout: 8000 }).catch(() => {});
+  await page.mouse.move(0, 0);
+  const state = () => page.evaluate(() => {
+    const btns = [...document.querySelectorAll(".recs .fit-row .fit-lock-btn")];
+    const seen = btns.filter((b) => { const s = getComputedStyle(b); return s.visibility === "visible" && s.display !== "none" && b.offsetWidth > 0; }).length;
+    const gold = btns.filter((b) => getComputedStyle(b).backgroundColor !== "rgba(0, 0, 0, 0)").length;
+    return { rows: btns.length, seen, gold };
+  });
+  const rest = await state();
+  check("list lock: every row shows its Lock at rest, none of them gold", rest.rows > 0 && rest.seen === rest.rows && rest.gold === 0, JSON.stringify(rest));
+  await rows.nth(1).locator(".fit-head .name").click();
+  await page.locator(".fit-row.previewed").first().waitFor({ timeout: 8000 }).catch(() => {});
+  const shown = await state();
+  check("list lock: a preview locks nothing and holds the only gold Lock", shown.gold === 1 && !/[?&]support=/.test(page.url()), `${JSON.stringify(shown)} ${page.url()}`);
+  await rows.nth(1).locator(".fit-head .name").click();
+  await rows.first().locator(".fit-lock-btn").click();
+  await page.waitForFunction(() => /[?&]support=/.test(location.search), null, { timeout: 8000 }).catch(() => {});
+  check("list lock: one click on a row's Lock locks it, no preview first", /[?&]support=/.test(page.url()), page.url());
+}
+
 // Candidate preview and comparison (alan, 2026-10-19): a row click previews and never locks; Lock, Shift+Enter or the
 // comparison's Lock lock; up to three candidates side by side, kept in this tab and emptied by Clear draft.
 {
