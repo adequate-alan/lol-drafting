@@ -31,6 +31,7 @@ import { noteDraftRole, restoredDraftRole, sessionStore } from "@/lib/synergy-na
 import { localStore, writeBoard } from "@/lib/draft-persist";
 import { ChampIcon, ChampionRow, Checkbox, WarningBadge, type Severity } from "./ui";
 import { scrollBehavior, shakeOnce, takenExact } from "@/lib/motion";
+import { CopyLink } from "./CopyLink";
 import { duoRead, explorerHref, kitsById, noteFor, topRead, type ChampionKit } from "@/lib/pairings";
 import type { PairingNote } from "@/lib/schema";
 import { rovingIndex, rovingKeys } from "./roving";
@@ -401,6 +402,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
         <div className="actions">
           <span className="xs muted tnum">{lockedCount}/5 locked{enemyIds.length ? ` · ${enemyIds.length} enemy` : ""}</span>
           {lockedCount >= 2 && <CompStatus read={planRead} />}
+          <CopyLink title="Copy a link that opens this draft" disabledReason={started ? undefined : "Lock a pick to share this draft"}
+            href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes) }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
           {cleared
             ? <button className="btn sm" onClick={() => { update(cleared.draft, cleared.enemy); setCompare(cleared.compare); setCleared(undefined); }}>Draft cleared · Undo</button>
             : <button className="btn sm" title="Unlock every pick on both teams" onClick={() => { setCleared({ draft, enemy: foes, compare }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, []); }} disabled={!started && !Object.keys(compare).length}>Clear draft</button>}
