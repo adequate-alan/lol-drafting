@@ -42,7 +42,7 @@ Status words: **Standard** = written into `DESIGN.md` or merged code. **Pending*
 | Theme icon crossfade | Shipped 2026-12-08 (opacity and a slight scale; no blur) |
 | Swipe to close sheets | Pending, optional; conflicts with inner scrolling on iOS |
 | Keyboard focus rings appear at once (they faded in over 100ms wherever `box-shadow` was also transitioned) | Shipped 2026-12-08 (`--t-ring`, `tests/interaction.test.ts`) |
-| Draft Room header shifts when a label changes (Clear draft, Copy link) | Shipped 2026-12-08 (`.btn.hold-w`; "Undo clear", "Copy failed"). Still open: on a phone the header wraps to two rows once the counter and comp status are long, so Undo sits in a different place from Clear draft |
+| Draft Room header shifts when a label changes (Clear draft, Copy link) | Shipped 2026-12-08 (`.btn.hold-w`; "Undo clear", "Copy failed"). The phone header is two fixed rows with the buttons pinned right (alan approved 2026-12-08) |
 | Tooltip or hover card opening when the candidate list re-ranks under a still pointer | Reproduced 2026-12-08 (38 of 168 still-pointer samples opened a tip on the row that arrived) and fixed (`lib/hover-intent.ts`) |
 | Table states and chart accents against the two standards above | Not yet audited |
 

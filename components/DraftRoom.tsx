@@ -405,13 +405,16 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       <header className="page-header draft-head">
         <div className="titles"><h1>Draft Room</h1></div>
         <div className="actions">
-          <span className="xs muted tnum">{lockedCount}/5 locked{enemyIds.length ? ` · ${enemyIds.length} enemy` : ""}</span>
-          {lockedCount >= 2 && <CompStatus read={planRead} />}
-          <CopyLink title="Copy a link that opens this draft" disabledReason={started ? undefined : "Lock a pick to share this draft"}
-            href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes) }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
-          {cleared
-            ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={() => { update(cleared.draft, cleared.enemy); setCompare(cleared.compare); setCleared(undefined); }}><span className="sw-in">Undo clear</span></button>
-            : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { setCleared({ draft, enemy: foes, compare }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, []); })}>Clear draft</button>}
+          <span className="draft-count xs muted tnum"><span>{lockedCount}/5 locked</span>{enemyIds.length > 0 && <><span className="sep"> · </span><span>{enemyIds.length} enemy</span></>}</span>
+          {/* On a phone the header is two fixed rows (globals.css ".draft-head" phone block): title + comp status, then counter + buttons. */}
+          <span className="draft-status">{lockedCount >= 2 && <CompStatus read={planRead} />}</span>
+          <span className="draft-btns">
+            <CopyLink title="Copy a link that opens this draft" disabledReason={started ? undefined : "Lock a pick to share this draft"}
+              href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes) }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
+            {cleared
+              ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={() => { update(cleared.draft, cleared.enemy); setCompare(cleared.compare); setCleared(undefined); }}><span className="sw-in">Undo clear</span></button>
+              : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { setCleared({ draft, enemy: foes, compare }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, []); })}>Clear draft</button>}
+          </span>
           <span className="sr-only" role="status">{cleared ? "Draft cleared. Undo clear is available." : ""}</span>
         </div>
       </header>

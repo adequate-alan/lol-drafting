@@ -1397,6 +1397,29 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 /* ===== Draft Room: draft board on top, picks for the open role (~70%) beside the Comp Check rail (~30%),
    research below. Gold = my team and the role being picked; oxblood = the enemy. ===== */
 .draft-head { align-items: center; margin-bottom: var(--s4); }
+.draft-status, .draft-btns { display: contents; }
+/* Phone header (alan, 2026-12-08): two rows that never change height or move. Row one is the title with the comp
+   status at its right; row two is the pick counter with Copy link and Clear draft pinned at the right, so Undo is
+   exactly where Clear draft was at every pick count. The counter may break onto two short lines inside the button
+   row's height; more status badges than fit scroll sideways instead of adding a row. */
+@media (max-width: 620px) {
+  .draft-head { flex-wrap: wrap; align-items: center; gap: 0 var(--s4); }
+  .draft-head .actions { display: contents; }
+  .draft-head .titles { order: 0; flex: none; }
+  .draft-head h1 { white-space: nowrap; }
+  .draft-status { order: 1; flex: 1 1 0; display: flex; justify-content: flex-end; min-width: 0; }
+  .draft-status > * { flex-wrap: nowrap; white-space: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .draft-status > *::-webkit-scrollbar { display: none; }
+  .draft-head::after { content: ""; order: 2; flex: 0 0 100%; height: var(--s2); }
+  .draft-count { order: 3; flex: 1 1 0; min-width: 0; line-height: 14px; }
+  .draft-count > span { white-space: pre; }
+  .draft-btns { order: 4; flex: none; display: flex; gap: var(--s4); }
+}
+/* Narrowest phones: the counter is two short lines ("5/5 locked" over "5 enemy") beside the buttons, never a row of its own. */
+@media (max-width: 350px) {
+  .draft-count > span { display: block; }
+  .draft-count > .sep { display: none; }
+}
 .board { position: relative; z-index: 7; display: grid; gap: var(--s3); margin-bottom: var(--s6); }
 /* Lane matchups under the board (DPM.LOL evidence, counter styling only on the lane that favors them). */
 .lane-reads { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); margin: calc(-1 * var(--s4)) 0 var(--s5); font-size: var(--fs-xs); color: var(--text-muted); }
