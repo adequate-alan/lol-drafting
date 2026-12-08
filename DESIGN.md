@@ -142,14 +142,12 @@ Reduced motion keeps fades only (Adequate removes those too, see its block).
 - **Masked edges** on `.tabs`, `.seg` and `.drawer-tabs` strips only.
 - **Locks:** a small lock glyph sits beside the role tag. On a fresh lock the shackle drops shut over `--dur-slide` (180ms, ease-in) and the slot rings once (held for the first 30%, then fading linearly over `--dur-confirm`). Enemy slots ring in `--enemy-line`, and the mini board cell rings with the slot. Reduced motion: the lock shows closed with no shackle drop, and the ring still appears and fades in place (Dec 8, 2026).
 - **Pin:** the icon scales in over `--dur-slide`; unpinning is instant.
-- **Entrances:** menus, popovers, hover cards and tips grow from `scale(.97)` at the trigger side; in-page reveals don't scale.
-- **Press:** `.btn` and `.icon-btn` dip to `scale(.97)` while held (in over `--dur-hover`, back over `--dur-release` 160ms). Never chips, tabs, rows or cards.
-- **Steppers:** ‹ › content slides 14px in the direction of travel over 160ms; tabs, filters and selections keep the plain swap.
-- **Disclosure height:** one the user opens grows over 180ms with `grid-template-rows`; closing is instant.
-- **Tooltips:** the first after 300ms; for 400ms after one closes the next shows without the delay or entrance.
+- **Video 4 rules here:** 1, 2, 4, 5, 7 and 8 as written above (press on `.btn` and `.icon-btn`; first tooltip after 300ms). Rule 3's shake is used for a refused picker Enter (a champion already locked), with the reason shown and announced. Rule 6's exceptions are the disclosure height and the sidebar marker.
 - **Temporary labels** ("Copied"): change at once, may use a short fade, hold about 1.5s, then change back (Alan, Dec 8, 2026).
 - **Errors:** the message stays and is announced; a shake (±4px, 2 cycles, 240ms, once, never while typing) is extra, never the only signal.
 - **Disabled controls say why**, reachable by tap and keyboard. **Undo** is preferred to a confirmation dialog.
+- **Stable controls** (Dec 8, 2026): a button keeps its width and height when its label or state changes, hover and press never move or resize a hit area (the .97 press is the one approved exception), and loading or refreshing content reserves its space.
+- **States read apart:** hover, selection, keyboard focus, active sort and disabled are each recognizable on their own, in tables too, and never by colour alone.
 - **Sidebar marker**: the current section's surface and gold bar are one element that slides to the new section over `--dur-slide`. The first placement and resizes don't animate. With reduced motion it moves without sliding.
 - **Reduced motion:** no slide; short opacity fades stay, the lock ring included.
 - **Never:** stagger in candidate lists, Pro Drafts, Meta, Pick order or any table.
