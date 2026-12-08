@@ -1412,6 +1412,29 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .lane-read.them { color: var(--counter); }
 .lane-read.us { color: var(--accent-text); }
 .lane-read.insufficient, .lane-read.no-data { color: var(--text-faint); }
+/* Each read sits under its own lane's slots, in the board's grid (alan, 2026-12-08, audit M2). A caveat true of all
+   five lanes is said once on the row's last line; phones keep the wrapped list with every caveat on its lane. */
+.lane-cells, .lane-cell { display: contents; }
+.lane-shared { display: none; }
+@media (min-width: 761px) {
+  .lane-reads { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1) var(--s4); align-items: start; margin-top: calc(-1 * var(--s3)); }
+  .lane-cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s1) var(--s3); }
+  .lane-cell { display: block; min-width: 0; grid-row: 1; padding-left: var(--s4); }
+  .lane-read { display: block; max-width: 100%; text-align: left; line-height: 1.35; }
+  .lane-read-v { display: block; }
+  .lane-read .lane-read-role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lane-cav { font-weight: 400; color: var(--text-faint); }
+  .lane-read-v + .lane-cav .lane-cav-dot, .lane-reads.all-stale .lane-cav.likely .lane-cav-dot { display: none; }
+  .lane-reads.all-stale .lane-cav.stale, .lane-reads.all-likely .lane-cav.likely { display: none; }
+  .lane-shared { display: block; color: var(--text-faint); }
+  .lane-shared, .lane-reads-more { padding-left: var(--s4); }
+}
+@media (min-width: 1181px) {
+  .lane-reads { grid-template-columns: 64px minmax(0, 1fr); }
+  .lane-reads-k { grid-row: 1 / span 3; line-height: 1.35; }
+  .lane-reads > :not(.lane-reads-k) { grid-column: 2; }
+  .lane-reads:not(:has(.lane-reads-k)) > * { grid-column: 1 / -1; padding-left: 0; }
+}
 .team-row { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s4); align-items: stretch; }
 .team-row.ally { z-index: 2; }
 .team-row.enemy { z-index: 1; }
