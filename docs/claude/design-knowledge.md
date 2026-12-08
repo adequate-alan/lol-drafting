@@ -31,7 +31,7 @@ Status words: **Standard** = written into `DESIGN.md` or merged code. **Pending*
 | Clear draft and other disabled buttons explain why on tap and focus | Shipped 2026-12-08 (`components/whyOff.ts`) |
 | Champion drawer tab in the URL | Shipped 2026-12-08 (`lib/drawer-url.ts`) |
 | Champion icon alpha ring; dark popover one surface step lighter | Shipped 2026-12-08 (`--champ-ring`, `--surface-pop`) |
-| Theme icon crossfade | Pending, optional |
+| Theme icon crossfade | Shipped 2026-12-08 (opacity and a slight scale; no blur) |
 | Swipe to close sheets | Pending, optional; conflicts with inner scrolling on iOS |
 
 Update this table in the PR that ships or drops an item.

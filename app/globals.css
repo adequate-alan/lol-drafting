@@ -260,6 +260,13 @@ b, strong { font-weight: var(--w-strong); }
   font: inherit; font-size: var(--fs-sm); cursor: pointer; transition: background var(--t-fast), color var(--t-fast);
 }
 .theme-toggle svg { width: 14px; height: 14px; }
+/* Sun and moon crossfade in place on a switch (alan, 2026-12-08); keyframes, so the theme pass's transition freeze doesn't stop them. */
+.theme-icon { display: grid; flex: none; width: 14px; height: 14px; }
+.theme-icon svg { grid-area: 1 / 1; }
+.theme-icon .in { animation: theme-icon-in var(--dur-theme) var(--ease-move) both; }
+.theme-icon .out { animation: theme-icon-out var(--dur-theme) var(--ease-move) both; }
+@keyframes theme-icon-in { from { opacity: 0; transform: scale(.85); } }
+@keyframes theme-icon-out { to { opacity: 0; transform: scale(.85); } }
 .theme-toggle:hover { background: var(--side-surface); color: var(--side-text-strong); }
 
 .topbar { display: none; }
@@ -2996,6 +3003,8 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   @keyframes sheet-in { from { opacity: 0; } }
   @keyframes sheet-out { to { opacity: 0; } }
   @keyframes lock-in { from { opacity: .5; } }
+  @keyframes theme-icon-in { from { opacity: 0; } }
+  @keyframes theme-icon-out { to { opacity: 0; } }
   /* A fresh lock still confirms itself (alan, 2026-12-08: restraint must not remove useful feedback): the slot's ring and
      the mini cell's ring appear and fade in place. Nothing moves: no shackle drop, no pin settle, no growing outline. */
   .draft-slot.fresh .slot-lock-shackle, .pin-btn[data-just] .pin-icon.on { animation: none; }
