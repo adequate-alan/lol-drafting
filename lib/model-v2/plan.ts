@@ -573,7 +573,15 @@ export function analyzePlan(draft: Draft, champions: ChampionKit[], enemyIds: st
   const needs = [...need.values()].sort((a, b) => b.priority - a.priority);
 
   const id = [primary, secondary].filter(Boolean).map((i) => IDENTITY_LABEL[i!.id]).join(" · ");
-  const short = (x: PlanFinding) => (x.source === "plan" && plan ? x.label.slice(plan.label.length + 2) : x.label.toLowerCase());
+  // A finding's label joins the headline in lower case, except the names of the champions in this draft
+  // ("Dive, but Gangplank is unprotected"; UI audit M9, 2026-12-08: it read "gangplank").
+  const inDraft = new Set([...(Object.values(draft).filter(Boolean) as string[]), ...enemyIds]);
+  const proper = champions.filter((c) => inDraft.has(c.id)).map((c) => c.name);
+  const lowerKeepingNames = (label: string) => proper.reduce((out, name) => {
+    const at = new RegExp(`(^|[^A-Za-z])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z])`, "gi");
+    return at.test(label) ? out.replace(at, (_m, pre: string) => `${pre}${name}`) : out;
+  }, label.toLowerCase());
+  const short = (x: PlanFinding) => (x.source === "plan" && plan ? x.label.slice(plan.label.length + 2) : lowerKeepingNames(x.label));
   const needed = real.filter((x) => x.tier === "needed");
   const top = real[0];
   const headline = confidence === "none" ? "Read starts at two picks"
