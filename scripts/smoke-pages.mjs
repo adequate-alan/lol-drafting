@@ -1027,6 +1027,23 @@ check("draft room at 390px: slots scroll inside their rows, no page overflow", d
   await m.locator(".pick-card .champ-btn", { hasText: "Lulu" }).first().tap();
   await m.waitForTimeout(400);
   check("synergies at 390px: a tap opens the drawer directly", (await m.locator(".drawer").count()) === 1 && (await m.locator(".hovercard:not(.leaving)").count()) === 0, "");
+  // Phone tap targets (alan, 2026-12-08, audit M7): a tap at the edge of a sort header's cell sorts, the swaps count
+  // and lane links are at least 24px tall to a finger, and the Comp Library search field is 32px.
+  await m.keyboard.press("Escape");
+  await m.goto(base + "/meta/", { waitUntil: "networkidle" });
+  const head = m.locator(".priority-table th", { hasText: "Picks" }).first();
+  await head.scrollIntoViewIfNeeded();
+  const hb = await head.boundingBox();
+  await m.touchscreen.tap(hb.x + hb.width - 4, hb.y + 3);
+  await m.waitForTimeout(400);
+  check("phone targets: a tap in the corner of a header cell sorts by that column", /Picks ↓/.test(await m.locator(".priority-table thead").innerText()), await m.locator(".priority-table thead").innerText());
+  await m.goto(base + "/comps/?kind=all", { waitUntil: "networkidle" });
+  const reach = (sel) => m.locator(sel).first().evaluate((el) => { const a = getComputedStyle(el, "::after"); const b = el.getBoundingClientRect(); return a.content !== "none" && a.position === "absolute" ? b.height - parseFloat(a.top) - parseFloat(a.bottom) : b.height; });
+  const targets = { swaps: await reach(".lu-swaps"), search: await reach(".comp-search") };
+  await m.goto(base + "/?top=jax&vs=renekton", { waitUntil: "networkidle" });
+  targets.lane = await reach(".lane-read");
+  targets.link = await reach(".lane-reads-more a");
+  check("phone targets: swaps, search, lane reads and lane links are 24px or taller", Object.values(targets).every((h) => h >= 24) && targets.search >= 32, JSON.stringify(targets));
   await m.close();
 }
 await open("/comps/");

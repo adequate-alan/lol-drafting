@@ -2823,6 +2823,25 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .fit-toggle::after { content: ""; position: absolute; inset: -10px -4px; }
 }
 
+/* Phone tap targets (alan, 2026-12-08, audit M7). These controls were 14 to 24px tall with nothing around them. Each
+   gets a larger target that ends where the next control begins, so no two targets overlap:
+   - a sort header's target is its whole header cell (th is already sticky, so it is the box), never the row under it;
+   - lane matchup lines and the links under them grow by padding, so each line owns its own band (the shared pop-trigger
+     margin made neighbouring lines overlap);
+   - search fields in toolbars and the Comp Library take the height of the other touch fields (32px);
+   - "n swaps" grows inside its own slot.
+   The candidate name needs nothing: a tap beside it lands on its row, which previews the same champion. A phone
+   slot's pencil stays 24px: it sits on a 56px slot, and any growth would come out of the slot's own target. */
+@media (pointer: coarse) {
+  th > button.sort::after { content: ""; position: absolute; inset: 0; }
+  .lane-read.pop-trigger { padding-block: 5px; }
+  .lane-read.pop-trigger::after { content: none; }
+  .lane-reads-more a { padding-block: 2px 8px; }
+  .toolbar input[type="search"], .comp-filters input[type="search"] { height: 32px; }
+  .lu-swaps { position: relative; }
+  .lu-swaps::after { content: ""; position: absolute; inset: -6px -4px; }
+}
+
 /* ===== Pairing Explorer (alan, 2026-11-13; components/PairingExplorer.tsx, lib/pairings.ts): an ADC + support pair chosen
    by portrait, partners in three groups that never merge (saved, observed in pro games, kit-based), one pair open with
    its lane plan, pro games and creator lessons, two partners side by side. Draft Insights ?view=pairings and Synergies
