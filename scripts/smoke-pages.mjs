@@ -745,6 +745,9 @@ await page.locator(".theme-toggle").click();
   check("meta: Pro priority defaults to the newest patch, never combined", /\(newest\)/.test(patchSel) && /only/.test(await text(".priority .section-header")), patchSel);
   const prioRows = () => page.$$eval(".priority-table tbody tr.click-row", (rs) => rs.map((r) => [...r.querySelectorAll("td")].map((td) => td.textContent.trim())));
   const games = Number(((await text(".priority-coverage")).match(/(\d+) games/) ?? [])[1]);
+  // Sorted column (alan, 2026-12-08, audit L2): the column header carries aria-sort, never the button inside it.
+  const sorted = await page.$$eval(".priority-table [aria-sort]", (els) => els.map((e) => `${e.tagName}:${e.getAttribute("aria-sort")}:${e.textContent.trim().slice(0, 8)}`));
+  check("meta: the sorted Pro priority column is announced on its header", sorted.length === 1 && /^TH:descending:Presence/.test(sorted[0]), sorted.join(" | "));
   let pr = await prioRows();
   const presIdx = (await page.$$eval(".priority-table thead th", (ths) => ths.map((t) => t.textContent.trim()))).findIndex((h) => h.startsWith("Presence"));
   const pres = pr.map((c) => parseInt(c[presIdx], 10)).filter((x) => !Number.isNaN(x));
