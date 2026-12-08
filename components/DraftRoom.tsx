@@ -48,6 +48,8 @@ import { ComparePanel, EffectList, PreviewBlock } from "./CandidateCompare";
 import type { BlindLine } from "@/lib/top-blind";
 import { applyRole, counterClaim, enemyPicksParam, placeInSlot, readEnemy, type EnemyPick, type EnemyRead, type Placement, type RoleAction } from "@/lib/enemy-roles";
 import { Bans } from "./Bans";
+import { groupChips } from "@/lib/chip-groups";
+import { RecordLine } from "./RecordLine";
 import { BANNED, addBan, banRefusal, bansParam, removeBan, takenText, unbanned, unbannedByRole } from "@/lib/bans";
 import { EnemyAdd, EnemyRoleMenu, UnplacedEnemies, roleTagNote, laneFoeNote } from "./EnemyRoles";
 
@@ -934,6 +936,16 @@ function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareA
     else if ((e.key === "c" || e.key === "C") && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) { e.preventDefault(); if (canCompare) onCompare(); }
     else if (e.key === "Escape" && previewed) { e.preventDefault(); e.stopPropagation(); onPreview(); }
   };
+  // What decides the pick sits beside the name; the pro record has its own quiet line (audit H4, lib/chip-groups.ts).
+  // Same chips, same order inside each group, same popovers and links.
+  const { decide, record } = groupChips(chips);
+  const chip = (s: Chip) => s.key === "pro" && c.pro
+    ? <ProEvidenceTrigger key={s.key} pro={c.pro} champion={c.champion} role={c.role} ctx={proCtx}
+      mate={tctx?.mid && tctx.allyMid ? { name: names[tctx.allyMid] ?? tctx.allyMid, games: tctx.mid.games } : undefined} />
+    : s.key === "counter" && counter ? <CounterTrigger key={s.key} c={counter} names={names} fresh={proCtx.counterFresh} book={proCtx.matchupBook} claim={proCtx.counterClaim} />
+      : metaChip.has(s.key) && c.meta ? <MetaEvidenceTrigger key={s.key} s={c.meta} label={s.label} cls={s.key} names={names} />
+        : s.href ? <Link key={s.key} className={`sig ${s.key} sig-link`} href={s.href} title={s.title}>{s.label}</Link>
+          : <span key={s.key} className={`sig ${s.key}`} title={s.title}>{s.label}</span>;
   return (
     <div className={`fit-row ${open ? "open" : ""} ${hovered ? "hovered" : ""} ${previewed ? "previewed" : ""} ${c.theoretical ? "ref" : ""}`} onMouseEnter={() => onHover(true)} onMouseLeave={() => onHover(false)} onClick={onRow}>
       <button className="fit-icon" onClick={onOpen} aria-label={`${name} details`} title={`${name}: details`}>
@@ -945,15 +957,10 @@ function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareA
           <button type="button" className="name fit-lock" onClick={onPreview} onKeyDown={onNameKey} onFocus={() => onHover(true)} onBlur={() => onHover(false)}
             aria-pressed={previewed} aria-keyshortcuts="Shift+Enter C" aria-label={`Preview ${name} at ${ROLE_LABEL[c.role]}`}>{name}</button>
           {compareAt > 0 && <span className="cmp-n" aria-label={`Compared, column ${compareAt}`}>{compareAt}</span>}
-          {chips.length > 0 && <span className="sig-line">{chips.map((s) => s.key === "pro" && c.pro
-            ? <ProEvidenceTrigger key={s.key} pro={c.pro} champion={c.champion} role={c.role} ctx={proCtx}
-              mate={tctx?.mid && tctx.allyMid ? { name: names[tctx.allyMid] ?? tctx.allyMid, games: tctx.mid.games } : undefined} />
-            : s.key === "counter" && counter ? <CounterTrigger key={s.key} c={counter} names={names} fresh={proCtx.counterFresh} book={proCtx.matchupBook} claim={proCtx.counterClaim} />
-              : metaChip.has(s.key) && c.meta ? <MetaEvidenceTrigger key={s.key} s={c.meta} label={s.label} cls={s.key} names={names} />
-              : s.href ? <Link key={s.key} className={`sig ${s.key} sig-link`} href={s.href} title={s.title}>{s.label}</Link>
-                : <span key={s.key} className={`sig ${s.key}`} title={s.title}>{s.label}</span>)}</span>}
+          {decide.length > 0 && <span className="sig-line decide">{decide.map(chip)}</span>}
         </span>
         <span className="fit-reason truncate">{benefit}{drawback && <span className="drawback"> · {drawback}</span>}</span>
+        {record.length > 0 && <RecordLine label="Pro record" name={name}>{record.map(chip)}</RecordLine>}
       </div>
       {read ? <FitScore c={c} />
         : c.meta && !c.fit.parts.length && !c.pro && !c.counter ? <span className="fit-score" aria-hidden="true" />

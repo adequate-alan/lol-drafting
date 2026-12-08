@@ -322,6 +322,34 @@ await page.evaluate(() => window.scrollTo(0, 900));
 await page.waitForTimeout(400);
 check("scrolled: condensed draft bar stays visible", await page.locator(".draft-mini.show").isVisible(), "");
 check("no repeated layer-explainer line", !/stay separate on every page/.test(await text("body")), "");
+// Candidate rows in two groups (alan, 2026-12-08, audit H4): decision tags beside the name, the reason, then the pro
+// record on its own line; every tag is still there, rows with a pro record stay under 61px on desktop, and tags that
+// do not fit are counted on a "+N" button that opens the line.
+{
+  await open("/?top=ambessa&jungle=vi&bot=ziggs&vs=top:renekton,bot:sivir,support:lulu&focus=support");
+  await page.locator(".recs .fit-row").first().waitFor({ timeout: 8000 }).catch(() => {});
+  const rowsH4 = await page.$$eval(".recs .fit-row", (rs) => rs.map((r) => ({ h: Math.round(r.getBoundingClientRect().height), rec: !!r.querySelector(".sig-line.record"),
+    mixed: [...r.querySelectorAll(".sig-line.decide > *")].some((c) => /\b(pro|prio|rot|blind|usage|mate|comp|meta)\b/.test(c.className)) || [...r.querySelectorAll(".record-items > *")].some((c) => /\b(tier|syn|fix|fit|counter|risk|theory)\b/.test(c.className)),
+    order: [...r.children].map((c) => c.className.split(" ")[0]).join(), lines: [...r.querySelector(".fit-head").children].map((c) => c.className.split(" ").slice(0, 2).join(".")).join() })));
+  check("candidate rows: decision tags beside the name, then the reason, then the pro record; Lock keeps its column", rowsH4.length > 3 && rowsH4.some((r) => r.rec) && rowsH4.every((r) => !r.mixed && /^fit-line,fit-reason\.truncate(,sig-line\.record)?$/.test(r.lines) && /(fit-score|pop-trigger),btn,fit-toggle/.test(r.order)), JSON.stringify(rowsH4.slice(0, 2)));
+  check("candidate rows: a row with a pro record is 61px or less on desktop", rowsH4.every((r) => r.h <= 61), rowsH4.map((r) => r.h).join());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  const moreBtn = page.locator(".recs .fit-row .record-more").first();
+  if (await moreBtn.count()) {
+    const n = Number(((await moreBtn.textContent()) ?? "").replace("+", ""));
+    const row = moreBtn.locator("xpath=ancestor::div[contains(@class,'fit-row')]");
+    const cut = await row.evaluate((r) => { const box = r.querySelector(".record-items").getBoundingClientRect(); return [...r.querySelectorAll(".record-items > *")].filter((c) => c.getBoundingClientRect().top >= box.bottom - 1).length; });
+    const shut = await row.evaluate((r) => { const box = r.querySelector(".record-items").getBoundingClientRect(); const items = [...r.querySelectorAll(".record-items > *")];
+      return { cutInert: items.filter((c) => c.getBoundingClientRect().top >= box.bottom - 1).every((c) => c.inert), seenInert: items.filter((c) => c.getBoundingClientRect().top < box.bottom - 1).some((c) => c.inert) }; });
+    check("candidate rows: clipped pro record tags are out of the tab order until opened", shut.cutInert && !shut.seenInert, JSON.stringify(shut));
+    await moreBtn.click();
+    check("candidate rows: opened pro record tags can be reached again", (await row.locator(".record-items > [inert]").count()) === 0, "");
+    const all = await row.evaluate((r) => { const box = r.querySelector(".record-items").getBoundingClientRect(); return { shown: [...r.querySelectorAll(".record-items > *")].every((c) => c.getBoundingClientRect().bottom <= box.bottom + 1), exp: r.querySelector(".record-more").getAttribute("aria-expanded"), prev: r.classList.contains("previewed") }; });
+    check("candidate rows: hidden pro record tags are counted and one press shows them all", n > 0 && n === cut && all.shown && all.exp === "true" && !all.prev, JSON.stringify({ n, cut, all }));
+  } else check("candidate rows: hidden pro record tags are counted and one press shows them all", false, "no +N button at 390px");
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
 // Comp Check leads at 5/5 (alan, 2026-12-08, audit H1): with every role locked the empty recommendation column goes and
 // Comp Check takes the page with the same sections; reopening a role brings the rail back.
 {
