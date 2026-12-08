@@ -57,7 +57,7 @@ describe("context-aware actions", () => {
   it("leads with Use in Draft Room from the Champion Pool and Synergies, without a link to the page it is on", () => {
     expect(drawerActions({ page: "pool" }, pick).map((x) => x.label)).toEqual(["Use in Draft Room", "View Synergies", "View Pro Builds"]);
     expect(drawerActions({ page: "synergies" }, pick).map((x) => x.label)).toEqual(["Use in Draft Room", "View in Champion Pool", "View Pro Builds"]);
-    expect(drawerActions({ page: "pool" }, pick)[0].href).toBe("/?bot=caitlyn");
+    expect(drawerActions({ page: "pool" }, pick)[0].href).toBe("/?add=bot:caitlyn");
   });
   it("leads with this game's build in Pro Drafts when the open game recorded builds, in the page's own panel", () => {
     const a = drawerActions({ page: "pro-drafts", game: 83459 }, { ...pick, gameHasBuilds: true, gameDraft: "golgg-83459-blue" });

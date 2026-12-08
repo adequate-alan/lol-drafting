@@ -180,7 +180,10 @@ Part of CLAUDE.md "Three layers, never merged", moved here word for word on Dec 
   DPM rows only: Favors us / Favors them (52% / 48% with 300+ games, strong at 54 / 46), Relatively even, Insufficient
   evidence (under 300 games, numbers only in the card), No matchup data. A pair only the enemy's page lists is turned
   round and marked as the same sample, never a second source. Bot and Support say there is no duo data. Never from
-  popularity, pro results or kits; never a score or an order. DPM collections go through `scripts/ingest-dpm.ts` (one
+  popularity, pro results or kits; never a score or an order. Since 2026-12-08 (audit M2, `sharedCaveats`,
+  `tests/lane-matchup-layout.test.ts`) each read sits under its own lane's slots from 761px up, and "older patch" or
+  "likely opponent" is said once for the row only when it is true of all five lanes; phones keep the wrapped list with
+  every caveat on its lane, and the evidence card always keeps the lane's own patch, sample and role note. DPM collections go through `scripts/ingest-dpm.ts` (one
   patch and bracket, refuses partial reads and older patches, archives the stored rows in `data/dpm-history/`).
   **DPM collection of 2026-10-22** (alan; `scripts/dpm-collect/README.md`, `lib/dpm-export.ts`, `tests/dpm-export.test.ts`):
   6,792 rows for the 87 pool champion/roles, patch 26.20 (stored 16.20), ranked, Emerald+, all regions, collected in

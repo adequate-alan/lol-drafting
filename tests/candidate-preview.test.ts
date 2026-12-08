@@ -126,7 +126,7 @@ describe("separation", () => {
   it("the list locks only through a Lock button, Shift+Enter or the slot picker; a row click previews", () => {
     const room = readFileSync("components/DraftRoom.tsx", "utf8");
     expect(room).toMatch(/className="name fit-lock" onClick=\{onPreview\}/);
-    expect(room).toMatch(/e\.key === "Enter" && e\.shiftKey\) \{ e\.preventDefault\(\); onPick\(\); \}/);
-    expect(room).toMatch(/fit-lock-btn" onClick=\{onPick\}/);
+    expect(room).toMatch(/e\.key === "Enter" && e\.shiftKey\) \{ e\.preventDefault\(\); onPick\(true\); \}/);
+    expect(room).toMatch(/fit-lock-btn" onClick=\{\(\) => onPick\(\)\}/);
   });
 });

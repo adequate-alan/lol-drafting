@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { ChampionDrawer, compLinks, poolTier, useDrawerIndex, type CompContext, type DrawerContext, type DrawerIndex, type DrawerTarget } from "@/components/ChampionDrawer";
 import { ChampIcon } from "@/components/ChampIcon";
 import { ChampionCtx } from "@/components/InteractiveChampion";
+import { drawerRowCss } from "@/lib/drawer-row";
 import { HIDE_MS, place, SHOW_MS, SWITCH_MS, type Place } from "@/components/Popover";
 import { useLeave } from "@/components/useLeave";
 import { useDrawerFromUrl } from "@/components/useDrawerFromUrl";
@@ -69,6 +70,7 @@ export function ChampionProvider({ data, focus, context, children }: { data: Dra
         <ChampionHoverCard key={`${quick.shown.t.id}-${quick.shown.t.role}`} target={quick.shown.t} anchor={quick.shown.el} swap={quick.shown.swap} data={data} index={index} focus={focus}
           leaving={quick.leaving} onGone={quick.end} onEnter={keep} onLeave={unhover} />
       )}
+      {drawer && drawerRowCss(drawer) && <style data-drawer-row="">{drawerRowCss(drawer)}</style>}
       {drawer && <ChampionDrawer target={drawer} data={data} index={index} context={context} onClose={() => setDrawer(undefined)} onSelect={setDrawer} />}
     </ChampionCtx.Provider>
   );
