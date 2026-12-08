@@ -406,6 +406,26 @@ await page.locator(".draft-slot.role-JUNGLE .slot-change").click();
 await page.locator(".picker-list li.remove").click();
 await page.waitForTimeout(200);
 check("Change keeps the pick on Escape; Remove clears it", /Cho'Gath/.test(kept) && (await page.locator(".draft-slot.role-JUNGLE .slot-name").count()) === 0 && !page.url().includes("jungle="), page.url());
+// A name that is already locked (alan, 2026-12-08): "Vi" + Enter with Vi locked used to lock Viktor (Anivia on the enemy
+// side). Enter now locks nothing and a dimmed line says where Vi is; arrowing to another option still locks it.
+await open("/?jungle=vi");
+{
+  await page.locator('input[aria-label="MID champion"]').fill("Vi");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  const line = await page.locator(".draft-slot.role-MID .picker-list li.taken").textContent().catch(() => "");
+  check("picker: Enter on a champion locked elsewhere locks nothing and says where it is",
+    (await page.locator(".draft-slot.role-MID .slot-name").count()) === 0 && !page.url().includes("mid=") && /Vi · locked in Jungle/.test(line ?? ""), `${page.url()} ${line}`);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check("picker: arrowing to another option after a locked name still locks it", page.url().includes("mid=viktor"), page.url());
+  await page.locator('input[aria-label="Enemy TOP champion"]').fill("vi");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check("picker: an enemy slot does not lock another champion for a locked name", !page.url().includes("vs="), page.url());
+  await page.keyboard.press("Escape");
+}
 // My Role (alan, 2026-10-12): marks my slot, a teammate's lock stays put, my lock opens Pro Builds and the way back
 // restores the draft. The preference is cleared afterwards.
 await open("/?top=aatrox&vs=mid:ahri");
