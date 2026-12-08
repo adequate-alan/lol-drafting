@@ -139,6 +139,18 @@ check("Champion Synergies ?champ=ziggs selects Ziggs", (await page.locator("main
 const recNames = async (role) => page.locator(`.recs .fit-role.role-${role} .fit-head .name`).allTextContents();
 const text = async (sel) => (await page.locator(sel).allTextContents()).join(" ");
 // Pro meta starting picks (alan, 2026-10-13): an empty board already lists the role's pro picks with real counts.
+// Focus after a list lock (alan, 2026-12-08, UI audit H3): Shift+Enter goes on to the next role's first row, no scroll.
+{
+  await open("/?mid=ahri");
+  await page.locator(".fit-row .fit-lock").first().focus();
+  await page.keyboard.press("Shift+Enter");
+  await page.waitForTimeout(600);
+  const at = await page.evaluate(() => ({ row: document.activeElement?.classList.contains("fit-lock"), y: window.scrollY, locked: document.querySelectorAll(".team-row.ally .slot-name").length }));
+  check("focus after a list lock: Shift+Enter lands on the next role's first row without scrolling", at.row === true && at.y === 0 && at.locked === 2, JSON.stringify(at));
+  await page.keyboard.press("Shift+Enter");
+  await page.waitForTimeout(600);
+  check("focus after a list lock: the shortcut chains", (await page.locator(".team-row.ally .slot-name").count()) === 3);
+}
 await openEmptyRoom();
 const startRows = await page.locator(".recs .fit-role.role-TOP .fit-row").count();
 const startText = await text(".recs .fit-role.role-TOP");
