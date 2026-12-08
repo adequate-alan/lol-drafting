@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChampIcon } from "@/components/ChampIcon";
 import { ChampionProvider } from "@/components/ChampionInteraction";
 import type { DrawerContext } from "@/lib/drawer";
+import { addHref } from "@/lib/draft-persist";
 const SYNERGIES: DrawerContext = { page: "synergies" };
 import type { CardRecord } from "@/components/PairingCard";
 import { ScoutingReport } from "@/components/ScoutingReport";
@@ -128,7 +129,7 @@ export function SynergiesView({ tab, names, sources, events, stats, draftLabels,
     if (ul && el && (el.offsetTop < ul.scrollTop || el.offsetTop + el.offsetHeight > ul.scrollTop + ul.clientHeight)) ul.scrollTop = el.offsetTop - ul.clientHeight / 3;
   }, [selectedId, tab]);
   const buildsLink = selectedId && selectedRole && drawerData.builds.some((b) => b.champion === selectedId && b.role === selectedRole) ? buildsHref(selectedId, selectedRole) : undefined;
-  const draftHref = selectedId && selectedRole ? `/?${selectedRole.toLowerCase()}=${selectedId}` : undefined;
+  const draftHref = selectedId && selectedRole ? addHref({ [selectedRole]: selectedId }) : undefined;
 
   return (
     <>

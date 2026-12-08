@@ -323,6 +323,23 @@ check("UI lock writes ?bot= under base path and survives refresh", afterLock.inc
   await reopened.close();
   await open("/?support=nautilus");
   check("persistent room: an explicit draft link wins over the stored draft", (await allyNames()) === "Nautilus" && (await enemyNames()) === "", await allyNames());
+  // Never lose a draft silently (alan, 2026-12-08, UI audit C1): the replaced draft is offered back, enemy roles included.
+  const prior = page.locator(".draft-prior");
+  check("replaced draft: the room says which draft the link replaced", (await prior.count()) === 1 && /Aatrox, Jhin, 2 enemy/.test(await prior.textContent()), await prior.textContent().catch(() => "none"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(500);
+  check("replaced draft: a refresh still offers it", (await prior.count()) === 1);
+  await prior.locator("button", { hasText: "Restore my draft" }).click();
+  await page.waitForTimeout(300);
+  check("replaced draft: Restore brings back every pick on both teams", (await allyNames()) === "Aatrox,Jhin" && (await enemyNames()) === "Renekton,Ahri" && (await prior.count()) === 0, `${await allyNames()} / ${await enemyNames()}`);
+  await open("/?add=support:nautilus");
+  check("add link: one champion joins the draft in progress, nothing is replaced", (await allyNames()) === "Aatrox,Jhin,Nautilus" && (await enemyNames()) === "Renekton,Ahri" && (await prior.count()) === 0 && !/add=/.test(page.url()), `${await allyNames()} ${page.url()}`);
+  await open("/?add=top:nautilus");
+  check("add link: taking a locked slot offers the previous draft back", (await prior.count()) === 1 && (await allyNames()) === "Nautilus,Jhin", await allyNames());
+  await prior.locator("button", { hasText: "Keep this one" }).click();
+  await page.waitForTimeout(200);
+  check("replaced draft: Keep this one dismisses the offer", (await prior.count()) === 0);
+  await open("/?support=nautilus");
   await open("/");
   check("persistent room: the loaded link becomes the kept draft", (await allyNames()) === "Nautilus", await allyNames());
   await page.locator("button", { hasText: "Clear draft" }).click();

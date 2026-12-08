@@ -29,7 +29,7 @@ import { Select } from "./Select";
 import { Popover } from "./Popover";
 import { AUTO_BUILDS_KEY, MY_ROLE_KEY, buildsEntry, draftQuery, markOwnQuery, myBuildsHref, opensBuilds, parseRole } from "@/lib/my-role";
 import { noteDraftRole, restoredDraftRole, sessionStore } from "@/lib/synergy-nav";
-import { localStore, writeBoard } from "@/lib/draft-persist";
+import { foesOf, localStore, readReplaced, tabBoardStore, samePicks, writeBoard, writeReplaced, type StoredBoard } from "@/lib/draft-persist";
 import { ChampIcon, ChampionRow, Checkbox, WarningBadge, type Severity } from "./ui";
 import { scrollBehavior, shakeOnce, takenExact } from "@/lib/motion";
 import { CopyLink } from "./CopyLink";
@@ -81,7 +81,7 @@ const enemyDraftOf = (list: (string | undefined)[]): EnemyDraft => Object.fromEn
 const ORDER_NOTE = "Order: your preferred pairing first, then comp fit (synergy with your picks, team needs, matchups and risks). "
   + "Synergy, Pro, Counter, First rotation and Pro priority are labels on each row; pro game counts, counters and presence never move a row. Ties go to the row with more signals.";
 
-export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, initialFocus, initialFilter = "all", initialPatch, restored = false, metaPicks, legacyCheck = false }: {
+export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, initialFocus, initialFilter = "all", initialPatch, restored = false, replaced, metaPicks, legacyCheck = false }: {
   data: DraftData;
   sources: Record<string, Source>;
   drawerData: DrawerData;
@@ -90,6 +90,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   initialFocus?: Role; initialFilter?: Filter; // restored on the way back from Pro Builds
   initialPatch?: string; // ?patch=: the pro meta patch, when chosen
   restored?: boolean; // the board came back from this browser's storage (lib/draft-persist.ts), not from the URL
+  replaced?: StoredBoard; // the draft this link replaced, offered back under the header (never lose a draft silently)
   metaPicks: Record<string, { picks: number; winRate: number; lowSample: boolean }>;
   legacyCheck?: boolean; // ?legacy=1: a debugging switch that adds the previous Comp Check rules under Full analysis
 }) {
@@ -143,6 +144,17 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     const t = setTimeout(() => setCleared(undefined), 8000);
     return () => clearTimeout(t);
   }, [cleared]);
+  // The draft a link replaced (alan, 2026-12-08): kept for this tab until it is restored or dismissed, so a refresh
+  // still offers it. Clear draft has its own undo and drops it.
+  const [prior, setPrior] = useState<StoredBoard | undefined>(replaced);
+  useEffect(() => {
+    if (replaced) writeReplaced(tabBoardStore(), replaced);
+    else setPrior(readReplaced(tabBoardStore(), new Set(data.champions.map((c) => c.id))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const title = useRef<HTMLHeadingElement>(null);
+  // The notice leaves with its buttons, so keyboard focus goes to the page title, not to the top of the document.
+  const dropPrior = (refocus = false) => { setPrior(undefined); writeReplaced(tabBoardStore(), undefined); if (refocus) title.current?.focus({ preventScroll: true }); };
   const board = useRef<HTMLDivElement>(null);
   const drawerIndex = useDrawerIndex(drawerData);
   const hoverCard = useHoverIntent();
@@ -403,7 +415,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   return (
     <div className="draft-room">
       <header className="page-header draft-head">
-        <div className="titles"><h1>Draft Room</h1></div>
+        <div className="titles"><h1 ref={title} tabIndex={-1}>Draft Room</h1></div>
         <div className="actions">
           <span className="xs muted tnum">{lockedCount}/5 locked{enemyIds.length ? ` · ${enemyIds.length} enemy` : ""}</span>
           {lockedCount >= 2 && <CompStatus read={planRead} />}
@@ -411,10 +423,17 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
             href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes) }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
           {cleared
             ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={() => { update(cleared.draft, cleared.enemy); setCompare(cleared.compare); setCleared(undefined); }}><span className="sw-in">Undo clear</span></button>
-            : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { setCleared({ draft, enemy: foes, compare }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, []); })}>Clear draft</button>}
+            : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { dropPrior(); setCleared({ draft, enemy: foes, compare }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, []); })}>Clear draft</button>}
           <span className="sr-only" role="status">{cleared ? "Draft cleared. Undo clear is available." : ""}</span>
         </div>
       </header>
+      {prior && !samePicks({ ally: draft, foes }, prior) && (
+        <div className="draft-prior" role="status">
+          <span>This replaced the draft you had open: <b>{[...ROLES.flatMap((r) => (prior.ally[r] ? [names[prior.ally[r]!] ?? prior.ally[r]!] : [])), ...(foesOf(prior).length ? [`${foesOf(prior).length} enemy`] : [])].join(", ")}</b>.</span>
+          <button className="btn sm" onClick={() => { const p = prior; dropPrior(true); setPreviewed(undefined); setFocus(p.focus); update({ ...p.ally }, foesOf(p)); }}>Restore my draft</button>
+          <button className="btn sm ghost" onClick={() => dropPrior(true)}>Keep this one</button>
+        </div>
+      )}
 
       <div className="my-role">
         <span className="label" id="my-role-label">I&apos;m playing</span>
