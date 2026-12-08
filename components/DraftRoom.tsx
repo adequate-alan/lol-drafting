@@ -1119,7 +1119,8 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
     const c = champions.find((x) => x.id === value);
     return (
       <div className={cls} data-role={role} ref={slot}>
-        <button className="slot-body" onClick={() => onOpen(value, role)} data-drawer-trigger aria-haspopup="dialog"
+        <button className="slot-body" onClick={() => onOpen(value, role)} data-drawer-trigger aria-haspopup="dialog" aria-keyshortcuts="Delete Backspace"
+          onKeyDown={(e) => { if ((e.key === "Delete" || e.key === "Backspace") && e.target === e.currentTarget && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); refocus.current = true; remove(); } }}
           onPointerEnter={(e) => { if (e.pointerType === "mouse") { const el = e.currentTarget; hoverEnter(e, el, () => onHover({ id: value, role }, el)); } }}
           onPointerLeave={(e) => { if (e.pointerType === "mouse") { hoverLeave(e.currentTarget); onUnhover(); } }}>
           <span className="slot-icon" key={value}><ChampIcon id={value} name={name} role={ally ? role : undefined} size={ally ? "xxl" : "lg"} /></span>
@@ -1134,6 +1135,11 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M7.8 2.2 9.8 4.2 4.3 9.7 1.8 10.2 2.3 7.7Z" /></svg>
               <span className="slot-change-text">Change</span>
             </button>}
+        {/* Remove in one step (audit M1): the same removal as the picker's "Remove" row; focus lands in the emptied slot.
+            Enemy slots keep Remove in their role menu: their corner shares a line with the role tag. */}
+        {!menu && <button type="button" className="slot-remove" onClick={() => { refocus.current = true; remove(); }} aria-label={`Remove ${name} from ${label}`} title={`Remove ${name}`}>
+          <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8" /></svg>
+        </button>}
         {builds && <Link className="slot-builds" href={builds} title={`${name}'s recorded pro builds in this role`}>Pro Builds →</Link>}
       </div>
     );
