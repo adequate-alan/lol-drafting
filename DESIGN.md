@@ -92,6 +92,7 @@ Explicitly rejected: generic SaaS dashboards, eyebrow labels, hero-metric strips
 ## Shapes and elevation
 
 - Radii are deliberately tight: 2px for controls, 3px for panels, 6px for a player's portrait.
+- Menus, popovers and tips use `--surface-pop`: in dark it is one step lighter than a raised panel, since a shadow barely reads on near-black (Dec 8, 2026). Champion portraits carry a 1px translucent ring (`--champ-ring`) over the art.
 - Panels separate by surface and a 1px border. Hover never shifts layout: no scale, no border-width or padding change.
 
 ## Components
