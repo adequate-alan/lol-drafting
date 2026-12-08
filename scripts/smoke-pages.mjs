@@ -150,6 +150,9 @@ const text = async (sel) => (await page.locator(sel).allTextContents()).join(" "
   await page.keyboard.press("Shift+Enter");
   await page.waitForTimeout(600);
   check("focus after a list lock: the shortcut chains", (await page.locator(".team-row.ally .slot-name").count()) === 3);
+  // The room remembers its highlighted role for this tab (lib/synergy-nav.ts); the chain moved it off Top, and the
+  // checks below expect a fresh room.
+  await page.evaluate(() => sessionStorage.removeItem("draft-room:active-role"));
 }
 await openEmptyRoom();
 const startRows = await page.locator(".recs .fit-role.role-TOP .fit-row").count();
