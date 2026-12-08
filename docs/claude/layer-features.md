@@ -172,7 +172,7 @@ Part of CLAUDE.md "Three layers, never merged", moved here word for word on Dec 
   is marked "older patch" with Riot's changes to its champions since, strength unchanged. An empty Counters list says why
   (`CounterCoverage.reason`: no data, small sample, below threshold, taken) and never that no counter exists; favourable
   rows under 300 games show as "Preliminary", never a Counter label. Labels only, never the score or the order. GitHub
-  runners get the same Cloudflare challenge (`dpm-probe.yml`, 2026-10-22), so DPM stays a browser collection on alan's
+  runners get the same Cloudflare challenge (one-time probe, 2026-10-22, since removed), so DPM stays a browser collection on alan's
   Mac; dpm.lol's robots.txt disallows every agent from `/*/champions/versus` and the players' versus / synergy API, so a
   collection reads the champion Build pages only.
   **Lane matchups** (alan, 2026-10-22; `laneMatchups` in `lib/counters.ts`, `components/LaneMatchups.tsx`,
@@ -200,7 +200,7 @@ Part of CLAUDE.md "Three layers, never merged", moved here word for word on Dec 
   patch is expected (alan, 2026-10-23: collections are deliberately rare), so the workflow opens no issue and never asks
   for a collection; the site's "older patch" marks carry that information. A failing read of the data files fails the
   step, which is the one actionable case (a broken pipeline, not old data). The runner probe
-  (`dpm-probe.yml`, 2026-10-22) was answered with a Cloudflare challenge, so the browser collection stays the method.
+  (2026-10-22, since removed) was answered with a Cloudflare challenge, so the browser collection stays the method.
   **Kit read** (alan, 2026-10-22; `lib/matchup-read.ts` pure, `lib/matchup-kits.ts` builds the book, `KitRead` in
   `components/EvidenceCards.tsx`, `tests/matchup-read.test.ts`): the Counter card ends with "Kit read · analysis" (General
   Draft Logic styling): which stored kit interactions plausibly explain the DPM edge, read from the v2 kit values and

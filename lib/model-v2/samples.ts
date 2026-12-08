@@ -42,12 +42,3 @@ export function convert(champions: Champion[], table: Record<string, Conversion>
     return { id: c.id, name: c.name, aliases: c.aliases, roles: c.roles, flags: c.flags, reviewed: false, attrs, fightStart: v.fightStart, damageByRole: v.damageByRole };
   });
 }
-
-// The five review comps.
-export const EXAMPLE_COMPS = [
-  { name: "Four AD carries + support Karma", draft: { TOP: "jayce", JUNGLE: "lee-sin", MID: "qiyana", BOT: "caitlyn", SUPPORT: "karma" } },
-  { name: "Two moderate magic sources (hybrid Corki + Nami)", draft: { TOP: "jayce", JUNGLE: "vi", MID: "qiyana", BOT: "corki", SUPPORT: "nami" } },
-  { name: "Pick comp with Jhin", draft: { TOP: "jayce", JUNGLE: "lee-sin", MID: "syndra", BOT: "jhin", SUPPORT: "thresh" } },
-  { name: "Follow-up only", draft: { TOP: "jayce", JUNGLE: "olaf", MID: "orianna", BOT: "jhin", SUPPORT: "lulu" } },
-  { name: "Ziggs with a primary starter", draft: { TOP: "ornn", JUNGLE: "vi", MID: "orianna", BOT: "ziggs", SUPPORT: "nautilus" } },
-] as const;

@@ -1,6 +1,6 @@
 // Ingest a DPM.LOL lane-matchup collection into data/counters.json (alan, 2026-10-22).
 //
-// DPM.LOL answers Claude's environments and GitHub runners with a Cloudflare challenge (dpm-probe.yml), so the data is
+// DPM.LOL answers Claude's environments and GitHub runners with a Cloudflare challenge (one-time probe, 2026-10-22), so the data is
 // collected in alan's own browser on his Mac from each champion's Build page (robots.txt keeps every agent off the
 // versus pages and the players' versus / synergy API); the procedure and the in-page routine live in
 // scripts/dpm-collect/. This script turns that export into stored rows, and it refuses rather than writes when anything

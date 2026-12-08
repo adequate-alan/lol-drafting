@@ -1,7 +1,7 @@
 # DPM.LOL lane-matchup collection
 
 The counter data (`data/counters.json`) is a browser collection from dpm.lol: dpm.lol answers Claude's cloud
-environments and GitHub-hosted runners with a Cloudflare challenge (`.github/workflows/dpm-probe.yml`, 2026-10-22), so
+environments and GitHub-hosted runners with a Cloudflare challenge (one-time probe workflow, 2026-10-22, since removed), so
 the pages are read in alan's own browser on his Mac (the Claude desktop app's built-in browser, normal session). A
 challenge is never bypassed: if one appears, the collection stops. dpm.lol's robots.txt disallows every agent from
 `/*/champions/versus` and the players' versus / synergy API, so only each champion's **Build** page is opened.
