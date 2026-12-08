@@ -1353,6 +1353,10 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 
 /* Champion picker in open draft slots: scrolls inside itself, flips above when space below is short */
 .picker { position: relative; }
+/* "/" goes to the board (audit M6): a quiet key hint in the field of the role being picked, on wide pointer screens
+   only (narrower fields need the room for the placeholder) and gone once the field has focus. */
+.slot-key { display: none; position: absolute; top: 50%; right: 6px; transform: translateY(-50%); min-width: 14px; padding: 0 3px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); font-family: var(--font-mono); font-size: var(--fs-2xs); line-height: 14px; text-align: center; color: var(--text-faint); pointer-events: none; }
+@media (min-width: 1181px) and (hover: hover) { .picker:not(:focus-within) > .slot-key { display: block; } }
 .picker-list {
   position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: max(100%, 240px); max-height: min(420px, 60vh);
   margin: 0; padding: var(--s2); list-style: none; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
@@ -1487,10 +1491,6 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .draft-slot.active input, .draft-slot input:focus-visible { background: var(--surface); border-color: var(--border-strong); }
 .draft-slot input:focus-visible { border-color: var(--accent); }
 .draft-slot:nth-child(n+4) .picker-list { left: auto; right: 0; }
-/* "/" goes to the board (audit M6): a quiet key hint in the field of the role being picked, on wide pointer screens
-   only (narrower fields need the room for the placeholder) and gone once the field has focus. */
-.slot-key { display: none; position: absolute; top: 50%; right: 6px; transform: translateY(-50%); min-width: 14px; padding: 0 3px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); font-family: var(--font-mono); font-size: var(--fs-2xs); line-height: 14px; text-align: center; color: var(--text-faint); pointer-events: none; }
-@media (min-width: 1181px) and (hover: hover) { .picker:not(:focus-within) > .slot-key { display: block; } }
 /* Locked slot: one quiet "Change" in the corner on hover; it never takes space from the name */
 .slot-change {
   position: absolute; top: var(--s2); right: var(--s2); padding: 1px var(--s3); border: 1px solid transparent; border-radius: var(--r-sm);
