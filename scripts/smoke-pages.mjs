@@ -1219,6 +1219,18 @@ check("draft room at 390px: slots scroll inside their rows, no page overflow", d
   targets.lane = await reach(".lane-read");
   targets.link = await reach(".lane-reads-more a");
   check("phone targets: swaps, search, lane reads and lane links are 24px or taller", Object.values(targets).every((h) => h >= 24) && targets.search >= 32, JSON.stringify(targets));
+  // A champion's name never loses its first letter (alan, 2026-12-08): on phones a full enemy row used to sit 12px left
+  // of its slots, which cut "Renekton" to "enekton". Every name and portrait starts inside its slot, on both teams and
+  // for confirmed and likely roles; a name too long for the slot ends in an ellipsis.
+  await m.goto(base + "/?mid=heimerdinger&vs=top:renekton,jarvan-iv,yone,bot:ezreal,karma", { waitUntil: "networkidle" });
+  const slots = await m.$$eval(".team-row .draft-slot.locked", (els) => els.map((s) => {
+    const n = s.querySelector(".slot-name"), sr = s.getBoundingClientRect(), nr = n.getBoundingClientRect();
+    const range = document.createRange(); range.selectNodeContents(n);
+    const ir = (s.querySelector("img") ?? n).getBoundingClientRect();
+    return { name: n.textContent, in: nr.left >= sr.left && range.getBoundingClientRect().left >= nr.left - 0.5 && ir.left >= sr.left && ir.right <= sr.right, cut: n.scrollWidth > n.clientWidth, dots: getComputedStyle(n).textOverflow };
+  }));
+  check("phone slots: every champion name and portrait starts inside its slot, long names end in an ellipsis", slots.length === 6 && slots.every((x) => x.in && (!x.cut || x.dots === "ellipsis")) && slots.some((x) => x.name === "Renekton" && !x.cut),
+    JSON.stringify(slots.filter((x) => !x.in || x.cut)));
   await m.close();
 }
 await open("/comps/");
