@@ -89,7 +89,7 @@ export const getCommentaryCounts = () => commentaryCounts(load("analyst-commenta
 /** Draft Insights: lessons from approved creator videos. Read by the Draft Insights page only; never by a score or a ranking. */
 export const getDraftInsights = () => load("draft-insights.json");
 /** Creator lane tips per champion, for the champion drawer only (lib/champion-tips.ts); never read by a score or a ranking. */
-export const getChampionTips = () => tipsByChampion(load("champion-tips.json"));
+const getChampionTips = () => tipsByChampion(load("champion-tips.json"));
 // Pairing Explorer (alan, 2026-11-13): every recorded team draft once (tracked events, the LCK archive and the stored drafts
 // of games neither holds), the written pair reads and the Draft Insights moments it links. Observed Pro Evidence, General
 // Draft Logic and learning material, each in its own field; nothing here is read by a score or a ranking.
@@ -119,7 +119,7 @@ let buildIndex: ChampionBuilds[] | undefined;
 export const getBuildGames = () => [...new Set(load("pro-builds.json").builds.map((b) => b.game))];
 /** Every game a stored build belongs to: the tracked games plus the archive records kept with the builds (LCK playoffs). */
 /** Winners of the archived game records (LCK 2026 playoffs, stored with Pro Builds), apart from the tracked events. */
-export const getArchiveResults = () => {
+const getArchiveResults = () => {
   const tracked = new Set(getProGames().games.map((g) => g.id));
   return resultsFromGames((load("pro-builds.json").games ?? []).filter((g) => !tracked.has(g.id)), []);
 };

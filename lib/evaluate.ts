@@ -119,15 +119,3 @@ export function warnings(draft: Draft, champions: Champion[], asTeam = false): D
   });
 }
 
-// What each warning asks of an open slot, used for General Draft Logic suggestions.
-export const FIXES: Record<string, { label: string; test: (c: Champion) => boolean }> = {
-  "no-engage": { label: "adds engage", test: (c) => c.attrs.engage >= 2 },
-  "needs-fight-starter": { label: "starts fights", test: (c) => c.attrs.engage >= 2 },
-  "too-much-ad": { label: "adds magic damage", test: (c) => c.damage !== "AD" && damageWeight(c) >= 2 },
-  "too-much-ap": { label: "adds physical damage", test: (c) => c.damage !== "AP" && damageWeight(c) >= 2 },
-  "no-frontline": { label: "adds frontline", test: (c) => c.attrs.frontline >= 2 },
-  "insufficient-peel": { label: "adds peel", test: (c) => c.attrs.peel >= 2 },
-  "no-sustained-dps": { label: "adds sustained DPS", test: (c) => c.attrs.sustainedDps >= 2 },
-  "vulnerable-hard-engage": { label: "adds peel or disengage", test: (c) => c.attrs.peel >= 2 || c.flags.includes("disengage") },
-  "too-many-scaling": { label: "adds lane pressure", test: (c) => c.attrs.lanePressure >= 2 },
-};

@@ -33,12 +33,11 @@ export type Rotation = "first" | "second" | "last";
 
 // Global turns (1-10) of each team's picks: the first-picking team and the other.
 export const FIRST_TURNS = [1, 4, 5, 8, 9] as const;
-export const SECOND_TURNS = [2, 3, 6, 7, 10] as const;
+const SECOND_TURNS = [2, 3, 6, 7, 10] as const;
 export const turnOf = (pickIndex: number, first: boolean) => (first ? FIRST_TURNS : SECOND_TURNS)[pickIndex];
 // First rotation = each team's first three picks, before the second ban phase (turns 1-6; alan, 2026-10-13, site-wide).
 // Second rotation = turns 7-10, with the last pick (turn 10) kept apart.
 export const rotationOf = (turn: number): Rotation => (turn <= 6 ? "first" : turn === 10 ? "last" : "second");
-export const ROTATION_LABEL: Record<Rotation, string> = { first: "First rotation", second: "Second rotation", last: "Last pick" };
 
 export const LANE_ROLES = ["TOP", "JUNGLE", "MID", "BOT", "SUPPORT"] as const satisfies readonly Role[]; // every role has a draft-usage read
 export type LaneRole = (typeof LANE_ROLES)[number];
@@ -361,7 +360,7 @@ export const inTopScope = (s: Pick<TopSelection, "patch" | "event"> & { stage?: 
 
 export const topPatches = (sel: Pick<TopSelection, "patch">[]) => [...new Set(sel.map((s) => s.patch))].sort(comparePatchDesc);
 
-export const ENOUGH_GAMES = 10; // a patch needs this many classifiable top selections to be the default
+const ENOUGH_GAMES = 10; // a patch needs this many classifiable top selections to be the default
 
 /** Newest patch with enough classifiable top selections (else the newest patch). */
 export function defaultTopPatch(sel: TopSelection[]): string | undefined {
@@ -373,7 +372,7 @@ export function defaultTopPatch(sel: TopSelection[]): string | undefined {
 
 export const MIN_CLASSIFIED = 3; // below this, no usage label (neutral)
 export const LOW_SAMPLE = 5; // below this, a label is marked as a small sample
-export const LEAN = 2 / 3; // share of classifiable selections for "often blinded" / "usually a response"
+const LEAN = 2 / 3; // share of classifiable selections for "often blinded" / "usually a response"
 
 export type UsageLabel = "blind" | "response" | "both" | "too-few";
 export const USAGE_LABEL: Record<UsageLabel, string> = { blind: "Often blinded", response: "Usually a response", both: "Both ways", "too-few": "Too few games" };
@@ -415,7 +414,6 @@ export interface TopRow {
   bot?: Record<BotDetail, number> & { partnerBefore: number; together: number; partnerAfter: number }; // BOT / SUPPORT
   enemyJungleSeen?: number; // MID: picks made with the enemy jungler revealed
 }
-export type LaneRow = TopRow;
 
 const count = <T,>(xs: T[], f: (x: T) => boolean) => xs.filter(f).length;
 
@@ -512,7 +510,6 @@ export interface TopDraftBundle {
   /** TOP: every stored DPM.LOL top matchup row and the kit facts, for the lane matchup explorer (lib/top-matchups.ts). */
   lanes?: LaneData;
 }
-export type LaneDraftBundle = TopDraftBundle;
 
 export const brief = (g: ProGame): GameBrief => ({
   id: g.id, event: g.event, tournament: g.tournament, patch: g.patch, date: g.date, series: g.series, gameNo: g.game, stage: g.stage,

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { picksOf, profile, RULES, warnings, type Draft, type DraftWarning } from "@/lib/evaluate";
-import { teamNeeds, type Need, type Recommendation } from "@/lib/recommend";
+import { teamNeeds, type Recommendation } from "@/lib/recommend";
 import { blank, compFitOf, draftCandidates, hasSignal, startingCandidates, type Candidate, type Filter } from "@/lib/candidates";
 import { ROLES, type Attr, type Role, type Source } from "@/lib/schema";
 import type { Tier } from "@/lib/pool-stats";

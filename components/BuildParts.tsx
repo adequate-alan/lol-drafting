@@ -14,7 +14,7 @@ import { Popover } from "@/components/Popover";
 import { fadeInOnce } from "@/lib/icon-fade";
 
 export type IconSize = "xs" | "sm" | "md" | "lg";
-export const SKILLS: Skill[] = ["Q", "W", "E", "R"];
+const SKILLS: Skill[] = ["Q", "W", "E", "R"];
 
 export function Icon({ src, label, tip, size = "md", dim, struck, chosen, className = "" }: {
   src?: string; label: string; tip?: string; size?: IconSize; dim?: boolean; struck?: boolean; chosen?: boolean; className?: string;
@@ -110,7 +110,7 @@ export function RunePage({ r, compact }: { r: BuildRow; compact?: boolean }) {
     </div>
   );
 }
-export const runeText = (a: PatchAssets | undefined, p: FullRunes) =>
+const runeText = (a: PatchAssets | undefined, p: FullRunes) =>
   `${treeName(a, p.primary)}: ${[p.keystone, ...p.primaryRunes].map((x) => runeName(a, x)).join(", ")} · ${treeName(a, p.secondary)}: ${p.secondaryRunes.map((x) => runeName(a, x)).join(", ")}${p.shards ? ` · ${p.shards.map((x) => runeName(a, x)).join(", ")}` : ""}`;
 
 // ---------- skills ----------
@@ -180,7 +180,7 @@ export function SkillNotes({ r }: { r: BuildRow }) {
 }
 
 // ---------- items ----------
-export const boughtAt = (r: BuildRow, id: number) => r.build.purchases?.find(([, x, e]) => x === id && e === "buy")?.[0];
+const boughtAt = (r: BuildRow, id: number) => r.build.purchases?.find(([, x, e]) => x === id && e === "buy")?.[0];
 
 /** Start · First item · Boots · Core · Situational · Final, read in order from this game's purchase log. */
 export function BuildOverview({ r }: { r: BuildRow }) {

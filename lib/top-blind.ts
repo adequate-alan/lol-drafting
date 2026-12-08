@@ -10,7 +10,7 @@ export interface BlindLine { tone: Tone; text: string }
 
 const ROLE_NAME: Record<Role, string> = { TOP: "top", JUNGLE: "jungle", MID: "mid", BOT: "bot", SUPPORT: "support" };
 
-export function blindRead(c: ChampionKit, identities: string[] = [], role: Role = "TOP"): BlindLine[] {
+function blindRead(c: ChampionKit, identities: string[] = [], role: Role = "TOP"): BlindLine[] {
   const out: BlindLine[] = [];
   const k = c.kit, a = c.attrs;
   const flex = c.roles.filter((r) => r !== role).map((r) => ROLE_NAME[r]);

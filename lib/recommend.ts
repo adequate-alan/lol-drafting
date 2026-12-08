@@ -170,7 +170,7 @@ function savedParts(c: Champion, role: Role, draft: Draft, data: RecommendData, 
 const PROPOSED_POINTS = { preferred: 1.25, alt: 0.5 } as const;
 const PROVISIONAL = 0.6;
 
-export function proposedParts(c: Champion, role: Role, draft: Draft, records: ProposedRecord[] | undefined, name: (id: string) => string): { parts: FitPart[]; tier: Recommendation["proposed"] } {
+function proposedParts(c: Champion, role: Role, draft: Draft, records: ProposedRecord[] | undefined, name: (id: string) => string): { parts: FitPart[]; tier: Recommendation["proposed"] } {
   const parts: FitPart[] = [];
   let tier: Recommendation["proposed"] = null;
   if (!records?.length) return { parts, tier };

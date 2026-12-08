@@ -24,8 +24,8 @@
   presence by event patch. **A patch never changes saved pairings, pool tiers, recommendations or any score.**
 - Shared lookups (`lib/patch-changes.ts`, compact index `getPatchIndex()`, also `DrawerData.patches`): `changesFor`,
   `changedSince`, `patchHref`. The champion drawer's "Patch changes" block and the hover card's latest-patch line use
-  them; `components/ChangedSince.tsx` (`ChangedSince`, `PatchTag`) is the "Changed since this game" control for Pro
-  Builds. It never calls an old build current or optimal.
+  them; `components/ItemChanges.tsx` is the "Items changed since this game" control for Pro Builds. It never calls an
+  old build current or optimal.
 - **Kit review queue** (alan, 2026-10-22; `lib/kit-review.ts`, `scripts/kit-review.ts`, `tests/kit-review.test.ts`): a
   champion change touching crowd control, mobility, range, damage type or mechanics (a rework flags every line; plain
   number tuning and presentation lines never) flags that champion's stored attributes and kit values: "Kit values to

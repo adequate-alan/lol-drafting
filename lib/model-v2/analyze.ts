@@ -164,9 +164,9 @@ export function economyBurden(slots: Slot[]) {
 }
 
 // A carry who needs protecting: flagged needs-peel, or an immobile gold-hungry late-game ranged carry.
-export const needsPeel = (s: Slot) => s.c.flags.includes("needs-peel") || (s.threat >= 3 && s.c.kit.resourceDemand >= 3 && s.c.kit.range >= 2 && s.c.kit.backlineAccess === 0 && s.c.kit.curve.late >= 3);
+const needsPeel = (s: Slot) => s.c.flags.includes("needs-peel") || (s.threat >= 3 && s.c.kit.resourceDemand >= 3 && s.c.kit.range >= 2 && s.c.kit.backlineAccess === 0 && s.c.kit.curve.late >= 3);
 // The carry the comp has to protect; a carry who dives with a dive comp is not waiting for peel.
-export const exposedCarries = (slots: Slot[], dive: boolean) => slots.filter((s) => needsPeel(s) && !(dive && s.c.kit.backlineAccess >= 2));
+const exposedCarries = (slots: Slot[], dive: boolean) => slots.filter((s) => needsPeel(s) && !(dive && s.c.kit.backlineAccess >= 2));
 export const peeler = (s: Slot) => s.c.attrs.peel >= 2 || s.c.kit.disengage >= 2;
 /**
  * The carry a protect plan is built around (alan, 2026-10-26), never the first peel-dependent champion in role order.
@@ -185,7 +185,7 @@ export function protectTarget(slots: Slot[], dive = false, named?: string): { pr
   const carries = candidates.filter((s) => standing(s) === best);
   return { primary: carries.length === 1 ? carries[0] : undefined, carries };
 }
-export const diver = (s: Slot) => s.c.kit.backlineAccess >= 2 && (s.threat >= 2 || s.c.fightStart === "primary");
+const diver = (s: Slot) => s.c.kit.backlineAccess >= 2 && (s.threat >= 2 || s.c.fightStart === "primary");
 
 // ---------- fight roles ----------
 
@@ -392,7 +392,7 @@ const rank = (xs: Insight[]) => xs.sort((a, b) => SEV[b.severity] - SEV[a.severi
 
 // ---------- enemy-aware ----------
 
-export function versus(ours: Slot[], theirs: Slot[]): Insight[] {
+function versus(ours: Slot[], theirs: Slot[]): Insight[] {
   if (theirs.length < 2 || !ours.length) return [];
   const a = facts(ours), b = facts(theirs);
   const out: Insight[] = [];
@@ -494,7 +494,7 @@ export function winCondition(id: IdentityId, slots: Slot[], f: Facts, secondary:
 export interface RoleNeed { id: NeedId; label: string; because: string; priority: number }
 
 /** Jobs the remaining picks should do, most important first. Each comes from a weakness, or from a job every comp needs. */
-export function jobs(slots: Slot[], f: Facts, insights: Insight[], dive = false): RoleNeed[] {
+function jobs(slots: Slot[], f: Facts, insights: Insight[], dive = false): RoleNeed[] {
   const need = new Map<NeedId, RoleNeed>();
   const add = (id: NeedId, priority: number, because: string) => {
     const cur = need.get(id);
@@ -585,7 +585,7 @@ export interface WeaknessChanges {
  * the pick reaches ANALYSIS.teamRules (alan, 2026-10-14): a weakness the first three picks already had becomes visible
  * at four picks, and the fourth pick is not charged for it.
  */
-export function weaknessChanges(before: Slot[], after: Slot[], fa: Facts = facts(before), fb: Facts = facts(after)): WeaknessChanges {
+function weaknessChanges(before: Slot[], after: Slot[], fa: Facts = facts(before), fb: Facts = facts(after)): WeaknessChanges {
   const asTeam = fb.n >= T.teamRules;
   const was = new Map(weaknesses(before, fa, identities(before, fa), asTeam).flatMap((w) => [w, ...(w.covers ?? []).map((id) => ({ ...w, id }))]).map((w) => [w.id, w]));
   const now = weaknesses(after, fb);

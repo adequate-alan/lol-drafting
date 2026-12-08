@@ -26,7 +26,7 @@ export interface Observation extends LineupRef {
 }
 
 // Every threshold the discovery uses, in one place for review.
-export const DISCOVERY = {
+const DISCOVERY = {
   // Same composition: same primary identity and at least this many champions in the same roles, or the same
   // primary + secondary identity and at least this many roles doing the same job with a few champions in common
   // (sameJobsShared: one engage jungler for another is a variation; five new champions are a different comp).
@@ -65,7 +65,7 @@ export const refKey = (r: LineupRef) => `${r.game}-${r.side}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Every lineup in the given events, oldest first (date, then game id, blue before red), so earlier groups stay put. */
-export function observationsFrom(games: ProGame[], events: Iterable<string>): Observation[] {
+function observationsFrom(games: ProGame[], events: Iterable<string>): Observation[] {
   const ok = new Set(events);
   return games.filter((g) => ok.has(g.event)).flatMap((g) => (["blue", "red"] as const).map((side): Observation => {
     const them = side === "blue" ? "red" : "blue";
@@ -175,7 +175,7 @@ export function readLineup(picks: Picks, kits: ChampionKit[], nameOf: (id: strin
 /** Who does each archetype job in a lineup (General Draft Logic, champion ids in role order): the main damage, the peel
  *  or disengage, the frontline and the on-demand fight starts. Null when a pick has no kit. */
 export interface LineupJobs { main: string; peel: string[]; front: string[]; starts: string[] }
-export function lineupJobs(picks: Picks, kits: ChampionKit[]): LineupJobs | null {
+function lineupJobs(picks: Picks, kits: ChampionKit[]): LineupJobs | null {
   const have = new Set(kits.map((k) => k.id));
   if (ROLES.some((r) => !have.has(picks[r]))) return null;
   const f = analyze(picks, kits).facts;

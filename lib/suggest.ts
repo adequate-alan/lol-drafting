@@ -17,7 +17,6 @@ export interface SuggestData {
 }
 
 export interface Suggestion { champion: string; score: number; reasons: string[] }
-export type ByRole = Partial<Record<Role, Suggestion[]>>;
 
 const openRoles = (draft: Draft) => ROLES.filter((r) => !draft[r]);
 const locked = (draft: Draft) => new Set(Object.values(draft).filter(Boolean) as string[]);

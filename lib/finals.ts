@@ -33,7 +33,7 @@ const sideOf = (g: ProGame, team: string): Side | undefined => (g.blue.team === 
 const newest = <T extends ProGame>(games: T[]) => newestGamesFirst(games, recordStamp);
 
 /** The Worlds 2026 main event (Swiss and Knockouts, and a later stage Gol.gg lists apart); never the Play-In. */
-export const isMainEvent = (g: Pick<ProGame, "event">) => g.event === "worlds-2026" || (g.event.startsWith("worlds-2026-") && g.event !== "worlds-2026-play-in");
+const isMainEvent = (g: Pick<ProGame, "event">) => g.event === "worlds-2026" || (g.event.startsWith("worlds-2026-") && g.event !== "worlds-2026-play-in");
 
 const FINAL_STAGE = /final/i, EARLIER_ROUND = /semi|quarter/i;
 /** A game of the Grand Final: Gen.G against Bilibili Gaming at the main event, in a final stage or on / after the final's date. */
@@ -49,7 +49,7 @@ export interface GameLine {
   /** Pro Drafts id of this team's draft in the game. */
   draft: string;
 }
-export function gameLine(g: ProGame, team: string): GameLine {
+function gameLine(g: ProGame, team: string): GameLine {
   const side = sideOf(g, team)!, me = g[side], them = g[other(side)];
   return {
     id: g.id, no: g.game, date: g.date, patch: g.patch, side, won: g.winner === side,
@@ -63,7 +63,7 @@ export function gameLine(g: ProGame, team: string): GameLine {
 export interface SeriesLine { id: number; stage: string; opponent: string; date: string; wins: number; losses: number; won: boolean; final: boolean; games: GameLine[] }
 const SWISS = /^round ?(\d+)$/i;
 /** "ROUND3" -> "Swiss Round 3", "QUARTERFINALS" -> "Quarterfinals". */
-export const roundLabel = (stage?: string) => (stage && SWISS.test(stage) ? `Swiss Round ${stage.match(SWISS)![1]}` : stageLabel(stage) || "Stage not recorded");
+const roundLabel = (stage?: string) => (stage && SWISS.test(stage) ? `Swiss Round ${stage.match(SWISS)![1]}` : stageLabel(stage) || "Stage not recorded");
 
 /** One team's main-event series from the recorded games, newest first, each with its games newest first. */
 export function seriesOf(team: string, games: ProGame[]): SeriesLine[] {
@@ -186,7 +186,7 @@ export function presence(games: ProGame[]): { games: number; rows: Record<string
 export interface PlayerLine { id: number; name: string; games: number; wins: number; champions: Count[] }
 export interface Matchup { role: Role; geng?: PlayerLine; blg?: PlayerLine; shared: string[] }
 /** Who played `role` for a team in `games`, from the recorded builds; the player with the most recorded games first. */
-export function rolePlayers(team: string, role: Role, games: ProGame[], players: GamePlayers): { lines: PlayerLine[]; unnamed: number } {
+function rolePlayers(team: string, role: Role, games: ProGame[], players: GamePlayers): { lines: PlayerLine[]; unnamed: number } {
   const m = new Map<number, { name: string; picks: string[]; wins: boolean[] }>();
   let unnamed = 0;
   for (const g of newest(games.filter((x) => sideOf(x, team)))) {

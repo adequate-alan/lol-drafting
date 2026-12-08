@@ -135,7 +135,7 @@ const fullBans = (g: ProGame) => g.blue.bans.length === 5 && g.red.bans.length =
 // Order needs both teams' pick order and the side that picked first (not always blue since 2026; lib/top-draft.ts).
 const hasOrder = (g: ProGame) => !!g.blue.pickOrder && !!g.red.pickOrder && !!g.firstPick;
 
-export function inScope(c: Contribution, d: PriorityData, s: Scope): boolean {
+function inScope(c: Contribution, d: PriorityData, s: Scope): boolean {
   if (s.patch && c.patch !== patchKey(s.patch)) return false;
   // A table covers its whole tournament, so a stage scope never takes it (inTournament on the event id alone).
   return !s.tournaments?.length || s.tournaments.some((t) => inTournament(t, c.key));
@@ -313,10 +313,10 @@ export function orderText(o: OrderStats): string {
 
 // ---------- patch-over-patch ----------
 
-export const MIN_COMPARE_GAMES = 10; // a patch needs this many games to be compared against
-export const MIN_MOVE = 0.1; // ten percentage points of presence before a move is listed
-export const PRIORITY_LINE = 0.25; // presence that counts as priority for "new" / "dropped out"
-export const ABSENT_LINE = 0.05;
+const MIN_COMPARE_GAMES = 10; // a patch needs this many games to be compared against
+const MIN_MOVE = 0.1; // ten percentage points of presence before a move is listed
+const PRIORITY_LINE = 0.25; // presence that counts as priority for "new" / "dropped out"
+const ABSENT_LINE = 0.05;
 
 /** The newest patch older than `patch` with enough games and bans to compare against. */
 export function previousPatch(d: PriorityData, patch: string, tournaments?: string[]): string | undefined {

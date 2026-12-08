@@ -3,7 +3,7 @@ import type { BotPairing, MidJunglePairing, ObservedBotShape, ObservedPairing, R
 import { describeLine, groupObserved, type EventMap } from "@/lib/evidence";
 import type { ProposedCard } from "@/lib/proposed";
 import { ProposedGroups, ProposedTag } from "./ProposedSynergy";
-import { ChampIcon, Chip, ChipList, Duo, EvidenceBadge, LayerBlock, SourceLinks } from "./ui";
+import { ChampIcon, Chip, ChipList, Duo, LayerBlock, SourceLinks } from "./ui";
 
 type Names = Record<string, string>;
 type Sources = Record<string, Source>;
@@ -191,4 +191,3 @@ export function PairingCard({ item, names, sources, events, compact = false, dra
   );
 }
 
-export { EvidenceBadge };

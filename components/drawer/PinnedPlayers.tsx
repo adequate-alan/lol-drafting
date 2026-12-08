@@ -22,7 +22,7 @@ const load = () => (loaded ??= import("@/lib/pro-builds-bundle").then((m) => m.r
 const withFrom = (href: string, from?: string) => (from ? `${href}&from=${encodeURIComponent(from)}` : href);
 
 /** The build rows, once something is pinned. */
-export function usePinnedRows() {
+function usePinnedRows() {
   const { pins } = usePins("player");
   const [rows, setRows] = useState<BuildRow[]>();
   const want = pins.length > 0;

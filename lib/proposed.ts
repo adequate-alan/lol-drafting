@@ -58,7 +58,7 @@ export function withoutConfirmed(p: ProposedSynergy, data: LinkData): ProposedSy
   return { ...p, records };
 }
 
-export const recordOf = (records: ProposedRecord[], id: string, role: Role) => records.find((r) => r.champion === id && r.role === role);
+const recordOf = (records: ProposedRecord[], id: string, role: Role) => records.find((r) => r.champion === id && r.role === role);
 
 /** Every proposed partner of a champion in a role, own record first, then other records that name it. */
 export function proposedPartners(records: ProposedRecord[], id: string, role: Role, partnerRole?: Role): ProposedLink[] {
@@ -88,11 +88,11 @@ export function proposedLink(records: ProposedRecord[], a: string, ra: Role, b: 
 }
 
 /** Partner roles a role's profile covers, most important first (alan's brief: bot ↔ support, mid ↔ jungle, jungle ↔ top). */
-export const PARTNER_ROLES: Record<Role, Role[]> = { BOT: ["SUPPORT"], SUPPORT: ["BOT", "JUNGLE"], MID: ["JUNGLE", "TOP"], JUNGLE: ["MID", "TOP", "SUPPORT"], TOP: ["JUNGLE", "MID"] };
+const PARTNER_ROLES: Record<Role, Role[]> = { BOT: ["SUPPORT"], SUPPORT: ["BOT", "JUNGLE"], MID: ["JUNGLE", "TOP"], JUNGLE: ["MID", "TOP", "SUPPORT"], TOP: ["JUNGLE", "MID"] };
 
 /** alan's confirmed links that reach this champion from other records (a support has no record of its own: its
  *  confirmed bots are the bot records that list it). */
-export function confirmedReverse(id: string, role: Role, data: LinkData): { label: string; ids: string[]; role: Role }[] {
+function confirmedReverse(id: string, role: Role, data: LinkData): { label: string; ids: string[]; role: Role }[] {
   const out: { label: string; ids: string[]; role: Role }[] = [];
   const add = (label: string, ids: string[], r: Role) => { if (ids.length) out.push({ label, ids, role: r }); };
   if (role === "SUPPORT") {

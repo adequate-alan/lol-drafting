@@ -78,7 +78,7 @@ const TRAITS: [Attr, string][] = [["engage", "Engage"], ["peel", "Peel"], ["fron
 const KIND_LABEL = { default: "Default", alt: "Alternative", fits: "Fits" } as const;
 
 /** How one champion relates to the page's focus champion, per layer. Empty fields mean no evidence. */
-export function relation(t: { id: string; role: Role }, focus: Focus, data: DrawerData, index: DrawerIndex) {
+function relation(t: { id: string; role: Role }, focus: Focus, data: DrawerData, index: DrawerIndex) {
   if (t.role === focus.role) return undefined;
   const slots = Object.fromEntries(ROLES.map((r) => [r, r === t.role ? t.id : r === focus.role ? focus.id : ""])) as Slots;
   const name = (x: string) => index.names[x] ?? x;

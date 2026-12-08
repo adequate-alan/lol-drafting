@@ -52,7 +52,7 @@ export { ROLES };
 // Deterministic champion facts the comp-analysis engine (lib/model-v2/analyze.ts) needs beyond the v1 attributes.
 // Every value is a 0–3 draft heuristic, not a measurement. The v1 attributes (frontline, peel, sustainedDps, burst,
 // poke, scaling, lanePressure, sidePressure, objectiveControl), fightStart and damageByRole stay as they are.
-export const KIT_FIELDS = [
+const KIT_FIELDS = [
   "waveclear",       // clears a wave from range quickly: 0 slow / melee single-target … 3 instant from range
   "range",           // effective teamfight range: 0 must stand on the target · 1 short · 2 standard ranged · 3 long / artillery
   "tankDamage",      // kills a frontline: %HP, true damage, sustained shred
@@ -66,7 +66,7 @@ export const KIT_FIELDS = [
   "setupDependency", // 3 needs someone else to create the angle (needs-setup champions are 2+)
 ] as const;
 export type KitField = (typeof KIT_FIELDS)[number];
-export const PowerCurve = z.object({ early: Scale, mid: Scale, late: Scale });
+const PowerCurve = z.object({ early: Scale, mid: Scale, late: Scale });
 export type PowerCurve = z.infer<typeof PowerCurve>;
 export const Kit = z.object({
   ...(Object.fromEntries(KIT_FIELDS.map((f) => [f, Scale])) as Record<KitField, typeof Scale>),

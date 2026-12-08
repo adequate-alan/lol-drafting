@@ -20,7 +20,7 @@ import { followOf } from "./follow";
 import { ANALYSIS as T } from "./thresholds";
 
 // Every threshold the plan read uses, in one place for review. Heuristics on the 0–3 kit scales.
-export const PLAN = {
+const PLAN = {
   hold: { frontToBack: 1.5, any: 1 },  // frontline: a tank (frontline 2+) counts 1, a melee bruiser carry counts 0.5
   // One frontliner is a frontline; the second body (1.5) is redundancy. Disengage and counter-engage behind the
   // frontline (max of the two per champion, frontliners excluded) can cover the missing depth instead (alan, 2026-10-14).

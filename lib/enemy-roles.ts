@@ -48,7 +48,7 @@ export interface EnemyRead {
 
 const sum = (m: Partial<Record<Role, number>> | undefined) => ROLES.reduce((n, r) => n + (m?.[r] ?? 0), 0);
 
-export function sampleOf(id: string, book: RoleBook, patch?: string): RoleSample | undefined {
+function sampleOf(id: string, book: RoleBook, patch?: string): RoleSample | undefined {
   const b = book[id];
   if (b?.recent && sum(b.recent) >= ROLE_INFERENCE.proMin) return { scope: "patch", patch, picks: b.recent, total: sum(b.recent) };
   if (b?.all && sum(b.all) >= ROLE_INFERENCE.proMin) return { scope: "all", picks: b.all, total: sum(b.all) };
@@ -220,9 +220,6 @@ export function sanitizePicks(value: unknown, championIds: ReadonlySet<string>, 
   return cleanPicks(out);
 }
 
-export const STATUS_LABEL: Record<PlacementStatus, string> = {
-  confirmed: "Confirmed", flex: "Flex", likely: "Likely", uncertain: "Likely", unresolved: "Not placed",
-};
 
 // ---------- how a counter is claimed (alan, 2026-11-10) ----------
 // The DPM evidence is the same whatever the enemy role's status; only how surely the matchup will happen changes.
@@ -234,7 +231,7 @@ export type CounterClaimKind = "confirmed" | "potential" | "conditional";
 export interface CounterClaim { kind: CounterClaimKind; label: string; detail?: string }
 
 const SHORT_ROLE: Record<Role, string> = { TOP: "TOP", JUNGLE: "JG", MID: "MID", BOT: "BOT", SUPPORT: "SUP" };
-export const COUNTER_LABEL: Record<CounterClaimKind, string> = { confirmed: "Counter", potential: "Potential counter", conditional: "Conditional counter" };
+const COUNTER_LABEL: Record<CounterClaimKind, string> = { confirmed: "Counter", potential: "Potential counter", conditional: "Conditional counter" };
 
 /** How a counter against the enemy in these lane roles is labelled; undefined when no enemy is placed there. */
 export function counterClaim(read: EnemyRead, lane: Role[], names: Record<string, string> = {}): CounterClaim | undefined {

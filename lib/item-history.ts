@@ -13,7 +13,7 @@
 import { comparePatch, parsePatch, patchKey } from "./patch";
 import type { ItemChange, ItemChanges, ItemChangeType, PatchAssets, PatchNotes, ProBuild } from "./schema";
 
-export const MODE = "summoners-rift" as const;
+const MODE = "summoners-rift" as const;
 
 // ---------- generating the history from the patch notes ----------
 
@@ -21,7 +21,7 @@ export const MODE = "summoners-rift" as const;
 export const itemKey = (name: string) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
 
 /** Every item id the build assets name, by normalized name (a name two ids share in one patch is left out). */
-export function assetIds(assets: Record<string, PatchAssets>): Map<string, string> {
+function assetIds(assets: Record<string, PatchAssets>): Map<string, string> {
   const ids = new Map<string, Set<string>>();
   for (const a of Object.values(assets)) for (const [id, it] of Object.entries(a.items)) {
     if (!it.name || it.kind === undefined) continue;

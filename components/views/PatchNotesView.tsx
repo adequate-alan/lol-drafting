@@ -199,7 +199,7 @@ function Verdict({ e }: { e: PatchEntry }) {
   return <span className="pn-tags">{cats.map((c) => <span key={c} className="pn-tag">{CATEGORY_LABEL[c] ?? c}</span>)}</span>;
 }
 
-export function EntryRow({ e, patch, names, imp, kit, showPatch }: { e: PatchEntry; patch: PatchNote; names: Record<string, string>; imp?: Implications; kit?: KitReviewItem; showPatch?: boolean }) {
+function EntryRow({ e, patch, names, imp, kit, showPatch }: { e: PatchEntry; patch: PatchNote; names: Record<string, string>; imp?: Implications; kit?: KitReviewItem; showPatch?: boolean }) {
   const anyImp = imp && (imp.saved.length || imp.pool.length || imp.pro.length);
   return (
     <article className="pn-entry" id={e.id} data-kind={e.kind}>

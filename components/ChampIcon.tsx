@@ -7,7 +7,7 @@ import { fadeInOnce } from "@/lib/icon-fade";
 export type IconSize = "xs" | "sm" | "md" | "ml" | "lg" | "xl" | "xxl";
 
 /** Two-letter fallback shown under the icon, and on its own if the icon fails to load. */
-export function champInitials(name: string) {
+function champInitials(name: string) {
   const words = name.replace(/[^A-Za-z ]/g, " ").trim().split(/\s+/);
   return words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : name.slice(0, 2).replace(/^./, (c) => c.toUpperCase());
 }

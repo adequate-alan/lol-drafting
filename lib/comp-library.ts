@@ -47,7 +47,7 @@ export interface LibraryExtra {
   inArchetype?: { parent: string; id: string };   // a member comp: shown as a row in the parent's card, never as its own card
 }
 /** The four jobs the Protect plan typically needs, as each archetype row keeps, replaces, shares or gives them up. */
-export const ARCHETYPE_JOBS = ["carry", "peel", "front", "start"] as const;
+const ARCHETYPE_JOBS = ["carry", "peel", "front", "start"] as const;
 export type ArchetypeJob = (typeof ARCHETYPE_JOBS)[number];
 export type JobState = "keeps" | "replaces" | "shares" | "gives up";
 export interface JobRead { job: ArchetypeJob; state: JobState; champions: string[] }
@@ -84,7 +84,7 @@ const readView = (r: ReadResult): LineupRead | undefined => r.ok ? {
   winCondition: r.read.winCondition, timing: r.read.timing, strengths: r.read.strengths, weaknesses: r.read.weaknesses, difficulty: r.read.difficulty,
 } : undefined;
 
-export function gameView(g: ProGame, side: "blue" | "red"): ObservedGame {
+function gameView(g: ProGame, side: "blue" | "red"): ObservedGame {
   const them = side === "blue" ? "red" : "blue";
   return { game: g.id, side, team: g[side].team, opponent: g[them].team, won: g.winner === side, date: g.date, patch: g.patch, tournament: g.tournament, url: g.url,
     series: String(g.seriesId ?? g.id) };
@@ -93,7 +93,7 @@ export function gameView(g: ProGame, side: "blue" | "red"): ObservedGame {
 const DIFFICULTY: Record<DiscoveredComp["difficulty"], CompShell["difficulty"]> = { easy: "easy", medium: "medium", hard: "hard" };
 
 /** A discovered comp in the shell shape. No swaps: swaps are general draft logic and nobody wrote any for it. */
-export function discoveredShell(c: DiscoveredComp, games: Map<number, ProGame>): CompShell {
+function discoveredShell(c: DiscoveredComp, games: Map<number, ProGame>): CompShell {
   const first = c.games[0];
   const g = games.get(first.game);
   return {

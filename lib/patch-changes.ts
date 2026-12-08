@@ -66,7 +66,7 @@ export function buildPatchIndex(notes: PatchNotes): PatchIndex {
 }
 
 /** "Q - Conquering Sands" → "Q ", "Passive - Soul Eater" → "Passive ", "Base Stats" → "" : a short prefix for a line. */
-export function abilityKey(title: string): string {
+function abilityKey(title: string): string {
   const m = title.match(/^(Passive|[QWER]\d?|R[QWE])\s+-\s+/);
   return m ? `${m[1]} ` : "";
 }
@@ -75,7 +75,7 @@ export const patchHref = (patch: string, entryId?: string) =>
   `/patch-notes/?patch=${patchKey(patch)}${entryId ? `#${entryId}` : ""}`;
 
 /** Patches in the archive strictly after `from` and up to `to` (inclusive), newest first. Either bound may be omitted. */
-export function patchesBetween(index: PatchIndex, from?: string, to?: string): PatchMeta[] {
+function patchesBetween(index: PatchIndex, from?: string, to?: string): PatchMeta[] {
   return index.patches.filter((p) => (!from || comparePatch(p.patch, from) > 0) && (!to || comparePatch(p.patch, to) <= 0));
 }
 
