@@ -346,6 +346,8 @@
   pinned mini board (`CompSummaryLine`, `lib/comp-summary.ts`, `tests/comp-summary.test.ts`): the open role's top needs
   and the worst non-minor weak point, "No major weak points" when clean, "Early read" with two picks, nothing actionable
   before that. Never a score; a tap jumps to the full Comp Check.
+- **Lane matchups under their slots (alan, 2026-12-08, audit M2; `components/LaneMatchups.tsx`, `.lane-cells` in `globals.css`, `tests/lane-matchup-layout.test.ts`, smoke "lane matchups"):** from 761px up each lane read sits in its lane's column of the board (the board's own five-column grid, label in the 64px label column from 1181px), verdict and win rate on the first line and that lane's caveats on the second. A caveat ("older patch", "likely opponent") is said once, on the row's last line as "All five lanes: …", only when all five lanes are read and all five carry it; one lane without it and every lane keeps its own. The role name stays in the markup for screen readers. Phones (760px and under) keep the wrapped one-lane-per-line list unchanged. Figures, colours, the evidence card and the top-lane links are untouched.
+
 - **Meta / Research folding** (alan, 2026-10-12): Pro priority, its filters and the Tournaments table stay open; Tournament
   comparison, both pairing tables, Recent drafts and Research notes are folded section Disclosures with counts.
 - Warning severity (critical / caution) for the `lib/evaluate.ts` rule checks is a display grouping only, shown with `?legacy=1`; the Draft Room header badge counts the plan read (critical / needed / weaknesses).

@@ -1723,6 +1723,23 @@ await open("/?top=jax&vs=renekton");
   const card = await text(".ce-card").catch(() => "");
   check("matchups: an automatically placed enemy top is not treated as confirmed", /Lane matchups/.test(line) && /role not confirmed/.test(card) && /if Renekton is their top/.test(card), card.slice(0, 160));
 }
+// Lane matchups under their slots (alan, 2026-12-08, audit M2): each read lines up with its lane's enemy slot, a caveat
+// true of all five lanes is said once, and a partly filled board keeps each lane's own caveats.
+{
+  const lanes = () => page.evaluate(() => {
+    const slots = [...document.querySelectorAll(".team-row.enemy .draft-slot")].map((s) => Math.round(s.getBoundingClientRect().left));
+    const cells = [...document.querySelectorAll(".lane-cell")].map((c) => ({ col: Number(c.style.gridColumn), left: Math.round(c.getBoundingClientRect().left), caveats: [...c.querySelectorAll(".lane-cav")].filter((x) => x.offsetParent).length }));
+    const note = document.querySelector(".lane-shared");
+    return { off: cells.filter((c) => Math.abs(c.left - slots[c.col - 1]) > 1).length, n: cells.length, caveats: cells.reduce((a, c) => a + c.caveats, 0), every: cells.every((c) => c.caveats > 0), note: note && note.offsetParent ? note.textContent : "" };
+  });
+  await open("/?top=gangplank&jungle=vi&mid=ahri&bot=kaisa&support=nautilus&vs=ksante,jarvan-iv,yone,ezreal,karma");
+  const full = await lanes();
+  check("lane matchups: five reads sit under their own lanes", full.n === 5 && full.off === 0, JSON.stringify(full));
+  check("lane matchups: a caveat shared by all five lanes is said once, never both ways", /likely opponents/.test(full.note) ? !(await page.locator(".lane-cav.likely").first().isVisible()) : true, JSON.stringify(full));
+  await open("/?top=gangplank&mid=ahri&vs=ksante,yone");
+  const part = await lanes();
+  check("lane matchups: a partly filled board keeps each lane's own caveats and no row note", part.n === 2 && part.off === 0 && part.every && part.note === "", JSON.stringify(part));
+}
 await open("/synergies/jungle/?champ=vi&view=partners&partner=vex");
 check("pairings: Synergies Jungle partners says whose record saves Vex + Vi", /on Vex.s record/.test(await text(".px-detail .layer.clash")) && /Vi.s record does not list Vex/.test(await text(".px-detail .layer.clash")), await text(".px-detail .layer.clash"));
 await open("/synergies/bot/?champ=yunara&view=pro");
