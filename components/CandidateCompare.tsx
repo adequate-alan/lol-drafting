@@ -9,6 +9,7 @@ import { tierLabel } from "@/lib/counters";
 import type { Tier } from "@/lib/pool-stats";
 import { rotationLabel } from "@/lib/starting-picks";
 import { ChampIcon } from "./ChampIcon";
+import { whyOff } from "./whyOff";
 import { CounterTrigger, MetaEvidenceTrigger, ProEvidenceTrigger, type ProCtx } from "./EvidenceCards";
 
 const STATUS = { default: "Preferred", alt: "Alt", fits: "Fits" } as const;
@@ -52,7 +53,7 @@ export function PreviewBlock({ name, effect, busy, compared, full, onLock, onCom
       {effect ? <EffectList e={effect} /> : <p className="xs muted">Reading…</p>}
       <div className="cmp-actions">
         <button type="button" className="btn sm primary" onClick={onLock}>Lock {name}</button>
-        <button type="button" className="btn sm" aria-pressed={compared} disabled={!compared && full} onClick={onCompare}
+        <button type="button" className="btn sm" aria-pressed={compared} {...whyOff(!compared && full, onCompare)}
           title={!compared && full ? "Three candidates are being compared: remove one first" : undefined}>{compared ? "Comparing" : "Compare"}</button>
       </div>
     </div>

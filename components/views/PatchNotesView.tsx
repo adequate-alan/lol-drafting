@@ -10,6 +10,7 @@ import { ChampionProvider } from "@/components/ChampionInteraction";
 import type { DrawerContext } from "@/lib/drawer";
 const PATCH_NOTES: DrawerContext = { page: "patch-notes" };
 import { Disclosure } from "@/components/Disclosure";
+import { whyOff } from "@/components/whyOff";
 import { useDirectionalSwap } from "@/components/useDirectionalSwap";
 import { InteractiveChampion } from "@/components/InteractiveChampion";
 import { Select } from "@/components/Select";
@@ -79,10 +80,10 @@ export function PatchNotesView({ notes, names, implications, kitReview = {}, dra
       <div className="toolbar pn-tools">
         {view === "patch" && !champion && <>
           <span className="pn-step">
-            <button className="icon-btn" aria-label="Previous patch" title={older ? `Patch ${older.patch}` : "No earlier patch"} disabled={!older} onClick={() => { if (older) { slide(-1); set("patch", older.patch); } }}>‹</button>
+            <button className="icon-btn" aria-label="Previous patch" title={older ? `Patch ${older.patch}` : "No earlier patch"} {...whyOff(!older, () => { if (older) { slide(-1); set("patch", older.patch); } })}>‹</button>
             <Select label="Patch" value={current.patch} onChange={(v) => set("patch", v === latest.patch ? undefined : v)}
               options={patches.map((p, n) => ({ value: p.patch, label: `${p.patch}${n === 0 ? " (latest)" : ""}` }))} />
-            <button className="icon-btn" aria-label="Next patch" title={newer ? `Patch ${newer.patch}` : "Latest patch"} disabled={!newer} onClick={() => { if (newer) { slide(1); set("patch", newer.patch === latest.patch ? undefined : newer.patch); } }}>›</button>
+            <button className="icon-btn" aria-label="Next patch" title={newer ? `Patch ${newer.patch}` : "Latest patch"} {...whyOff(!newer, () => { if (newer) { slide(1); set("patch", newer.patch === latest.patch ? undefined : newer.patch); } })}>›</button>
           </span>
           <nav className="seg" aria-label="Change type">
             <button className={!kind ? "active" : undefined} onClick={() => set("kind", undefined)}>All</button>

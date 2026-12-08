@@ -17,7 +17,7 @@ Status words: **Standard** = written into `DESIGN.md` or merged code. **Pending*
 
 - **Standard.** Committing actions confirm in place; frequent actions stay instant; removal never animates (`DESIGN.md`).
 - **Standard (2026-12-08).** Semantic colour for outcomes: `--success` for success, `--danger` for failure, never confused with the gold accent or enemy oxblood. Temporary labels ("Copied") change at once, may use a short fade, hold about 1.5s and change back.
-- **Standard, not yet applied everywhere.** A disabled control says why, and the reason is reachable by tap and keyboard (`aria-disabled` plus a tip, not `disabled`). Undo after the fact is preferred to a confirmation dialog.
+- **Standard.** A disabled control says why, and the reason is reachable by tap and keyboard (`aria-disabled` plus a tip, not `disabled`). Undo after the fact is preferred to a confirmation dialog.
 - **Standard.** A failed action leaves a message that stays and is announced; a shake (±4px, 2 cycles, 240ms, once, never while typing) is extra, never the only signal.
 - An effect must be perceptible at normal speed, not merely present (the first 140ms lock pulse was invisible). Instant feedback does not mean no motion (tabs that "just pop" were a gap).
 
@@ -28,7 +28,7 @@ Status words: **Standard** = written into `DESIGN.md` or merged code. **Pending*
 | Picker Enter with the exact name already locked ("Vi" + Enter locked Viktor or Anivia) | Shipped 2026-12-08 (`docs/claude/ui.md`, "Locked name in a picker") |
 | Lock confirmation under reduced motion: fade only instead of nothing | Shipped 2026-12-08 |
 | Draft Room "Copy link" with a Copied state | Shipped 2026-12-08 (`components/CopyLink.tsx`) |
-| Clear draft and other disabled buttons explain why on tap and focus | Pending, alan to pick |
+| Clear draft and other disabled buttons explain why on tap and focus | Shipped 2026-12-08 (`components/whyOff.ts`) |
 | Champion drawer tab in the URL | Pending, alan to pick |
 | Champion icon alpha ring; dark popover one surface step lighter | Pending, alan to pick |
 | Theme icon crossfade | Pending, optional |

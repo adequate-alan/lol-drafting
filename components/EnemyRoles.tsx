@@ -4,6 +4,7 @@
 // not confirm is always labelled as such; nothing here scores or orders a candidate.
 import { useMemo, useRef, useState } from "react";
 import { shakeOnce, takenExact } from "@/lib/motion";
+import { whyOff } from "./whyOff";
 import { ROLES, type Champion, type Role } from "@/lib/schema";
 import { ROLE_INFERENCE, type EnemyRead, type Placement, type RoleAction } from "@/lib/enemy-roles";
 import { patchLabel } from "@/lib/patch";
@@ -108,8 +109,8 @@ export function EnemyRoleMenu({ placement: p, read, names, patch, onSet, onRepla
         <div className="seg" role="group" aria-label={`Roles ${n(p.id)} may play`}>
           {ROLES.map((r) => <button key={r} type="button" className={flex.includes(r) ? "active" : undefined} aria-pressed={flex.includes(r)} onClick={() => toggle(r)}>{SHORT[r]}</button>)}
         </div>
-        <button type="button" className="btn sm" disabled={flex.length < 2} title={flex.length < 2 ? "Choose two or more roles" : `Keep ${n(p.id)} unconfirmed between ${list(flex)}`}
-          onClick={() => onSet({ kind: "flex", roles: flex })}>Mark flexible</button>
+        <button type="button" className="btn sm" title={flex.length < 2 ? "Choose two or more roles" : `Keep ${n(p.id)} unconfirmed between ${list(flex)}`}
+          {...whyOff(flex.length < 2, () => onSet({ kind: "flex", roles: flex }))}>Mark flexible</button>
       </div>
       <footer className="pop-foot role-menu-actions">
         {(p.status === "confirmed" || p.status === "flex") && <button type="button" className="btn sm" onClick={() => onSet({ kind: "auto" })}>Keep automatic placement</button>}
@@ -185,9 +186,9 @@ export function EnemyAdd({ champions, taken, byName, names, whereOf, full, onAdd
     else if (e.key === "Escape") { e.preventDefault(); close(true); }
   };
   if (!open) return (
-    <button ref={btn} type="button" className="btn sm enemy-add-btn" disabled={full} aria-haspopup="listbox"
+    <button ref={btn} type="button" className="btn sm enemy-add-btn" aria-haspopup="listbox"
       title={full ? "All five enemy champions are in: change one from its slot" : "Placed with the whole lineup and marked likely; confirm the role from its slot later"}
-      onClick={() => { setOpen(true); requestAnimationFrame(() => input.current?.focus()); }}>+ Add champion</button>
+      {...whyOff(full, () => { setOpen(true); requestAnimationFrame(() => input.current?.focus()); })}>+ Add champion</button>
   );
   return (
     <span className="enemy-add picker">

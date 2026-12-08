@@ -73,17 +73,20 @@ export function TipLayer() {
       const el = titled(e.target);
       // Touch has no hover: a tap on plain text with a hint shows it; a tap on a control does what the control does.
       // `data-tip-tap` marks a focusable element whose hint is its only action (a chart segment): a tap shows it too.
-      if (e.pointerType !== "mouse" && el && (!el.closest(INTERACTIVE) || el.hasAttribute("data-tip-tap")) && el !== current) {
+      // A control that is off (`aria-disabled`, components/whyOff.ts) has nothing to do on a tap, so the tap shows its reason.
+      if (e.pointerType !== "mouse" && el && (!el.closest(INTERACTIVE) || el.hasAttribute("data-tip-tap") || el.getAttribute("aria-disabled") === "true") && el !== current) {
         show(el, el.getAttribute("title") ?? "", false, 0);
         return;
       }
       hide();
     };
+    // A tap that just put a tip on the element taking focus keeps it (the previous control losing focus must not hide it).
+    const focusOut = (e: FocusEvent) => { if (current && e.relatedTarget === current) return; hide(); };
     const key = (e: KeyboardEvent) => { if (e.key === "Escape" && current) hide(); };
     document.addEventListener("pointerover", over);
     document.addEventListener("pointerout", out);
     document.addEventListener("focusin", focusIn);
-    document.addEventListener("focusout", hide);
+    document.addEventListener("focusout", focusOut);
     document.addEventListener("pointerdown", down, true);
     document.addEventListener("keydown", key);
     window.addEventListener("scroll", hide, { capture: true, passive: true });
@@ -92,7 +95,7 @@ export function TipLayer() {
       document.removeEventListener("pointerover", over);
       document.removeEventListener("pointerout", out);
       document.removeEventListener("focusin", focusIn);
-      document.removeEventListener("focusout", hide);
+      document.removeEventListener("focusout", focusOut);
       document.removeEventListener("pointerdown", down, true);
       document.removeEventListener("keydown", key);
       window.removeEventListener("scroll", hide, { capture: true });

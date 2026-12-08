@@ -439,6 +439,23 @@ await open("/?jungle=vi&vs=mid:ahri");
   const back = (await btn.locator("span").first().textContent()) ?? "";
   check("copy link: confirms on the button with the draft's link, then changes back", shown === "Copied" && /jungle=vi&vs=mid:ahri$/.test(copied) && back === "Copy link", `${shown} | ${copied} | ${back}`);
 }
+// Off buttons say why (alan, 2026-12-08): Clear draft on an empty board is focusable, does nothing, and its tip is the reason.
+await open("/");
+{
+  await page.evaluate(() => localStorage.removeItem("draft-room:board"));
+  await page.reload({ waitUntil: "networkidle" });
+  const clear = page.getByRole("button", { name: "Clear draft" });
+  const off = await clear.getAttribute("aria-disabled");
+  await clear.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(400);
+  const tipText = await page.locator(".popover.tip").textContent().catch(() => "");
+  await page.keyboard.press("Enter");
+  check("off buttons: Clear draft on an empty board stays focusable, explains itself and does nothing",
+    off === "true" && /Nothing to clear yet/.test(tipText ?? "") && (await page.getByText("Draft cleared").count()) === 0, `${off} | ${tipText}`);
+  await page.keyboard.press("Escape");
+}
 // My Role (alan, 2026-10-12): marks my slot, a teammate's lock stays put, my lock opens Pro Builds and the way back
 // restores the draft. The preference is cleared afterwards.
 await open("/?top=aatrox&vs=mid:ahri");
