@@ -32,6 +32,7 @@ import { localStore, writeBoard } from "@/lib/draft-persist";
 import { ChampIcon, ChampionRow, Checkbox, WarningBadge, type Severity } from "./ui";
 import { scrollBehavior, shakeOnce, takenExact } from "@/lib/motion";
 import { CopyLink } from "./CopyLink";
+import { useDrawerFromUrl } from "./useDrawerFromUrl";
 import { whyOff } from "./whyOff";
 import { duoRead, explorerHref, kitsById, noteFor, topRead, type ChampionKit } from "@/lib/pairings";
 import type { PairingNote } from "@/lib/schema";
@@ -106,6 +107,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const preview = (id: string | undefined) => { clearTimeout(previewTimer.current); previewTimer.current = setTimeout(() => setHover(id), id ? 80 : 120); };
   useEffect(() => () => clearTimeout(previewTimer.current), []);
   const [drawer, setDrawer] = useState<DrawerTarget>();
+  useDrawerFromUrl(setDrawer, (id) => data.champions.some((c) => c.id === id));
   const [pinned, setPinned] = useState(false);
   const [filter, setFilter] = useState<Filter>(initialFilter);
   // Pro meta patch: the newest with usable pro evidence unless one is chosen (kept in the URL). Never combined.

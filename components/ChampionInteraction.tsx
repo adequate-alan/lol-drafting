@@ -12,6 +12,7 @@ import { ChampIcon } from "@/components/ChampIcon";
 import { ChampionCtx } from "@/components/InteractiveChampion";
 import { HIDE_MS, place, SHOW_MS, SWITCH_MS, type Place } from "@/components/Popover";
 import { useLeave } from "@/components/useLeave";
+import { useDrawerFromUrl } from "@/components/useDrawerFromUrl";
 import { proLinks, savedLinks, type Slots } from "@/lib/comp-links";
 import type { DrawerData } from "@/lib/data";
 import { fresher, shortDate } from "@/lib/evidence";
@@ -59,6 +60,7 @@ export function ChampionProvider({ data, focus, context, children }: { data: Dra
   const { card, hover, unhover, hide, keep } = useHoverIntent();
   const quick = useLeave(card && !drawer ? card : undefined);
   const openDrawer = useCallback((t: DrawerTarget) => { hide(); setDrawer(t); }, [hide]);
+  useDrawerFromUrl(openDrawer, (id) => id in index.names);
   const ctx = useMemo(() => ({ openDrawer, hover, unhover }), [openDrawer, hover, unhover]);
   return (
     <ChampionCtx.Provider value={ctx}>
