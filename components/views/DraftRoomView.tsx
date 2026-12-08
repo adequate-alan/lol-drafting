@@ -8,7 +8,7 @@ import type { DraftData, DrawerData } from "@/lib/data";
 import { ROLES, type Role, type Source } from "@/lib/schema";
 import { parseRole } from "@/lib/my-role";
 import type { Filter } from "@/lib/candidates";
-import { foesOf, localStore, openingBoard, readBoard } from "@/lib/draft-persist";
+import { addDisplaces, foesOf, localStore, openingBoard, parseAdd, readBoard, replacedBoard, withAdded, type StoredBoard } from "@/lib/draft-persist";
 
 const FILTERS: Filter[] = ["all", "synergy", "pro", "fit", "counter", "priority", "rotation", "blind"];
 
@@ -19,7 +19,11 @@ export function DraftRoomView({ data, sources, drawerData, metaPicks }: {
   const q = useSearchParams();
   const ids = new Set(data.champions.map((c) => c.id));
   // A bare room URL reopens the draft this browser left (lib/draft-persist.ts); a URL naming a board always wins.
-  const { stored, restored } = openingBoard(q, typeof window === "undefined" ? undefined : readBoard(localStore(), ids, FILTERS));
+  const kept = typeof window === "undefined" ? undefined : readBoard(localStore(), ids, FILTERS);
+  // A link that brings one champion or a pair (?add=) joins the draft in progress; only a full board replaces it.
+  const add = parseAdd(q.get("add"), ids);
+  const adding = Object.keys(add).length > 0;
+  const { stored, restored } = adding ? { stored: withAdded(kept, add), restored: true } : openingBoard(q, kept);
   const initial: Partial<Record<Role, string>> = {};
   const shellId = q.get("shell");
   const shell = shellId ? data.shells.find((s) => s.id === shellId) : undefined;
@@ -39,10 +43,15 @@ export function DraftRoomView({ data, sources, drawerData, metaPicks }: {
   // useSearchParams, and re-keying there rebuilt the room on every lock, dropping the tab, filter, open rows, focus
   // and the Clear draft undo.
   const key = useRef<string>(undefined);
-  if (key.current === undefined || !ownQuery(q.toString())) key.current = JSON.stringify(initial) + JSON.stringify(initialEnemy) + (patch ?? "");
+  // The draft this link replaced, if it had picks: the room offers to restore it (never lose a draft silently).
+  const replaced = useRef<StoredBoard>(undefined);
+  if (key.current === undefined || !ownQuery(q.toString())) {
+    key.current = JSON.stringify(initial) + JSON.stringify(initialEnemy) + (patch ?? "");
+    replaced.current = adding ? (addDisplaces(kept, add) ? kept : undefined) : replacedBoard({ ally: initial, foes: initialEnemy }, kept);
+  }
   return (
     <DraftRoom key={key.current} data={data} sources={sources} drawerData={drawerData}
-      initial={initial} initialEnemy={initialEnemy} initialFocus={initialFocus} initialFilter={initialFilter} initialPatch={patch} restored={restored} metaPicks={metaPicks}
+      initial={initial} initialEnemy={initialEnemy} initialFocus={initialFocus} initialFilter={initialFilter} initialPatch={patch} restored={restored} replaced={replaced.current} metaPicks={metaPicks}
       legacyCheck={q.get("legacy") === "1"} />
   );
 }

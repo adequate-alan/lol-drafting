@@ -1420,6 +1420,11 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
   .draft-count > span { display: block; }
   .draft-count > .sep { display: none; }
 }
+/* The draft a link replaced, offered back (UI audit C1). A plain status line with two buttons: no toast, no timer. */
+.draft-prior { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: 0 0 var(--s4); padding: var(--s2) var(--s3);
+  border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface-raised); font-size: var(--fs-sm); color: var(--text-muted); }
+.draft-prior > span { flex: 1 1 240px; min-width: 0; }
+.draft-prior b { color: var(--text); font-weight: 600; }
 .board { position: relative; z-index: 7; display: grid; gap: var(--s3); margin-bottom: var(--s6); }
 /* Lane matchups under the board (DPM.LOL evidence, counter styling only on the lane that favors them). */
 .lane-reads { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); margin: calc(-1 * var(--s4)) 0 var(--s5); font-size: var(--fs-xs); color: var(--text-muted); }
