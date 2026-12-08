@@ -42,7 +42,7 @@ Status words: **Standard** = written into `DESIGN.md` or merged code. **Pending*
 | Theme icon crossfade | Shipped 2026-12-08 (opacity and a slight scale; no blur) |
 | Swipe to close sheets | Pending, optional; conflicts with inner scrolling on iOS |
 | Focus rings fade in over 100ms on controls that also transition `box-shadow` (inputs, checkboxes, select triggers, slots); the standard is an instant ring | Found 2026-12-08, alan to pick |
-| Draft Room header shifts when a label changes: Clear draft to "Draft cleared · Undo" widens the actions by 54px; Copy link's "Couldn't copy" by 20px | Found 2026-12-08, alan to pick |
+| Draft Room header shifts when a label changes (Clear draft, Copy link) | Shipped 2026-12-08 (`.btn.hold-w`; "Undo clear", "Copy failed"). Still open: on a phone the header wraps to two rows once the counter and comp status are long, so Undo sits in a different place from Clear draft |
 | Tooltip or hover card opening when the candidate list re-ranks under a still pointer | Not yet tested |
 | Table states and chart accents against the two standards above | Not yet audited |
 

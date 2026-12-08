@@ -438,6 +438,23 @@ await open("/?jungle=vi&vs=mid:ahri");
   await page.waitForTimeout(1700);
   const back = (await btn.locator("span").first().textContent()) ?? "";
   check("copy link: confirms on the button with the draft's link, then changes back", shown === "Copied" && /jungle=vi&vs=mid:ahri$/.test(copied) && back === "Copy link", `${shown} | ${copied} | ${back}`);
+  // The header holds still (alan, 2026-12-08): neither button changes width when its label does.
+  const widths = () => page.evaluate(() => [".draft-head .actions", ".copy-link"].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().width * 10) / 10));
+  const idle = await widths();
+  await btn.click();
+  await page.waitForTimeout(100);
+  const whileCopied = await widths();
+  await page.getByRole("button", { name: "Clear draft", exact: true }).click();
+  await page.waitForTimeout(100);
+  const undoBtn = page.getByRole("button", { name: "Undo clear", exact: true });
+  const offeredUndo = await undoBtn.count();
+  // The counter text beside the buttons shortens when the enemy row empties, so compare the buttons themselves.
+  const clearW = await page.evaluate(() => [...document.querySelectorAll(".draft-head .actions > button")].map((b) => Math.round(b.getBoundingClientRect().width * 10) / 10));
+  if (offeredUndo) await undoBtn.click();
+  await page.waitForTimeout(100);
+  const afterUndo = await page.evaluate(() => [...document.querySelectorAll(".draft-head .actions > button")].map((b) => Math.round(b.getBoundingClientRect().width * 10) / 10));
+  check("header: Copy link and Clear draft keep their width while their labels change",
+    offeredUndo === 1 && idle.join() === whileCopied.join() && clearW.join() === afterUndo.join(), `${idle} | ${whileCopied} | ${clearW} | ${afterUndo}`);
 }
 // Off buttons say why (alan, 2026-12-08): Clear draft on an empty board is focusable, does nothing, and its tip is the reason.
 await open("/");
@@ -454,7 +471,7 @@ await open("/");
   const tipText = await page.locator(".popover.tip").textContent().catch(() => "");
   await page.keyboard.press("Enter");
   check("off buttons: Clear draft on an empty board stays focusable, explains itself and does nothing",
-    off === "true" && /Nothing to clear yet/.test(tipText ?? "") && (await page.getByText("Draft cleared").count()) === 0, `${off} | ${tipText}`);
+    off === "true" && /Nothing to clear yet/.test(tipText ?? "") && (await page.locator("button", { hasText: "Undo clear" }).count()) === 0, `${off} | ${tipText}`);
   await page.keyboard.press("Escape");
 }
 // Drawer in the address (alan, 2026-12-08): the open drawer's champion, role and tab sit in the hash; a refresh reopens
@@ -1782,7 +1799,7 @@ if (shots) {
   check("draft room: a lock keeps the room, its tab, filter and keyboard focus", kept.same && kept.tab === "Mid" && kept.filter.startsWith("Synergy") && kept.focus, JSON.stringify(kept));
   // Clear draft offers its undo, and Undo brings the board back
   await page.locator("button", { hasText: "Clear draft" }).click();
-  const undo = page.locator("button", { hasText: "Draft cleared · Undo" });
+  const undo = page.locator("button", { hasText: "Undo clear" });
   const offered = await undo.count();
   if (offered) await undo.click();
   await page.waitForTimeout(200);

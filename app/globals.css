@@ -591,10 +591,16 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .btn.sm { height: var(--control-h-sm); padding: 0 var(--s4); font-size: var(--fs-sm); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .btn[aria-disabled="true"]:hover { border-color: var(--border-strong); background: var(--surface); }
-/* Copy link (alan, 2026-12-08): the label confirms in place; the width is held so the header never shifts. */
-.copy-link { min-width: 84px; justify-content: center; }
+/* A button whose label changes holds the width of its widest label (alan, 2026-12-08: "Feedback should change the
+   button's state, not disturb the surrounding interface"). The other labels sit in data-hold-a / data-hold-b and are
+   laid out at zero height, so the width follows the font instead of a guessed pixel value. */
+.btn.hold-w { flex-direction: column; justify-content: center; align-items: center; gap: 0; }
+.btn.hold-w::before, .btn.hold-w::after { height: 0; overflow: hidden; visibility: hidden; white-space: nowrap; pointer-events: none; }
+.btn.hold-w[data-hold-a]::before { content: attr(data-hold-a); }
+.btn.hold-w[data-hold-b]::after { content: attr(data-hold-b); }
+/* Copy link (alan, 2026-12-08): the label confirms in place, in the outcome's colour. */
 .copy-link.copied { color: var(--success); border-color: var(--success); }
-.copy-link.failed { color: var(--danger); border-color: var(--danger-line); min-width: 104px; }
+.copy-link.failed { color: var(--danger); border-color: var(--danger-line); }
 .icon-btn {
   display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border-radius: var(--r-sm);
   border: 0; background: transparent; color: var(--text-faint); cursor: pointer; font: inherit; font-size: 15px; line-height: 1;
