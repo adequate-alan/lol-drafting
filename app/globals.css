@@ -85,6 +85,8 @@
   --bg: var(--ivory);
   --surface: var(--near-white);
   --surface-raised: var(--near-white);
+  --surface-pop: var(--near-white); --surface-pop-hover: #F6EEDF; /* menus, popovers, tips: light separates them by border and shadow */
+  --champ-ring: rgba(9, 9, 9, .14);
   --surface-subtle: #FCF6EC;
   --surface-sunken: var(--cream);
   --surface-hover: #F6EEDF;
@@ -133,6 +135,9 @@
   --bg: #090A0C;
   --surface: var(--black-2);
   --surface-raised: var(--black-3);
+  /* Dark: a shadow barely reads on near-black, so menus, popovers and tips sit one surface step lighter (alan, 2026-12-08). */
+  --surface-pop: #1B1C20; --surface-pop-hover: #25262B;
+  --champ-ring: rgba(247, 241, 231, .16);
   --surface-subtle: #0D0E10;
   --surface-sunken: #070708;
   --surface-hover: #1B1B1E;
@@ -429,6 +434,10 @@ th .role-tag, .seg .role-tag { font-size: inherit; color: inherit; font-weight: 
 .champ.xxl { --size: var(--icon-xxl); border-radius: var(--r); }
 .champ.empty { background: transparent; box-shadow: none; border: 1px dashed var(--border-strong); color: var(--text-faint); font-weight: var(--w-strong); }
 
+/* A thin translucent ring over the portrait (alan, 2026-12-08): art of any colour keeps a clean edge on ivory and on
+   near-black, where a solid border colour would vanish into dark splash art or cut into light art. */
+.champ:not(.empty)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--champ-ring); pointer-events: none; }
+
 /* Champion with its name, in table cells and lists */
 .cell-champ { display: inline-flex; align-items: center; gap: var(--s3); white-space: nowrap; }
 .cell-champ.hit { color: var(--accent-text); }
@@ -663,7 +672,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .select-menu {
   position: fixed; z-index: 70; margin: 0; padding: var(--s1); list-style: none; overflow-y: auto; overscroll-behavior: contain;
   font-size: var(--fs-sm); color: var(--text); scrollbar-width: thin;
-  background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--r); box-shadow: var(--shadow-menu);
+  background: var(--surface-pop); border: 1px solid var(--border-strong); border-radius: var(--r); box-shadow: var(--shadow-menu);
   animation: from-below var(--dur-pop) var(--ease-out); transform-origin: top;
 }
 .select-menu.above { animation-name: from-above; transform-origin: bottom; }
@@ -687,11 +696,14 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .champ-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .champ-link { display: inline-flex; align-items: center; gap: var(--s3); white-space: nowrap; }
 
+/* Rows inside a pop surface hover one step above it (the page's hover step equals the dark pop surface). */
+.popover, .select-menu, .picker-list, .swap-menu { --surface-hover: var(--surface-pop-hover); }
+
 /* Popovers (components/Popover.tsx): the one surface for every tooltip, hover card and contextual popover. Fixed-position
    portals, so nothing shifts; placement keeps them in the viewport and caps the height, the surface scrolls inside. */
 .popover {
   position: fixed; z-index: 55; box-sizing: border-box; max-height: min(78vh, 560px); overflow: auto; overscroll-behavior: contain;
-  padding: var(--s4) var(--pad-card); background: var(--surface-raised); color: var(--text);
+  padding: var(--s4) var(--pad-card); background: var(--surface-pop); color: var(--text);
   border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-pop);
   font-size: var(--fs-sm); line-height: 1.4; text-align: left; white-space: normal; animation: pop-in var(--dur-pop) var(--ease-out);
 }
@@ -1324,7 +1336,7 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .picker-list {
   position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: max(100%, 240px); max-height: min(420px, 60vh);
   margin: 0; padding: var(--s2); list-style: none; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-  background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-pop);
+  background: var(--surface-pop); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-pop);
   scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
 }
 .picker-list.up { top: auto; bottom: calc(100% + 4px); }
@@ -1346,7 +1358,7 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .picker-list li.taken .champ { opacity: .5; }
 .picker-list li.taken .name { font-weight: var(--w-control); }
 .picker-list::-webkit-scrollbar { width: 8px; }
-.picker-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; border: 2px solid var(--surface-raised); }
+.picker-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; border: 2px solid var(--surface-pop); }
 
 /* Shown when a newer deploy is live */
 .update-notice {
@@ -2154,7 +2166,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .lu-slot.is-swapped .lu-swaps { opacity: 1; color: var(--logic); }
 .swap-menu {
   position: absolute; top: calc(100% - 2px); left: 50%; z-index: 20; display: grid; gap: 1px; width: 168px; padding: var(--s3); text-align: left;
-  transform: translateX(-50%); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-pop);
+  transform: translateX(-50%); background: var(--surface-pop); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-pop);
 }
 .lu-top .swap-menu, .lu-jungle .swap-menu { left: 0; transform: none; }
 .lu-bot .swap-menu, .lu-support .swap-menu { left: auto; right: 0; transform: none; }

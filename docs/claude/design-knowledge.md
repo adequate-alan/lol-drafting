@@ -30,7 +30,7 @@ Status words: **Standard** = written into `DESIGN.md` or merged code. **Pending*
 | Draft Room "Copy link" with a Copied state | Shipped 2026-12-08 (`components/CopyLink.tsx`) |
 | Clear draft and other disabled buttons explain why on tap and focus | Shipped 2026-12-08 (`components/whyOff.ts`) |
 | Champion drawer tab in the URL | Shipped 2026-12-08 (`lib/drawer-url.ts`) |
-| Champion icon alpha ring; dark popover one surface step lighter | Pending, alan to pick |
+| Champion icon alpha ring; dark popover one surface step lighter | Shipped 2026-12-08 (`--champ-ring`, `--surface-pop`) |
 | Theme icon crossfade | Pending, optional |
 | Swipe to close sheets | Pending, optional; conflicts with inner scrolling on iOS |
 
