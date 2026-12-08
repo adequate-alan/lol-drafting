@@ -2848,7 +2848,6 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 /* Draft Insights (alan, 2026-11-12, visual pass): one reading column of lessons (Patch Notes' entry surface), a sticky
    lesson index beside it on wide screens, champion portraits beside the point they illustrate. */
 .ins-main { min-width: 0; max-width: 1080px; }
-.ins-nav button { height: var(--control-h); padding: 0 var(--s4); font-size: var(--fs-sm); }
 .ins-back { margin-left: auto; }
 .ins-lead { margin: 0; }
 /* Topics: one compact row that filters the list (it replaced the sticky lesson index, which reserved a column). */

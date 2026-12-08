@@ -2020,6 +2020,10 @@ await open("/patch-notes/");
 // Learn Concepts and Video Library are explicit views, older lesson links still open Lessons, lessons open in place.
 await open("/insights/");
 {
+  // Page views are tabs (alan, 2026-12-08, audit M8): the three views are an underlined tab row above the content, and
+  // the filter bar shows only when the open view has something to filter.
+  const insTabs = await page.$$eval(".ins-nav", ([t]) => ({ tabs: t.classList.contains("tabs") && !t.classList.contains("seg") && !t.closest(".toolbar"), n: t.querySelectorAll("button").length, on: t.querySelector("button.active")?.getAttribute("aria-current") }));
+  check("insights: the views are a tab row, with no empty filter bar on Explore Pairings", insTabs.tabs && insTabs.n === 3 && insTabs.on === "page" && (await page.locator(".ins-tools").count()) === 0, JSON.stringify(insTabs));
   check("insights: opens on Explore Pairings with quick-start pairs and no open picker", /Explore Pairings/.test(await text(".ins-nav button.active")) && (await page.locator(".px-quick-pair").count()) >= 6 && (await page.locator(".px-picker").count()) === 0, "");
   await page.locator(".px-quick-pair").first().click();
   await page.waitForSelector(".px-split .px-right .px-detail", { timeout: 8000 }).catch(() => {});
