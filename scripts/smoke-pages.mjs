@@ -285,6 +285,25 @@ await page.evaluate(() => window.scrollTo(0, 900));
 await page.waitForTimeout(400);
 check("scrolled: condensed draft bar stays visible", await page.locator(".draft-mini.show").isVisible(), "");
 check("no repeated layer-explainer line", !/stay separate on every page/.test(await text("body")), "");
+// Comp Check leads at 5/5 (alan, 2026-12-08, audit H1): with every role locked the empty recommendation column goes and
+// Comp Check takes the page with the same sections; reopening a role brings the rail back.
+{
+  await open("/?top=gangplank&jungle=vi&mid=ahri&bot=kaisa&support=nautilus");
+  await page.locator(".comp-check.lead").waitFor({ timeout: 8000 }).catch(() => {});
+  const shape = () => page.evaluate(() => {
+    const cc = document.querySelector(".comp-check"), main = document.querySelector(".draft-main"), board = document.querySelector(".board");
+    const sim = [...document.querySelectorAll(".draft-research details")].find((d) => /Similar pro drafts/.test(d.querySelector("summary")?.textContent ?? ""));
+    return { wide: cc.getBoundingClientRect().width / board.getBoundingClientRect().width, main: main ? getComputedStyle(main).display : "absent",
+      labels: [...cc.querySelectorAll(".cc-label")].map((l) => l.textContent).join(), sim: sim ? sim.open : null };
+  });
+  const full = await shape();
+  check("comp check at 5/5: takes the page, the empty list column is gone, similar pro drafts open", full.wide > 0.9 && full.main === "none" && /^Plan,Weak points/.test(full.labels) && full.sim !== false, JSON.stringify(full));
+  await page.locator(".draft-slot.role-SUPPORT .slot-change").click();
+  await page.locator(".picker-list li.remove").click();
+  await page.locator(".recs .fit-row").first().waitFor({ timeout: 8000 }).catch(() => {});
+  const back = await shape();
+  check("comp check at 5/5: reopening a role brings the list and the rail back", back.wide < 0.5 && back.main !== "none" && /Support should bring/.test(back.labels) && back.sim !== true, JSON.stringify(back));
+}
 // Locking through the UI keeps the base path in the URL and survives a refresh
 await openEmptyRoom();
 await page.locator('input[aria-label="BOT champion"]').fill("Sivi");

@@ -478,7 +478,9 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       <MiniBoard show={pinned} draft={draft} enemy={enemy} active={active} names={names} onActivate={setFocus} fresh={fresh}
         summary={<CompSummaryLine read={planRead} active={active} className="cc-summary-mini" preview={previewLine} />} />
 
-      <div className="draft-layout">
+      {/* All five locked (audit H1): the recommendation column has nothing left to say, so Comp Check takes the page;
+          it goes back to the rail the moment a role reopens. */}
+      <div className={open.length ? "draft-layout" : "draft-layout complete"}>
         <div className="draft-main">
           <section className="recs" aria-label="Recommended Picks">
             {!open.length ? <p className="rec-empty">All five roles are locked.</p> : (
@@ -574,7 +576,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
 
         </div>
 
-        <CompCheck preview={previewId && active ? <PreviewBlock name={names[previewId] ?? previewId} effect={effects[previewId]} busy={simBusy}
+        <CompCheck lead={!open.length} preview={previewId && active ? <PreviewBlock name={names[previewId] ?? previewId} effect={effects[previewId]} busy={simBusy}
             compared={compared.includes(previewId)} full={compared.length >= COMPARE_MAX} onLock={() => lockCandidate(previewId)} onCompare={() => toggleCompareOf(previewId)} /> : undefined}
           read={planRead} legacy={legacyCheck} draft={dDraft} enemyIds={enemyIds} champions={data.champions} botPairings={data.botPairings} active={active}
           bestOverall={activeRows.find((c) => !c.theoretical)?.champion} bestFixId={active ? fits[active]?.find((r) => r.bestFix)?.champion : undefined} proIds={proIds} names={names} grid={(siege, disengage) => <Indicators prof={prof} flags={planFlags(planRead)} picks={picks.length} siege={siege} disengage={disengage} />}>
@@ -610,7 +612,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
             ))}</div>
           </Disclosure>
         )}
-        {similar.length > 0 && <Disclosure section lazy summary="Similar pro drafts" meta={`${similar.length}`}>
+        {similar.length > 0 && <Disclosure key={open.length ? "folded" : "open"} open={!open.length} section lazy summary="Similar pro drafts" meta={`${similar.length}`}>
           {(
             <div className="table-wrap">
               <table>
