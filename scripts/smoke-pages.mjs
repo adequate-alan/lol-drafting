@@ -686,6 +686,38 @@ await page.locator(".theme-toggle").click();
   // Counted from every recorded game since alan's Synergies audit (2026-11-13): games, teams, W–L, each event with its patch, latest date.
   check("pro pairings show games, teams, events with patch and date (Ezreal + Karma)", /Karma\s+\d+\s+\d+\s+\d+–\d+\s+.*Demacia Cup 26\.18.*\s+\w{3} \d+/.test(karmaRow), karmaRow.replace(/\s+/g, " "));
 }
+// Dotted runs (alan, 2026-12-08, audit M4): at a width where tag lines wrap, no wrapped line opens with a "·", dots
+// between items on a line still show, and the shifted runs add no sideways scroll.
+{
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await open("/comps/?kind=all");
+  const dots = await page.evaluate(() => {
+    const out = { runs: 0, wrapped: 0, leading: 0, clippedMid: 0 };
+    for (const c of document.querySelectorAll(".shell-tags, .shell-evidence, .pro-freshness, .sig-line, .pn-meta")) {
+      if (!c.offsetParent) continue;
+      const kids = [...c.children].filter((k) => k.offsetParent && getComputedStyle(k, "::before").content !== "none");
+      if (!kids.length) continue;
+      out.runs++;
+      const cs = getComputedStyle(c);
+      const edge = c.getBoundingClientRect().left - parseFloat(cs.marginLeft);
+      let prevTop = null;
+      for (const k of kids) {
+        const kr = k.getBoundingClientRect();
+        const lineStart = prevTop === null || Math.abs(kr.top - prevTop) > 4;
+        if (lineStart && prevTop !== null) out.wrapped++;
+        prevTop = kr.top;
+        const dotRight = kr.left + parseFloat(getComputedStyle(k, "::before").width);
+        if (lineStart && (cs.clipPath === "none" || dotRight > edge + 0.6)) out.leading++;
+        if (!lineStart && kr.left < edge - 0.5) out.clippedMid++;
+      }
+    }
+    out.sideways = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    return out;
+  });
+  check("dotted runs: no line opens with a separator dot", dots.runs > 0 && dots.leading === 0, JSON.stringify(dots));
+  check("dotted runs: dots between items on a line are not clipped, and nothing scrolls sideways", dots.clippedMid === 0 && dots.sideways <= 0, JSON.stringify(dots));
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
 // Comp Library champion drawer
 {
   await open("/comps/?kind=all");

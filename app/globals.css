@@ -356,8 +356,7 @@ h3 { font-size: var(--fs); font-weight: var(--w-strong); letter-spacing: -.005em
 .page-header .title-row { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; }
 /* Pro-data freshness under a page title: subtle, one muted line. */
 .pro-freshness { display: flex; flex-wrap: wrap; gap: 0 var(--s2); margin: calc(-1 * var(--s2)) 0 var(--s4); }
-.pro-freshness > span + span::before { content: "·"; margin-right: var(--s2); }
-@media (max-width: 620px) { .pro-freshness { gap: 0 var(--s5); } .pro-freshness > span + span::before { content: none; } }
+@media (max-width: 620px) { .pro-freshness { gap: 0 var(--s5); } }
 .page-header .desc { max-width: 820px; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.4; }
 .page-header .actions { margin-left: auto; display: flex; gap: var(--s4); align-items: center; flex-wrap: wrap; }
 
@@ -1595,7 +1594,6 @@ button.mini-slot:hover { border-color: var(--text-faint); }
 /* Signal labels on a row: one per independent signal, each in its layer's colour (Synergy gold, Pro gray-teal,
    Fit neutral logic, Counter oxblood, Risk amber). Labels only; none of them moves a row. */
 .sig-line { display: inline-flex; flex-wrap: wrap; gap: 0 var(--s3); min-width: 0; font-size: var(--fs-xs); font-weight: var(--w-control); color: var(--text-muted); white-space: nowrap; }
-.sig + .sig::before { content: "·"; margin-right: var(--s3); color: var(--text-faint); font-weight: 400; }
 .sig.syn { color: var(--clash); }
 .sig.syn.default { font-weight: var(--w-strong); }
 .sig.syn.proposed { font-weight: 400; }
@@ -1891,7 +1889,6 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .scout .scout-id h2 { font-size: var(--fs-3xl); line-height: 1; letter-spacing: -.01em; }
 .scout .scout-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: var(--fs-xs); color: var(--text-muted); }
 .scout .scout-tags { display: flex; flex-wrap: wrap; gap: 2px var(--s3); font-size: var(--fs-xs); color: var(--text-muted); }
-.scout .scout-tags span + span::before { content: "·"; margin-right: var(--s3); color: var(--text-faint); }
 .scout .scout-sec { padding: var(--s5) var(--s6); border-top: 1px solid var(--border); container-type: inline-size; }
 .scout .scout-sec.layer::before { top: var(--s5); bottom: var(--s5); }
 .scout-title { display: flex; align-items: center; gap: var(--s3); margin: 0 0 var(--s4); font-size: var(--fs-sm); font-weight: var(--w-strong); color: var(--text-muted); }
@@ -2063,7 +2060,6 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .shell-tags { display: flex; flex-wrap: wrap; gap: 2px var(--s3); line-height: 1.35; color: var(--text-muted); }
 .shell-by { color: var(--pro); }
 .shell.generalized .shell-by { color: var(--logic); }
-.shell-tag + .shell-tag::before, .shell-by + .shell-tag::before { content: "·"; margin-right: var(--s3); color: var(--text-faint); }
 .shell .shell-foot { flex: 1; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4) var(--pad-card) var(--s4); border-top: 1px solid var(--border); }
 /* Win condition leads; the supporting line reads under it */
 .shell .wc { margin: 0; font-family: var(--font-display); font-size: var(--fs-md); font-weight: var(--w-strong); line-height: 1.35; text-wrap: pretty; }
@@ -2145,7 +2141,6 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .arch-diff span + span::before { content: "·"; margin: 0 var(--s2); color: var(--text-faint); }
 .arch-diff .warn { color: var(--caution); }
 .shell-evidence { display: flex; flex-wrap: wrap; gap: 0 var(--s2); margin: 0; line-height: 1.35; color: var(--text-muted); }
-.shell-evidence span + span::before { content: "·"; margin-right: var(--s2); color: var(--text-faint); }
 .shell-evidence span:first-child { color: var(--text); }
 .shell-hit { margin: 0; color: var(--accent-text); }
 .comp-filters input[type="search"] { width: 170px; height: var(--control-h-sm); }
@@ -2608,7 +2603,6 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .seg button .count { color: var(--text-faint); font-size: var(--fs-2xs); }
 .pn-modes { margin-left: auto; display: inline-flex; gap: var(--s3); }
 .pn-meta { display: inline-flex; flex-wrap: wrap; gap: 0 var(--s3); }
-.pn-meta > * + *::before { content: "·"; margin-right: var(--s3); color: var(--text-faint); }
 .pn-meta b { color: var(--text); font-weight: var(--w-strong); }
 .pn-section + .pn-section { margin-top: var(--s6); }
 .pn-section > .section-header { margin-bottom: var(--s3); }
@@ -3060,3 +3054,21 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
    view mounts and the footer is painted in view, then pushed off (layout shift ~0.12–0.15 on phones and tablets). While
    the main area holds nothing but that header, it keeps a screen's height so the footer starts below the fold. */
 .main:not(:has(> :not(template, .page-header))) { min-height: 100vh; }
+
+/* ===== Dotted runs (alan, 2026-12-08, audit M4). Items joined by "·" used to open a wrapped line with the separator
+   ("· Worlds 2026 Play-In"). Every item now carries its dot in front, and the run is shifted left by exactly one dot
+   slot and clipped there, so a dot at the start of any line (the first, or one after a wrap) is never painted, while
+   dots between items on a line look as before. One rule for every run built this way. ===== */
+.sig-line, .pro-freshness, .scout .scout-tags, .shell-tags, .shell-evidence, .pn-meta, .ins-video-head .pn-meta {
+  --dot-gap: var(--s3); --dot-slot: calc(.2em + var(--dot-gap));
+  margin-left: calc(-1 * var(--dot-slot)); clip-path: inset(-6px -100vw -6px var(--dot-slot));
+}
+.pro-freshness, .shell-evidence { --dot-gap: var(--s2); }
+.sig-line > .sig::before, .pro-freshness > span::before, .scout .scout-tags > span::before, .shell-tags > .shell-by::before, .shell-tags > .shell-tag::before, .shell-evidence > span::before, .pn-meta > *::before {
+  content: "·"; display: inline-block; width: .2em; margin-right: var(--dot-gap); text-align: center; color: var(--text-faint); font-weight: 400;
+}
+/* Phones stack the data status without dots. */
+@media (max-width: 620px) {
+  .pro-freshness { margin-left: 0; clip-path: none; }
+  .pro-freshness > span::before { content: none; }
+}

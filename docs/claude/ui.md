@@ -233,6 +233,8 @@
   card links to the opened matchup and says "if X is their top" while the enemy role is not confirmed, and a previewed
   jungler (or a top beside a locked jungler) shows a "Gank plan" line with "Pairing details". Links and labels only: no
   score, order, counter threshold or saved record changes, and nothing that scores reads `top-matchups` (tested).
+- **Dotted runs (alan, 2026-12-08, audit M4; "Dotted runs" block at the end of `globals.css`, `tests/dotted-runs.test.ts`, smoke "dotted runs"):** a run of items joined by "·" (data status line, candidate signals, drawer scout tags, Comp Library tags and evidence, Patch Notes and Insights meta) never opens a wrapped line with the separator. Every item carries its own dot in a fixed slot in front (`--dot-slot`), and the run is shifted left by one slot and clipped there, so a dot at the start of any line is never painted while dots between items look as before. A new dotted run joins the shared selector list; never go back to `item + item::before`, which paints the dot on a wrapped item. Not covered: `.arch-diff` and separators typed into a string.
+
 - **Identity-first headers** (alan, 2026-10-12, DPM.LOL as the hierarchy reference, never its branding or layout): a
   player or champion page leads with the subject, on one surface, not a card: a large portrait or champion icon, a
   large Space Grotesk name (`--fs-4xl` for a player profile, `--fs-3xl` elsewhere), team and role in medium weight
