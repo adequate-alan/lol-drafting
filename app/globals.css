@@ -1477,6 +1477,27 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .team-row.enemy { row-gap: var(--s2); }
 .team-row.enemy > .draft-slots { grid-column: 2; }
 .enemy-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); min-width: 0; }
+/* Bans (alan, 2026-12-08, audit D1; components/Bans.tsx): a quiet row under the enemy team. Small muted portraits, as
+   bans read on Pro Drafts; no fill, no gold. The field is as wide as a name needs and the chips wrap. */
+.team-row.bans { z-index: 0; align-items: center; }
+.team-row.bans:focus-within { z-index: 4; }
+.team-row.bans .team-label { color: var(--text-muted); }
+.ban-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-width: 0; }
+.ban-chip { display: inline-flex; align-items: center; gap: var(--s2); max-width: 150px; height: var(--control-h-sm); padding: 0 2px 0 3px; border: 1px solid var(--border); border-radius: var(--r-sm); font-size: var(--fs-xs); color: var(--text-muted); }
+.ban-chip .champ { --size: 16px; border-radius: 2px; filter: grayscale(.6); opacity: .85; }
+.ban-chip .ban-name { min-width: 0; }
+.ban-chip button { display: grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-faint); cursor: pointer; flex: none; }
+.ban-chip button:hover { color: var(--text); background: var(--surface-sunken); }
+.ban-add { display: block; width: 170px; }
+.ban-add input { width: 100%; height: var(--control-h-sm); padding: 0 var(--s3); font-size: var(--fs-sm); }
+.ban-add input[readonly] { width: 250px; color: var(--text-muted); cursor: default; }
+.ban-add:has(input[readonly]) { width: 250px; }
+.ban-add .picker-list { width: 240px; }
+@media (pointer: coarse) {
+  .ban-chip { height: 32px; padding-right: 0; }
+  .ban-chip button { width: 28px; height: 30px; }
+  .ban-add input { height: 32px; }
+}
 .enemy-add-btn { gap: var(--s2); }
 .enemy-add-btn:disabled:hover, .enemy-add-btn[aria-disabled="true"]:hover { border-color: var(--border-strong); background: var(--surface); color: var(--text); }
 .enemy-add-hint { font-size: var(--fs-xs); color: var(--text-muted); min-width: 0; }

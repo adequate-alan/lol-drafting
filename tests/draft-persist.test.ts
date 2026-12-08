@@ -135,8 +135,8 @@ describe("Wiring", () => {
   const room = readFileSync(join(process.cwd(), "components/DraftRoom.tsx"), "utf8");
   it("the page restores through openingBoard and the room saves every board change", () => {
     expect(view).toMatch(/openingBoard\(q, /);
-    expect(room).toMatch(/writeBoard\(localStore\(\), \{ ally: draft, enemy: enemyDraftOf\(enemy\), foes, focus, filter, patch: chosenPatch \}\)/);
-    expect(room).toMatch(/\[draft, enemy, foes, focus, filter, chosenPatch\]/);
+    expect(room).toMatch(/writeBoard\(localStore\(\), \{ ally: draft, enemy: enemyDraftOf\(enemy\), foes, bans, focus, filter, patch: chosenPatch \}\)/);
+    expect(room).toMatch(/\[draft, enemy, foes, bans, focus, filter, chosenPatch\]/);
   });
   it("the board is not tied to scoring: nothing in lib/recommend or lib/candidates reads storage", () => {
     for (const f of ["lib/recommend.ts", "lib/candidates.ts"]) expect(readFileSync(join(process.cwd(), f), "utf8")).not.toMatch(/draft-persist|localStorage/);
@@ -189,5 +189,42 @@ describe("a link never replaces a draft silently", () => {
     writeReplaced(s, undefined);
     expect(s.getItem(REPLACED_KEY)).toBeNull();
     expect(readReplaced(s, known)).toBeUndefined();
+  });
+  // Bans are part of the draft (audit D1 with C1): a replaced draft comes back with them.
+  it("treats bans as part of the draft: a ban change is a different board, and bans alone are worth offering back", () => {
+    const banned = { ...mine, bans: ["alistar", "nautilus"] };
+    expect(samePicks({ ally: banned.ally, foes: banned.foes, bans: ["alistar", "nautilus"] }, banned)).toBe(true);
+    expect(samePicks({ ally: banned.ally, foes: banned.foes }, banned)).toBe(false);
+    expect(samePicks({ ally: banned.ally, foes: banned.foes, bans: ["alistar"] }, banned)).toBe(false);
+    expect(replacedBoard({ ally: banned.ally, foes: banned.foes, bans: [] }, banned)).toBe(banned);
+    const onlyBans = { ally: {}, enemy: {}, bans: ["alistar"] };
+    expect(replacedBoard({ ally: { SUPPORT: "nautilus" }, foes: [] }, onlyBans)).toBe(onlyBans);
+  });
+  it("keeps the replaced draft's bans, role tab, filter and patch for the tab", () => {
+    const s = mem();
+    writeReplaced(s, { ...mine, bans: ["alistar", "nautilus"], filter: "counter", patch: "16.20" });
+    const back = readReplaced(s, known, ["all", "counter"])!;
+    expect(back.bans).toEqual(["alistar", "nautilus"]);
+    expect(back.focus).toBe("BOT");
+    expect(back.filter).toBe("counter");
+    expect(back.patch).toBe("16.20");
+    expect(readReplaced(s, known)!.filter).toBeUndefined(); // an unknown filter is never restored
+  });
+  it("a kept ban that names a champion on the kept board, an unknown id or a repeat is dropped when read", () => {
+    const s = mem();
+    s.setItem(REPLACED_KEY, JSON.stringify({ ally: mine.ally, enemy: {}, foes: mine.foes, bans: ["vi", "yone", "nope", "alistar", "alistar"] }));
+    expect(readReplaced(s, known)!.bans).toEqual(["alistar"]);
+  });
+  it("an add link that names a banned champion lifts that ban and says the draft changed", () => {
+    const banned = { ...mine, bans: ["alistar", "nautilus"] };
+    expect(addDisplaces(banned, { SUPPORT: "alistar" })).toBe(true);
+    expect(addDisplaces(banned, { SUPPORT: "yone" })).toBe(true); // an enemy pick
+    const b = withAdded(banned, { SUPPORT: "alistar" });
+    expect(b.ally.SUPPORT).toBe("alistar");
+    expect(b.bans).toEqual(["nautilus"]);
+    expect(banned.bans).toEqual(["alistar", "nautilus"]); // the kept draft is untouched, so Restore brings the ban back
+    const free = { ...mine, bans: ["nautilus"] };
+    expect(addDisplaces(free, { SUPPORT: "alistar" })).toBe(false);
+    expect(withAdded(free, { SUPPORT: "alistar" }).bans).toEqual(["nautilus"]);
   });
 });

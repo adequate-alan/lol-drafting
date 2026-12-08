@@ -538,6 +538,96 @@ await open("/?jungle=vi");
   check("picker: an enemy slot does not lock another champion for a locked name", !page.url().includes("vs="), page.url());
   await page.keyboard.press("Escape");
 }
+// Bans (alan, 2026-12-08, audit D1): type a name and press Enter to ban, up to ten; a ban leaves the candidate list and
+// the pickers and changes no other row; it is kept in the link and this browser, and Clear draft's Undo brings it back.
+{
+  await open("/?bot=jhin&focus=support");
+  const rows = () => page.$$eval(".recs .fit-role.role-SUPPORT .fit-row", (rs) => rs.map((r) => `${r.querySelector(".fit-lock")?.textContent}:${r.querySelector(".fit-score")?.textContent ?? ""}`));
+  await page.locator(".recs .fit-row").first().waitFor({ timeout: 8000 }).catch(() => {});
+  const before = await rows();
+  const top = before[0]?.split(":")[0] ?? "";
+  await page.locator(".ban-add input").click();
+  for (const n of [top, "ahri"]) { await page.keyboard.type(n); await page.keyboard.press("Enter"); }
+  await page.waitForFunction(() => document.querySelectorAll(".ban-chip").length === 2, null, { timeout: 8000 }).catch(() => {});
+  const after = await rows();
+  const kept = before.filter((r) => r.split(":")[0] !== top);
+  check("bans: type and Enter bans, the field keeps focus, the link carries them", (await page.locator(".ban-chip").count()) === 2 && /[?&]ban=[a-z']+,ahri/.test(page.url())
+    && (await page.evaluate(() => document.activeElement?.closest(".ban-add") !== null)), page.url());
+  check("bans: a banned champion leaves the list and every other row is unchanged", after.length === before.length - 1 && after.join("|") === kept.join("|"), `${before.length} -> ${after.length}`);
+  await page.keyboard.type("jhin");
+  const lockedLine = (await page.locator("#ban-add-list li.taken").textContent().catch(() => "")) ?? "";
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("ahri");
+  const dupLine = (await page.locator("#ban-add-list li.taken").textContent().catch(() => "")) ?? "";
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  check("bans: a locked or already banned champion is refused and says why", /Jhin · locked in Bot/.test(lockedLine) && /Ahri · banned this draft/.test(dupLine) && (await page.locator(".ban-chip").count()) === 2, `${lockedLine} | ${dupLine}`);
+  await page.locator(".draft-slot.role-MID").click();
+  await page.locator(".draft-slot.role-MID input").fill("ahri");
+  const slotLine = (await page.locator(".draft-slot.role-MID .picker-list li.taken").textContent().catch(() => "")) ?? "";
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  check("bans: a banned champion cannot be locked from a picker", /Ahri · banned this draft/.test(slotLine) && !/[?&]mid=/.test(page.url()), `${slotLine} ${page.url()}`);
+  await open("/");
+  await page.locator(".ban-chip").first().waitFor({ timeout: 8000 }).catch(() => {});
+  check("bans: a bare room brings the bans back", (await page.locator(".ban-chip").count()) === 2 && /[?&]ban=/.test(page.url()), page.url());
+  await page.locator(".ban-chip button").first().click();
+  await page.waitForFunction(() => document.querySelectorAll(".ban-chip").length === 1, null, { timeout: 8000 }).catch(() => {});
+  await page.locator(".role-tab.role-SUPPORT").click();
+  await page.locator(".recs .fit-role.role-SUPPORT .fit-row").first().waitFor({ timeout: 8000 }).catch(() => {});
+  check("bans: one ban is removed on its own and its champion returns to the list", /[?&]ban=ahri(&|$)/.test(page.url()) && (await rows()).join("|") === before.join("|"), page.url());
+  await page.locator(".draft-head button", { hasText: "Clear draft" }).click();
+  const cleared = (await page.locator(".ban-chip").count()) === 0 && !/[?&]ban=/.test(page.url());
+  await page.locator(".draft-head button", { hasText: "Undo clear" }).click();
+  await page.waitForTimeout(150);
+  check("bans: Clear draft lifts them and Undo restores them with the picks", cleared && (await page.locator(".ban-chip").count()) === 1 && /bot=jhin/.test(page.url()) && /[?&]ban=ahri/.test(page.url()), page.url());
+  await page.evaluate(() => localStorage.removeItem("draft-room:board"));
+}
+// Bans and the replaced draft together (alan, 2026-12-08): Restore my draft brings back the whole previous state, bans
+// included; an add link keeps the bans, and lifts one only when it names that champion (then offers the draft back).
+{
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  const ally = async () => (await page.locator(".team-row.ally .slot-name").allInnerTexts()).join(",");
+  const foe = async () => (await page.locator(".team-row.enemy .slot-name").allInnerTexts()).join(",");
+  const banned = async () => (await page.locator(".ban-chip").count());
+  const state = async () => `${await ally()} / ${await foe()} / ${await banned()} banned / ${page.url().split("?")[1] ?? ""}`;
+  const prior = page.locator(".draft-prior");
+  await open("/?top=aatrox&bot=jhin&vs=mid:ahri,renekton&ban=vi,thresh&focus=support");
+  await open("/?support=nautilus");
+  check("bans + replaced draft: a shared link replaces the bans too and the offer names them", (await banned()) === 0 && /Aatrox, Jhin, 2 enemy, 2 banned/.test((await prior.textContent().catch(() => "")) ?? ""), (await prior.textContent().catch(() => "none")) ?? "");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(500);
+  await prior.locator("button", { hasText: "Restore my draft" }).click();
+  await page.waitForTimeout(300);
+  const tab = (await page.locator(".role-tab[aria-selected='true']").first().textContent().catch(() => "")) ?? "";
+  check("bans + replaced draft: Restore brings back both teams, enemy roles, the bans and the role tab", (await ally()) === "Aatrox,Jhin" && (await foe()) === "Renekton,Ahri" && (await banned()) === 2
+    && /[?&]ban=vi,thresh/.test(page.url()) && /vs=mid:ahri,renekton/.test(page.url()) && /Support/i.test(tab) && (await prior.count()) === 0, `${await state()} tab=${tab}`);
+  await open("/");
+  check("bans + replaced draft: the restored draft survives a refresh", (await ally()) === "Aatrox,Jhin" && (await foe()) === "Renekton,Ahri" && (await banned()) === 2, await state());
+  await open("/?add=support:nautilus");
+  check("bans + add link: a free champion joins, bans stay, nothing is offered", (await ally()) === "Aatrox,Jhin,Nautilus" && (await banned()) === 2 && (await prior.count()) === 0 && /[?&]ban=vi,thresh/.test(page.url()), await state());
+  await open("/?add=jungle:vi");
+  check("bans + add link: adding a banned champion lifts that ban and offers the draft back", (await ally()) === "Aatrox,Vi,Jhin,Nautilus" && (await banned()) === 1 && (await prior.count()) === 1 && /[?&]ban=thresh(&|$)/.test(page.url()), await state());
+  await prior.locator("button", { hasText: "Restore my draft" }).click();
+  await page.waitForTimeout(300);
+  check("bans + add link: Restore puts the ban back and frees the slot", (await ally()) === "Aatrox,Jhin,Nautilus" && (await banned()) === 2 && /[?&]ban=vi,thresh/.test(page.url()) && !/jungle=/.test(page.url()), await state());
+  await open("/?add=mid:orianna,jungle:sejuani");
+  check("bans + add link: a pair joins with the bans kept", (await ally()) === "Aatrox,Sejuani,Orianna,Jhin,Nautilus" && (await banned()) === 2 && (await prior.count()) === 0, await state());
+  await open("/?top=aatrox&vs=ahri&ban=aatrox,ahri,vi,vi,nope");
+  check("bans: a shared link cannot ban a champion it also locks", (await banned()) === 1 && (await page.locator(".ban-chip").first().getAttribute("title").catch(() => null)) !== undefined && (await ally()) === "Aatrox" && (await foe()) === "Ahri", await state());
+  await prior.locator("button", { hasText: "Restore my draft" }).click();
+  await page.waitForTimeout(300);
+  await page.locator(".draft-head button", { hasText: "Clear draft" }).click();
+  const empty = (await ally()) === "" && (await foe()) === "" && (await banned()) === 0;
+  await page.locator(".draft-head button", { hasText: "Undo clear" }).click();
+  await page.waitForTimeout(200);
+  check("bans + replaced draft: Clear then Undo restores picks, enemies and bans", empty && (await ally()) === "Aatrox,Sejuani,Orianna,Jhin,Nautilus" && (await foe()) === "Renekton,Ahri" && (await banned()) === 2 && (await prior.count()) === 0, await state());
+  await open("/");
+  check("bans + replaced draft: the undone draft survives a refresh", (await ally()) === "Aatrox,Sejuani,Orianna,Jhin,Nautilus" && (await banned()) === 2, await state());
+  await page.evaluate(() => { localStorage.removeItem("draft-room:board"); sessionStorage.removeItem("draft-room:replaced"); });
+}
 // Copy link (alan, 2026-12-08): the button confirms on itself and goes back; with nothing locked it explains why.
 await open("/?jungle=vi&vs=mid:ahri");
 {
