@@ -150,6 +150,9 @@ const text = async (sel) => (await page.locator(sel).allTextContents()).join(" "
   await page.keyboard.press("Shift+Enter");
   await page.waitForTimeout(600);
   check("focus after a list lock: the shortcut chains", (await page.locator(".team-row.ally .slot-name").count()) === 3);
+  // The room remembers its highlighted role for this tab (lib/synergy-nav.ts); the chain moved it off Top, and the
+  // checks below expect a fresh room.
+  await page.evaluate(() => sessionStorage.removeItem("draft-room:active-role"));
 }
 await openEmptyRoom();
 const startRows = await page.locator(".recs .fit-role.role-TOP .fit-row").count();
@@ -302,6 +305,16 @@ check("desktop: Comp Check is a right rail beside the recommendations", !!recBox
   check("Comp Check: the plan read is the default (plan, jobs, what the support should bring)", /Plan/.test(cc) && (await page.locator("aside.comp-check .cc-jobs li").count()) > 0 && /Support should bring/.test(cc), cc.slice(0, 200));
   check("Comp Check: the ranking's picks say where they come from", !/Best fix|Best overall/.test(cc) || /From the recommendation ranking/.test(cc), "");
   check("Comp Check: no old rule checks or preview label by default", !/Rule checks|Plan check · preview/.test(cc), "");
+  // Timing (alan, 2026-12-08, audit T2): only the strongest phase is gold and bold; ties both, all equal none; the
+  // values stay, the word "peak" is not shown and the same fact is said in words for screen readers.
+  const tm = await page.$$eval("aside.comp-check .cc-phase", (els) => els.map((e) => ({ v: parseInt(e.querySelector(".cc-v").textContent, 10), peak: e.classList.contains("peak"), w: getComputedStyle(e.querySelector(".cc-k")).fontWeight, bar: getComputedStyle(e.querySelector(".cc-bar span")).backgroundColor, text: e.textContent })));
+  if (tm.length) {
+    const top = Math.max(...tm.map((x) => x.v)), flat = tm.every((x) => x.v === top);
+    const said = (await page.locator("aside.comp-check .cc-timing + .sr-only").textContent().catch(() => "")) ?? "";
+    const gold = new Set(tm.filter((x) => x.peak).map((x) => x.bar)), plain = new Set(tm.filter((x) => !x.peak).map((x) => x.bar));
+    check("Comp Check timing: only the strongest phase is marked, by weight as well as colour, and said in words", tm.length === 3 && tm.every((x) => x.peak === (!flat && x.v === top) && (x.peak ? Number(x.w) >= 600 : Number(x.w) < 600) && !/peak/i.test(x.text))
+      && (flat ? /No phase is stronger/.test(said) : /^Strongest phases? for this composition/.test(said)) && [...gold].every((c) => !plain.has(c)), JSON.stringify({ tm, said }));
+  }
   check("Draft Room header badge reads the same plan read", !/\d+ caution/.test(await text(".draft-head .actions")), await text(".draft-head .actions"));
   await open("/?bot=sivir&vs=renekton,,,ezreal,karma");
 }
@@ -905,6 +918,28 @@ await page.locator(".theme-toggle").click();
   check("meta: Priority changes compare with the previous patch in percentage points", /pp/.test(moves) && !!span && Number(span[1]) < Number(span[2]), moves.slice(0, 80));
   await open("/meta/?patch=all");
   check("meta: All patches is an explicit, labelled choice", /All patches combined/.test(await text(".priority .section-header")), "");
+// Data status (alan, 2026-12-08, audit M5): one line with the coverage counts and a chevron while every tracked
+// tournament is finished; its breakdown opens from it. A live or pending tournament brings the full line back.
+{
+  await open("/pool/");
+  const one = page.locator(".pro-freshness.one .fresh-line");
+  if (await one.count()) {
+    const line = ((await one.textContent()) ?? "").trim();
+    await one.click();
+    const card = page.locator(".popover .pop-kv").last();
+    await card.waitFor({ timeout: 4000 }).catch(() => {});
+    const rows = await card.locator("dt").allTextContents().catch(() => []);
+    const n = Number((line.match(/(\d+) tournaments?/) ?? [])[1]);
+    check("data status: one line with tournaments and games recorded, and a chevron", /^Data through \w{3} \d{1,2}, \d{4} · \d+ tournaments?, (all )?finished · \d+ of \d+ games recorded$/.test(line) && (await one.locator("svg").count()) === 1 && (await one.getAttribute("aria-expanded")) === "true", line);
+    check("data status: the breakdown lists every tournament with its games", rows.includes("Last updated") && rows.length >= n + 1 && /\d+\/\d+ games recorded/.test((await card.textContent()) ?? ""), rows.join(" | "));
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(250);
+    check("data status: Escape closes the breakdown", (await one.getAttribute("aria-expanded")) === "false", "");
+  } else {
+    const full = (await text(".pro-freshness")) ?? "";
+    check("data status: a live or pending tournament shows the full line", /Last updated: /.test(full) && /Ongoing|Not on Gol\.gg yet|games recorded/.test(full), full.slice(0, 160));
+  }
+}
   await open("/meta/");
   await page.locator(".priority-table .champ-link").first().click();
   const drawer = await page.locator(".drawer").textContent().catch(() => "");
@@ -1326,6 +1361,18 @@ check("draft room at 390px: slots scroll inside their rows, no page overflow", d
   targets.lane = await reach(".lane-read");
   targets.link = await reach(".lane-reads-more a");
   check("phone targets: swaps, search, lane reads and lane links are 24px or taller", Object.values(targets).every((h) => h >= 24) && targets.search >= 32, JSON.stringify(targets));
+  // A champion's name never loses its first letter (alan, 2026-12-08): on phones a full enemy row used to sit 12px left
+  // of its slots, which cut "Renekton" to "enekton". Every name and portrait starts inside its slot, on both teams and
+  // for confirmed and likely roles; a name too long for the slot ends in an ellipsis.
+  await m.goto(base + "/?mid=heimerdinger&vs=top:renekton,jarvan-iv,yone,bot:ezreal,karma", { waitUntil: "networkidle" });
+  const slots = await m.$$eval(".team-row .draft-slot.locked", (els) => els.map((s) => {
+    const n = s.querySelector(".slot-name"), sr = s.getBoundingClientRect(), nr = n.getBoundingClientRect();
+    const range = document.createRange(); range.selectNodeContents(n);
+    const ir = (s.querySelector("img") ?? n).getBoundingClientRect();
+    return { name: n.textContent, in: nr.left >= sr.left && range.getBoundingClientRect().left >= nr.left - 0.5 && ir.left >= sr.left && ir.right <= sr.right, cut: n.scrollWidth > n.clientWidth, dots: getComputedStyle(n).textOverflow };
+  }));
+  check("phone slots: every champion name and portrait starts inside its slot, long names end in an ellipsis", slots.length === 6 && slots.every((x) => x.in && (!x.cut || x.dots === "ellipsis")) && slots.some((x) => x.name === "Renekton" && !x.cut),
+    JSON.stringify(slots.filter((x) => !x.in || x.cut)));
   await m.close();
 }
 await open("/comps/");

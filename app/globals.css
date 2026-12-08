@@ -1857,7 +1857,10 @@ button.fit-score:hover, button.fit-score.is-open { color: var(--text); }
 .cc-timing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
 .cc-phase { display: grid; grid-template-columns: 1fr auto; row-gap: var(--s1); font-size: var(--fs-sm); }
 .cc-bar { grid-column: span 2; height: 3px; overflow: hidden; background: var(--surface-sunken); border-radius: var(--r-sm); }
-.cc-bar span { display: block; height: 100%; background: var(--accent); }
+/* Only the strongest phase is gold and bold (audit T2, lib/timing-peak.ts); the others are neutral. Bar length is the value. */
+.cc-bar span { display: block; height: 100%; background: color-mix(in srgb, var(--text-faint) 60%, transparent); }
+.cc-phase.peak .cc-bar span { background: var(--accent); }
+.cc-phase.peak .cc-k, .cc-phase.peak .cc-v { color: var(--text); font-weight: var(--w-strong); }
 .cc-more > summary { cursor: pointer; font-family: var(--font-display); font-size: var(--fs-sm); font-weight: var(--w-control); color: var(--text-muted); }
 .cc-more[open] > summary { margin-bottom: var(--s3); }
 .cc-more > .cc-section + .cc-section { margin-top: var(--s5); }
@@ -3229,6 +3232,11 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
 .sig-line > .sig::before, .pro-freshness > span::before, .scout .scout-tags > span::before, .shell-tags > .shell-by::before, .shell-tags > .shell-tag::before, .shell-evidence > span::before, .pn-meta > *::before {
   content: "·"; display: inline-block; width: .2em; margin-right: var(--dot-gap); text-align: center; color: var(--text-faint); font-weight: 400;
 }
+/* Data status as one line (audit M5): a quiet control with a chevron; the breakdown opens from it. Not a dotted run. */
+.pro-freshness.one { margin-left: 0; clip-path: none; }
+.fresh-line { display: inline-flex; align-items: center; gap: var(--s2); max-width: 100%; color: var(--text-muted); text-align: left; }
+.fresh-line:hover, .fresh-line.is-open { color: var(--text); }
+.fresh-line.is-open .select-chevron { transform: rotate(180deg); color: var(--accent-text); }
 /* Phones stack the data status without dots. */
 @media (max-width: 620px) {
   .pro-freshness { margin-left: 0; clip-path: none; }
