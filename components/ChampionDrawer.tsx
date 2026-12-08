@@ -26,6 +26,7 @@ import { TIER_LABEL, type DrawerEnv, type Partner } from "@/components/drawer/pa
 import { rovingIndex, rovingKeys } from "@/components/roving";
 import { proLinks, savedLinks, type Slots } from "@/lib/comp-links";
 import type { DrawerData } from "@/lib/data";
+import { drawerHash, isDrawerHash } from "@/lib/drawer-url";
 import { buildDrawerIndex, DRAWER_TABS, drawerActions, OTHER, rolesOf, savedPartners, type DrawerContext, type DrawerIndex, type DrawerTab } from "@/lib/drawer";
 import { changesFor } from "@/lib/patch-changes";
 import { TIERS, type Tier } from "@/lib/pool-stats";
@@ -48,6 +49,8 @@ const WIDE_KEY = "drawer:wide";
 // The tab the drawer was on when it closed: reopening (any champion) comes back to it (alan: "closing and reopening
 // the drawer preserves appropriate context"). Per page load; nothing is stored.
 let lastTab: DrawerTab = "overview";
+/** The tab the next drawer opens on: a link that names one (components/useDrawerFromUrl.ts) sets it before opening. */
+export const primeDrawerTab = (t: DrawerTab) => { lastTab = t; };
 
 /** Prepared once per page: the pro games list is the expensive part. */
 export function useDrawerIndex(data: DrawerData): DrawerIndex {
@@ -70,6 +73,8 @@ export function poolTier(id: string, role: Role, data: DrawerData): { tier: Tier
 }
 
 export function ChampionDrawer({ target, comp, data, index, context = OTHER, onClose, onSelect }: {
+  // A drawer opened inside a comp (Comp Library) reads that comp's lineup, which a champion link cannot name: it stays
+  // out of the address, and the page keeps its own #comp hash.
   target: DrawerTarget; comp?: CompContext; data: DrawerData; index: DrawerIndex; context?: DrawerContext;
   onClose: () => void; onSelect?: (t: DrawerTarget) => void;
 }) {
@@ -132,12 +137,20 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
   }, [closing, finish]);
 
   // ---- history ----
+  const at = useRef({ id, role, tab });
+  at.current = { id, role, tab };
+  const inUrl = useRef(!comp);
   // Escape, click outside, and the browser back button close the drawer (or step out of a pairing) instead of leaving
   // the page. Opening pushes one history entry (same URL); a pairing pushes a second; switching champions in place does not.
   const depth = () => 1 + (detailRef.current ? 1 : 0);
   useEffect(() => {
     let popped = false, leaving: string | undefined;
-    window.history.pushState({ ...window.history.state, championDrawer: true }, "");
+    // The drawer's entry names the champion, role and tab in the hash (lib/drawer-url.ts). When the page was opened
+    // from such a link, the entry underneath is first cleaned, so Back closes the drawer onto the plain page.
+    const here = `${window.location.pathname}${window.location.search}`;
+    if (isDrawerHash(window.location.hash)) window.history.replaceState(window.history.state, "", here);
+    if (inUrl.current) window.history.pushState({ ...window.history.state, championDrawer: true }, "", `${here}${drawerHash(at.current)}`);
+    else window.history.pushState({ ...window.history.state, championDrawer: true }, "");
     // A link inside the drawer first drops the drawer's entries, then navigates, so Back from the next page returns to
     // this page rather than to a stale drawer entry.
     const onPop = (e: PopStateEvent) => {
@@ -185,8 +198,17 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
       el?.removeEventListener("click", onLeave, true);
       // Drop the entries we pushed, unless back already did or a link inside the drawer is navigating away.
       if (!popped && !leaving && window.history.state?.championDrawer) window.history.go(-depth());
+      // The page rewrote the entry meanwhile (its own filter or lock): there is nothing to step back to, so only the hash goes.
+      else if (!popped && !leaving && isDrawerHash(window.location.hash)) window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
     };
   }, []);
+
+  // A new tab, role or champion in place rewrites the drawer entry's hash (never a new history step).
+  useEffect(() => {
+    if (!inUrl.current || !window.history.state?.championDrawer) return;
+    const url = `${window.location.pathname}${window.location.search}${drawerHash({ id, role, tab })}`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== url) window.history.replaceState(window.history.state, "", url);
+  }, [id, role, tab]);
 
   // A pairing opens as a nested view with its own history entry, so Back (browser or button) returns to the champion.
   const inspect = useCallback((p: Partner, from?: HTMLElement | null) => {

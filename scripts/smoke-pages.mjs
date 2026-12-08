@@ -442,8 +442,9 @@ await open("/?jungle=vi&vs=mid:ahri");
 // Off buttons say why (alan, 2026-12-08): Clear draft on an empty board is focusable, does nothing, and its tip is the reason.
 await open("/");
 {
-  await page.evaluate(() => localStorage.removeItem("draft-room:board"));
-  await page.reload({ waitUntil: "networkidle" });
+  // The stored board comes back into the address on load, so a reload would keep it: empty the store, then open the plain room.
+  await page.evaluate(() => { localStorage.removeItem("draft-room:board"); sessionStorage.removeItem("draft-room:compare"); });
+  await open("/");
   const clear = page.getByRole("button", { name: "Clear draft" });
   const off = await clear.getAttribute("aria-disabled");
   await clear.focus();
@@ -455,6 +456,24 @@ await open("/");
   check("off buttons: Clear draft on an empty board stays focusable, explains itself and does nothing",
     off === "true" && /Nothing to clear yet/.test(tipText ?? "") && (await page.getByText("Draft cleared").count()) === 0, `${off} | ${tipText}`);
   await page.keyboard.press("Escape");
+}
+// Drawer in the address (alan, 2026-12-08): the open drawer's champion, role and tab sit in the hash; a refresh reopens
+// the same tab, and closing leaves the room's own query as it was.
+await open("/?jungle=vi");
+{
+  await page.locator(".draft-slot.role-JUNGLE .slot-body").click();
+  await page.locator(".drawer").waitFor({ timeout: 5000 }).catch(() => {});
+  await page.locator(".drawer-tab", { hasText: "Pro" }).click();
+  await page.waitForTimeout(300);
+  const withTab = page.url();
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator(".drawer").waitFor({ timeout: 5000 }).catch(() => {});
+  const reopened = await page.evaluate(() => { const d = document.querySelector(".drawer"); return d ? `${d.dataset.champ}/${d.dataset.tab}` : "closed"; });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(700);
+  check("drawer: its champion and tab are in the address, a refresh reopens them and closing restores the page's own",
+    /\?jungle=vi#champion=vi&role=jungle&tab=pro$/.test(withTab) && reopened === "vi/pro" && /\?jungle=vi$/.test(page.url()) && (await page.locator(".drawer").count()) === 0, `${withTab} | ${reopened} | ${page.url()}`);
+  await page.evaluate(() => localStorage.removeItem("draft-room:board"));
 }
 // My Role (alan, 2026-10-12): marks my slot, a teammate's lock stays put, my lock opens Pro Builds and the way back
 // restores the draft. The preference is cleared afterwards.
