@@ -20,16 +20,19 @@ for (const [name, engine] of [["chromium", chromium], ["firefox", firefox]]) {
       await sleep(1500);
       const target = await page.evaluate(() => {
         const gs = [...document.querySelectorAll(".drafts-table tbody.game-rows")];
-        const all = document.body.textContent.toLowerCase();
-        for (let i = gs.length - 1; i > 100; i--) {
-          const w = document.createTreeWalker(gs[i], NodeFilter.SHOW_TEXT);
-          for (let n = w.nextNode(); n; n = w.nextNode()) {
-            const t = n.textContent.trim();
-            if (!/^[A-Za-z]{5,12}$/.test(t)) continue;
-            if (all.split(t.toLowerCase()).length - 1 !== 1) continue;
+        const idx = new Map(gs.map((g, i) => [g, i]));
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let acc = "";
+        for (let n = w.nextNode(); n; n = w.nextNode()) {
+          const raw = n.textContent, t = raw.trim();
+          const g = n.parentElement?.closest("tbody.game-rows");
+          const i = g ? idx.get(g) : undefined;
+          // a word whose first appearance anywhere in the page is in a game far below the fold
+          if (i !== undefined && i >= 60 && /^[A-Za-z0-9]{4,12}$/.test(t) && !acc.includes(t.toLowerCase()) && n.parentElement.getClientRects !== undefined && !n.parentElement.closest(".sr-only")) {
             n.parentElement.setAttribute("data-find-target", "1");
-            return { text: t, game: i, of: gs.length, cv: getComputedStyle(gs[i]).contentVisibility };
+            return { text: t, game: i, of: gs.length, cv: getComputedStyle(g).contentVisibility };
           }
+          acc += raw.toLowerCase() + " ";
         }
         return null;
       });

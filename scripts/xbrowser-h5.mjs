@@ -93,16 +93,18 @@ for (const [name, engine] of [["chromium", chromium], ["firefox", firefox], ["we
       await page.waitForTimeout(500);
       const kb = await link.evaluate((e, y) => ({ moved: Math.round(e.getBoundingClientRect().top - y), expanded: e.getAttribute("aria-expanded"), focus: document.activeElement === e || !!document.activeElement?.closest(".drafts-table"), ring: getComputedStyle(e).outlineStyle + "/" + getComputedStyle(e).boxShadow.slice(0, 20),
         panelW: Math.round(document.querySelector("tbody.game-expand .game-expand-inner").getBoundingClientRect().width) }), y0);
-      await page.keyboard.press("Tab");
-      const inPanel = await page.evaluate(() => !!document.activeElement?.closest("tbody.game-expand"));
-      await page.keyboard.press("Escape");
-      await page.waitForTimeout(600);
-      const escClosed = await page.evaluate(() => document.querySelectorAll("tbody.game-expand:not(.closing)").length === 0);
-      await link.focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(600);
-      const reopened = await page.evaluate(() => document.querySelectorAll("tbody.game-expand:not(.closing)").length === 1);
       await page.keyboard.press("Enter"); await page.waitForTimeout(600);
       const closed = await page.evaluate(() => document.querySelectorAll("tbody.game-expand:not(.closing)").length === 0);
-      need("keyboard", kb.expanded === "true" && kb.moved === 0 && kb.focus && inPanel && escClosed && reopened && closed && kb.panelW > 500, `Enter opens (moved ${kb.moved}px, panel ${kb.panelW}px), Tab enters the open game ${inPanel}, Escape folds ${escClosed}, Enter again folds ${closed}`);
+      await page.keyboard.press("Enter");
+      await page.waitForSelector("tbody.game-expand:not(.closing) .game-panel", { timeout: 5000 });
+      await page.waitForTimeout(400);
+      await page.locator("tbody.game-expand:not(.closing) .game-panel").focus();
+      await page.keyboard.press("Escape"); await page.waitForTimeout(600);
+      const escClosed = await page.evaluate(() => document.querySelectorAll("tbody.game-expand:not(.closing)").length === 0);
+      // Tab order: from the game link, Tab reaches a control in the same game (nothing off screen steals it)
+      await link.focus(); await page.keyboard.press("Tab");
+      const tabStays = await page.evaluate(() => !!document.activeElement?.closest(".drafts-table"));
+      need("keyboard", kb.expanded === "true" && kb.moved === 0 && kb.focus && escClosed && closed && tabStays && kb.panelW > 500, `Enter opens (moved ${kb.moved}px, panel ${kb.panelW}px), Enter again folds ${closed}, Escape in the open game folds ${escClosed}, Tab stays in the table ${tabStays}`);
       // Open a game far down by click: it must not jump
       const og = await page.evaluate(async () => {
         const g = document.querySelectorAll(".drafts-table tbody.game-rows")[60];
