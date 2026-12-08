@@ -456,6 +456,40 @@ await open("/?jungle=vi&vs=mid:ahri");
   check("header: Copy link and Clear draft keep their width while their labels change",
     offeredUndo === 1 && idle.join() === whileCopied.join() && clearW.join() === afterUndo.join(), `${idle} | ${whileCopied} | ${clearW} | ${afterUndo}`);
 }
+// Tooltips need a moving mouse (alan, 2026-12-08; lib/hover-intent.ts): when the candidate list re-ranks under a mouse
+// that is not moving, nothing opens on the row that arrived; the next movement opens it.
+await page.setViewportSize({ width: 1440, height: 900 }); // wide enough that every row is one line, so rows line up
+await open("/?jungle=vi&bot=caitlyn");
+{
+  // Rest the mouse on the second candidate, then add that champion to the enemy team by keyboard: its row leaves the
+  // list, so the row below is certain to arrive under the mouse.
+  const foe = ((await page.locator(".fit-row .fit-lock").nth(1).textContent()) ?? "").trim();
+  const box = await page.locator(".fit-row .fit-toggle").nth(1).boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x - 4, y - 4);
+  await page.mouse.move(x, y);
+  await page.waitForTimeout(600);
+  const hovered = await page.locator(".popover.tip").count();
+  const rowBefore = await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest(".fit-row")?.querySelector(".fit-lock")?.textContent, [x, y]);
+  await page.keyboard.press("Escape");
+  await page.locator(".enemy-add-btn").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  await page.keyboard.type(foe);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(900);
+  const rowAfter = await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest(".fit-row")?.querySelector(".fit-lock")?.textContent, [x, y]);
+  const still = await page.locator(".popover.tip").count();
+  // The movement half only counts when a hinted control did arrive under the mouse (fonts can shift a row by a pixel or two).
+  const onToggle = await page.evaluate(([px, py]) => !!document.elementFromPoint(px, py)?.closest(".fit-toggle"), [x + 2, y + 1]);
+  await page.mouse.move(x + 2, y + 1);
+  await page.waitForTimeout(600);
+  const nudged = await page.locator(".popover.tip").count();
+  check("tooltips: a re-ranked list opens nothing under a still mouse, and the next movement does",
+    hovered === 1 && page.url().includes("vs=") && rowBefore === foe && !!rowAfter && rowAfter !== foe && still === 0 && (!onToggle || nudged === 1), `${hovered} | ${rowBefore} > ${rowAfter} | ${still} | ${onToggle} ${nudged} | ${page.url()}`);
+  await page.mouse.move(2, 2);
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
 // Off buttons say why (alan, 2026-12-08): Clear draft on an empty board is focusable, does nothing, and its tip is the reason.
 await open("/");
 {

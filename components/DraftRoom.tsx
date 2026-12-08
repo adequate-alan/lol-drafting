@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { picksOf, profile, RULES, warnings, type Draft, type DraftWarning } from "@/lib/evaluate";
 import { teamNeeds, type Recommendation } from "@/lib/recommend";
+import { hoverEnter, hoverLeave } from "@/lib/hover-intent";
 import { blank, compFitOf, draftCandidates, hasSignal, startingCandidates, type Candidate, type Filter } from "@/lib/candidates";
 import { ROLES, type Attr, type Role, type Source } from "@/lib/schema";
 import type { Tier } from "@/lib/pool-stats";
@@ -1082,8 +1083,8 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
     return (
       <div className={cls} data-role={role} ref={slot}>
         <button className="slot-body" onClick={() => onOpen(value, role)} data-drawer-trigger aria-haspopup="dialog"
-          onPointerEnter={(e) => { if (e.pointerType === "mouse") onHover({ id: value, role }, e.currentTarget); }}
-          onPointerLeave={(e) => { if (e.pointerType === "mouse") onUnhover(); }}>
+          onPointerEnter={(e) => { if (e.pointerType === "mouse") { const el = e.currentTarget; hoverEnter(e, el, () => onHover({ id: value, role }, el)); } }}
+          onPointerLeave={(e) => { if (e.pointerType === "mouse") { hoverLeave(e.currentTarget); onUnhover(); } }}>
           <span className="slot-icon" key={value}><ChampIcon id={value} name={name} role={ally ? role : undefined} size={ally ? "xxl" : "lg"} /></span>
           <span className="slot-text">{roleTag}<span className="slot-name truncate">{name}</span></span>
         </button>
