@@ -30,4 +30,4 @@ pages read URL filters in the browser (`useSearchParams`), never on a server.
 ## Data
 
 `data/*.json` is the source of truth. `docs/import-report.md` records how the workbook was migrated.
-All Gol.gg sources are currently marked "not refreshed": they came from the workbook and have not been re-checked.
+Each Gol.gg source records whether it has been re-checked (`refreshStatus`); workbook-era sources that have not been read again stay marked "not refreshed".

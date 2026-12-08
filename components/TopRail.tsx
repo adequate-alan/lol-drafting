@@ -14,8 +14,8 @@ import { resolveScope, scopeChoices, scopeKey, scopeLabel } from "@/lib/tourname
 
 const BASE_FILTERS: [UseFilter, string][] = [["", "All"], ["blind", "Blind"], ["response", "Response"], ["both", "Both"]];
 export type UseFilter = "" | "blind" | "response" | "both" | "duo" | "meta";
-export const useFilters = (duo: boolean): [UseFilter, string][] => [...BASE_FILTERS, ...(duo ? [["duo", "Duo analysis"] as [UseFilter, string]] : []), ["meta", "Meta priority"]];
-export const TOP_SORTS = [["", "Saved order"], ["blind", "Blind frequency"], ["response", "Response frequency"], ["rotation", "First-rotation frequency"], ["presence", "Pro presence"], ["recent", "Recent"]] as const;
+const useFilters = (duo: boolean): [UseFilter, string][] => [...BASE_FILTERS, ...(duo ? [["duo", "Duo analysis"] as [UseFilter, string]] : []), ["meta", "Meta priority"]];
+const TOP_SORTS = [["", "Saved order"], ["blind", "Blind frequency"], ["response", "Response frequency"], ["rotation", "First-rotation frequency"], ["presence", "Pro presence"], ["recent", "Recent"]] as const;
 export type TopSort = (typeof TOP_SORTS)[number][0];
 
 export interface TopScopeState {

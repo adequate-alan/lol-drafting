@@ -77,7 +77,7 @@ export function laneGroups(reads: LaneRead[]): Record<LaneGroup, LaneRead[]> {
 }
 
 export interface BlindFacts { qualified: number; favourable: number; even: number; difficult: number; strongDifficult: number; hardest: LaneRead[]; thin: number }
-export const HARDEST_SHOWN = 3;
+const HARDEST_SHOWN = 3;
 
 /** What the lanes say about picking the champion before the enemy top is known: counts over the qualified lanes and the
  *  hardest ones. Facts to weigh beside the saved blind grade and the observed pro usage, never a rating of its own. */

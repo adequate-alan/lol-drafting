@@ -263,7 +263,7 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
 }
 
 /** Why the read is incomplete and what was left out: a pick without a kit is never read as an empty slot. */
-export function unreadText(p: PlanRead, names: Record<string, string>): string {
+function unreadText(p: PlanRead, names: Record<string, string>): string {
   const who = p.unread.map((u) => names[u.id] ?? u.id);
   const one = who.length === 1;
   const list = who.join(" and ");

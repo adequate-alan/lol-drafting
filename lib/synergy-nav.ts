@@ -14,12 +14,12 @@ export const SYNERGIES_ROLE_KEY = "synergies:role";
 export const DRAFT_ACTIVE_KEY = "draft-room:active-role";
 /** Fired on window when the Synergies role changes in this tab (storage events only reach other tabs). */
 export const SYNERGIES_ROLE_EVENT = "synergies-role";
-export const DEFAULT_SYNERGIES_ROLE: Role = "TOP";
+const DEFAULT_SYNERGIES_ROLE: Role = "TOP";
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 
 const ROLE_TAB: Record<Role, Tab> = { TOP: "top", JUNGLE: "jungle", MID: "mid", BOT: "bot", SUPPORT: "support" };
-export const tabOf = (role: Role): Tab => ROLE_TAB[role];
+const tabOf = (role: Role): Tab => ROLE_TAB[role];
 const readRole = (v: string | null | undefined): Role | undefined => ROLES.find((r) => r === v?.toUpperCase());
 
 /** The generic Synergies link: the stored role's tab, Top when nothing is stored. */

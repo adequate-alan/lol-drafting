@@ -5,10 +5,9 @@
 import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
 import { CATEGORY_LABEL, changesFor, patchHref, type PatchIndex } from "@/lib/patch-changes";
-import { InteractiveChampion } from "@/components/ChampionInteraction";
 import { Disclosure } from "@/components/Disclosure";
 import { Select } from "@/components/Select";
-import { ChampIcon, LayerBlock, SectionHeader, SourceLinks, pct } from "@/components/ui";
+import { LayerBlock, SectionHeader, SourceLinks, pct } from "@/components/ui";
 import { shortDate } from "@/lib/evidence";
 import {
   PRIORITY_SORTS, SMALL_SAMPLE, priorityScopes, bucket, championHistory, forRole, orderText, patchLabel, patchesOf, previousPatch, priorityChanges,
@@ -160,7 +159,7 @@ function RoleTabs({ role, setRole }: { role: RoleTab; setRole: (r: RoleTab) => v
   );
 }
 
-export function PresenceBar({ value, max = 1 }: { value: number; max?: number }) {
+function PresenceBar({ value, max = 1 }: { value: number; max?: number }) {
   return (
     <span className="pbar">
       <span className="pbar-track" aria-hidden="true"><span className="pbar-fill" style={{ width: `${Math.round((value / max) * 100)}%` }} /></span>
@@ -291,7 +290,7 @@ function PriorityDetail({ r, b, data, patchIndex, tournaments, names, sources }:
  * Official changes to a champion in patches after `from` up to `to`, as links into Patch Notes. Listed beside a priority
  * move, never offered as its cause.
  */
-export function PatchTags({ id, index, from, to, empty }: { id: string; index?: PatchIndex; from?: string; to?: string; empty?: string }) {
+function PatchTags({ id, index, from, to, empty }: { id: string; index?: PatchIndex; from?: string; to?: string; empty?: string }) {
   const list = index ? changesFor(index, { kind: "champion", ref: id }, from && patchLabel(from), to && patchLabel(to)).filter((c) => !c.via) : [];
   if (!list.length) return empty ? <span className="xs faint">{empty}</span> : null;
   return (

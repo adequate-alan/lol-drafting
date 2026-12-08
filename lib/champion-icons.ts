@@ -2,7 +2,7 @@
 // (next.config.ts) so every icon on a deploy comes from the same patch; images load in the browser,
 // so nothing is stored in the repo and no server-side image optimisation is needed.
 export const DDRAGON_FALLBACK_VERSION = "15.24.1";
-export const DDRAGON_VERSION = process.env.NEXT_PUBLIC_DDRAGON_VERSION || DDRAGON_FALLBACK_VERSION;
+const DDRAGON_VERSION = process.env.NEXT_PUBLIC_DDRAGON_VERSION || DDRAGON_FALLBACK_VERSION;
 
 // Data Dragon keys that are not just the display name with spaces and punctuation removed.
 const KEY_OVERRIDES: Record<string, string> = {

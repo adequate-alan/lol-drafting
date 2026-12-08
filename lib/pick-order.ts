@@ -85,7 +85,7 @@ export function orderedPicks(games: OrderGame[]): OrderedPick[] {
 
 // A position filter: a rotation (the default grouping) or an exact position (the drill-down).
 export type Position = Rotation | `slot:${Slot}`;
-export const atPosition = (p: OrderedPick, pos?: Position) =>
+const atPosition = (p: OrderedPick, pos?: Position) =>
   !pos || (pos.startsWith("slot:") ? p.slot === pos.slice(5) : p.rotation === pos);
 
 export interface PickFilter {
@@ -170,5 +170,3 @@ export function coverage(games: OrderGame[], f: PickFilter): { ordered: number; 
   return { ordered: inScope.filter(isOrdered).length, excluded: inScope.filter((g) => !isOrdered(g)).length };
 }
 
-/** "8/10 (80%)": a count with its sample, never a bare percentage. */
-export const share = (n: number, of: number) => (of ? `${n}/${of} (${Math.round((n / of) * 100)}%)` : "—");

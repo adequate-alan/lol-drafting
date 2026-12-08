@@ -37,7 +37,7 @@ const GROUPS = [
 
 // Draft Assistant mark: a stem and five draft slots whose ends trace a "D". The middle slot is the pick being made.
 // Custom artwork, not a Riot logo. The sidebar is dark in both themes, so the gold reads on either.
-export function BrandMark({ className = "brand-mark" }: { className?: string }) {
+function BrandMark({ className = "brand-mark" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 28 28" aria-hidden="true">
       <rect x="3" y="2.5" width="3" height="23" rx="1" fill="var(--side-accent)" />

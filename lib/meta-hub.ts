@@ -86,7 +86,7 @@ export function roleRows(d: HubData, role: RoleTab, eventId?: string): RoleRow[]
   });
 }
 
-export const HUB_SORTS = { presence: "Presence", picks: "Picks", bans: "Bans", winRate: "Win rate", recency: "Recency" } as const;
+const HUB_SORTS = { presence: "Presence", picks: "Picks", bans: "Bans", winRate: "Win rate", recency: "Recency" } as const;
 export type HubSort = keyof typeof HUB_SORTS;
 
 export function sortRoleRows(rows: RoleRow[], key: HubSort): RoleRow[] {

@@ -14,7 +14,7 @@ import { buildsHref, type ChampionBuilds } from "@/lib/pro-builds";
 import type { HistoryPoint } from "@/lib/pro-priority";
 import type { ProposedLink } from "@/lib/proposed";
 import type { Change } from "@/lib/patch-changes";
-import { ROLES, type Attr, type Champion, type ProDraft, type Role } from "@/lib/schema";
+import { ROLES, type Attr, type Champion, type Role } from "@/lib/schema";
 
 export const TIER_LABEL = Object.fromEntries(TIERS) as Record<Tier, string>;
 export interface Partner { id: string; role: Role }
@@ -50,7 +50,7 @@ export const roleName = (r: Role) => r.charAt(0) + r.slice(1).toLowerCase();
 const TRAITS: [Attr, string][] = [["engage", "Engage"], ["peel", "Peel"], ["frontline", "Frontline"], ["poke", "Poke"], ["lanePressure", "Lane"],
   ["scaling", "Scaling"], ["sustainedDps", "DPS"], ["burst", "Burst"]];
 /** The two strongest traits of a champion, "Engage 3 · Peel 2" (General Draft Logic, from champion attributes). */
-export function traitsOf(c: Champion | undefined, n = 2): string {
+function traitsOf(c: Champion | undefined, n = 2): string {
   if (!c) return "";
   return [...TRAITS].filter(([a]) => c.attrs[a] >= 2).sort((x, y) => c.attrs[y[0]] - c.attrs[x[0]]).slice(0, n).map(([a, l]) => `${l} ${c.attrs[a]}`).join(" · ");
 }
@@ -75,7 +75,7 @@ export function PartnerRow({ env, id, role, note, tag, kind }: { env: DrawerEnv;
 }
 
 /** Five picks of a recorded draft as small portraits; each switches the drawer to that champion in its role. */
-export function MiniDraft({ env, picks, label, side, won, mark }: { env: DrawerEnv; picks: Partial<Record<Role, string>>; label?: string; side?: "blue" | "red" | "none"; won?: boolean; mark?: string[] }) {
+function MiniDraft({ env, picks, label, side, won, mark }: { env: DrawerEnv; picks: Partial<Record<Role, string>>; label?: string; side?: "blue" | "red" | "none"; won?: boolean; mark?: string[] }) {
   return (
     <div className={`dw-draft side-${side ?? "none"}`}>
       {label && <span className="dw-draft-team xs">{label}{won != null && <span className={`res ${won ? "win" : "loss"}`}>{won ? "W" : "L"}</span>}</span>}
@@ -94,7 +94,7 @@ export function MiniDraft({ env, picks, label, side, won, mark }: { env: DrawerE
 
 /** One recorded game: a row that expands in place into the compact game detail (both drafts when recorded, side,
  *  result, bans, the pairing, the Gol.gg source, Pro Drafts and the player's build). `with` marks the partner. */
-export function GameRow({ env, g, open, onToggle, partner }: { env: DrawerEnv; g: ProGame; open: boolean; onToggle: () => void; partner?: Partner }) {
+function GameRow({ env, g, open, onToggle, partner }: { env: DrawerEnv; g: ProGame; open: boolean; onToggle: () => void; partner?: Partner }) {
   const d = gameDetail(g, env.data);
   const p = partner?.id ?? g.picks[PARTNER_ROLE[env.role]];
   const pRole = partner?.role ?? PARTNER_ROLE[env.role];
@@ -151,4 +151,3 @@ export function GameList({ env, games, limit = 5, partner }: { env: DrawerEnv; g
 }
 
 /** Both sides of a stored draft list, for the Overview's latest-game line. */
-export const draftOf = (env: DrawerEnv, g: ProGame): ProDraft | undefined => (g.draftId ? env.data.proDrafts.find((d) => d.id === g.draftId) : undefined);

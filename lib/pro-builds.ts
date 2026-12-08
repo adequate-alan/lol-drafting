@@ -14,8 +14,8 @@ import type { ItemCheck } from "./item-history";
 import type { PatchAssets, ProBuild, ProGame, Role } from "./schema";
 
 export type Skill = "Q" | "W" | "E" | "R";
-export const BASIC: Skill[] = ["Q", "W", "E"];
-export const DDRAGON = "https://ddragon.leagueoflegends.com";
+const BASIC: Skill[] = ["Q", "W", "E"];
+const DDRAGON = "https://ddragon.leagueoflegends.com";
 
 /** One build with the game it came from: tournament, patch, date, teams, result and the lane opponent. */
 export interface BuildRow {
@@ -96,7 +96,7 @@ export function matchups(rows: BuildRow[], name: (id: string) => string = (x) =>
 /** The filters of the Pro Builds page. Patches compare in either notation (26.18 = 16.18). Empty means any. */
 /** `vs` is the matchup: only builds whose verified lane opponent is that champion (an unverified one never matches). */
 export interface BuildScope { champion?: string; role?: Role; event?: string; patch?: string; team?: string; player?: string; vs?: string }
-export const inScope = (r: BuildRow, s: BuildScope) =>
+const inScope = (r: BuildRow, s: BuildScope) =>
   (!s.champion || r.build.champion === s.champion) && (!s.role || r.build.role === s.role) && (!s.event || r.game.event === s.event)
   && (!s.patch || samePatch(r.game.patch, s.patch)) && (!s.team || r.team === s.team) && (!s.player || samePlayer(r, s.player))
   && (!s.vs || r.opponent?.champion === s.vs);
@@ -111,7 +111,7 @@ export interface ChampionBuilds {
   champion: string; role: Role; games: number; players: number; names: string[]; latest: string; lastPlayed: string; recent: RecentBuild[];
   patches: Record<string, number>; // recorded games per patch, keyed by Riot's 26.xx (patchKey), for the overview's patch filter
 }
-export const RECENT = 3;
+const RECENT = 3;
 export function championIndex(builds: Pick<ProBuild, "champion" | "role" | "player" | "playerId" | "game" | "side">[],
   games: (Pick<ProGame, "id" | "patch" | "date"> & Partial<Pick<ProGame, "blue" | "red" | "winner" | "event" | "seriesId" | "game">>)[]): ChampionBuilds[] {
   const byGame = new Map(games.map((g) => [g.id, g]));
@@ -286,7 +286,3 @@ export function maxRanks(r: BuildRow): Partial<Record<Skill, number>> | undefine
   return ab ? { Q: ab.Q.maxrank, W: ab.W.maxrank, E: ab.E.maxrank, R: ab.R.maxrank } : undefined;
 }
 
-/** Assets for an id from whichever patch in scope names it (common builds can span patches when the scope says so). */
-export function anyAssets(rows: BuildRow[], has: (a: PatchAssets) => boolean): PatchAssets | undefined {
-  return rows.map((r) => r.assets).find((a): a is PatchAssets => !!a && has(a));
-}

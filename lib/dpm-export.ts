@@ -6,13 +6,13 @@
 // which has DPM's own baseline and is never a win rate. Nothing here scores, ranks or touches saved pairings.
 import { comparePatch, shortPatch } from "./patch";
 import { DPM_MIN_GAMES, DPM_MIN_WIN_RATE, DPM_STRONG_WIN_RATE } from "./counters";
-import { ROLES, type Champion, type DpmExport, type DpmExportPage, type DpmMatchup, type PoolEntry, type Role } from "./schema";
+import { ROLES, type Champion, type DpmExport, type DpmMatchup, type PoolEntry, type Role } from "./schema";
 
 // ---------- names ----------
 
 /** DPM spellings that neither a roster name, id nor alias covers. */
-export const DPM_SPELLINGS: Record<string, string> = { monkeyking: "wukong", nunu: "nunu-willump" };
-export const normName = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
+const DPM_SPELLINGS: Record<string, string> = { monkeyking: "wukong", nunu: "nunu-willump" };
+const normName = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
 
 /** Roster lookup by DPM's spelling (ids, names, aliases and DPM_SPELLINGS); undefined when nothing matches. */
 export function championResolver(champions: Pick<Champion, "id" | "name" | "aliases">[]): (name: string) => string | undefined {
@@ -26,8 +26,8 @@ export function championResolver(champions: Pick<Champion, "id" | "name" | "alia
   return (name) => by.get(normName(name));
 }
 
-export const ROLE_ALIAS: Record<string, Role> = { top: "TOP", jungle: "JUNGLE", mid: "MID", middle: "MID", bot: "BOT", adc: "BOT", bottom: "BOT", support: "SUPPORT", utility: "SUPPORT" };
-export const roleOf = (s: string): Role | undefined => ROLE_ALIAS[s.toLowerCase()] ?? (ROLES.includes(s as Role) ? (s as Role) : undefined);
+const ROLE_ALIAS: Record<string, Role> = { top: "TOP", jungle: "JUNGLE", mid: "MID", middle: "MID", bot: "BOT", adc: "BOT", bottom: "BOT", support: "SUPPORT", utility: "SUPPORT" };
+const roleOf = (s: string): Role | undefined => ROLE_ALIAS[s.toLowerCase()] ?? (ROLES.includes(s as Role) ? (s as Role) : undefined);
 
 /** "+3.2%" → 3.2; "-0.0%" → 0; anything unreadable → undefined. */
 export function parseDelta(d: string | number | undefined): number | undefined {
@@ -82,8 +82,8 @@ export function readExport(exp: DpmExport, champions: Champion[]): ExportRead {
 
 // ---------- validation ----------
 
-export const pageKey = (role: Role, champion: string) => `${role}|${champion}`;
-export const poolPages = (pool: PoolEntry[]) => new Set(pool.flatMap((p) => [...p.core, ...p.depth, ...p.flex].map((c) => pageKey(p.role, c))));
+const pageKey = (role: Role, champion: string) => `${role}|${champion}`;
+const poolPages = (pool: PoolEntry[]) => new Set(pool.flatMap((p) => [...p.core, ...p.depth, ...p.flex].map((c) => pageKey(p.role, c))));
 
 export interface ReciprocalPair { role: Role; a: string; b: string; winRateA: number; winRateB: number; gamesA: number; gamesB: number; deviation: number }
 
@@ -106,7 +106,7 @@ export function reciprocalPairs(rows: DpmMatchup[]): ReciprocalPair[] {
 }
 
 export const RECIPROCAL_MATERIAL_POINTS = 1; // beyond this (win-rate points) a pair is listed for a look, not sampling noise
-export const RECIPROCAL_GAMES_MATERIAL = 0.1; // the two pages' samples differ by more than this share
+const RECIPROCAL_GAMES_MATERIAL = 0.1; // the two pages' samples differ by more than this share
 
 export interface ValidationReport {
   ok: boolean;
@@ -161,7 +161,7 @@ export function validateExport(exp: DpmExport, champions: Champion[], pool: Pool
 // ---------- comparison of two collections ----------
 
 export const qualifies = (r: DpmMatchup) => r.games >= DPM_MIN_GAMES && r.winRate >= DPM_MIN_WIN_RATE;
-export const strong = (r: DpmMatchup) => r.games >= DPM_MIN_GAMES && r.winRate >= DPM_STRONG_WIN_RATE;
+const strong = (r: DpmMatchup) => r.games >= DPM_MIN_GAMES && r.winRate >= DPM_STRONG_WIN_RATE;
 const rowKey = (r: DpmMatchup) => `${r.role}|${r.champion}|${r.enemy}`;
 
 export interface SnapshotStats {
@@ -170,7 +170,7 @@ export interface SnapshotStats {
   byRole: Record<Role, { rows: number; qualifying: number }>;
 }
 
-export function snapshotStats(rows: DpmMatchup[]): SnapshotStats {
+function snapshotStats(rows: DpmMatchup[]): SnapshotStats {
   const q = rows.filter(qualifies);
   const byRole = Object.fromEntries(ROLES.map((role) => [role, { rows: rows.filter((r) => r.role === role).length, qualifying: q.filter((r) => r.role === role).length }])) as SnapshotStats["byRole"];
   return {
@@ -229,4 +229,3 @@ export function compareSnapshots(before: DpmMatchup[], after: DpmMatchup[], top 
 }
 
 /** The export's pages as the ingest reads them, for reports. */
-export const pageOf = (p: DpmExportPage) => `${p.champion} ${p.role}`;

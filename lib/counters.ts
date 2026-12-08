@@ -26,13 +26,13 @@ export type ProVerdict = "agrees" | "disagrees" | "mixed";
 // ---------- thresholds ----------
 
 export const DPM_MIN_GAMES = 300;
-export const DPM_MIN_DUO_GAMES = 150;
+const DPM_MIN_DUO_GAMES = 150;
 export const DPM_MIN_WIN_RATE = 0.52;
 export const DPM_STRONG_WIN_RATE = 0.54;
-export const PRO_MIN_GAMES = 3; // the matchup has to repeat; one or two games is an anecdote
-export const PRO_AGREE_SHARE = 0.6; // patch-weighted share of those games the counter side won
-export const PRO_DISAGREE_SHARE = 0.4;
-export const PATCH_DECAY = 0.7; // weight of a game one patch older than the newest recorded patch
+const PRO_MIN_GAMES = 3; // the matchup has to repeat; one or two games is an anecdote
+const PRO_AGREE_SHARE = 0.6; // patch-weighted share of those games the counter side won
+const PRO_DISAGREE_SHARE = 0.4;
+const PATCH_DECAY = 0.7; // weight of a game one patch older than the newest recorded patch
 
 // ---------- enemy roles ----------
 
@@ -243,7 +243,7 @@ export interface CounterCoverage {
   reason?: EmptyReason; // set only when no counter is listed
 }
 
-export const PRELIMINARY_SHOWN = 3;
+const PRELIMINARY_SHOWN = 3;
 
 export interface CounterInput {
   champions: Champion[];
@@ -275,7 +275,7 @@ export function laneCoverage(rows: Counters["dpm"], role: Role, opponent: string
   return { rows: mine.length, sampled: sampled.length, favorable: favorable.length, preliminary, patch, stale: olderPatch(patch, newest) };
 }
 
-export const emptyReason = (c: CounterCoverage): EmptyReason =>
+const emptyReason = (c: CounterCoverage): EmptyReason =>
   !c.rows ? "no-data" : !c.sampled ? "small-sample" : !c.favorable ? "below-threshold" : "unavailable";
 
 const TIER_RANK: Record<Tier, number> = { core: 0, depth: 1, flex: 2 };

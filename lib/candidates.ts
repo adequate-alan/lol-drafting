@@ -44,7 +44,7 @@ export interface Candidate {
   signals: SignalKey[]; // independent signals: a pro pairing is Pro only, never Synergy
 }
 
-export const BEST_FIT = 3;
+const BEST_FIT = 3;
 const FIT_ROWS = 8; // comp-fit-only candidates kept beyond the ones another signal brings in
 
 const BONUS = new Set(["saved", "proposed"]);
@@ -59,7 +59,7 @@ export const blank = (champion: string, role: Role, eligible: boolean): Recommen
 export const hasSignal = (c: Candidate, f: Filter) =>
   f === "all" || (f === "priority" ? !!c.priority || hasStart(c.meta, "priority") : f === "rotation" || f === "blind" ? hasStart(c.meta, f) : (f === "synergy" ? !!(c.fit.saved || c.fit.proposed) : f === "fit" ? c.bestFit || c.fit.bestFix : f === "pro" ? !!c.pro : !!c.counter));
 
-export function unifiedCandidates(fits: Recommendations, pro: ProByRole, counters: Partial<Record<Role, RoleCounters>>,
+function unifiedCandidates(fits: Recommendations, pro: ProByRole, counters: Partial<Record<Role, RoleCounters>>,
   priority?: Record<string, PriorityMark>, meta: Partial<Record<Role, StartingPick[]>> = {}): Partial<Record<Role, Candidate[]>> {
   const out: Partial<Record<Role, Candidate[]>> = {};
   for (const role of ROLES) {
@@ -108,7 +108,7 @@ export function unifiedCandidates(fits: Recommendations, pro: ProByRole, counter
 }
 
 /** The champions each role's pro evidence brings in, for recommend's `include`: read even outside the eligibility rule. */
-export const proIncludes = (pro: ProByRole): Partial<Record<Role, string[]>> =>
+const proIncludes = (pro: ProByRole): Partial<Record<Role, string[]>> =>
   Object.fromEntries(Object.entries(pro).map(([r, l]) => [r, (l ?? []).map((s) => s.champion)]));
 
 export type CandidateData = RecommendData & CounterInput & { events?: MetaEvent[]; priority?: Record<string, PriorityMark> };

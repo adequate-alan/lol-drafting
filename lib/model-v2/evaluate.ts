@@ -106,15 +106,6 @@ export function warningsV2(draft: DraftV2, champions: ChampionV2[]): WarningV2[]
   return out;
 }
 
-// What each v2 warning asks of an open slot (for the Logic list, once switched on).
-export const FIXES_V2: Record<string, { label: string; test: (c: ChampionV2, role: Role) => boolean }> = {
-  "no-fight-starter": { label: "starts fights", test: (c) => c.fightStart === "primary" || c.fightStart === "catch" },
-  "no-hard-engage": { label: "adds hard engage", test: (c) => c.fightStart === "primary" },
-  "needs-fight-starter": { label: "starts fights", test: (c) => c.fightStart === "primary" || c.fightStart === "catch" },
-  "too-much-ad": { label: "adds magic damage", test: (c, r) => contribution(c, r, "magic") >= T.fixes.damageContribution },
-  "no-meaningful-magic": { label: "adds magic damage", test: (c, r) => contribution(c, r, "magic") >= T.fixes.damageContribution },
-  "too-much-ap": { label: "adds physical damage", test: (c, r) => contribution(c, r, "physical") >= T.fixes.damageContribution },
-};
 export function contribution(c: ChampionV2, role: Role, k: "physical" | "magic" | "true") {
   const d = c.damageByRole[role];
   return d ? d.damageThreat * d.damageSplit[k] : 0;

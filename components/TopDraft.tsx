@@ -26,7 +26,7 @@ import {
 
 type Names = Record<string, string>;
 export type TopView = "overview" | "partners" | "usage" | "duo" | "mates" | "matchups" | "synergies" | "pro";
-export const TOP_VIEWS: [TopView, string][] = [["overview", "Overview"], ["usage", "Draft usage"], ["matchups", "Matchups"], ["partners", "Junglers"], ["synergies", "Synergies"], ["pro", "Pro evidence"]];
+const TOP_VIEWS: [TopView, string][] = [["overview", "Overview"], ["usage", "Draft usage"], ["matchups", "Matchups"], ["partners", "Junglers"], ["synergies", "Synergies"], ["pro", "Pro evidence"]];
 /** Report tabs per lane. Off Top, the saved partners sit on Overview (they are that lane's saved record), so there is no
  *  separate Synergies tab; Bot and Support add Duo drafting, Jungle adds Mid/Jungle. */
 export const laneViews = (role: LaneRole): [TopView, string][] => role === "TOP" ? TOP_VIEWS
@@ -37,7 +37,7 @@ export const laneViews = (role: LaneRole): [TopView, string][] => role === "TOP"
   : [["overview", "Overview"], ["partners", "Partners"], ["usage", "Draft usage"], ["duo", "Duo drafting"], ["matchups", "Matchups"], ["pro", "Pro evidence"]];
 
 /** How each lane is named in prose: "the enemy top", "the enemy ADC". */
-export const LANE_WORD: Record<LaneRole, string> = { TOP: "top", JUNGLE: "jungler", MID: "mid", BOT: "ADC", SUPPORT: "support" };
+const LANE_WORD: Record<LaneRole, string> = { TOP: "top", JUNGLE: "jungler", MID: "mid", BOT: "ADC", SUPPORT: "support" };
 const lower = (t: string) => t[0].toLowerCase() + t.slice(1); // "After enemy ADC" -> "after enemy ADC"
 const isBot = (r: LaneRole) => r === "BOT" || r === "SUPPORT";
 const SEEN_TEXT: Record<Seen, string> = { hidden: "not yet picked", revealed: "on the board", botlane: "on the board, slot unclear", ambiguous: "on the board, lane unclear" };
@@ -47,7 +47,7 @@ const nm = (names: Names, id: string) => names[id] ?? id;
 const SIDE = { blue: "Blue", red: "Red" } as const;
 
 /** "Often blinded · Blind 6/9" style line; neutral below three classified games. */
-export function usageLine(r: TopRow | undefined, role: LaneRole = "TOP"): string {
+function usageLine(r: TopRow | undefined, role: LaneRole = "TOP"): string {
   if (!r) return `No recorded ${LANE_WORD[role]} games`;
   if (r.usage === "too-few") return `Too few games (${r.classified} classified)`;
   return `${USAGE_LABEL[r.usage]} · ${r.usage === "response" ? `Response ${r.response}/${r.classified}` : `Blind ${r.blind}/${r.classified}`}`;
@@ -61,7 +61,7 @@ function UsageTag({ s }: { s: TopSelection }) {
 }
 
 /** DPM.LOL lane evidence with its sample, role, patch and population: a separate signal from the pro games. */
-export function dpmText(champion: string, into: string, d: { winRate: number; games: number; patch: string; rank?: string }, role: LaneRole, names: Names): string {
+function dpmText(champion: string, into: string, d: { winRate: number; games: number; patch: string; rank?: string }, role: LaneRole, names: Names): string {
   return `DPM.LOL ranked solo queue (${d.rank ?? "rank not recorded"}, all regions, patch ${patchLabel(d.patch)}): ${nm(names, champion)} won ${(d.winRate * 100).toFixed(1)}% of ${d.games.toLocaleString()} games as ${LANE_WORD[role]} against ${nm(names, into)}.`;
 }
 
@@ -86,7 +86,7 @@ function readText(s: TopSelection, game: GameBrief, names: Names): React.ReactNo
 // ---------- one game ----------
 
 /** The recorded game behind a selection: who picked first, the ten picks in draft order, both lineups, result, links. */
-export function TopGameDetail({ game, focus, names, bundle, pair }: { game: GameBrief; focus: TopSelection; names: Names; bundle: TopDraftBundle; pair?: Pair }) {
+function TopGameDetail({ game, focus, names, bundle, pair }: { game: GameBrief; focus: TopSelection; names: Names; bundle: TopDraftBundle; pair?: Pair }) {
   const seq = draftSequence(game);
   const role = focus.role as LaneRole;
   const lane = new Set((isBot(role) ? (["BOT", "SUPPORT"] as const) : [role]).flatMap((r) => [game.blue.picks[r], game.red.picks[r]]));

@@ -12,13 +12,13 @@ export type Role = z.infer<typeof Role>;
 const id = z.string().regex(/^[a-z0-9-]+$/);
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const ChampionId = id;
-export const SourceId = id;
+const SourceId = id;
 export type ChampionId = string;
 
-export const Confidence = z.enum(["high", "medium-high", "medium", "low"]);
+const Confidence = z.enum(["high", "medium-high", "medium", "low"]);
 // current-meta: a later, still-running event (Demacia Cup 2026, patch 16.18). Kept apart from the LCK playoff sample.
-export const Era = z.enum(["current-playoffs", "current-meta", "earlier-2026"]);
-export const Status = z.enum(["current", "confirmed", "updated", "added", "downgraded", "keep"]);
+const Era = z.enum(["current-playoffs", "current-meta", "earlier-2026"]);
+const Status = z.enum(["current", "confirmed", "updated", "added", "downgraded", "keep"]);
 
 // ---------- sources.json ----------
 export const Source = z.object({
@@ -138,7 +138,7 @@ export const MidJunglePairing = z.object({
 export type MidJunglePairing = z.infer<typeof MidJunglePairing>;
 
 // ---------- top.json ----------
-export const BlindGrade = z.enum(["A", "A-", "B+", "B", "B-", "C+", "C"]);
+const BlindGrade = z.enum(["A", "A-", "B+", "B", "B-", "C+", "C"]);
 export const TopPick = z.object({
   champion: ChampionId,
   blindGrade: BlindGrade,
@@ -161,7 +161,7 @@ export type TopPick = z.infer<typeof TopPick>;
 // kit-based synergy itself; pro evidence is shown beside it from recorded games and never raises it.
 export const ProposedConfidence = z.enum(["strong", "moderate", "provisional"]);
 export type ProposedConfidence = z.infer<typeof ProposedConfidence>;
-export const ProposedPartner = z.object({ id: ChampionId, confidence: ProposedConfidence, reason: z.string().min(30).max(200) });
+const ProposedPartner = z.object({ id: ChampionId, confidence: ProposedConfidence, reason: z.string().min(30).max(200) });
 export type ProposedPartner = z.infer<typeof ProposedPartner>;
 export const ProposedRecord = z.object({
   champion: ChampionId,
@@ -565,7 +565,7 @@ export type Counters = z.infer<typeof Counters>;
 // The export a browser collection writes (scripts/dpm-collect/), checked by scripts/dpm-validate.ts and stored by
 // scripts/ingest-dpm.ts (lib/dpm-export.ts). Champion names as DPM writes them; winRate in percent or as a fraction;
 // delta as DPM shows it ("+3.2%"); inFullList = the Full List displayed the row. Unknown fields are kept and ignored.
-export const DpmExportMatchup = z.object({
+const DpmExportMatchup = z.object({
   enemy: z.string().min(1), winRate: z.number(), games: z.number().int().positive(),
   delta: z.union([z.string(), z.number()]).optional(), inFullList: z.boolean().optional(),
 }).passthrough();
@@ -586,7 +586,7 @@ export type DpmExportPage = z.infer<typeof DpmExportPage>;
 // `before` / `after` are the two sides of Riot's "⇒" and `text` is the whole line as Riot wrote it; a missing value is
 // left out, never filled in. Draft implications are analysis and live in lib/patch-changes.ts, never in this file.
 const PatchLabel = z.string().regex(/^2\d\.\d{1,2}$/); // Riot's label, "26.16"; the pro-data spelling is `short`, "16.16"
-export const PatchChangeLine = z.object({
+const PatchChangeLine = z.object({
   text: z.string().min(1),
   label: z.string().optional(),
   before: z.string().optional(),
@@ -638,7 +638,7 @@ export type PatchNotes = z.infer<typeof PatchNotes>;
 // the daily patch-notes workflow; tests/item-history.test.ts keeps the two in step); `external` holds changes from before
 // the archive began, each with its source and whether the site's own check has read that page yet; `ids` are Data Dragon
 // item ids by name, read on a runner. A change's type follows Riot's stated intent; anything mixed or unstated is "changed".
-export const ITEM_CHANGE_TYPES = ["removed", "rework", "nerf", "buff", "changed", "new"] as const;
+const ITEM_CHANGE_TYPES = ["removed", "rework", "nerf", "buff", "changed", "new"] as const;
 export type ItemChangeType = (typeof ITEM_CHANGE_TYPES)[number];
 export const ItemChange = z.object({
   id: z.string().min(1), // "26.22/item-dorans-bow", unique
@@ -672,7 +672,7 @@ export type ItemChanges = z.infer<typeof ItemChanges>;
 // ---------- kit-review.json (alan's decisions on flagged kits) ----------
 // lib/kit-review.ts flags a champion whose crowd control, mobility, range, damage profile or mechanics Riot changed.
 // A flag leaves the queue only through a decision recorded here, after alan reviewed it; nothing writes this file on its own.
-export const KitDecision = z.object({
+const KitDecision = z.object({
   champion: ChampionId, patch: z.string(), decision: z.enum(["unchanged", "changed"]), note: z.string().min(1), decidedOn: Day,
 });
 export const KitReview = z.object({ decisions: z.array(KitDecision) });
@@ -685,8 +685,8 @@ export type KitReview = z.infer<typeof KitReview>;
 // `champions` says what each mention was in that game (a pick or ban of a side, or an option a side did not take), so
 // two champions in one sentence are never read as teammates. `check` covers only a factual sub-claim, checked against
 // our recorded games; speculation about a team's reasons is its own status, never a failed fact.
-export const COMMENTARY_KINDS = ["prediction", "preference", "matchup", "interaction", "priority", "win-condition", "tradeoff", "reflection"] as const;
-export const CommentaryMention = z.object({
+const COMMENTARY_KINDS = ["prediction", "preference", "matchup", "interaction", "priority", "win-condition", "tradeoff", "reflection"] as const;
+const CommentaryMention = z.object({
   id: ChampionId,
   as: z.enum(["pick", "ban", "option"]), // option: discussed for that side, not picked by it
   side: z.enum(["blue", "red"]),
@@ -729,8 +729,8 @@ export type CommentaryObservation = z.infer<typeof CommentaryObservation>;
 // tiers or Comp Library. Commentary on one specific pro game belongs in Analyst Perspectives instead. Every claim keeps
 // its basis apart (an established mechanic, a creator-reported statistic with its patch, a creator opinion, or our
 // interpretation), so an opinion is never shown as a fact. New videos go through a review in the thread first.
-export const INSIGHT_BASES = ["mechanic", "creator-stat", "opinion", "interpretation"] as const;
-export const InsightSource = z.object({ video: z.string(), t: z.number().int().nonnegative() });
+const INSIGHT_BASES = ["mechanic", "creator-stat", "opinion", "interpretation"] as const;
+const InsightSource = z.object({ video: z.string(), t: z.number().int().nonnegative() });
 export const DraftInsight = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: z.string().min(10).max(90),
@@ -794,7 +794,7 @@ export type DraftInsight = z.infer<typeof DraftInsight>;
 // Lane tips paraphrased from a creator's video, one record per champion the video covers, shown on that champion's card
 // (components/drawer/PlayingAgainst.tsx). Attributed opinion like Analyst Commentary: not an evidence layer, never read
 // by a score, a ranking, Counters or a saved pairing. `t` is the chapter start, so the credit links the exact moment.
-export const ChampionTip = z.object({
+const ChampionTip = z.object({
   champion: ChampionId,
   video: z.string(), // key in `videos`
   t: z.number().int().nonnegative(), // seconds into the video
@@ -828,7 +828,7 @@ export const PairingNote = z.object({
   lessons: z.array(z.string()).default([]), // Draft Insights lesson ids that explain the pair
 });
 export type PairingNote = z.infer<typeof PairingNote>;
-export const PairingNotes = z.object({ updated: Day, basis: z.string(), notes: z.array(PairingNote) });
+const PairingNotes = z.object({ updated: Day, basis: z.string(), notes: z.array(PairingNote) });
 export type PairingNotes = z.infer<typeof PairingNotes>;
 
 export const Files = {

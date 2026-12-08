@@ -43,9 +43,9 @@ export type DrawerTab = "overview" | "synergies" | "pro" | "builds" | "patch";
 export const DRAWER_TABS: [DrawerTab, string][] = [["overview", "Overview"], ["synergies", "Synergies"], ["pro", "Pro"], ["builds", "Builds"], ["patch", "Patch"]];
 
 // ---------- links into the full pages, with the context carried ----------
-export const SYNERGY_TAB: Record<Role, string> = { TOP: "top", JUNGLE: "jungle", MID: "mid", BOT: "bot", SUPPORT: "support" };
+const SYNERGY_TAB: Record<Role, string> = { TOP: "top", JUNGLE: "jungle", MID: "mid", BOT: "bot", SUPPORT: "support" };
 export const synergiesHref = (id: string, role: Role) => `/synergies/${SYNERGY_TAB[role]}/?champ=${id}`;
-export const poolHref = (id: string, role: Role) => `/pool/?role=${role}&champ=${id}`;
+const poolHref = (id: string, role: Role) => `/pool/?role=${role}&champ=${id}`;
 export const draftHref = (picks: Partial<Record<Role, string>>) => `/?${ROLES.filter((r) => picks[r]).map((r) => `${r.toLowerCase()}=${picks[r]}`).join("&")}`;
 export const metaHref = (role: Role, patch?: string) => `/meta/?role=${role}${patch ? `&patch=${patchLabel(patch)}` : ""}`;
 export const patchNotesHref = (id: string) => `/patch-notes/?champion=${id}`;

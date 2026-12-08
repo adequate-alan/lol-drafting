@@ -16,7 +16,6 @@ const LAYER_TITLE: Record<Layer, string> = {
 export function SourceBadge({ layer, label }: { layer: Layer; label?: string }) {
   return <span className={`src ${layer}`} title={LAYER_TITLE[layer]}><span className="ldot" />{label ?? LAYER_LABEL[layer]}</span>;
 }
-export const EvidenceBadge = SourceBadge;
 
 export function LayerBlock({ layer, title, end, children }: { layer: Layer; title?: string; end?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -95,7 +94,7 @@ export function WarningBadge({ severity }: { severity: Severity }) {
   return <span className={`badge ${cls}`}>{label}</span>;
 }
 
-export { ChampIcon, champInitials } from "./ChampIcon";
+export { ChampIcon } from "./ChampIcon";
 
 export function Chip({ id, name, role, note, strong, dim }: { id?: string; name: string; role?: Role; note?: string; strong?: boolean; dim?: boolean }) {
   const chip = (

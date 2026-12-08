@@ -44,7 +44,7 @@ export function place(a: DOMRect, w: number, h: number, side: Placement = "besid
 }
 
 /** True on touch-first devices (no hover): popovers open as a bottom sheet there. */
-export function useNoHover() {
+function useNoHover() {
   const [v, setV] = useState(false);
   useEffect(() => {
     const q = window.matchMedia("(hover: none)");

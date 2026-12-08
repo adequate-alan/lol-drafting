@@ -14,7 +14,7 @@ import { newestGamesFirst, recordStamp } from "./chronology";
 import { tierLabel, poolTier } from "./counters";
 import type { Tier } from "./pool-stats";
 import { bucket, DRAFT_LABEL_MIN, forRole, patchesOf, rolePicksOf, type Bucket, type PriorityData } from "./pro-priority";
-import { ROLES, type PoolEntry, type ProGame, type Role } from "./schema";
+import { type PoolEntry, type ProGame, type Role } from "./schema";
 import { LANE_ROLES, laneSelections, roleBook, turnOf, type LaneSelection } from "./top-draft";
 
 export const FIRST_ROTATION = 3; // a team's first three picks
@@ -151,7 +151,7 @@ export function sortForView(rows: StartingPick[], v: StartView): StartingPick[] 
 // ---------- copy ----------
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
-export const ratio = (n: number, of: number) => `${n} of ${of}`;
+const ratio = (n: number, of: number) => `${n} of ${of}`;
 
 /** One line with the counts behind the row, in the role and on the patch. */
 export function startLine(s: StartingPick, roleName: string, rotation = true): string {
@@ -166,4 +166,3 @@ export function startLine(s: StartingPick, roleName: string, rotation = true): s
 export const blindLabel = (s: StartingPick) => (s.blind == null ? undefined : `Blind · ${ratio(s.blind, s.classified)}`);
 // Always the actual fraction (alan, 2026-10-13): "First rotation · 8/10 (80%)". A count, never a claim of blind safety.
 export const rotationLabel = (s: StartingPick) => (s.ordered ? `First rotation · ${s.firstRotation}/${s.ordered} (${pct(s.firstRotation / s.ordered)})` : undefined);
-export const ROLE_NAMES = Object.fromEntries(ROLES.map((r) => [r, r[0] + r.slice(1).toLowerCase()])) as Record<Role, string>;
