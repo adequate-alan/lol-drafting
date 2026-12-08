@@ -784,6 +784,8 @@ await page.locator(".theme-toggle").click();
     return Object.values(by).map((x) => [...x]);
   });
   check("comps: action rows line up across each grid row", rows.length > 0 && rows.every((r) => r.length === 1), JSON.stringify(rows));
+  // Swaps count (alan, 2026-12-08, audit L3): faint at rest, never dimmed with opacity.
+  check("comp library: the swaps count rests at full opacity", (await yp.locator(".lu-top .lu-swaps").evaluate((el) => getComputedStyle(el).opacity)) === "1");
   await yp.locator(".lu-top .lu-swaps").click();
   await yp.locator(".swap-menu .swap-item", { hasText: "Ambessa" }).click();
   await page.waitForTimeout(200);
