@@ -38,7 +38,7 @@ import { whyOff } from "./whyOff";
 import { duoRead, explorerHref, kitsById, noteFor, topRead, type ChampionKit } from "@/lib/pairings";
 import type { PairingNote } from "@/lib/schema";
 import { rovingIndex, rovingKeys } from "./roving";
-import { wantsBoard } from "@/lib/board-shortcut";
+import { BOARD_KEY, boardKeyLabel, wantsBoard } from "@/lib/board-shortcut";
 import { isLaneRole, PAIR_LABEL, USAGE_LABEL, type MidPair, type TopUsageMark, type TopUsageMarks } from "@/lib/top-draft";
 import { boardTraits, TRAIT_LABEL, type CompResponse, type TraitHit } from "@/lib/jungle-context";
 import { comparePatch } from "@/lib/patch";
@@ -366,8 +366,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     if (restored) writeUrl(draft, foes, chosenPatch, focus);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // "/" goes to the board (audit M6, lib/board-shortcut.ts): the field of the role being picked, else the first open
-  // field, else the first locked slot. Never while typing, never with a modifier.
+  // Alt+P goes to the board (audit M6, lib/board-shortcut.ts): the field of the role being picked, else the first open
+  // field, else the first locked slot. Never while typing; "/" stays the browser's (Firefox quick find).
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (!wantsBoard(e, e.target as HTMLElement | null)) return;
@@ -1059,6 +1059,9 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(0);
   const [up, setUp] = useState(false);
+  // The board key hint names the Option key on Apple keyboards (known only in the browser, so set after mount).
+  const [keyLabel, setKeyLabel] = useState(() => boardKeyLabel(undefined));
+  useEffect(() => { setKeyLabel(boardKeyLabel(navigator.platform)); }, []);
   const list = useRef<HTMLUListElement>(null);
   const keyed = useRef(false);
   const input = useRef<HTMLInputElement>(null);
@@ -1186,11 +1189,11 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
           {roleTag}
           <span className="picker">
             <input autoComplete="off" spellCheck={false} ref={input} value={text} placeholder={preview ? names[preview] : current ? `Replace ${current}…` : ally ? "Pick champion…" : "Enemy pick…"} aria-label={ally ? `${role} champion` : `Enemy ${role} champion`}
-              role="combobox" aria-autocomplete="list" aria-expanded={open && matches.length > 0} aria-controls={listId} aria-keyshortcuts={active && ally ? "/" : undefined}
+              role="combobox" aria-autocomplete="list" aria-expanded={open && matches.length > 0} aria-controls={listId} aria-keyshortcuts={active && ally ? BOARD_KEY : undefined}
               aria-activedescendant={open && !held && matches[hi] ? `${listId}-${matches[hi].id}` : undefined}
               onChange={(e) => { setText(e.target.value); setOpen(true); setHi(0); setMoved(false); if (list.current) list.current.scrollTop = 0; }}
               onFocus={() => { place(); setOpen(true); onActivate?.(); }} onBlur={() => { setOpen(false); setEditing(false); setText(""); }} onKeyDown={onKey} />
-            {active && ally && !text && <kbd className="slot-key" aria-hidden="true" title="Press / anywhere in the Draft Room to pick here">/</kbd>}
+            {active && ally && !text && <kbd className={`slot-key ${keyLabel.length > 2 ? "long" : ""}`.trim()} aria-hidden="true" title="Press Alt+P (Option+P on a Mac) anywhere in the Draft Room to pick here">{keyLabel}</kbd>}
             <span className="sr-only" role="status">{open && dupLine ? dupLine : ""}</span>
             {open && (matches.length > 0 || current || dup) && (
               <ul id={listId} ref={list} role="listbox" tabIndex={-1} className={`picker-list ${up ? "up" : ""}`}>

@@ -638,18 +638,22 @@ await open("/?jungle=vi");
     /\?jungle=vi#champion=vi&role=jungle&tab=pro$/.test(withTab) && reopened === "vi/pro" && /\?jungle=vi$/.test(page.url()) && (await page.locator(".drawer").count()) === 0, `${withTab} | ${reopened} | ${page.url()}`);
   await page.evaluate(() => localStorage.removeItem("draft-room:board"));
 }
-// "/" goes to the board (alan, 2026-12-08, audit M6): a plain "/" focuses the field of the role being picked and never
-// fires while typing; "I'm playing" is one Tab stop whose arrows move focus without choosing a role.
+// Alt+P goes to the board (alan, 2026-12-08, audit M6): it focuses the field of the role being picked and never fires
+// while typing; "/" stays the browser's (Firefox quick find); "I'm playing" is one Tab stop whose arrows move focus
+// without choosing a role.
 {
   await open("/?top=aatrox&focus=mid");
   await page.locator(".draft-slot.locked").first().waitFor({ timeout: 8000 }).catch(() => {});
   await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
-  await page.keyboard.press("/");
   const at = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "");
-  check("board key: / focuses the field of the role being picked", (await at()) === "MID champion", await at());
+  const slash = await page.evaluate(() => { const e = new KeyboardEvent("keydown", { key: "/", code: "Slash", bubbles: true, cancelable: true }); document.body.dispatchEvent(e); return { taken: e.defaultPrevented, on: document.activeElement?.tagName }; });
+  check("board key: / is left to the browser", !slash.taken && slash.on === "BODY", JSON.stringify(slash));
+  await page.keyboard.press("Alt+p");
+  check("board key: Alt+P focuses the field of the role being picked", (await at()) === "MID champion", await at());
   await page.keyboard.type("a/b");
+  await page.keyboard.press("Alt+p");
   const typed = await page.evaluate(() => (document.activeElement instanceof HTMLInputElement ? document.activeElement.value : ""));
-  check("board key: / typed in a field stays in the field", typed === "a/b" && (await at()) === "MID champion", typed);
+  check("board key: keys typed in a field stay in the field", typed.startsWith("a/b") && (await at()) === "MID champion", typed);
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await page.evaluate(() => localStorage.removeItem("draft-room:my-role"));
