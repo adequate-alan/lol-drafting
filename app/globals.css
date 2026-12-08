@@ -1359,6 +1359,11 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
    the longer "Alt P" from 1600px. */
 @media (min-width: 1440px) and (hover: hover) { .picker:not(:focus-within) > .slot-key:not(.long) { display: block; } }
 @media (min-width: 1600px) and (hover: hover) { .picker:not(:focus-within) > .slot-key.long { display: block; } }
+
+/* The picker's spoken status line (alan, 2026-12-08). A visually hidden element with no left/top sits where it would
+   have flowed: after the input, which in a narrow slot is past the slot's right edge, and at 320px that pushed the
+   page 30 to 40px wider than the screen. Pinned to the picker's corner it is still 1px, still read out, and inside. */
+.picker > .sr-only { left: 0; top: 0; }
 .picker-list {
   position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: max(100%, 240px); max-height: min(420px, 60vh);
   margin: 0; padding: var(--s2); list-style: none; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
@@ -1403,6 +1408,39 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 /* ===== Draft Room: draft board on top, picks for the open role (~70%) beside the Comp Check rail (~30%),
    research below. Gold = my team and the role being picked; oxblood = the enemy. ===== */
 .draft-head { align-items: center; margin-bottom: var(--s4); }
+.draft-status, .draft-btns { display: contents; }
+/* Phone header (alan, 2026-12-08): two rows that never change height or move. Row one is the title with the comp
+   status at its right; row two is the pick counter with Copy link and Clear draft pinned at the right, so Undo is
+   exactly where Clear draft was at every pick count. The counter may break onto two short lines inside the button
+   row's height; more status badges than fit scroll sideways instead of adding a row. */
+@media (max-width: 620px) {
+  .draft-head { flex-wrap: wrap; align-items: center; gap: 0 var(--s4); }
+  .draft-head .actions { display: contents; }
+  .draft-head .titles { order: 0; flex: none; }
+  .draft-head h1 { white-space: nowrap; }
+  /* One line that scrolls sideways when it must. The content is pushed right with an auto margin (not justify-content,
+     which would put the first badge out of reach), and an overflowing strip fades at the edge that has more. */
+  .draft-status { order: 1; flex: 1 1 0; display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; border-radius: var(--r-sm); }
+  .draft-status::-webkit-scrollbar { display: none; }
+  .draft-status > * { flex: none; flex-wrap: nowrap; white-space: nowrap; margin-left: auto; }
+  .draft-status[data-more="end"] { mask-image: linear-gradient(to left, transparent, #000 28px); }
+  .draft-status[data-more="start"] { mask-image: linear-gradient(to right, transparent, #000 28px); }
+  .draft-status[data-more="both"] { mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+  .draft-status:focus-visible { mask-image: none; }
+  /* Touch targets: the buttons look 32px tall and take taps 44px tall. The extra reach stops halfway across the gap
+     between them, so the two never overlap. */
+  .draft-btns .btn { position: relative; }
+  .draft-btns .btn > span:not(.sr-only)::after { content: ""; position: absolute; inset: -7px calc(var(--s4) / -2); }
+  .draft-head::after { content: ""; order: 2; flex: 0 0 100%; height: var(--s2); }
+  .draft-count { order: 3; flex: 1 1 0; min-width: 0; line-height: 14px; }
+  .draft-count > span { white-space: pre; }
+  .draft-btns { order: 4; flex: none; display: flex; gap: var(--s4); }
+}
+/* Narrowest phones: the counter is two short lines ("5/5 locked" over "5 enemy") beside the buttons, never a row of its own. */
+@media (max-width: 350px) {
+  .draft-count > span { display: block; }
+  .draft-count > .sep { display: none; }
+}
 /* The draft a link replaced, offered back (UI audit C1). A plain status line with two buttons: no toast, no timer. */
 .draft-prior { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: 0 0 var(--s4); padding: var(--s2) var(--s3);
   border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface-raised); font-size: var(--fs-sm); color: var(--text-muted); }
@@ -1484,6 +1522,27 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .team-row.enemy { row-gap: var(--s2); }
 .team-row.enemy > .draft-slots { grid-column: 2; }
 .enemy-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); min-width: 0; }
+/* Bans (alan, 2026-12-08, audit D1; components/Bans.tsx): a quiet row under the enemy team. Small muted portraits, as
+   bans read on Pro Drafts; no fill, no gold. The field is as wide as a name needs and the chips wrap. */
+.team-row.bans { z-index: 0; align-items: center; }
+.team-row.bans:focus-within { z-index: 4; }
+.team-row.bans .team-label { color: var(--text-muted); }
+.ban-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-width: 0; }
+.ban-chip { display: inline-flex; align-items: center; gap: var(--s2); max-width: 150px; height: var(--control-h-sm); padding: 0 2px 0 3px; border: 1px solid var(--border); border-radius: var(--r-sm); font-size: var(--fs-xs); color: var(--text-muted); }
+.ban-chip .champ { --size: 16px; border-radius: 2px; filter: grayscale(.6); opacity: .85; }
+.ban-chip .ban-name { min-width: 0; }
+.ban-chip button { display: grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-faint); cursor: pointer; flex: none; }
+.ban-chip button:hover { color: var(--text); background: var(--surface-sunken); }
+.ban-add { display: block; width: 170px; }
+.ban-add input { width: 100%; height: var(--control-h-sm); padding: 0 var(--s3); font-size: var(--fs-sm); }
+.ban-add input[readonly] { width: 250px; color: var(--text-muted); cursor: default; }
+.ban-add:has(input[readonly]) { width: 250px; }
+.ban-add .picker-list { width: 240px; }
+@media (pointer: coarse) {
+  .ban-chip { height: 32px; padding-right: 0; }
+  .ban-chip button { width: 28px; height: 30px; }
+  .ban-add input { height: 32px; }
+}
 .enemy-add-btn { gap: var(--s2); }
 .enemy-add-btn:disabled:hover, .enemy-add-btn[aria-disabled="true"]:hover { border-color: var(--border-strong); background: var(--surface); color: var(--text); }
 .enemy-add-hint { font-size: var(--fs-xs); color: var(--text-muted); min-width: 0; }
@@ -1820,7 +1879,10 @@ button.fit-score:hover, button.fit-score.is-open { color: var(--text); }
 .cc-timing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
 .cc-phase { display: grid; grid-template-columns: 1fr auto; row-gap: var(--s1); font-size: var(--fs-sm); }
 .cc-bar { grid-column: span 2; height: 3px; overflow: hidden; background: var(--surface-sunken); border-radius: var(--r-sm); }
-.cc-bar span { display: block; height: 100%; background: var(--accent); }
+/* Only the strongest phase is gold and bold (audit T2, lib/timing-peak.ts); the others are neutral. Bar length is the value. */
+.cc-bar span { display: block; height: 100%; background: color-mix(in srgb, var(--text-faint) 60%, transparent); }
+.cc-phase.peak .cc-bar span { background: var(--accent); }
+.cc-phase.peak .cc-k, .cc-phase.peak .cc-v { color: var(--text); font-weight: var(--w-strong); }
 .cc-more > summary { cursor: pointer; font-family: var(--font-display); font-size: var(--fs-sm); font-weight: var(--w-control); color: var(--text-muted); }
 .cc-more[open] > summary { margin-bottom: var(--s3); }
 .cc-more > .cc-section + .cc-section { margin-top: var(--s5); }
@@ -2411,6 +2473,25 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .game-panel-meta .source-links a { margin-left: var(--s2); }
 .game-team.inspecting .game-team-name { color: var(--accent-text); }
 .filters-toggle { display: none; }
+/* Pro Drafts speed (alan, 2026-12-08, audit H5). A real table sizes its columns from every cell, so 186 games were laid
+   out and painted before the first one showed, and again whenever a game opened or a filter changed (layout 350ms of a
+   1.4s arrival). Above phone width the table keeps its markup and its look but each game is its own grid with the same
+   fixed columns, which lets games off screen skip layout and paint until they come near (content-visibility). Every
+   game stays in the page: browser find, filters, the open game and the scroll position work as before. Roles are set
+   in the markup so the table still reads as a table. */
+@media (min-width: 761px) {
+  .drafts-table table { display: block; min-width: calc(var(--drafts-game-col) + var(--drafts-team-col) + 5 * 150px); }
+  .drafts-table thead, .drafts-table tbody.game-rows { display: grid; grid-template-columns: var(--drafts-game-col) var(--drafts-team-col) repeat(5, minmax(150px, 1fr)); }
+  .drafts-table thead { position: sticky; top: 0; z-index: 4; }
+  .drafts-table thead tr, .drafts-table tbody.game-rows tr { display: contents; }
+  .drafts-table thead th, .drafts-table tbody.game-rows td { display: flex; align-items: center; box-sizing: border-box; height: auto; min-height: var(--row-h); }
+  .drafts-table thead th { min-height: 30px; }
+  .drafts-table tbody.game-rows .team-cell { display: block; }
+  .drafts-table tbody.game-rows .game-cell { grid-row: span 2; }
+  .drafts-table tbody.game-rows:not(:has(tr + tr)) .game-cell { grid-row: auto; }
+  .drafts-table tbody.game-expand, .drafts-table tbody.game-expand tr, .drafts-table tbody.game-expand td { display: block; }
+  .drafts-table tbody.game-rows { content-visibility: auto; contain-intrinsic-size: auto 101px; }
+}
 /* Phones: a compact match view. The header row goes, each game is a block: game line, then each team as a line with
    its name, result and five portraits (the name is in the hover card, drawer and icon tooltip). The list scrolls with
    the page, not inside a box of its own (a scroll box in a scrolling page traps the thumb), and games off screen skip
@@ -3173,6 +3254,11 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
 .sig-line > .sig::before, .pro-freshness > span::before, .scout .scout-tags > span::before, .shell-tags > .shell-by::before, .shell-tags > .shell-tag::before, .shell-evidence > span::before, .pn-meta > *::before {
   content: "·"; display: inline-block; width: .2em; margin-right: var(--dot-gap); text-align: center; color: var(--text-faint); font-weight: 400;
 }
+/* Data status as one line (audit M5): a quiet control with a chevron; the breakdown opens from it. Not a dotted run. */
+.pro-freshness.one { margin-left: 0; clip-path: none; }
+.fresh-line { display: inline-flex; align-items: center; gap: var(--s2); max-width: 100%; color: var(--text-muted); text-align: left; }
+.fresh-line:hover, .fresh-line.is-open { color: var(--text); }
+.fresh-line.is-open .select-chevron { transform: rotate(180deg); color: var(--accent-text); }
 /* Phones stack the data status without dots. */
 @media (max-width: 620px) {
   .pro-freshness { margin-left: 0; clip-path: none; }

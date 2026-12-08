@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { Popover } from "./Popover";
 import type { Freshness } from "@/lib/pro-games";
+import { coverage, settled } from "@/lib/freshness-view";
 
 // The daily pro-data refresh (.github/workflows/refresh-pro-data.yml) commits only when verified data changes, so the
 // build knows when data last changed but not when it was last checked. The latest successful scheduled check comes from
@@ -63,6 +65,30 @@ export function ProFreshness({ items, compact = false }: { items: Freshness[]; c
   if (compact) return (
     <p className="pro-freshness compact xs muted"><span title={detail}>Data updated {day(updated) ?? "—"}{check ? ` · checked ${day(check)}` : ""}</span></p>
   );
+  const exact = check ? new Date(check).toLocaleString("en-US", { timeZone: "America/New_York", timeZoneName: "short" }) : undefined;
+  // Everything finished and counted (alan, 2026-12-08, audit M5; lib/freshness-view.ts): one line with the coverage
+  // counts and a chevron; the per-tournament breakdown opens from it. Anything live, pending or unknown shows the full line.
+  if (settled(items)) {
+    const c = coverage(items);
+    return (
+      <p className="pro-freshness one xs muted">
+        <Popover label="Data status" triggerClass="fresh-line" className="ce"
+          trigger={<><span>Data through {day(updated)} · {c.tournaments} {c.tournaments === 1 ? "tournament, finished" : "tournaments, all finished"} · <span className="tnum">{c.recorded} of {c.games}</span> games recorded</span>
+            <svg className="select-chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg></>}>
+          {() => (
+            <div className="ce-card">
+              <header className="pop-head"><span className="pop-title">Data status</span><span>All tracked tournaments finished</span></header>
+              <dl className="pop-kv">
+                <dt>Last updated</dt><dd>{day(updated)}</dd>
+                {check && <><dt>Last checked</dt><dd>{exact}</dd></>}
+                {listed.map((i) => <Fragment key={i.event}><dt>{i.label}</dt><dd>{status(i)} · <span className="tnum">{i.recorded}/{i.games}</span> games recorded</dd></Fragment>)}
+              </dl>
+            </div>
+          )}
+        </Popover>
+      </p>
+    );
+  }
   return (
     <p className="pro-freshness xs muted">
       <span>Last updated: {day(updated) ?? "—"}</span>

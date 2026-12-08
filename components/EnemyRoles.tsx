@@ -1,4 +1,5 @@
 "use client";
+import { takenText } from "@/lib/bans";
 // Enemy flex picks (alan, 2026-11-10; lib/enemy-roles.ts): add an enemy champion without a role, see where the whole
 // lineup places it and how sure that is, confirm a role, mark it flexible, swap or release it. A placement the user did
 // not confirm is always labelled as such; nothing here scores or orders a candidate.
@@ -168,7 +169,7 @@ export function EnemyAdd({ champions, taken, byName, names, whereOf, full, onAdd
   const dup = takenExact(q, byName, taken);
   const [moved, setMoved] = useState(false);
   const held = !!dup && !moved;
-  const dupLine = dup ? `${names[dup] ?? dup} · locked in ${whereOf(dup) ?? "this draft"}` : undefined;
+  const dupLine = dup ? takenText(names[dup] ?? dup, whereOf(dup)) : undefined;
   const add = (id: string | undefined) => {
     if (!id) return;
     onAdd(id); setText(""); setHi(0); setListOpen(false);

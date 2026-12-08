@@ -12,14 +12,15 @@ export const parseRole = (v: string | null | undefined): Role | undefined => ROL
 
 // The Draft Room state a return link may carry: one champion per role, the enemy row, the role being picked and the
 // list filter. Anything else in `from` is dropped, and values are plain ids.
-const FROM_KEYS = new Set([...ROLES.map((r) => r.toLowerCase()), "vs", "focus", "filter"]);
+const FROM_KEYS = new Set([...ROLES.map((r) => r.toLowerCase()), "vs", "ban", "focus", "filter"]);
 const SAFE = /^[a-z0-9:,'._ -]{1,200}$/i;
 
 /** The Draft Room query (without "?") for the current draft, enemy row, picked role and filter. */
-export function draftQuery({ draft, vs, focus, filter }: { draft: Partial<Record<Role, string>>; vs?: string; focus?: Role; filter?: string }): string {
+export function draftQuery({ draft, vs, bans, focus, filter }: { draft: Partial<Record<Role, string>>; vs?: string; bans?: readonly string[]; focus?: Role; filter?: string }): string {
   const q = new URLSearchParams();
   for (const r of ROLES) if (draft[r]) q.set(r.toLowerCase(), draft[r]!);
   if (vs) q.set("vs", vs);
+  if (bans?.length) q.set("ban", bans.join(","));
   if (focus && !draft[focus]) q.set("focus", focus.toLowerCase());
   if (filter && filter !== "all") q.set("filter", filter);
   return q.toString().replace(/%2C/g, ",").replace(/%3A/g, ":");
