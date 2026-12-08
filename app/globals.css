@@ -1644,11 +1644,12 @@ button.fit-score:hover, button.fit-score.is-open { color: var(--text); }
    (gold), never locked: only its Lock button, Shift+Enter or the comparison's Lock locks. */
 .fit-row.previewed, .fit-row.previewed:hover { background: var(--accent-subtle); box-shadow: inset 1px 0 0 var(--accent); }
 .fit-row.previewed .name { color: var(--accent-text); }
-.fit-lock-btn { visibility: hidden; }
-.fit-row.previewed .fit-lock-btn { visibility: visible; }
-@media (hover: hover) { .fit-row:hover .fit-lock-btn { visibility: visible; } }
-/* Touch screens have no hover: the Lock column exists only on the previewed row, so the other rows keep their width. */
-@media (hover: none) { .fit-row:not(.previewed) .fit-lock-btn { display: none; } }
+/* One-click lock (alan, 2026-12-08, audit H2): every row shows its Lock all the time, so locking never depends on hover
+   or on previewing first. At rest it is quiet (hairline, muted); only the previewed row's Lock is gold, so the list
+   holds one gold Lock at most. */
+.fit-row:not(.previewed) .fit-lock-btn { background: transparent; border-color: var(--border); color: var(--text-muted); }
+.fit-row:not(.previewed):hover .fit-lock-btn, .fit-row.hovered:not(.previewed) .fit-lock-btn { border-color: var(--border-strong); color: var(--text); }
+.fit-row:not(.previewed) .fit-lock-btn:hover { border-color: var(--accent); background: var(--surface); color: var(--text); }
 .fit-preview { grid-column: 2 / -1; display: grid; gap: var(--s3); padding: var(--s3) 0 var(--s2); cursor: default; animation: pop-in var(--dur-pop) var(--ease-out); }
 .cmp-effect { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px var(--s4); margin: 0; font-size: var(--fs-xs); }
 .cmp-effect:empty { display: none; }
@@ -2821,6 +2822,10 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
      (UI/UX audit, 2026-12-07). Sideways it stays inside the row's gap so it never covers the Lock button. */
   .fit-toggle { position: relative; }
   .fit-toggle::after { content: ""; position: absolute; inset: -10px -4px; }
+  /* Every row's Lock is a tap target now (audit H2): the same 44px height, and sideways it stops short of the score and
+     the chevron's own margin, so a near miss never lands on the wrong control. */
+  .fit-lock-btn { position: relative; }
+  .fit-lock-btn::after { content: ""; position: absolute; inset: -10px -2px; }
 }
 
 /* ===== Pairing Explorer (alan, 2026-11-13; components/PairingExplorer.tsx, lib/pairings.ts): an ADC + support pair chosen
