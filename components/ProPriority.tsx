@@ -55,8 +55,8 @@ export function ProPrioritySection({ data, patchIndex, names, sources, params, C
   const max = Math.max(0.01, ...rows.map((r) => r.presence ?? 0));
 
   const sortHead = (k: PrioritySort, label: React.ReactNode, title: string, cls = "") => (
-    <th className={`num ${cls}`.trim()} title={title}>
-      <button className={`sort ${sort === k ? "active" : ""}`} aria-sort={sort === k ? "descending" : undefined} onClick={() => set("sort", k === "presence" ? undefined : k)}>{label}{sort === k ? " ↓" : ""}</button>
+    <th className={`num ${cls}`.trim()} title={title} aria-sort={sort === k ? "descending" : undefined}>
+      <button className={`sort ${sort === k ? "active" : ""}`} onClick={() => set("sort", k === "presence" ? undefined : k)}>{label}{sort === k ? " ↓" : ""}</button>
     </th>
   );
   const cols = 7 + Number(role === "ALL") + 2 * Number(showOrder) + Number(allPatches);

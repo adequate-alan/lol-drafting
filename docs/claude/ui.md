@@ -278,6 +278,8 @@
   sponsor logos). The footer credits Riot and Gen.G; keep both lines.
 - Each build writes `out/version.json` (commit SHA, `lib/build-id.mjs`); `components/UpdateNotice.tsx` polls it and offers a refresh after a new deploy.
 - `scripts/smoke-pages.mjs` runs against the live Pages URL after every deploy (the `smoke` job in pages.yml).
+- **Sorted column is on the header (alan, 2026-12-08, audit L2; `tests/aria-sort.test.ts`, smoke "sorted Pro priority column"):** `aria-sort` goes on the `<th>`, never on the sort button inside it (it is only valid on a column header, so on a button the sorted column went unannounced). Pro priority now matches Champion Pool. Nothing visible changes.
+
 - **Popovers and tooltips** (alan, 2026-10-11): one foundation, `components/Popover.tsx`. Every hint, hover card and
   popover uses the `.popover` surface (tokens only, both themes) and its placement (fixed portal, flips to stay in the
   viewport, caps its height and scrolls inside, zero layout shift). **A tooltip adds context, never repeats what is already visible** (alan, 2026-10-13): a hint that
