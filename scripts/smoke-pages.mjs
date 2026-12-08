@@ -406,6 +406,33 @@ await page.locator(".draft-slot.role-JUNGLE .slot-change").click();
 await page.locator(".picker-list li.remove").click();
 await page.waitForTimeout(200);
 check("Change keeps the pick on Escape; Remove clears it", /Cho'Gath/.test(kept) && (await page.locator(".draft-slot.role-JUNGLE .slot-name").count()) === 0 && !page.url().includes("jungle="), page.url());
+// Slot controls (alan, 2026-12-08, audit M1): Change and a one-step remove show without hover; Backspace removes only
+// from the focused slot itself, never while typing in a field or from another button.
+{
+  await open("/?top=aatrox&jungle=chogath&bot=ziggs");
+  await page.mouse.move(0, 0);
+  const seen = await page.evaluate(() => [...document.querySelectorAll(".draft-slot.locked")].map((s) => [".slot-change", ".slot-remove"].map((q) => {
+    const el = s.querySelector(q); const st = el && getComputedStyle(el);
+    return !!st && st.opacity === "1" && st.visibility === "visible" && st.display !== "none";
+  }).join()).join(" "));
+  check("slot: Change and remove show without hover", seen === "true,true true,true true,true", seen);
+  await page.locator(".draft-slot.role-JUNGLE .slot-remove").click();
+  await page.waitForTimeout(200);
+  const after = await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.tagName);
+  check("slot: remove takes one click and focus lands in the emptied slot", !page.url().includes("jungle=") && page.url().includes("top=aatrox") && after === "JUNGLE champion", `${page.url()} ${after}`);
+  await page.keyboard.type("ch");
+  for (const k of ["Backspace", "Backspace", "Backspace", "Delete"]) await page.keyboard.press(k);
+  await page.keyboard.press("Escape");
+  await page.locator(".draft-slot.role-BOT .slot-change").focus();
+  await page.keyboard.press("Backspace");
+  await page.waitForTimeout(150);
+  check("slot: Backspace in a field or on another button removes nothing", page.url().includes("top=aatrox") && page.url().includes("bot=ziggs"), page.url());
+  await page.keyboard.press("Escape");
+  await page.locator(".draft-slot.role-TOP .slot-body").focus();
+  await page.keyboard.press("Backspace");
+  await page.waitForTimeout(200);
+  check("slot: Backspace on the focused slot removes its pick", !page.url().includes("top=") && page.url().includes("bot=ziggs"), page.url());
+}
 // A name that is already locked (alan, 2026-12-08): "Vi" + Enter with Vi locked used to lock Viktor (Anivia on the enemy
 // side). Enter now locks nothing and a dimmed line says where Vi is; arrowing to another option still locks it.
 await open("/?jungle=vi");

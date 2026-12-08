@@ -1487,17 +1487,31 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .draft-slot.active input, .draft-slot input:focus-visible { background: var(--surface); border-color: var(--border-strong); }
 .draft-slot input:focus-visible { border-color: var(--accent); }
 .draft-slot:nth-child(n+4) .picker-list { left: auto; right: 0; }
-/* Locked slot: one quiet "Change" in the corner on hover; it never takes space from the name */
-.slot-change {
-  position: absolute; top: var(--s2); right: var(--s2); padding: 1px var(--s3); border: 1px solid transparent; border-radius: var(--r-sm);
+/* Locked slot (audit M1, alan 2026-12-08): "Change" and a one-step remove sit in the corner all the time, faint at rest
+   and firmer under the pointer or focus, so neither depends on hover. They never take space from the name. */
+.slot-change, .slot-remove {
+  position: absolute; top: var(--s2); border: 1px solid transparent; border-radius: var(--r-sm);
   background: var(--surface); font: inherit; font-family: var(--font-display); font-size: var(--fs-2xs); color: var(--text-faint); cursor: pointer;
-  opacity: 0; transition: opacity var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+  transition: color var(--t-fast), border-color var(--t-fast);
 }
-.draft-slot.enemy .slot-change { background: transparent; }
+.slot-change { right: calc(var(--s2) + 20px); padding: 1px var(--s3); }
+.slot-remove { right: var(--s2); display: grid; place-items: center; width: 18px; height: 18px; padding: 0; }
+.draft-slot.enemy .slot-change, .draft-slot.enemy .slot-remove { background: transparent; }
 .slot-change svg { display: none; }
-.draft-slot:hover .slot-change, .slot-change:focus-visible { opacity: 1; }
-.slot-change:hover { color: var(--text); border-color: var(--border-strong); }
-@media (hover: none) { .slot-change { opacity: .8; } }
+/* Enemy slots are one line shorter, so their corner control shares a line with the role tag ("MID likely"): one control
+   (the role menu, which holds Remove), and the tag keeps clear of it. Narrower boards show it as the pencil alone. The
+   menu's trigger stays in the corner on touch screens too (the shared tap-target rule made it position: relative). */
+@media (min-width: 761px) { .draft-slot.enemy .slot-change { right: var(--s2); } }
+.draft-slot .slot-change.pop-trigger { position: absolute; }
+.draft-slot.enemy.locked .role-tag { box-sizing: border-box; padding-right: 58px; }
+@media (min-width: 761px) and (max-width: 1180px) {
+  .draft-slot.enemy .slot-change { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; }
+  .draft-slot.enemy .slot-change .slot-change-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .draft-slot.enemy .slot-change svg { display: block; }
+  .draft-slot.enemy.locked .role-tag { padding-right: 24px; }
+}
+.draft-slot:hover .slot-change, .draft-slot:hover .slot-remove, .draft-slot:focus-within .slot-change, .draft-slot:focus-within .slot-remove { color: var(--text-muted); }
+.slot-change:hover, .slot-remove:hover, .draft-slot .slot-change:hover, .draft-slot .slot-remove:hover { color: var(--text); border-color: var(--border-strong); }
 /* My Role (alan, 2026-10-12): the role I play. A thin bar above the board; my slot gets a gold name and a "You" tag,
    never the picked-role outline, so it can't be mistaken for the role being picked. */
 .my-role { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin: calc(-1 * var(--s2)) 0 var(--s4); }
@@ -1831,6 +1845,8 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   /* Each locked slot keeps its own Change, as a 24px corner button (not one stacked corner per row) */
   .draft-slot .slot-change { top: 0; right: 0; display: grid; place-items: start end; width: 24px; height: 24px; padding: 3px; border: 0; background: none; color: var(--text-muted); opacity: 1; }
   .draft-slot input { padding: 0 var(--s2); text-overflow: ellipsis; }
+  /* Phone slots are 56px wide: one corner button only. Removal stays in the picker (pencil, then Remove). */
+  .slot-remove { display: none; }
   .slot-change .slot-change-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .slot-change svg { display: block; }
   .draft-slot.open.active::after { display: none; }
