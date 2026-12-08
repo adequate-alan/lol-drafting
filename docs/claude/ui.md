@@ -309,6 +309,8 @@
   in `lib/motion.ts`; opening a row or game never does). Draft Room shows a lock at once and ranks from deferred copies
   of the board (`useDeferredValue`; removals and Clear rank at once; since 2026-12-07 a first pick is deferred too, and the list keeps the starting views, marked busy, until it catches up (`listStarted`), which took the first lock on a slow phone from about 700ms to about 350ms); while it catches up the list is
   `aria-busy`, dims only past a selection beat and never locks a champion already taken.
+- **Swaps count contrast (alan, 2026-12-08, audit L3; `.lu-swaps`, `tests/swaps-contrast.test.ts`):** the Comp Library "3 swaps" control rests in `--text-faint` at full opacity and lifts to muted when its slot is hovered. It used to rest at 45% opacity, under the 4.5:1 floor. Quiet text is made with a text token, never with opacity on the text.
+
 - **Motion and interaction system** (alan, 2026-10-12, Impeccable interaction pass; `tests/interaction.test.ts`, smoke
   "Interaction and motion audit"): smooth is not the same as animated. Every duration is a token in `app/globals.css`
   "Motion": hover 100ms, tabs / selection 140ms, dropdowns / popovers 140ms in and 90ms out, drawers / sheets / mobile nav
