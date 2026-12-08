@@ -27,7 +27,7 @@ Status words: **Standard** = written into `DESIGN.md` or merged code. **Pending*
 | --- | --- |
 | Picker Enter with the exact name already locked ("Vi" + Enter locked Viktor or Anivia) | Shipped 2026-12-08 (`docs/claude/ui.md`, "Locked name in a picker") |
 | Lock confirmation under reduced motion: fade only instead of nothing | Shipped 2026-12-08 |
-| Draft Room "Copy link" with a Copied state | Pending, alan to pick |
+| Draft Room "Copy link" with a Copied state | Shipped 2026-12-08 (`components/CopyLink.tsx`) |
 | Clear draft and other disabled buttons explain why on tap and focus | Pending, alan to pick |
 | Champion drawer tab in the URL | Pending, alan to pick |
 | Champion icon alpha ring; dark popover one surface step lighter | Pending, alan to pick |

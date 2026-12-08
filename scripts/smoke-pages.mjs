@@ -426,6 +426,19 @@ await open("/?jungle=vi");
   check("picker: an enemy slot does not lock another champion for a locked name", !page.url().includes("vs="), page.url());
   await page.keyboard.press("Escape");
 }
+// Copy link (alan, 2026-12-08): the button confirms on itself and goes back; with nothing locked it explains why.
+await open("/?jungle=vi&vs=mid:ahri");
+{
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+  const btn = page.locator(".copy-link");
+  await btn.click();
+  await page.waitForTimeout(200);
+  const shown = (await btn.locator("span").first().textContent()) ?? "";
+  const copied = await page.evaluate(() => navigator.clipboard.readText()).catch(() => "");
+  await page.waitForTimeout(1700);
+  const back = (await btn.locator("span").first().textContent()) ?? "";
+  check("copy link: confirms on the button with the draft's link, then changes back", shown === "Copied" && /jungle=vi&vs=mid:ahri$/.test(copied) && back === "Copy link", `${shown} | ${copied} | ${back}`);
+}
 // My Role (alan, 2026-10-12): marks my slot, a teammate's lock stays put, my lock opens Pro Builds and the way back
 // restores the draft. The preference is cleared afterwards.
 await open("/?top=aatrox&vs=mid:ahri");
