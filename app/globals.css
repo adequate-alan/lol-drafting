@@ -1127,6 +1127,10 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 /* Pinned Players (/pro-builds/pinned/, components/views/PinnedPlayersView.tsx): rail of pinned players, overview table,
    one profile with champions, that champion's builds and the match history */
 .builds-views { font-size: var(--fs-sm); }
+/* Pro Builds views as tabs in the title row (audit M8): the tab look without a row of their own. No rule under them
+   (the page header has its own), the open view keeps its gold underline, and the row is no taller than the old segment. */
+.title-row .tabs.builds-views { align-self: flex-end; gap: var(--s5); margin: 0; border-bottom: 0; overflow: visible; }
+.title-row .tabs.builds-views a { height: 28px; margin-bottom: 0; }
 .builds-views .count { color: var(--text-faint); font-family: var(--font-mono); font-size: var(--fs-xs); }
 .rail-tools.one { grid-template-columns: minmax(0, 1fr); }
 .pinned-rail { gap: 0; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
@@ -1352,6 +1356,18 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 
 /* Champion picker in open draft slots: scrolls inside itself, flips above when space below is short */
 .picker { position: relative; }
+/* Alt+P goes to the board (audit M6): a quiet key hint in the field of the role being picked, on wide pointer screens
+   only (narrower fields need the room for the placeholder) and gone once the field has focus. */
+.slot-key { display: none; position: absolute; top: 50%; right: 6px; transform: translateY(-50%); min-width: 14px; padding: 0 3px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); font-family: var(--font-mono); font-size: var(--fs-2xs); line-height: 14px; text-align: center; white-space: nowrap; color: var(--text-faint); pointer-events: none; }
+/* Shown only where the field has room for its placeholder and the hint side by side: the short Apple form from 1440px,
+   the longer "Alt P" from 1600px. */
+@media (min-width: 1440px) and (hover: hover) { .picker:not(:focus-within) > .slot-key:not(.long) { display: block; } }
+@media (min-width: 1600px) and (hover: hover) { .picker:not(:focus-within) > .slot-key.long { display: block; } }
+
+/* The picker's spoken status line (alan, 2026-12-08). A visually hidden element with no left/top sits where it would
+   have flowed: after the input, which in a narrow slot is past the slot's right edge, and at 320px that pushed the
+   page 30 to 40px wider than the screen. Pinned to the picker's corner it is still 1px, still read out, and inside. */
+.picker > .sr-only { left: 0; top: 0; }
 .picker-list {
   position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: max(100%, 240px); max-height: min(420px, 60vh);
   margin: 0; padding: var(--s2); list-style: none; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
@@ -1396,6 +1412,39 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 /* ===== Draft Room: draft board on top, picks for the open role (~70%) beside the Comp Check rail (~30%),
    research below. Gold = my team and the role being picked; oxblood = the enemy. ===== */
 .draft-head { align-items: center; margin-bottom: var(--s4); }
+.draft-status, .draft-btns { display: contents; }
+/* Phone header (alan, 2026-12-08): two rows that never change height or move. Row one is the title with the comp
+   status at its right; row two is the pick counter with Copy link and Clear draft pinned at the right, so Undo is
+   exactly where Clear draft was at every pick count. The counter may break onto two short lines inside the button
+   row's height; more status badges than fit scroll sideways instead of adding a row. */
+@media (max-width: 620px) {
+  .draft-head { flex-wrap: wrap; align-items: center; gap: 0 var(--s4); }
+  .draft-head .actions { display: contents; }
+  .draft-head .titles { order: 0; flex: none; }
+  .draft-head h1 { white-space: nowrap; }
+  /* One line that scrolls sideways when it must. The content is pushed right with an auto margin (not justify-content,
+     which would put the first badge out of reach), and an overflowing strip fades at the edge that has more. */
+  .draft-status { order: 1; flex: 1 1 0; display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; border-radius: var(--r-sm); }
+  .draft-status::-webkit-scrollbar { display: none; }
+  .draft-status > * { flex: none; flex-wrap: nowrap; white-space: nowrap; margin-left: auto; }
+  .draft-status[data-more="end"] { mask-image: linear-gradient(to left, transparent, #000 28px); }
+  .draft-status[data-more="start"] { mask-image: linear-gradient(to right, transparent, #000 28px); }
+  .draft-status[data-more="both"] { mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+  .draft-status:focus-visible { mask-image: none; }
+  /* Touch targets: the buttons look 32px tall and take taps 44px tall. The extra reach stops halfway across the gap
+     between them, so the two never overlap. */
+  .draft-btns .btn { position: relative; }
+  .draft-btns .btn > span:not(.sr-only)::after { content: ""; position: absolute; inset: -7px calc(var(--s4) / -2); }
+  .draft-head::after { content: ""; order: 2; flex: 0 0 100%; height: var(--s2); }
+  .draft-count { order: 3; flex: 1 1 0; min-width: 0; line-height: 14px; }
+  .draft-count > span { white-space: pre; }
+  .draft-btns { order: 4; flex: none; display: flex; gap: var(--s4); }
+}
+/* Narrowest phones: the counter is two short lines ("5/5 locked" over "5 enemy") beside the buttons, never a row of its own. */
+@media (max-width: 350px) {
+  .draft-count > span { display: block; }
+  .draft-count > .sep { display: none; }
+}
 /* The draft a link replaced, offered back (UI audit C1). A plain status line with two buttons: no toast, no timer. */
 .draft-prior { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: 0 0 var(--s4); padding: var(--s2) var(--s3);
   border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface-raised); font-size: var(--fs-sm); color: var(--text-muted); }
@@ -1470,6 +1519,14 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .draft-slot.enemy.open { border-color: var(--border); }
 /* Enemy flex picks (lib/enemy-roles.ts): a role placed automatically is dashed and says "likely"; a confirmed one is solid */
 .draft-slot.enemy.provisional { border-style: dashed; }
+/* Unconfirmed enemy role on phones (audit L4): the role line is hidden there, so a small "?" sits on the portrait and
+   the same fact is in the slot's accessible name. Wider screens show the words ("likely", "flex Top / Mid") instead. */
+.slot-unsure, .slot-unsure-text { display: none; }
+@media (max-width: 760px) {
+  .draft-slot.enemy .slot-icon { position: relative; }
+  .slot-unsure { position: absolute; left: -4px; top: -4px; z-index: 1; display: grid; place-items: center; width: 13px; height: 13px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); font: 600 9px/1 var(--font-mono); }
+  .slot-unsure-text { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .slot-auto { margin-left: var(--s2); min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 400; letter-spacing: 0; color: var(--text-faint); }
 .draft-slot.enemy .role-tag { max-width: 100%; }
 /* Enemy header: the label, then "+ Add champion" (a secondary button) lined up with the slots below */
@@ -1857,7 +1914,10 @@ button.fit-score:hover, button.fit-score.is-open { color: var(--text); }
 .cc-timing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
 .cc-phase { display: grid; grid-template-columns: 1fr auto; row-gap: var(--s1); font-size: var(--fs-sm); }
 .cc-bar { grid-column: span 2; height: 3px; overflow: hidden; background: var(--surface-sunken); border-radius: var(--r-sm); }
-.cc-bar span { display: block; height: 100%; background: var(--accent); }
+/* Only the strongest phase is gold and bold (audit T2, lib/timing-peak.ts); the others are neutral. Bar length is the value. */
+.cc-bar span { display: block; height: 100%; background: color-mix(in srgb, var(--text-faint) 60%, transparent); }
+.cc-phase.peak .cc-bar span { background: var(--accent); }
+.cc-phase.peak .cc-k, .cc-phase.peak .cc-v { color: var(--text); font-weight: var(--w-strong); }
 .cc-more > summary { cursor: pointer; font-family: var(--font-display); font-size: var(--fs-sm); font-weight: var(--w-control); color: var(--text-muted); }
 .cc-more[open] > summary { margin-bottom: var(--s3); }
 .cc-more > .cc-section + .cc-section { margin-top: var(--s5); }
@@ -2815,7 +2875,6 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 /* Draft Insights (alan, 2026-11-12, visual pass): one reading column of lessons (Patch Notes' entry surface), a sticky
    lesson index beside it on wide screens, champion portraits beside the point they illustrate. */
 .ins-main { min-width: 0; max-width: 1080px; }
-.ins-nav button { height: var(--control-h); padding: 0 var(--s4); font-size: var(--fs-sm); }
 .ins-back { margin-left: auto; }
 .ins-lead { margin: 0; }
 /* Topics: one compact row that filters the list (it replaced the sticky lesson index, which reserved a column). */
@@ -3229,6 +3288,11 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
 .sig-line > .sig::before, .pro-freshness > span::before, .scout .scout-tags > span::before, .shell-tags > .shell-by::before, .shell-tags > .shell-tag::before, .shell-evidence > span::before, .pn-meta > *::before {
   content: "·"; display: inline-block; width: .2em; margin-right: var(--dot-gap); text-align: center; color: var(--text-faint); font-weight: 400;
 }
+/* Data status as one line (audit M5): a quiet control with a chevron; the breakdown opens from it. Not a dotted run. */
+.pro-freshness.one { margin-left: 0; clip-path: none; }
+.fresh-line { display: inline-flex; align-items: center; gap: var(--s2); max-width: 100%; color: var(--text-muted); text-align: left; }
+.fresh-line:hover, .fresh-line.is-open { color: var(--text); }
+.fresh-line.is-open .select-chevron { transform: rotate(180deg); color: var(--accent-text); }
 /* Phones stack the data status without dots. */
 @media (max-width: 620px) {
   .pro-freshness { margin-left: 0; clip-path: none; }
