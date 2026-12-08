@@ -246,6 +246,8 @@
   header, the Pro Drafts open-game head (`.game-panel-head`) and the Gen.G roster strip (`xl` portraits). Team logos
   are not shown (trademarks; the Finals hub's two finalists are the one exception) and real names are not shown (no verified source): never type
   either from memory. Comp Library and the champion drawer were left alone.
+- **Table states (alan, 2026-12-08, audit T1; `lib/drawer-row.ts`, `tests/table-states.test.ts`, smoke "tables:"):** five states, each recognisable in both themes. Hover: `--surface-hover` tint. Open row (details unfolded): `--accent-subtle` surface plus a 1px gold rule on its leading edge. Drawer row: the row whose champion drawer is open gets the same surface and rule until the drawer closes (the table marks rows with `data-row-champ`, plus `data-row-role` where a champion has a row per role; `ChampionProvider` renders one style rule while a drawer is open, so no row re-renders). Focus: the 2px gold outline. Sorted column: gold header with "↓", and its cells in the strong weight (600) all the way down, weight only. Gold stays on the rule, the outline and the sorted header; never a gold cell. The zebra stripe is written `tr:nth-child(even of .pool-row)` without the row class, because with it the stripe outranked hover and the open surface on every even row. A new champion table adds `data-row-champ` to its rows and gets the drawer state for free.
+
 - **Champion Synergies** (`/synergies/<tab>/`, sidebar "Synergies"; alan renamed it from First Pick on 2026-10-10) is
   the champion synergy and pairing reference: rail, role tabs, saved / proposed partners, pro pairings, "Open in Draft
   Room". One tab per role, Top | Jungle | Mid | Bot | Support (alan, 2026-10-12; `components/views/synergy-tabs.ts`,

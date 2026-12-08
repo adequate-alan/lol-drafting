@@ -578,6 +578,32 @@ await page.reload({ waitUntil: "networkidle" });
 const persisted = await page.evaluate(() => document.documentElement.dataset.theme);
 check("theme toggle switches and persists", before !== after && persisted === after, `${before} -> ${after}, after reload ${persisted}`);
 await page.locator(".theme-toggle").click();
+// Table states (alan, 2026-12-08, audit T1): the row whose drawer is open stays marked, a striped row still shows
+// hover, and the sorted column's figures are strong all the way down.
+{
+  await open("/meta/");
+  const row = page.locator(".priority-table tr.click-row").nth(1); // an even, striped row
+  const surface = () => row.evaluate((tr) => `${getComputedStyle(tr.children[1]).backgroundColor} | ${getComputedStyle(tr.children[0]).boxShadow}`);
+  const rest = await surface();
+  await row.locator("td").nth(2).hover();
+  await page.mouse.move(700, 401);
+  await row.locator("td").nth(2).hover();
+  await page.waitForTimeout(250);
+  const hovered = await surface();
+  check("tables: a striped row shows hover", hovered.split(" | ")[0] !== rest.split(" | ")[0], `${rest} / ${hovered}`);
+  await row.locator(".champ-btn").first().click();
+  await page.waitForSelector("[role=dialog]");
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(300);
+  const marked = await surface();
+  const count = await page.$$eval(".priority-table tr.click-row", (rs) => rs.filter((tr) => getComputedStyle(tr.children[0]).boxShadow !== "none").length);
+  check("tables: the row whose drawer is open keeps the selected surface and its rule, alone", marked !== rest && /1px 0px 0px 0px inset/.test(marked) && count === 1, `${marked} · ${count} marked`);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(500);
+  check("tables: closing the drawer clears the row", (await surface()) === rest && (await page.locator("style[data-drawer-row]").count()) === 0, await surface());
+  const weights = await page.$$eval(".priority-table", ([t]) => { const th = t.querySelector("thead th:has(button.sort.active)"); const i = [...th.parentElement.children].indexOf(th); return [...t.querySelectorAll("tr.click-row")].slice(0, 5).map((tr) => [...tr.children].map((td, j) => (j === i ? "S" : "") + getComputedStyle(td).fontWeight).join(",")); });
+  check("tables: only the sorted column's figures are strong", weights.length > 0 && weights.every((w) => w.split(",").every((x) => x.startsWith("S") ? x === "S600" : x !== "600")), weights[0]);
+}
 // Champion Pool stats and the Demacia Cup evidence set
 {
   const rows = () => page.$$eval("tr.pool-row", (rs) => rs.map((r) => [...r.querySelectorAll("td")].map((td) => td.textContent.trim())));
