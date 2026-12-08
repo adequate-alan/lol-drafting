@@ -1528,6 +1528,11 @@ check("GenRang loads in the sidebar under the base path", await mascotOk(), "");
     rows: await page.locator(".recent-builds tbody tr").count(), pinned: await page.locator(".home-section[aria-label='Pinned players']").count(),
     search: await page.locator(".builds-home-tools input[type=search]").count(), roles: await page.locator(".builds-home-tools .seg button").count(),
     patch: await page.locator(".builds-home-tools [role=combobox][aria-label='Patch']").innerText().catch(() => "") };
+  // The two views are tabs in the title row, not an extra row (alan, 2026-12-08, audit M8)
+  const btabs = await page.evaluate(() => { const n = document.querySelector("nav.tabs.builds-views"); const row = n?.closest(".title-row"); const h1 = row?.querySelector("h1");
+    if (!n || !row || !h1) return null; const a = n.getBoundingClientRect(), b = h1.getBoundingClientRect(); const act = n.querySelector("a.active");
+    return { sameRow: a.top < b.bottom && a.bottom > b.top, links: n.querySelectorAll("a").length, current: act?.getAttribute("aria-current"), text: act?.textContent ?? "" }; });
+  check("builds: Champions | Pinned players is a tab row beside the title, with the open view marked", !!btabs && btabs.sameRow && btabs.links === 2 && btabs.current === "page" && /Champions/.test(btabs.text), JSON.stringify(btabs));
   check("builds overview: /pro-builds/ opens the overview with no champion selected", home.head === 0 && home.active === 0 && !/champion=/.test(home.url), JSON.stringify(home));
   check("builds overview: search, five roles plus All, every patch by default, pinned players and recent builds", home.search === 1 && home.roles === 6 && /All patches/.test(home.patch) && home.pinned === 1 && home.rows > 0, JSON.stringify(home));
   const dates = await page.$$eval(".recent-builds tbody tr", (trs) => trs.map((tr) => tr.children[5].textContent + " " + tr.children[6].textContent));
