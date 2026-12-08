@@ -343,6 +343,8 @@
   the draft back (a restored board is written back to the URL). A URL naming a board (a role slot, `?vs=`, `?shell=`)
   always wins and replaces what was stored; only a bare room URL restores. Clear draft empties the stored picks. Stored ids
   are checked against the roster, each champion once, allies first. "I'm playing" keeps its own key; nothing here scores.
+- **Comp Check headline keeps names (alan, 2026-12-08, audit M9; `lowerKeepingNames` in `lib/model-v2/plan.ts`, `tests/comp-headline-names.test.ts`):** the headline joins a finding's label in lower case ("Dive, but …"), which also lower-cased a champion's name ("gangplank is unprotected"). The names of the champions in the draft now keep their capitals; the rest of the label is lower-cased as before. Wording only: the read, its findings and their order are unchanged.
+
 - **Phone Comp Check line** (alan, 2026-10-12): below 1180px the Draft Room shows one line under the board and in the
   pinned mini board (`CompSummaryLine`, `lib/comp-summary.ts`, `tests/comp-summary.test.ts`): the open role's top needs
   and the worst non-minor weak point, "No major weak points" when clean, "Early read" with two picks, nothing actionable
