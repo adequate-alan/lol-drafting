@@ -5,6 +5,7 @@
 // role should bring, and the timing curve up front; enemy opportunities and identity scores behind "Full analysis".
 // Explanatory only: pro evidence never feeds it and it never feeds a score.
 import Link from "next/link";
+import { PHASES, PHASE_LABEL, strongestPhases, strongestText } from "@/lib/timing-peak";
 import { useMemo, useRef, type ReactNode } from "react";
 import { analyze, bestFix, CONFIDENCE_LABEL, IDENTITY_LABEL, SIEGE_LABEL, type Insight } from "@/lib/model-v2/analyze";
 import type { Draft } from "@/lib/model-v2/analyze";
@@ -237,11 +238,17 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
             <div className="cc-section">
               <div className="cc-label">Timing</div>
               <div className="cc-timing">
-                {(["early", "mid", "late"] as const).map((k) => (
-                  <div key={k} className="cc-phase"><span className="cc-k">{k[0].toUpperCase() + k.slice(1)}</span><span className="cc-v">{r.timing![k]}/5</span>
-                    <span className="cc-bar"><span style={{ width: `${r.timing![k] * 20}%` }} /></span></div>
-                ))}
+                {PHASES.map((k) => {
+                  const peak = strongestPhases(r.timing!).includes(k);
+                  return (
+                    <div key={k} className={peak ? "cc-phase peak" : "cc-phase"} title={peak ? "Strongest of this composition's three phases" : undefined}>
+                      <span className="cc-k">{PHASE_LABEL[k]}</span><span className="cc-v">{r.timing![k]}/5</span>
+                      <span className="cc-bar"><span style={{ width: `${r.timing![k] * 20}%` }} /></span>
+                    </div>
+                  );
+                })}
               </div>
+              <p className="sr-only">{strongestText(r.timing)}</p>
               <p className="xs muted">{r.timing.text}</p>
             </div>
           )}

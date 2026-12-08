@@ -305,6 +305,16 @@ check("desktop: Comp Check is a right rail beside the recommendations", !!recBox
   check("Comp Check: the plan read is the default (plan, jobs, what the support should bring)", /Plan/.test(cc) && (await page.locator("aside.comp-check .cc-jobs li").count()) > 0 && /Support should bring/.test(cc), cc.slice(0, 200));
   check("Comp Check: the ranking's picks say where they come from", !/Best fix|Best overall/.test(cc) || /From the recommendation ranking/.test(cc), "");
   check("Comp Check: no old rule checks or preview label by default", !/Rule checks|Plan check · preview/.test(cc), "");
+  // Timing (alan, 2026-12-08, audit T2): only the strongest phase is gold and bold; ties both, all equal none; the
+  // values stay, the word "peak" is not shown and the same fact is said in words for screen readers.
+  const tm = await page.$$eval("aside.comp-check .cc-phase", (els) => els.map((e) => ({ v: parseInt(e.querySelector(".cc-v").textContent, 10), peak: e.classList.contains("peak"), w: getComputedStyle(e.querySelector(".cc-k")).fontWeight, bar: getComputedStyle(e.querySelector(".cc-bar span")).backgroundColor, text: e.textContent })));
+  if (tm.length) {
+    const top = Math.max(...tm.map((x) => x.v)), flat = tm.every((x) => x.v === top);
+    const said = (await page.locator("aside.comp-check .cc-timing + .sr-only").textContent().catch(() => "")) ?? "";
+    const gold = new Set(tm.filter((x) => x.peak).map((x) => x.bar)), plain = new Set(tm.filter((x) => !x.peak).map((x) => x.bar));
+    check("Comp Check timing: only the strongest phase is marked, by weight as well as colour, and said in words", tm.length === 3 && tm.every((x) => x.peak === (!flat && x.v === top) && (x.peak ? Number(x.w) >= 600 : Number(x.w) < 600) && !/peak/i.test(x.text))
+      && (flat ? /No phase is stronger/.test(said) : /^Strongest phases? for this composition/.test(said)) && [...gold].every((c) => !plain.has(c)), JSON.stringify({ tm, said }));
+  }
   check("Draft Room header badge reads the same plan read", !/\d+ caution/.test(await text(".draft-head .actions")), await text(".draft-head .actions"));
   await open("/?bot=sivir&vs=renekton,,,ezreal,karma");
 }

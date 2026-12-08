@@ -1834,7 +1834,10 @@ button.fit-score:hover, button.fit-score.is-open { color: var(--text); }
 .cc-timing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
 .cc-phase { display: grid; grid-template-columns: 1fr auto; row-gap: var(--s1); font-size: var(--fs-sm); }
 .cc-bar { grid-column: span 2; height: 3px; overflow: hidden; background: var(--surface-sunken); border-radius: var(--r-sm); }
-.cc-bar span { display: block; height: 100%; background: var(--accent); }
+/* Only the strongest phase is gold and bold (audit T2, lib/timing-peak.ts); the others are neutral. Bar length is the value. */
+.cc-bar span { display: block; height: 100%; background: color-mix(in srgb, var(--text-faint) 60%, transparent); }
+.cc-phase.peak .cc-bar span { background: var(--accent); }
+.cc-phase.peak .cc-k, .cc-phase.peak .cc-v { color: var(--text); font-weight: var(--w-strong); }
 .cc-more > summary { cursor: pointer; font-family: var(--font-display); font-size: var(--fs-sm); font-weight: var(--w-control); color: var(--text-muted); }
 .cc-more[open] > summary { margin-bottom: var(--s3); }
 .cc-more > .cc-section + .cc-section { margin-top: var(--s5); }
