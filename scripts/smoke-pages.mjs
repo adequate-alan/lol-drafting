@@ -891,6 +891,28 @@ await page.locator(".theme-toggle").click();
   check("meta: Priority changes compare with the previous patch in percentage points", /pp/.test(moves) && !!span && Number(span[1]) < Number(span[2]), moves.slice(0, 80));
   await open("/meta/?patch=all");
   check("meta: All patches is an explicit, labelled choice", /All patches combined/.test(await text(".priority .section-header")), "");
+// Data status (alan, 2026-12-08, audit M5): one line with the coverage counts and a chevron while every tracked
+// tournament is finished; its breakdown opens from it. A live or pending tournament brings the full line back.
+{
+  await open("/pool/");
+  const one = page.locator(".pro-freshness.one .fresh-line");
+  if (await one.count()) {
+    const line = ((await one.textContent()) ?? "").trim();
+    await one.click();
+    const card = page.locator(".popover .pop-kv").last();
+    await card.waitFor({ timeout: 4000 }).catch(() => {});
+    const rows = await card.locator("dt").allTextContents().catch(() => []);
+    const n = Number((line.match(/(\d+) tournaments?/) ?? [])[1]);
+    check("data status: one line with tournaments and games recorded, and a chevron", /^Data through \w{3} \d{1,2}, \d{4} · \d+ tournaments?, (all )?finished · \d+ of \d+ games recorded$/.test(line) && (await one.locator("svg").count()) === 1 && (await one.getAttribute("aria-expanded")) === "true", line);
+    check("data status: the breakdown lists every tournament with its games", rows.includes("Last updated") && rows.length >= n + 1 && /\d+\/\d+ games recorded/.test((await card.textContent()) ?? ""), rows.join(" | "));
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(250);
+    check("data status: Escape closes the breakdown", (await one.getAttribute("aria-expanded")) === "false", "");
+  } else {
+    const full = (await text(".pro-freshness")) ?? "";
+    check("data status: a live or pending tournament shows the full line", /Last updated: /.test(full) && /Ongoing|Not on Gol\.gg yet|games recorded/.test(full), full.slice(0, 160));
+  }
+}
   await open("/meta/");
   await page.locator(".priority-table .champ-link").first().click();
   const drawer = await page.locator(".drawer").textContent().catch(() => "");
