@@ -93,7 +93,7 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
               const isOpen = open === key;
               return (
                 <Fragment key={key}>
-                  <tr id={`pool-${r.role}-${r.id}`} className={`role-${r.role} pool-row ${isOpen ? "open" : ""}`} onClick={() => setOpen(isOpen ? undefined : key)}
+                  <tr id={`pool-${r.role}-${r.id}`} className={`role-${r.role} pool-row ${isOpen ? "open" : ""}`} data-row-champ={r.id} data-row-role={r.role} onClick={() => setOpen(isOpen ? undefined : key)}
                     tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(isOpen ? undefined : key); } }}>
                     <td><ChampionRow id={r.id} name={names[r.id] ?? r.id} role={r.role} /><span className="sr-only">{isOpen ? ", details shown" : ", press Enter for details"}</span></td>
                     <td className="hide-sm"><span className={`role-tag role-${r.role}`}>{r.role}</span></td>

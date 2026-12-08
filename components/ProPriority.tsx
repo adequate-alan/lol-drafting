@@ -113,7 +113,7 @@ export function ProPrioritySection({ data, patchIndex, names, sources, params, C
                   const roles = rolesOf(r);
                   return (
                     <Fragment key={r.id}>
-                      <tr className={`click-row ${tabRole ? `role-${tabRole}` : ""} ${open ? "open" : ""}`} onClick={() => toggle(k)} tabIndex={0} aria-expanded={open}
+                      <tr className={`click-row ${tabRole ? `role-${tabRole}` : ""} ${open ? "open" : ""}`} data-row-champ={r.id} onClick={() => toggle(k)} tabIndex={0} aria-expanded={open}
                         onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(k); } }}>
                         <td><Champ id={r.id} r={tabRole ?? roles[0]} /></td>
                         {role === "ALL" && <td className="hide-sm nowrap">{roles.length ? roles.map((x, i) => (

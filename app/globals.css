@@ -3091,8 +3091,26 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 }
 
 /* Wide stat tables: a faint stripe on every other champion row so long rows track across */
-.pool-table tbody tr.pool-row:nth-child(even of .pool-row) > td,
-.hub-table tbody tr.click-row:nth-child(even of .click-row) > td { background: var(--surface-subtle); }
+/* The stripe used to outrank hover and the open row on every even row, because ":nth-child(even of .x)" counts the
+   class twice; written without the row class it ties with hover and loses to it and to .open (alan, 2026-12-08, T1). */
+.pool-table tbody tr:nth-child(even of .pool-row) > td,
+.hub-table tbody tr:nth-child(even of .click-row) > td { background: var(--surface-subtle); }
+/* Sorted column (alan, 2026-12-08, audit T1): its figures take the strong weight all the way down, so the column being
+   read is marked in the body as well as by the gold header. Weight only, no gold in the cells. One rule per position. */
+table:has(> thead th:nth-child(1) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(1),
+table:has(> thead th:nth-child(2) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(2),
+table:has(> thead th:nth-child(3) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(3),
+table:has(> thead th:nth-child(4) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(4),
+table:has(> thead th:nth-child(5) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(5),
+table:has(> thead th:nth-child(6) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(6),
+table:has(> thead th:nth-child(7) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(7),
+table:has(> thead th:nth-child(8) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(8),
+table:has(> thead th:nth-child(9) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(9),
+table:has(> thead th:nth-child(10) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(10),
+table:has(> thead th:nth-child(11) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(11),
+table:has(> thead th:nth-child(12) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(12),
+table:has(> thead th:nth-child(13) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(13),
+table:has(> thead th:nth-child(14) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(14) { font-weight: var(--w-strong); }
 .pool-table tbody tr.pool-row:hover > td, .hub-table tbody tr.click-row:hover > td { background: var(--surface-hover); }
 .pool-table tbody tr.pool-row.open > td, .hub-table tbody tr.click-row.open > td { background: var(--accent-subtle); }
 .prop-fold { margin-top: 0; }
