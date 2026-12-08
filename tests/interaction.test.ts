@@ -98,3 +98,17 @@ describe("Draft Room keeps its state across its own URL updates", () => {
     expect(ownQuery("")).toBe(true);
   });
 });
+
+// alan, 2026-12-08: reduced motion keeps the lock's fading ring (useful feedback) and drops only what moves.
+describe("lock confirmation under reduced motion", () => {
+  const reducedCss = readFileSync("app/globals.css", "utf8");
+  const block = reducedCss.slice(reducedCss.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
+  it("keeps the slot ring and stops the shackle drop and pin settle", () => {
+    expect(block).toMatch(/\.draft-slot\.fresh \.slot-lock-shackle, \.pin-btn\[data-just\] \.pin-icon\.on \{ animation: none; \}/);
+    expect(block).not.toMatch(/\.draft-slot\.locked\.fresh[^{]*\{ animation: none/);
+  });
+  it("holds the mini ring at one offset instead of growing", () => {
+    const ring = block.match(/@keyframes mini-ring \{(.*)\}\n/)?.[1] ?? "";
+    expect(ring).toMatch(/outline-offset: 1px;.*outline-offset: 1px;/);
+  });
+});
