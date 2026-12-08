@@ -72,12 +72,14 @@ export function DraftInsightsView({ data, names, drawerData, pairing }: { data: 
     <ChampionProvider data={drawerData} context={OTHER}>
       <PageHeader title="Draft Insights" desc="Explore champion pairings, learn the concepts behind them and check the source videos. Learning material: it never changes a recommendation." />
 
+      {/* The page's three views are a tab row (audit M8); the toolbar under it holds only what filters the open view. */}
+      <nav className="tabs ins-nav" aria-label="Draft Insights sections">
+        <button className={view === "pairings" ? "active" : undefined} aria-current={view === "pairings" ? "page" : undefined} onClick={() => update({ view: "pairings" }, true)}>Explore Pairings</button>
+        <button className={view === "lessons" ? "active" : undefined} aria-current={view === "lessons" ? "page" : undefined} onClick={() => update({ view: "lessons" }, true)}>Learn Concepts <span className="count">{data.insights.length}</span></button>
+        <button className={view === "videos" ? "active" : undefined} aria-current={view === "videos" ? "page" : undefined} onClick={() => update({ view: "videos" }, true)}>Video Library <span className="count">{videoList.length}</span></button>
+      </nav>
+      {(view === "lessons" || (view !== "pairings" && openPair)) && (
       <div className="toolbar pn-tools ins-tools">
-        <nav className="seg ins-nav" aria-label="Draft Insights sections">
-          <button className={view === "pairings" ? "active" : undefined} aria-current={view === "pairings" ? "page" : undefined} onClick={() => update({ view: "pairings" }, true)}>Explore Pairings</button>
-          <button className={view === "lessons" ? "active" : undefined} aria-current={view === "lessons" ? "page" : undefined} onClick={() => update({ view: "lessons" }, true)}>Learn Concepts <span className="count">{data.insights.length}</span></button>
-          <button className={view === "videos" ? "active" : undefined} aria-current={view === "videos" ? "page" : undefined} onClick={() => update({ view: "videos" }, true)}>Video Library <span className="count">{videoList.length}</span></button>
-        </nav>
         {view === "lessons" && <>
           <Select label="Champion" value={champion ?? ""} onChange={(v) => update({ champion: v || undefined, lesson: undefined })}
             options={[{ value: "", label: "Any champion" }, ...champs.map((c) => ({ value: c, label: names[c] ?? c }))]} />
@@ -86,8 +88,9 @@ export function DraftInsightsView({ data, names, drawerData, pairing }: { data: 
           <input autoComplete="off" spellCheck={false} type="search" placeholder="Search lessons…" aria-label="Search lessons" value={q ?? ""} onChange={(e) => update({ q: e.target.value || undefined, lesson: undefined })} />
           {filtered && <span className="pn-modes"><button className="btn sm ghost" onClick={() => update({ category: undefined, champion: undefined, video: undefined, q: undefined, lesson: undefined })}>Clear filters</button></span>}
         </>}
-        {view !== "pairings" && openPair && <button className="btn sm ins-back" onClick={() => update({ view: "pairings" }, true)} title="Return to the pairing you had open">← Back to {openPair}</button>}
+        {openPair && <button className="btn sm ins-back" onClick={() => update({ view: "pairings" }, true)} title="Return to the pairing you had open">← Back to {openPair}</button>}
       </div>
+      )}
 
       {view === "pairings" ? (
         <div className="ins-pairings">
