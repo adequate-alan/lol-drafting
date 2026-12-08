@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLeave } from "./useLeave";
+import { hoverEnter, hoverLeave } from "@/lib/hover-intent";
 
 // Open after a short pause so sweeping the pointer across a row doesn't flash cards; closing waits a moment so the
 // pointer can travel from the trigger into the card.
@@ -175,8 +176,9 @@ export function Popover({ label, trigger, triggerClass = "", className = "", sid
         aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined}
         onPointerDown={(e) => { pointer.current = e.pointerType; }}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") pointer.current = "keyboard"; }}
-        onPointerEnter={(e) => { if (e.pointerType === "mouse" && mode === "closed") later(() => setMode("hover"), SHOW_MS); else clear(); }}
-        onPointerLeave={(e) => { if (e.pointerType === "mouse") { if (mode === "closed") clear(); else leave(); } }}
+        // A hover opens the card only when the mouse moved onto the trigger, not when the trigger moved under it (lib/hover-intent.ts).
+        onPointerEnter={(e) => { if (e.pointerType === "mouse" && mode === "closed") hoverEnter(e, e.currentTarget, () => later(() => setMode((m) => (m === "closed" ? "hover" : m)), SHOW_MS)); else clear(); }}
+        onPointerLeave={(e) => { if (e.pointerType === "mouse") { hoverLeave(e.currentTarget); if (mode === "closed") clear(); else leave(); } }}
         onFocus={(e) => { if (mode === "closed" && e.currentTarget.matches(":focus-visible")) later(() => setMode("hover"), SHOW_MS); }}
         onBlur={(e) => { if (!surface.current?.contains(e.relatedTarget as Node)) { if (mode === "hover") close(); else if (mode === "closed") clear(); } }}
         onClick={(e) => {
