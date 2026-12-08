@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
 import { CATEGORY_LABEL, changesFor, patchHref, type PatchIndex } from "@/lib/patch-changes";
 import { Disclosure } from "@/components/Disclosure";
+import { whyOff } from "@/components/whyOff";
 import { Select } from "@/components/Select";
 import { LayerBlock, SectionHeader, SourceLinks, pct } from "@/components/ui";
 import { shortDate } from "@/lib/evidence";
@@ -66,7 +67,7 @@ export function ProPrioritySection({ data, patchIndex, names, sources, params, C
         end={(
           <nav className="seg" aria-label="Pro priority view">
             <button className={view === "table" ? "active" : undefined} aria-pressed={view === "table"} onClick={() => set("view", undefined)}>Priority</button>
-            <button className={view === "changes" ? "active" : undefined} aria-pressed={view === "changes"} onClick={() => set("view", "changes")} disabled={!older}
+            <button className={view === "changes" ? "active" : undefined} aria-pressed={view === "changes"} {...whyOff(!older, () => set("view", "changes"))}
               title={older ? `Compare with ${patchLabel(older)}` : "No earlier patch with enough games in this scope"}>Changes</button>
           </nav>
         )} />

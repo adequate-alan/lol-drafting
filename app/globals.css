@@ -566,7 +566,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 }
 /* Press feedback (alan, 2026-12-07, video 4 rule 2): buttons dip to .97 while held (100ms in, 160ms back). Buttons and
    icon buttons only, never chips, tabs, rows or cards; off under reduced motion. */
-.btn:active:not(:disabled):not([aria-disabled="true"]), .icon-btn:active:not(:disabled) { transform: scale(.97); transition-duration: var(--dur-hover); }
+.btn:active:not(:disabled):not([aria-disabled="true"]), .icon-btn:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(.97); transition-duration: var(--dur-hover); }
 .btn:hover { border-color: var(--accent); background: var(--surface-hover); color: var(--text); text-decoration: none; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
 .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-contrast); }
@@ -1419,7 +1419,7 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .team-row.enemy > .draft-slots { grid-column: 2; }
 .enemy-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); min-width: 0; }
 .enemy-add-btn { gap: var(--s2); }
-.enemy-add-btn:disabled:hover { border-color: var(--border-strong); background: var(--surface); color: var(--text); }
+.enemy-add-btn:disabled:hover, .enemy-add-btn[aria-disabled="true"]:hover { border-color: var(--border-strong); background: var(--surface); color: var(--text); }
 .enemy-add-hint { font-size: var(--fs-xs); color: var(--text-muted); min-width: 0; }
 .enemy-add { display: block; width: 200px; z-index: 31; }
 .enemy-add input { width: 100%; height: var(--control-h-sm); padding: 0 var(--s3); font-size: var(--fs-sm); }
@@ -2571,8 +2571,8 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
    Riot's note and the draft implications (analysis, dashed tag) stay folded under each entry. ===== */
 .toolbar.pn-tools { position: sticky; top: 0; z-index: 6; margin-bottom: var(--s5); border-bottom: 1px solid var(--border); border-radius: var(--r-lg); }
 .pn-step { display: inline-flex; align-items: center; gap: var(--s1); }
-.pn-step .icon-btn:disabled { opacity: .35; cursor: default; background: transparent; }
-.seg button:disabled { opacity: .45; cursor: default; background: transparent; }
+.pn-step .icon-btn:disabled, .pn-step .icon-btn[aria-disabled="true"] { opacity: .35; cursor: default; background: transparent; }
+.seg button:disabled, .seg button[aria-disabled="true"] { opacity: .45; cursor: default; background: transparent; }
 .seg button .count { color: var(--text-faint); font-size: var(--fs-2xs); }
 .pn-modes { margin-left: auto; display: inline-flex; gap: var(--s3); }
 .pn-meta { display: inline-flex; flex-wrap: wrap; gap: 0 var(--s3); }

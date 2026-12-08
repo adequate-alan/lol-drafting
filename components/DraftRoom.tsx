@@ -32,6 +32,7 @@ import { localStore, writeBoard } from "@/lib/draft-persist";
 import { ChampIcon, ChampionRow, Checkbox, WarningBadge, type Severity } from "./ui";
 import { scrollBehavior, shakeOnce, takenExact } from "@/lib/motion";
 import { CopyLink } from "./CopyLink";
+import { whyOff } from "./whyOff";
 import { duoRead, explorerHref, kitsById, noteFor, topRead, type ChampionKit } from "@/lib/pairings";
 import type { PairingNote } from "@/lib/schema";
 import { rovingIndex, rovingKeys } from "./roving";
@@ -395,6 +396,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const slotProps = { names, byName, champions: data.champions, taken: takenNow, whereOf, onOpen: (id: string, role?: Role) => { hoverCard.hide(); setDrawer({ id, role }); },
     onHover: hoverCard.hover, onUnhover: hoverCard.unhover };
 
+  const nothingToClear = !started && !Object.keys(compare).length;
   return (
     <div className="draft-room">
       <header className="page-header draft-head">
@@ -406,7 +408,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
             href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes) }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
           {cleared
             ? <button className="btn sm" onClick={() => { update(cleared.draft, cleared.enemy); setCompare(cleared.compare); setCleared(undefined); }}>Draft cleared · Undo</button>
-            : <button className="btn sm" title="Unlock every pick on both teams" onClick={() => { setCleared({ draft, enemy: foes, compare }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, []); }} disabled={!started && !Object.keys(compare).length}>Clear draft</button>}
+            : <button className="btn sm" title={nothingToClear ? "Nothing to clear yet" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { setCleared({ draft, enemy: foes, compare }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, []); })}>Clear draft</button>}
         </div>
       </header>
 
@@ -870,7 +872,7 @@ function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareA
           </dl>
           {effect ? <EffectList e={effect} /> : <p className="xs faint">Reading the comp…</p>}
           <div className="cmp-actions">
-            <button type="button" className="btn sm" aria-pressed={compareAt > 0} disabled={!canCompare} onClick={onCompare}
+            <button type="button" className="btn sm" aria-pressed={compareAt > 0} {...whyOff(!canCompare, onCompare)}
               title={!canCompare ? "Three candidates are being compared: remove one first" : undefined}>{compareAt > 0 ? "Comparing" : "Compare"}</button>
             <button type="button" className="btn sm ghost" onClick={onOpen}>Details</button>
             <span className="xs faint hide-phone">Shift+Enter locks · C compares</span>
