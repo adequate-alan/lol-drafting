@@ -1155,6 +1155,19 @@ check("GenRang loads in the sidebar under the base path", await mascotOk(), "");
   check("pro drafts: at most one 1st Pick tag per game, and some games have one", bans.every((g) => g.firsts <= 1) && bans.some((g) => g.firsts === 1), `${bans.filter((g) => g.firsts).length} games marked`);
   check("pro drafts: no source links or read notes in the table", (await page.locator(".drafts-table .source-links, .drafts-table td.wrap").count()) === 0, "");
   check("pro drafts: the toolbar counts games", /^\d+ of \d+ games$/.test((await page.locator(".drafts-tools .count").textContent()) ?? ""), "");
+  // Speed (alan, 2026-12-08, audit H5): each game is its own grid so games off screen skip layout and paint; the header
+  // and every game share the same column edges, and every game stays in the page for browser find.
+  const fast = await page.evaluate(() => {
+    const gs = [...document.querySelectorAll(".drafts-table tbody.game-rows")];
+    const edges = (cells) => cells.map((c) => Math.round(c.getBoundingClientRect().left)).join();
+    const head = edges([...document.querySelectorAll(".drafts-table thead th")]);
+    const first = edges([...gs[0].querySelectorAll("tr:first-child td")]);
+    const last = gs[gs.length - 1];
+    return { skip: getComputedStyle(gs[0]).contentVisibility, head, first, games: gs.length, count: document.querySelector(".drafts-tools .count")?.textContent ?? "",
+      lastText: (last.querySelector(".team-name")?.textContent ?? "").length, roles: [document.querySelector(".drafts-table table")?.getAttribute("role"), gs[0].getAttribute("role"), gs[0].querySelector("tr")?.getAttribute("role"), gs[0].querySelector("td")?.getAttribute("role")].join() };
+  });
+  check("pro drafts speed: games off screen skip layout, columns line up with the header", fast.skip === "auto" && fast.head === fast.first, JSON.stringify(fast));
+  check("pro drafts speed: every game stays in the page and the table keeps its roles", fast.count.startsWith(`${fast.games} of `) && fast.lastText > 0 && fast.roles === "table,rowgroup,row,cell", JSON.stringify(fast));
   // A team seen on both sides, so the filtered view must show both colours.
   const team = [...new Set(rows.map((r) => r.team))].find((t) => ["blue", "red"].every((sd) => rows.some((r) => r.team === t && r.side === sd))) ?? "";
   await open(`/pro-drafts/?team=${encodeURIComponent(team)}`);
