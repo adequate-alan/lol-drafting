@@ -43,8 +43,6 @@ export const ChampionV2 = Champion.omit({ damage: true, attrs: true })
   });
 export type ChampionV2 = z.infer<typeof ChampionV2>;
 
-// The engage meter is derived from fightStart so there is one source of truth.
-export const ENGAGE_METER: Record<FightStart, number> = { primary: 3, catch: 2, "follow-up": 1, none: 0 };
 
 export { ROLES };
 
