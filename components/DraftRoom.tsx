@@ -39,6 +39,7 @@ import { whyOff } from "./whyOff";
 import { duoRead, explorerHref, kitsById, noteFor, topRead, type ChampionKit } from "@/lib/pairings";
 import type { PairingNote } from "@/lib/schema";
 import { rovingIndex, rovingKeys } from "./roving";
+import { BOARD_KEY, boardKeyLabel, wantsBoard } from "@/lib/board-shortcut";
 import { isLaneRole, PAIR_LABEL, USAGE_LABEL, type MidPair, type TopUsageMark, type TopUsageMarks } from "@/lib/top-draft";
 import { boardTraits, TRAIT_LABEL, type CompResponse, type TraitHit } from "@/lib/jungle-context";
 import { comparePatch } from "@/lib/patch";
@@ -385,6 +386,31 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     if (restored) writeUrl(draft, foes, chosenPatch, focus);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Alt+P goes to the board (audit M6, lib/board-shortcut.ts): the field of the role being picked, else the first open
+  // field, else the first locked slot. Never while typing; "/" stays the browser's (Firefox quick find).
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (!wantsBoard(e, e.target as HTMLElement | null)) return;
+      const el = board.current?.querySelector<HTMLElement>(".draft-slot.open.active input")
+        ?? board.current?.querySelector<HTMLElement>(".draft-slot.open input") ?? board.current?.querySelector<HTMLElement>(".draft-slot .slot-body");
+      if (!el) return;
+      e.preventDefault();
+      el.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  // "I'm playing" is one Tab stop (audit M6): arrows move between the five roles without choosing one, since a role
+  // here is a toggle with a saved preference behind it; Enter or Space toggles as before.
+  const myRoleKeys = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!step && e.key !== "Home" && e.key !== "End") return;
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("button"));
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    if (i < 0) return;
+    e.preventDefault();
+    items[e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : (i + step + items.length) % items.length].focus();
+  };
   // Nothing locked: only the starting views apply, each in its own order (real counts, lib/starting-picks.ts).
   const startView: StartView = START_FILTERS.some((f) => f.key === filter) ? filter as StartView : "all";
   const viewFilter: Filter = listStarted ? filter : startView;
@@ -484,9 +510,9 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
 
       <div className="my-role">
         <span className="label" id="my-role-label">I&apos;m playing</span>
-        <div className="seg" role="group" aria-labelledby="my-role-label">
-          {ROLES.map((r) => (
-            <button key={r} type="button" className={r === myRole ? "active" : undefined} aria-pressed={r === myRole}
+        <div className="seg" role="group" aria-labelledby="my-role-label" onKeyDown={myRoleKeys}>
+          {ROLES.map((r, i) => (
+            <button key={r} type="button" className={r === myRole ? "active" : undefined} aria-pressed={r === myRole} tabIndex={rovingIndex(myRole ? r === myRole : i === 0)}
               title={r === myRole ? "Your role. Click again to clear it." : `You play ${ROLE_LABEL[r]}: your slot is marked and its champion links to Pro Builds`}
               onClick={() => setMyRole(r === myRole ? undefined : r)}>{ROLE_LABEL[r]}</button>
           ))}
@@ -1063,6 +1089,9 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(0);
   const [up, setUp] = useState(false);
+  // The board key hint names the Option key on Apple keyboards (known only in the browser, so set after mount).
+  const [keyLabel, setKeyLabel] = useState(() => boardKeyLabel(undefined));
+  useEffect(() => { setKeyLabel(boardKeyLabel(navigator.platform)); }, []);
   const list = useRef<HTMLUListElement>(null);
   const keyed = useRef(false);
   const input = useRef<HTMLInputElement>(null);
@@ -1190,10 +1219,11 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
           {roleTag}
           <span className="picker">
             <input autoComplete="off" spellCheck={false} ref={input} value={text} placeholder={preview ? names[preview] : current ? `Replace ${current}…` : ally ? "Pick champion…" : "Enemy pick…"} aria-label={ally ? `${role} champion` : `Enemy ${role} champion`}
-              role="combobox" aria-autocomplete="list" aria-expanded={open && matches.length > 0} aria-controls={listId}
+              role="combobox" aria-autocomplete="list" aria-expanded={open && matches.length > 0} aria-controls={listId} aria-keyshortcuts={active && ally ? BOARD_KEY : undefined}
               aria-activedescendant={open && !held && matches[hi] ? `${listId}-${matches[hi].id}` : undefined}
               onChange={(e) => { setText(e.target.value); setOpen(true); setHi(0); setMoved(false); if (list.current) list.current.scrollTop = 0; }}
               onFocus={() => { place(); setOpen(true); onActivate?.(); }} onBlur={() => { setOpen(false); setEditing(false); setText(""); }} onKeyDown={onKey} />
+            {active && ally && !text && <kbd className={`slot-key ${keyLabel.length > 2 ? "long" : ""}`.trim()} aria-hidden="true" title="Press Alt+P (Option+P on a Mac) anywhere in the Draft Room to pick here">{keyLabel}</kbd>}
             <span className="sr-only" role="status">{open && dupLine ? dupLine : ""}</span>
             {open && (matches.length > 0 || current || dup) && (
               <ul id={listId} ref={list} role="listbox" tabIndex={-1} className={`picker-list ${up ? "up" : ""}`}>

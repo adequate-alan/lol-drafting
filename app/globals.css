@@ -1352,6 +1352,14 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 
 /* Champion picker in open draft slots: scrolls inside itself, flips above when space below is short */
 .picker { position: relative; }
+/* Alt+P goes to the board (audit M6): a quiet key hint in the field of the role being picked, on wide pointer screens
+   only (narrower fields need the room for the placeholder) and gone once the field has focus. */
+.slot-key { display: none; position: absolute; top: 50%; right: 6px; transform: translateY(-50%); min-width: 14px; padding: 0 3px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); font-family: var(--font-mono); font-size: var(--fs-2xs); line-height: 14px; text-align: center; white-space: nowrap; color: var(--text-faint); pointer-events: none; }
+/* Shown only where the field has room for its placeholder and the hint side by side: the short Apple form from 1440px,
+   the longer "Alt P" from 1600px. */
+@media (min-width: 1440px) and (hover: hover) { .picker:not(:focus-within) > .slot-key:not(.long) { display: block; } }
+@media (min-width: 1600px) and (hover: hover) { .picker:not(:focus-within) > .slot-key.long { display: block; } }
+
 /* The picker's spoken status line (alan, 2026-12-08). A visually hidden element with no left/top sits where it would
    have flowed: after the input, which in a narrow slot is past the slot's right edge, and at 320px that pushed the
    page 30 to 40px wider than the screen. Pinned to the picker's corner it is still 1px, still read out, and inside. */

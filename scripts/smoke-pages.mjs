@@ -777,6 +777,31 @@ await open("/?jungle=vi");
     /\?jungle=vi#champion=vi&role=jungle&tab=pro$/.test(withTab) && reopened === "vi/pro" && /\?jungle=vi$/.test(page.url()) && (await page.locator(".drawer").count()) === 0, `${withTab} | ${reopened} | ${page.url()}`);
   await page.evaluate(() => localStorage.removeItem("draft-room:board"));
 }
+// Alt+P goes to the board (alan, 2026-12-08, audit M6): it focuses the field of the role being picked and never fires
+// while typing; "/" stays the browser's (Firefox quick find); "I'm playing" is one Tab stop whose arrows move focus
+// without choosing a role.
+{
+  await open("/?top=aatrox&focus=mid");
+  await page.locator(".draft-slot.locked").first().waitFor({ timeout: 8000 }).catch(() => {});
+  await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+  const at = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "");
+  const slash = await page.evaluate(() => { const e = new KeyboardEvent("keydown", { key: "/", code: "Slash", bubbles: true, cancelable: true }); document.body.dispatchEvent(e); return { taken: e.defaultPrevented, on: document.activeElement?.tagName }; });
+  check("board key: / is left to the browser", !slash.taken && slash.on === "BODY", JSON.stringify(slash));
+  await page.keyboard.press("Alt+p");
+  check("board key: Alt+P focuses the field of the role being picked", (await at()) === "MID champion", await at());
+  await page.keyboard.type("a/b");
+  await page.keyboard.press("Alt+p");
+  const typed = await page.evaluate(() => (document.activeElement instanceof HTMLInputElement ? document.activeElement.value : ""));
+  check("board key: keys typed in a field stay in the field", typed.startsWith("a/b") && (await at()) === "MID champion", typed);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => localStorage.removeItem("draft-room:my-role"));
+  await page.locator(".my-role .seg button").first().focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  const moved = await page.evaluate(() => ({ on: document.activeElement?.textContent, role: localStorage.getItem("draft-room:my-role"), stops: [...document.querySelectorAll(".my-role .seg button")].filter((b) => b.tabIndex === 0).length }));
+  check("I'm playing: one Tab stop, arrows move focus and choose nothing", moved.on === "Mid" && moved.role === null && moved.stops === 1, JSON.stringify(moved));
+}
 // My Role (alan, 2026-10-12): marks my slot, a teammate's lock stays put, my lock opens Pro Builds and the way back
 // restores the draft. The preference is cleared afterwards.
 await open("/?top=aatrox&vs=mid:ahri");
