@@ -292,7 +292,8 @@
   recorded, so no game is shown as a response), the Counter card and the comp-fit breakdown. Don't build page-specific
   tooltips.
 - **Interaction polish** (alan, 2026-10-16): smoothness from not reloading first. In-page filters, tabs and views write
-  history (`history.pushState` / `replaceState`, read back through `useSearchParams`), never `router.push` / `replace`;
+  history (`history.pushState` / `replaceState`, read back through `useSearchParams`; Meta, Pool, Patch Notes, Pro Builds and Draft Insights share
+  `components/useUrlParams.ts` for this), never `router.push` / `replace`;
   the sidebar marks the clicked section at once (and closes the phone menu) before the page arrives; Disclosure bodies
   settle in with `pop-in`. Site-wide pass (alan, 2026-10-16, "Interaction, Motion & UX Polish"): every arriving surface
   also leaves (`components/useLeave.ts`: hover cards, popovers and sheets, tips, Select and PinPicker menus keep their last

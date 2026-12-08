@@ -10,8 +10,8 @@
 // `vs` is the matchup (alan, 2026-11-12): only builds whose verified lane opponent (lib/pro-builds.ts `laneOpponent`,
 // the game's ten-champion role record) is that champion; it combines with every other filter.
 // The rail renders from the build-time index; the build records load as their own chunk (lib/pro-builds-bundle.ts).
+import { useUrlParams } from "@/components/useUrlParams";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BuildOverview, Icon, Item, Rune, RunePage, SkillGrid, SkillSummaryLine, Tree, itemName, runeName, spellName, treeName,
@@ -52,22 +52,9 @@ const load = () => (loaded ??= import("@/lib/pro-builds-bundle").then((m) => m.r
 export function ProBuildsView({ index, names, events, drawerData }: {
   index: ChampionBuilds[]; names: Record<string, string>; events: Record<string, string>; drawerData: DrawerData;
 }) {
-  const initial = useSearchParams();
-  const [params, setParams] = useState(() => new URLSearchParams(initial.toString()));
-  // The URL is the selection: a link to this page (the sidebar included), Back and Forward all land here and replace
-  // what is shown, so nothing stale is carried over from an earlier visit.
-  const urlQuery = initial.toString();
-  useEffect(() => { setParams((p) => (p.toString() === urlQuery ? p : new URLSearchParams(urlQuery))); }, [urlQuery]);
-  const get = (k: string) => params.get(k) || undefined;
-  // Choosing a champion is a history entry (Back returns to the overview or the previous champion); filters, games
-  // and modes replace the entry.
-  const update = (changes: Record<string, string | undefined>, push = false) => {
-    const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(changes)) if (v) next.set(k, v); else next.delete(k);
-    setParams(next);
-    const url = `${window.location.pathname}${next.size ? `?${next}` : ""}`;
-    if (push) window.history.pushState(null, "", url); else window.history.replaceState(null, "", url);
-  };
+  // The URL is the selection. Choosing a champion is a history entry (Back returns to the overview or the previous
+  // champion); filters, games and modes replace the entry.
+  const { params, get, update } = useUrlParams();
 
   const [all, setAll] = useState<BuildRow[]>();
   const [failed, setFailed] = useState(false);
