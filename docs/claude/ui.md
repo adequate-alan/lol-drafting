@@ -336,6 +336,7 @@
   `.theme-switching` turning every element's own transition off for that one style pass; instant under reduced
   motion, in a hidden tab or without View Transitions. Never a transition on every element again (it put 37,000
   transitions on Pro Drafts: 3.3s before the new theme painted, 26s at 4x CPU; now about 0.36s / 1.4s).
+- **Focus after a list lock** (alan, 2026-12-08, UI audit H3; `refocus` and `listPanel` in `components/DraftRoom.tsx`, smoke "focus after a list lock"): locking from the recommendation list used to drop keyboard focus to the document, because the locked row leaves with its role. Shift+Enter now moves focus to the first row of the role the room goes on to, so a draft can be finished from the keyboard; a clicked Lock moves it to the list panel itself (focusing a row would preview it in the slot). With all five locked, focus goes to Comp Check. It waits until the list has caught up with the board, never scrolls (`preventScroll`), gives up after 1.5s and leaves a lock typed into a slot as it was.
 - **Persistent Draft Room** (alan, 2026-10-18; `lib/draft-persist.ts`, `tests/draft-persist.test.ts`, smoke "persistent
   room"): the room is a workspace. Both teams' slots, the highlighted role tab, the list filter and a chosen pro meta patch
   are kept in localStorage (`draft-room:board`) on every change, so other sections, a refresh or reopening the site bring

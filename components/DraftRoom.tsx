@@ -306,7 +306,25 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const previewLine = previewId && effects[previewId] && effects[previewId].plan.kind !== "none" ? { name: names[previewId] ?? previewId, text: effectLine(effects[previewId]) } : undefined;
   const togglePreview = (id: string) => { if (active) setPreviewed(previewId === id ? undefined : { role: active, id }); };
   const toggleCompareOf = (id: string) => { if (active) { setCompare(toggleCompare(compare, active, id)); setCmpFolded(false); } };
-  const lockCandidate = (id: string) => { if (active && !takenNow.includes(id)) lock(active, id); };
+  // Focus after a lock from the list (alan, 2026-12-08, UI audit H3): the locked row leaves with its role, and focus
+  // used to fall to the document. It now goes to the next decision: the first row of the role the room moves to, or
+  // the Comp Check heading once all five are locked. Never scrolls (preventScroll); a typed slot lock is unchanged.
+  const listPanel = useRef<HTMLDivElement>(null);
+  const refocus = useRef<{ from: Role; at: number; keys: boolean }>(undefined);
+  const lockCandidate = (id: string, keys = false) => { if (active && !takenNow.includes(id)) { refocus.current = { from: active, at: Date.now(), keys }; lock(active, id); } };
+  useEffect(() => {
+    const asked = refocus.current;
+    if (!asked || active === asked.from || ranking) return; // not asked, the room has not moved on, or the list is still catching up (its rows are replaced when it does)
+    if (Date.now() - asked.at > 1500) { refocus.current = undefined; return; } // never steal focus long after the lock
+    // Shift+Enter goes on to the next list's first row, ready for the next key. A clicked Lock keeps focus on the list
+    // itself instead: focusing a row previews it in the slot, which a pointer user did not ask for.
+    const target = active
+      ? (asked.keys ? listPanel.current?.querySelector<HTMLElement>(".fit-row .fit-lock") : listPanel.current)
+      : document.getElementById("comp-check"); // already focusable (tabIndex -1), labelled "Comp Check"
+    if (!target) return; // the next role's rows are still being ranked: the render that brings them tries again
+    refocus.current = undefined;
+    target.focus({ preventScroll: true });
+  });
   // Back on an empty board in this tab (the sidebar's Draft Room link): highlight the role left highlighted (read before
   // the effect below records this render's role).
   useEffect(() => {
@@ -494,7 +512,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                   })}
                 </div>
                 {active && (
-                  <div className={`fit-role role-${active} ${ranking ? "ranking" : ""}`.trim()} aria-busy={ranking || undefined} role="tabpanel" aria-label={`${ROLE_LABEL[active]} recommendations`} onKeyDown={rowKeys}>
+                  <div ref={listPanel} tabIndex={-1} className={`fit-role role-${active} ${ranking ? "ranking" : ""}`.trim()} aria-busy={ranking || undefined} role="tabpanel" aria-label={`${ROLE_LABEL[active]} recommendations`} onKeyDown={rowKeys}>
                     <div className="fit-context">
                       <div className="seg fit-filters" role="group" aria-label="Show recommendations by signal">
                         {(listStarted ? FILTERS : START_FILTERS).map((f) => {
@@ -557,7 +575,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                             <FitRow c={c} duo={duo} tier={poolTier(data.pool, c.champion, active)} bot={draft.BOT ? names[draft.BOT] ?? draft.BOT : undefined} names={names} proCtx={proCtx} hovered={hover === c.champion}
                               previewed={previewId === c.champion} compareAt={compared.indexOf(c.champion) + 1} compareFull={compared.length >= COMPARE_MAX} effect={previewId === c.champion ? effects[c.champion] : undefined}
                               onPreview={() => togglePreview(c.champion)} onCompare={() => toggleCompareOf(c.champion)}
-                              onHover={(h) => preview(h ? c.champion : undefined)} onPick={() => lockCandidate(c.champion)} onOpen={() => setDrawer({ id: c.champion, role: active })}
+                              onHover={(h) => preview(h ? c.champion : undefined)} onPick={(keys) => lockCandidate(c.champion, keys)} onOpen={() => setDrawer({ id: c.champion, role: active })}
                               top={isLaneRole(active) ? laneCtx(data.laneUsage[active], c.champion, enemyDraft, draft, active === "JUNGLE" ? { hits: boardHits, responses: data.jungleBoard.responses[c.champion] ?? [] } : undefined) : undefined} />
                           </Fragment>
                         ))
@@ -817,7 +835,7 @@ function laneLine(duo: DuoCtx, id: string, names: Record<string, string>) {
 function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareAt, compareFull, effect, onHover, onPick, onOpen, onPreview, onCompare, top }: {
   c: Candidate; duo?: DuoCtx; tier?: Tier | null; bot?: string; names: Record<string, string>; proCtx: ProCtx; hovered: boolean; top?: TopCtx;
   previewed: boolean; compareAt: number; compareFull: boolean; effect?: PreviewEffect;
-  onHover: (on: boolean) => void; onPick: () => void; onOpen: () => void; onPreview: () => void; onCompare: () => void;
+  onHover: (on: boolean) => void; onPick: (keys?: boolean) => void; onOpen: () => void; onPreview: () => void; onCompare: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const rec = c.fit;
@@ -834,7 +852,7 @@ function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareA
   const onRow = (e: MouseEvent<HTMLDivElement>) => { if (!(e.target as HTMLElement).closest(OWN)) onPreview(); };
   // Enter / Space preview (the button's own click); Shift+Enter locks; C compares; Escape ends the preview.
   const onNameKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); onPick(); }
+    if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); onPick(true); }
     else if ((e.key === "c" || e.key === "C") && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) { e.preventDefault(); if (canCompare) onCompare(); }
     else if (e.key === "Escape" && previewed) { e.preventDefault(); e.stopPropagation(); onPreview(); }
   };
@@ -862,7 +880,7 @@ function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareA
       {read ? <FitScore c={c} />
         : c.meta && !c.fit.parts.length && !c.pro && !c.counter ? <span className="fit-score" aria-hidden="true" />
           : <span className="fit-score" title="No champion attributes yet, so no comp fit">—</span>}
-      <button type="button" className="btn sm primary fit-lock-btn" onClick={onPick} tabIndex={previewed ? 0 : -1} aria-label={`Lock ${name} at ${ROLE_LABEL[c.role]}`}>Lock</button>
+      <button type="button" className="btn sm primary fit-lock-btn" onClick={() => onPick()} tabIndex={previewed ? 0 : -1} aria-label={`Lock ${name} at ${ROLE_LABEL[c.role]}`}>Lock</button>
       <button className="fit-toggle" aria-expanded={open} aria-label={`Why ${name}`} title={`${rec.parts.length} reasons`} onClick={() => setOpen((o) => !o)}>
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
       </button>
