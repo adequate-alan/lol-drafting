@@ -453,6 +453,8 @@ check("UI lock writes ?bot= under base path and survives refresh", afterLock.inc
   check("list lock: every row shows its Lock at rest, none of them gold", rest.rows > 0 && rest.seen === rest.rows && rest.gold === 0, JSON.stringify(rest));
   await rows.nth(1).locator(".fit-head .name").click();
   await page.locator(".fit-row.previewed").first().waitFor({ timeout: 8000 }).catch(() => {});
+  // The Lock's fill fades in: at the instant the row becomes previewed it is still transparent, so wait for the colour.
+  await page.waitForFunction(() => { const b = document.querySelector(".fit-row.previewed .fit-lock-btn"); return !!b && getComputedStyle(b).backgroundColor !== "rgba(0, 0, 0, 0)"; }, null, { timeout: 3000 }).catch(() => {});
   const shown = await state();
   check("list lock: a preview locks nothing and holds the only gold Lock", shown.gold === 1 && !/[?&]support=/.test(page.url()), `${JSON.stringify(shown)} ${page.url()}`);
   await rows.nth(1).locator(".fit-head .name").click();
