@@ -3,6 +3,7 @@
 // lineup places it and how sure that is, confirm a role, mark it flexible, swap or release it. A placement the user did
 // not confirm is always labelled as such; nothing here scores or orders a candidate.
 import { useMemo, useRef, useState } from "react";
+import { shakeOnce, takenExact } from "@/lib/motion";
 import { ROLES, type Champion, type Role } from "@/lib/schema";
 import { ROLE_INFERENCE, type EnemyRead, type Placement, type RoleAction } from "@/lib/enemy-roles";
 import { patchLabel } from "@/lib/patch";
@@ -144,8 +145,8 @@ export function UnplacedEnemies({ read, names, onSet }: { read: EnemyRead; names
  * next pick; Escape (focus back on the button) or leaving it closes it. A secondary action in the enemy header, there for
  * the whole draft (disabled once five are in); clicking an enemy slot still confirms that role directly.
  */
-export function EnemyAdd({ champions, taken, byName, full, onAdd }: {
-  champions: Champion[]; taken: string[]; byName: Map<string, string>; full: boolean; onAdd: (id: string) => void;
+export function EnemyAdd({ champions, taken, byName, names, whereOf, full, onAdd }: {
+  champions: Champion[]; taken: string[]; byName: Map<string, string>; names: Record<string, string>; whereOf: (id: string) => string | undefined; full: boolean; onAdd: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -158,6 +159,11 @@ export function EnemyAdd({ champions, taken, byName, full, onAdd }: {
     const starts = (c: Champion) => (q && c.name.toLowerCase().startsWith(q) ? 0 : 1);
     return champions.filter((c) => !taken.includes(c.id) && hit(c)).sort((a, b) => starts(a) - starts(b) || a.name.localeCompare(b.name));
   }, [champions, taken, q]);
+  // The typed name is a champion already locked: Enter adds nothing until another option is chosen with the arrows.
+  const dup = takenExact(q, byName, taken);
+  const [moved, setMoved] = useState(false);
+  const held = !!dup && !moved;
+  const dupLine = dup ? `${names[dup] ?? dup} · locked in ${whereOf(dup) ?? "this draft"}` : undefined;
   const add = (id: string | undefined) => {
     if (!id) return;
     onAdd(id); setText(""); setHi(0);
@@ -169,9 +175,13 @@ export function EnemyAdd({ champions, taken, byName, full, onAdd }: {
   };
   const scrollTo = (i: number) => (listRef.current?.children[i] as HTMLElement | undefined)?.scrollIntoView({ block: "nearest" });
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown") { e.preventDefault(); const i = Math.min(hi + 1, matches.length - 1); setHi(i); scrollTo(i); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); const i = Math.max(hi - 1, 0); setHi(i); scrollTo(i); }
-    else if (e.key === "Enter") { e.preventDefault(); const exact = byName.get(q); add(exact && !taken.includes(exact) ? exact : matches[hi]?.id); }
+    if (e.key === "ArrowDown") { e.preventDefault(); if (held) { setMoved(true); return; } const i = Math.min(hi + 1, matches.length - 1); setHi(i); scrollTo(i + (dup ? 1 : 0)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); const i = Math.max(hi - 1, 0); setHi(i); scrollTo(i + (dup ? 1 : 0)); }
+    else if (e.key === "Enter") {
+      e.preventDefault();
+      if (held) { shakeOnce(input.current); return; }
+      const exact = byName.get(q); add(exact && !taken.includes(exact) ? exact : matches[hi]?.id);
+    }
     else if (e.key === "Escape") { e.preventDefault(); close(true); }
   };
   if (!open) return (
@@ -183,12 +193,18 @@ export function EnemyAdd({ champions, taken, byName, full, onAdd }: {
     <span className="enemy-add picker">
       <input autoComplete="off" spellCheck={false} ref={input} value={text} placeholder="Enemy champion…" aria-label="Add an enemy champion (role placed automatically)"
         role="combobox" aria-autocomplete="list" aria-expanded={matches.length > 0} aria-controls="enemy-add-list"
-        aria-activedescendant={matches[hi] ? `enemy-add-${matches[hi].id}` : undefined}
-        onChange={(e) => { setText(e.target.value); setHi(0); if (listRef.current) listRef.current.scrollTop = 0; }} onKeyDown={onKey} onBlur={() => close()} />
-      {matches.length > 0 && (
+        aria-activedescendant={!held && matches[hi] ? `enemy-add-${matches[hi].id}` : undefined}
+        onChange={(e) => { setText(e.target.value); setHi(0); setMoved(false); if (listRef.current) listRef.current.scrollTop = 0; }} onKeyDown={onKey} onBlur={() => close()} />
+      <span className="sr-only" role="status">{dupLine ?? ""}</span>
+      {(matches.length > 0 || dup) && (
         <ul id="enemy-add-list" ref={listRef} role="listbox" tabIndex={-1} className="picker-list">
+          {dup && (
+            <li className="taken" role="presentation" onMouseDown={(e) => e.preventDefault()}>
+              <ChampIcon id={dup} name={names[dup] ?? dup} size="sm" /><span className="name">{dupLine}</span>
+            </li>
+          )}
           {matches.map((c, i) => (
-            <li key={c.id} id={`enemy-add-${c.id}`} role="option" aria-selected={i === hi} className={i === hi ? "active" : undefined}
+            <li key={c.id} id={`enemy-add-${c.id}`} role="option" aria-selected={!held && i === hi} className={!held && i === hi ? "active" : undefined}
               onMouseDown={(e) => { e.preventDefault(); add(c.id); }} onMouseEnter={() => setHi(i)}>
               <ChampIcon id={c.id} name={c.name} size="sm" />
               <span className="name">{c.name}</span>

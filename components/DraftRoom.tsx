@@ -30,7 +30,7 @@ import { AUTO_BUILDS_KEY, MY_ROLE_KEY, buildsEntry, draftQuery, markOwnQuery, my
 import { noteDraftRole, restoredDraftRole, sessionStore } from "@/lib/synergy-nav";
 import { localStore, writeBoard } from "@/lib/draft-persist";
 import { ChampIcon, ChampionRow, Checkbox, WarningBadge, type Severity } from "./ui";
-import { scrollBehavior } from "@/lib/motion";
+import { scrollBehavior, shakeOnce, takenExact } from "@/lib/motion";
 import { duoRead, explorerHref, kitsById, noteFor, topRead, type ChampionKit } from "@/lib/pairings";
 import type { PairingNote } from "@/lib/schema";
 import { rovingIndex, rovingKeys } from "./roving";
@@ -385,7 +385,13 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const myEntry = mine && myRole ? buildsEntry(drawerData.builds, mine, myRole) : undefined;
   const myHref = mine && myRole ? myBuildsHref(drawerData.builds, mine, myRole, draftQuery({ draft, vs: enemyPicksParam(foes), focus, filter })) : undefined;
 
-  const slotProps = { names, byName, champions: data.champions, taken: takenNow, onOpen: (id: string, role?: Role) => { hoverCard.hide(); setDrawer({ id, role }); },
+  const whereOf = useCallback((id: string) => {
+    const mine = ROLES.find((r) => draft[r] === id);
+    if (mine) return ROLE_LABEL[mine];
+    const i = enemy.indexOf(id);
+    return i >= 0 ? `enemy ${ROLE_LABEL[ROLES[i]]}` : undefined;
+  }, [draft, enemy]);
+  const slotProps = { names, byName, champions: data.champions, taken: takenNow, whereOf, onOpen: (id: string, role?: Role) => { hoverCard.hide(); setDrawer({ id, role }); },
     onHover: hoverCard.hover, onUnhover: hoverCard.unhover };
 
   return (
@@ -438,7 +444,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
           <div className="enemy-head">
             <div className="team-label">Enemy</div>
             <div className="enemy-head-actions">
-              <EnemyAdd champions={data.champions} taken={takenNow} byName={byName} full={foes.length >= ROLES.length} onAdd={addEnemy} />
+              <EnemyAdd champions={data.champions} taken={takenNow} byName={byName} names={names} whereOf={whereOf} full={foes.length >= ROLES.length} onAdd={addEnemy} />
               {!foes.length && <span className="enemy-add-hint">Unsure of their role? Add a champion and we&rsquo;ll place them automatically.</span>}
             </div>
           </div>
@@ -963,11 +969,13 @@ const counterLine = (c: Counter, names: Record<string, string>) =>
 
 type SlotShared = {
   names: Record<string, string>; byName: Map<string, string>; champions: SuggestData["champions"]; taken: string[];
+  /** Where a locked champion sits, for the picker's "locked in …" line: "Jungle", "enemy Mid". */
+  whereOf: (id: string) => string | undefined;
   onOpen: (id: string, role?: Role) => void;
   onHover: (t: DrawerTarget, el: HTMLElement) => void; onUnhover: () => void;
 };
 
-function DraftSlot({ side, role, value, fresh = false, active = false, mine = false, builds, preview, onActivate, onLock, suggested = [], names, byName, champions, taken, onOpen, onHover, onUnhover, tagNote, provisional = false, menu }: SlotShared & {
+function DraftSlot({ side, role, value, fresh = false, active = false, mine = false, builds, preview, onActivate, onLock, suggested = [], names, byName, champions, taken, whereOf, onOpen, onHover, onUnhover, tagNote, provisional = false, menu }: SlotShared & {
   side: "ally" | "enemy"; role: Role; value?: string; fresh?: boolean; active?: boolean; mine?: boolean; builds?: string; preview?: string;
   onActivate?: () => void; onLock: (id: string | undefined) => void; suggested?: Recommendation[];
   // Enemy slots (lib/enemy-roles.ts): how the role was set, and the role menu in place of "Change".
@@ -1007,6 +1015,11 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
     const rank = (c: (typeof champions)[number]) => (q ? 0 : -(fit.get(c.id) ?? -99));
     return [...pool].sort((a, b) => off(a) - off(b) || starts(a) - starts(b) || rank(a) - rank(b) || a.name.localeCompare(b.name));
   }, [champions, taken, q, role, fit]);
+  // The typed name is a champion already locked: Enter locks nothing until another option is chosen with the arrows.
+  const dup = takenExact(q, byName, taken);
+  const [moved, setMoved] = useState(false);
+  const held = !!dup && !moved;
+  const dupLine = dup ? `${names[dup] ?? dup} · locked in ${whereOf(dup) ?? "this draft"}` : undefined;
   const mark = (name: string) => {
     const i = q ? name.toLowerCase().indexOf(q) : -1;
     return i < 0 ? name : <>{name.slice(0, i)}<mark>{name.slice(i, i + q.length)}</mark>{name.slice(i + q.length)}</>;
@@ -1015,7 +1028,7 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
   useEffect(() => {
     if (!keyed.current || !list.current) return;
     keyed.current = false;
-    (list.current.children[hi + (editing && value ? 1 : 0)] as HTMLElement | undefined)?.scrollIntoView({ block: "nearest" });
+    (list.current.children[hi + (editing && value ? 1 : 0) + (dup ? 1 : 0)] as HTMLElement | undefined)?.scrollIntoView({ block: "nearest" });
   }, [hi, editing, value]);
   // Open below the input, or above it when there is clearly more room there.
   const place = () => {
@@ -1032,11 +1045,15 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
   const pick = (id: string | undefined) => { if (id) { onLock(id); setText(""); setOpen(false); setHi(0); setEditing(false); } };
   const remove = () => { onLock(undefined); setText(""); setOpen(false); setEditing(false); };
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown") { e.preventDefault(); keyed.current = true; setOpen(true); setHi((i) => Math.min(i + 1, matches.length - 1)); }
+    if (e.key === "ArrowDown") { e.preventDefault(); keyed.current = true; setOpen(true); if (held) setMoved(true); else setHi((i) => Math.min(i + 1, matches.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); keyed.current = true; setHi((i) => Math.max(i - 1, 0)); }
     else if (e.key === "PageDown" || e.key === "PageUp") { e.preventDefault(); keyed.current = true; setHi((i) => Math.max(0, Math.min(matches.length - 1, i + (e.key === "PageDown" ? 7 : -7)))); }
     // An exact name locks that champion only while it is free; a pick already on either team is never locked twice.
-    else if (e.key === "Enter") { e.preventDefault(); const exact = byName.get(q), id = exact && !taken.includes(exact) ? exact : matches[hi]?.id; refocus.current = !!id; pick(id); }
+    else if (e.key === "Enter") {
+      e.preventDefault();
+      if (held) { setOpen(true); shakeOnce(input.current); return; }
+      const exact = byName.get(q), id = exact && !taken.includes(exact) ? exact : matches[hi]?.id; refocus.current = !!id; pick(id);
+    }
     // Escape closes the list first and keeps the field; a second Escape (or the first while changing a pick) leaves it.
     else if (e.key === "Escape") {
       if (open && !editing) { e.preventDefault(); setOpen(false); }
@@ -1090,19 +1107,25 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
           <span className="picker">
             <input autoComplete="off" spellCheck={false} ref={input} value={text} placeholder={preview ? names[preview] : current ? `Replace ${current}…` : ally ? "Pick champion…" : "Enemy pick…"} aria-label={ally ? `${role} champion` : `Enemy ${role} champion`}
               role="combobox" aria-autocomplete="list" aria-expanded={open && matches.length > 0} aria-controls={listId}
-              aria-activedescendant={open && matches[hi] ? `${listId}-${matches[hi].id}` : undefined}
-              onChange={(e) => { setText(e.target.value); setOpen(true); setHi(0); if (list.current) list.current.scrollTop = 0; }}
+              aria-activedescendant={open && !held && matches[hi] ? `${listId}-${matches[hi].id}` : undefined}
+              onChange={(e) => { setText(e.target.value); setOpen(true); setHi(0); setMoved(false); if (list.current) list.current.scrollTop = 0; }}
               onFocus={() => { place(); setOpen(true); onActivate?.(); }} onBlur={() => { setOpen(false); setEditing(false); setText(""); }} onKeyDown={onKey} />
-            {open && (matches.length > 0 || current) && (
+            <span className="sr-only" role="status">{open && dupLine ? dupLine : ""}</span>
+            {open && (matches.length > 0 || current || dup) && (
               <ul id={listId} ref={list} role="listbox" tabIndex={-1} className={`picker-list ${up ? "up" : ""}`}>
+                {dup && (
+                  <li className="taken" role="presentation" onMouseDown={(e) => e.preventDefault()}>
+                    <ChampIcon id={dup} name={names[dup] ?? dup} size="sm" /><span className="name">{dupLine}</span>
+                  </li>
+                )}
                 {current && (
                   <li className="remove" role="presentation" onMouseDown={(e) => { e.preventDefault(); remove(); }}>
                     <span className="x" aria-hidden="true">×</span><span className="name">Remove {current}</span><span className="roles">Delete</span>
                   </li>
                 )}
                 {matches.map((c, i) => (
-                  <li key={c.id} id={`${listId}-${c.id}`} role="option" aria-selected={i === hi} className={i === hi ? "active" : undefined}
-                    onMouseDown={(e) => { e.preventDefault(); pick(c.id); }} onMouseEnter={() => setHi(i)}>
+                  <li key={c.id} id={`${listId}-${c.id}`} role="option" aria-selected={!held && i === hi} className={!held && i === hi ? "active" : undefined}
+                    onMouseDown={(e) => { e.preventDefault(); pick(c.id); }} onMouseEnter={() => { setHi(i); }}>
                     <ChampIcon id={c.id} name={c.name} role={c.roles.includes(role) ? role : undefined} size="sm" />
                     <span className="name">{mark(c.name)}</span>
                     {fit.has(c.id)
