@@ -336,6 +336,7 @@
   `.theme-switching` turning every element's own transition off for that one style pass; instant under reduced
   motion, in a hidden tab or without View Transitions. Never a transition on every element again (it put 37,000
   transitions on Pro Drafts: 3.3s before the new theme painted, 26s at 4x CPU; now about 0.36s / 1.4s).
+- **Enemy add list stays shut after an add** (alan, 2026-12-08, UI audit H6; `listOpen` in `EnemyAdd`, `components/EnemyRoles.tsx`, smoke "enemy add: the list stays shut"): after a champion is added the field keeps focus and stays empty, but its list no longer reopens over the enemy slots, so the placement, the "likely" role and the slot's lock ring are visible. Typing, an arrow key or a click in the field opens the list again; while it is shut Enter adds nothing (an empty Enter used to add the first champion in the alphabet). The first open from "+ Add champion" still shows the list.
 - **Persistent Draft Room** (alan, 2026-10-18; `lib/draft-persist.ts`, `tests/draft-persist.test.ts`, smoke "persistent
   room"): the room is a workspace. Both teams' slots, the highlighted role tab, the list filter and a chosen pro meta patch
   are kept in localStorage (`draft-room:board`) on every change, so other sections, a refresh or reopening the site bring

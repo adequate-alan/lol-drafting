@@ -254,6 +254,18 @@ check("no Clash wording on the Draft Room", !/Clash/.test(await text("body")), "
   await page.keyboard.press("Enter");
   await page.keyboard.type("Poppy");
   await page.keyboard.press("Enter");
+  await page.waitForTimeout(150);
+  // The list stays shut after an add (alan, 2026-12-08, UI audit H6): the placement is visible, focus stays, typing reopens it.
+  const shut = await page.evaluate(() => ({ list: !!document.querySelector("#enemy-add-list"), field: document.activeElement?.getAttribute("role") === "combobox" }));
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  const stray = page.url();
+  await page.keyboard.type("y");
+  await page.waitForTimeout(100);
+  const reopened = await page.locator("#enemy-add-list li").count();
+  await page.keyboard.press("Backspace");
+  check("enemy add: the list stays shut after an add, focus stays in the field, a second Enter adds nothing and typing reopens it",
+    !shut.list && shut.field && /vs=poppy$/.test(stray) && reopened > 0, `${JSON.stringify(shut)} ${stray} ${reopened}`);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
   check("flex: Add champion works from the keyboard and Escape returns to the button",
