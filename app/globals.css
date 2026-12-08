@@ -1515,6 +1515,14 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .draft-slot.enemy.open { border-color: var(--border); }
 /* Enemy flex picks (lib/enemy-roles.ts): a role placed automatically is dashed and says "likely"; a confirmed one is solid */
 .draft-slot.enemy.provisional { border-style: dashed; }
+/* Unconfirmed enemy role on phones (audit L4): the role line is hidden there, so a small "?" sits on the portrait and
+   the same fact is in the slot's accessible name. Wider screens show the words ("likely", "flex Top / Mid") instead. */
+.slot-unsure, .slot-unsure-text { display: none; }
+@media (max-width: 760px) {
+  .draft-slot.enemy .slot-icon { position: relative; }
+  .slot-unsure { position: absolute; left: -4px; top: -4px; z-index: 1; display: grid; place-items: center; width: 13px; height: 13px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); font: 600 9px/1 var(--font-mono); }
+  .slot-unsure-text { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .slot-auto { margin-left: var(--s2); min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 400; letter-spacing: 0; color: var(--text-faint); }
 .draft-slot.enemy .role-tag { max-width: 100%; }
 /* Enemy header: the label, then "+ Add champion" (a secondary button) lined up with the slots below */

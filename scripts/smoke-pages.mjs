@@ -1402,6 +1402,10 @@ check("draft room at 390px: slots scroll inside their rows, no page overflow", d
   const reach = (sel) => m.locator(sel).first().evaluate((el) => { const a = getComputedStyle(el, "::after"); const b = el.getBoundingClientRect(); return a.content !== "none" && a.position === "absolute" ? b.height - parseFloat(a.top) - parseFloat(a.bottom) : b.height; });
   const targets = { swaps: await reach(".lu-swaps"), search: await reach(".comp-search") };
   await m.goto(base + "/?top=jax&vs=renekton", { waitUntil: "networkidle" });
+  // Unconfirmed enemy role on phones (alan, 2026-12-08, audit L4): the role line is hidden at this width, so the slot
+  // carries a "?" and says so in its name; a confirmed slot has neither. Not the dashed border alone.
+  const unsure = await m.$$eval(".team-row.enemy .draft-slot.locked", (els) => els.map((s) => { const q = s.querySelector(".slot-unsure"); return { prov: s.classList.contains("provisional"), mark: !!q && getComputedStyle(q).display !== "none" && q.getBoundingClientRect().width >= 12, said: /role not confirmed/.test(s.querySelector(".slot-body").textContent), h: Math.round(s.getBoundingClientRect().height) }; }));
+  check("phone enemy slots: an unconfirmed role shows a ? and says so, a confirmed one does not", unsure.length === 1 && unsure.every((x) => x.prov === x.mark && x.prov === x.said && x.h <= 60), JSON.stringify(unsure));
   targets.lane = await reach(".lane-read");
   targets.link = await reach(".lane-reads-more a");
   check("phone targets: swaps, search, lane reads and lane links are 24px or taller", Object.values(targets).every((h) => h >= 24) && targets.search >= 32, JSON.stringify(targets));
