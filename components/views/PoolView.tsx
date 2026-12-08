@@ -1,7 +1,7 @@
 "use client";
+import { useUrlParams } from "@/components/useUrlParams";
 import { ProFreshness } from "@/components/ProFreshness";
 import type { Freshness } from "@/lib/pro-games";
-import { useSearchParams } from "next/navigation";
 import { resultsToTop } from "@/lib/motion";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { ChampionProvider } from "@/components/ChampionInteraction";
@@ -25,21 +25,8 @@ const DASH = <span className="faint">—</span>;
 export function PoolView({ names, data, bot, midJungle, top, proposed, freshness, drawerData }: {
   names: Record<string, string>; data: PoolInput; bot: BotPairing[]; midJungle: MidJunglePairing[]; top: TopPick[]; proposed: ProposedRecord[]; freshness: Freshness[]; drawerData: DrawerData;
 }) {
-  // Filters live in the URL so a view can be shared; window.location keeps the GitHub Pages base path.
-  const initial = useSearchParams();
-  const [params, setParams] = useState(() => new URLSearchParams(initial.toString()));
-  // A link to this page while it is open, Back and Forward replace what is shown (as in Pro Builds), so the view
-  // never keeps filters the URL no longer names.
-  const urlQuery = initial.toString();
-  useEffect(() => { setParams((p) => (p.toString() === urlQuery ? p : new URLSearchParams(urlQuery))); }, [urlQuery]);
-  const get = (k: string) => params.get(k) || undefined;
-  const set = (k: string, v: string | undefined) => {
-    const next = new URLSearchParams(params);
-    if (v) next.set(k, v); else next.delete(k);
-    setParams(next);
-    window.history.replaceState(null, "", `${window.location.pathname}${next.size ? `?${next}` : ""}`);
-    resultsToTop(".pool-table");
-  };
+  const { get, update } = useUrlParams();
+  const set = (k: string, v: string | undefined) => { update({ [k]: v }); resultsToTop(".pool-table"); };
   const role = get("role") as Role | undefined;
   const tier = get("tier") as Tier | undefined;
   const event = get("event");

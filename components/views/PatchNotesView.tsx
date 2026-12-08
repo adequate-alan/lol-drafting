@@ -3,8 +3,8 @@
 // champion history, search, filters and a patch comparison. Riot's facts (values exactly as written, Riot's note) and
 // the draft implications (analysis, from this site's own data) are separate blocks. Nothing here changes saved
 // pairings, pool tiers or any score.
+import { useUrlParams } from "@/components/useUrlParams";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { ChampionProvider } from "@/components/ChampionInteraction";
 import type { DrawerContext } from "@/lib/drawer";
@@ -35,20 +35,7 @@ const lineText = (e: PatchEntry) => [e.subject, e.context ?? "", ...e.groups.fla
 export function PatchNotesView({ notes, names, implications, kitReview = {}, drawerData }: {
   notes: PatchNotes; names: Record<string, string>; implications: Record<string, Implications>; kitReview?: Record<string, KitReviewItem>; drawerData: DrawerData;
 }) {
-  // Filters live in the URL so a view can be shared; window.location keeps the GitHub Pages base path.
-  const initial = useSearchParams();
-  const [params, setParams] = useState(() => new URLSearchParams(initial.toString()));
-  // A link to this page while it is open, Back and Forward replace what is shown (as in Pro Builds), so the view
-  // never keeps filters the URL no longer names.
-  const urlQuery = initial.toString();
-  useEffect(() => { setParams((p) => (p.toString() === urlQuery ? p : new URLSearchParams(urlQuery))); }, [urlQuery]);
-  const get = (k: string) => params.get(k) || undefined;
-  const update = (changes: Record<string, string | undefined>) => {
-    const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(changes)) if (v) next.set(k, v); else next.delete(k);
-    setParams(next);
-    window.history.replaceState(null, "", `${window.location.pathname}${next.size ? `?${next}` : ""}`);
-  };
+  const { get, update } = useUrlParams();
   const set = (k: string, v: string | undefined) => update({ [k]: v });
 
   const patches = useMemo(() => [...notes.patches].sort((a, b) => comparePatch(b.patch, a.patch)), [notes]);

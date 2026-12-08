@@ -2,8 +2,8 @@
 // Draft Insights (alan, 2026-11-12): drafting lessons from approved creator videos, browsable by category, champion and
 // source video, each tied to the moments it comes from. A learning layer only: nothing here changes a recommendation,
 // and every claim shows its basis (game mechanic, creator stat with its patch, creator opinion, interpretation).
+import { useUrlParams } from "@/components/useUrlParams";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ChampionProvider } from "@/components/ChampionInteraction";
 import { Disclosure } from "@/components/Disclosure";
@@ -21,21 +21,10 @@ import type { Champion, DraftInsight, DraftInsights } from "@/lib/schema";
 const ROLE_WORD: Record<string, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "ADC", SUPPORT: "Support" };
 
 export function DraftInsightsView({ data, names, drawerData, pairing }: { data: DraftInsights; names: Record<string, string>; drawerData: DrawerData; pairing: PairingData }) {
-  // Filters live in the URL so a view can be shared (as on Patch Notes); Back and Forward replace what is shown.
-  const initial = useSearchParams();
-  const [params, setParams] = useState(() => new URLSearchParams(initial.toString()));
-  const urlQuery = initial.toString();
-  useEffect(() => { setParams((p) => (p.toString() === urlQuery ? p : new URLSearchParams(urlQuery))); }, [urlQuery]);
-  const get = (k: string) => params.get(k) || undefined;
   // Filters replace the entry; moving between Pairings, Concepts and Videos (or from a pair to its lesson and back) is a
   // step in the history, so Back returns to the same pair, comparison or lesson. Every view keeps its own parameters in
   // the URL while another is shown, so nothing is lost by looking something up.
-  const update = (changes: Record<string, string | undefined>, step = false) => {
-    const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(changes)) if (v) next.set(k, v); else next.delete(k);
-    setParams(next);
-    window.history[step ? "pushState" : "replaceState"](null, "", `${window.location.pathname}${next.size ? `?${next}` : ""}`);
-  };
+  const { params, get, update } = useUrlParams();
 
   const view = insightsView(params);
   // Pairing explorer state, all shareable: the bot lane is ?bot=&support=, the mid + jungle core ?lane=mid-jungle&mid=&jungle=,

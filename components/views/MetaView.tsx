@@ -1,9 +1,9 @@
 "use client";
+import { useUrlParams } from "@/components/useUrlParams";
 import { ProFreshness } from "@/components/ProFreshness";
 import type { Freshness } from "@/lib/pro-games";
-import { useSearchParams } from "next/navigation";
 import { resultsToTop } from "@/lib/motion";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import type { DrawerData } from "@/lib/data";
 import { ChampionProvider, InteractiveChampion } from "@/components/ChampionInteraction";
 import type { DrawerContext } from "@/lib/drawer";
@@ -22,21 +22,8 @@ const DASH = <span className="faint">—</span>;
 export function MetaView({ names, sources, input, rules, drawerData, freshness }: {
   names: Record<string, string>; sources: Record<string, Source>; input: HubInput; rules: Rule[]; drawerData: DrawerData; freshness: Freshness[];
 }) {
-  // View state lives in the URL so it can be shared; window.location keeps the GitHub Pages base path.
-  const initial = useSearchParams();
-  const [params, setParams] = useState(() => new URLSearchParams(initial.toString()));
-  // A link to this page while it is open, Back and Forward replace what is shown (as in Pro Builds), so the view
-  // never keeps filters the URL no longer names.
-  const urlQuery = initial.toString();
-  useEffect(() => { setParams((p) => (p.toString() === urlQuery ? p : new URLSearchParams(urlQuery))); }, [urlQuery]);
-  const get = (k: string) => params.get(k) || undefined;
-  const set = (k: string, v: string | undefined) => {
-    const next = new URLSearchParams(params);
-    if (v) next.set(k, v); else next.delete(k);
-    setParams(next);
-    window.history.replaceState(null, "", `${window.location.pathname}${next.size ? `?${next}` : ""}`);
-    resultsToTop(".priority-table");
-  };
+  const { get, update } = useUrlParams();
+  const set = (k: string, v: string | undefined) => { update({ [k]: v }); resultsToTop(".priority-table"); };
   const hub = useMemo(() => hubData(input), [input]);
   const priority = drawerData.priority;
   // Pro Priority sets the page's scope: one patch (newest by default, never combined unless "All patches" is picked)

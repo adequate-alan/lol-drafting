@@ -280,8 +280,8 @@ function Report({ item, names, sources, events, draftLabels, proposed = [], proC
     const rec = bot.find((b) => b.champion === l.id);
     return rec ? `not in ${names[l.id]}'s saved supports` : undefined;
   };
-  if (item.kind === "proposed" && only) {
-    return only === "synergy" ? (
+  if (item.kind === "proposed") {
+    const synergy = (
       <>
         {item.confirmed.length > 0 && (
           <Section layer="clash" title="Saved synergy" end={<span className="faint">from your saved records</span>}>
@@ -294,79 +294,55 @@ function Report({ item, names, sources, events, draftLabels, proposed = [], proC
         </Section>
         {(item.role === "TOP" || item.role === "SUPPORT") && <CompShells shells={shells} id={item.id} role={item.role} names={names} />}
       </>
-    ) : (
+    );
+    const pro = (
       <Section layer="pro" title="Pro pairings">
         <GameList games={games} role={item.role} names={names} />
       </Section>
     );
-  }
-  if (item.kind === "proposed") {
+    if (only) return only === "synergy" ? synergy : pro;
     return (
       <article className="panel pick-card scout">
         <Header role={item.role} id={item.id} name={names[item.id]} identities={[]}><ProposedTag /></Header>
-        {item.confirmed.length > 0 && (
-          <Section layer="clash" title="Saved synergy" end={<span className="faint">from your saved records</span>}>
-            <SBox>{item.confirmed.map((g) => <Group key={g.label} title={g.label}><ChipList ids={g.ids} names={names} role={g.role} strong /></Group>)}</SBox>
-          </Section>
-        )}
-        <Section layer="clash" proposed title="Proposed synergy" end={<ProposedTag />}>
-          {item.identity && <p className="prop-identity">{item.identity}</p>}
-          <ProposedGroups links={item.links} names={names} proCount={proCount} noteFor={noteFor} />
-        </Section>
-        {(item.role === "TOP" || item.role === "SUPPORT") && <CompShells shells={shells} id={item.id} role={item.role} names={names} />}
-        <Section layer="pro" title="Pro pairings">
-          <GameList games={games} role={item.role} names={names} />
-        </Section>
+        {synergy}
+        {pro}
       </article>
     );
   }
+  // Each saved record below builds its parts once; a lane tab (`only`) shows one part, the full card shows them all.
+  const proposedPart = <ProposedSection links={proposed} names={names} proCount={proCount} />;
   if (item.kind === "bot") {
     const r = item.record;
-    if (only === "synergy") return (
-      <>
-        <Section layer="clash" title="Synergy">
-          <SBox noted={r.alternatives.some((id) => r.alternativeNotes[id])}>
-            <Group title="Preferred"><ChipList ids={r.clashDefault} names={names} role="SUPPORT" strong /></Group>
-            <Group title="Alternatives"><ChipList ids={r.alternatives} names={names} role="SUPPORT" notes={r.alternativeNotes} empty="none (default only)" /></Group>
-          </SBox>
-          <SBox support>
-            <Group title="Best jungle partners"><ChipList ids={r.surrounding.jungle} names={names} role="JUNGLE" /></Group>
-            <Group title="Best mids"><ChipList ids={r.surrounding.mid} names={names} role="MID" /></Group>
-          </SBox>
-        </Section>
-        <ProposedSection links={proposed} names={names} proCount={proCount} />
-        {r.logic.warning && <Warning><p>{r.logic.warning}</p></Warning>}
-      </>
+    const synergy = (
+      <Section layer="clash" title="Synergy">
+        <SBox noted={r.alternatives.some((id) => r.alternativeNotes[id])}>
+          <Group title="Preferred"><ChipList ids={r.clashDefault} names={names} role="SUPPORT" strong /></Group>
+          <Group title="Alternatives"><ChipList ids={r.alternatives} names={names} role="SUPPORT" notes={r.alternativeNotes} empty="none (default only)" /></Group>
+        </SBox>
+        <SBox support>
+          <Group title="Best jungle partners"><ChipList ids={r.surrounding.jungle} names={names} role="JUNGLE" /></Group>
+          <Group title="Best mids"><ChipList ids={r.surrounding.mid} names={names} role="MID" /></Group>
+        </SBox>
+      </Section>
     );
-    if (only === "pro") return (
-      <>
-        <Section layer="pro" title="Pro pairings">
-          <ProTable list={r.observedProPairings} names={names} sources={sources} events={events} role="SUPPORT" partnerLabel="Support" draftLabels={draftLabels} />
-          <Read text={r.playoffRead} />
-        </Section>
-        <SourcesSection ids={allSources(r.sources, r.observedProPairings)} sources={sources} />
-      </>
+    const pro = (
+      <Section layer="pro" title="Pro pairings">
+        <ProTable list={r.observedProPairings} names={names} sources={sources} events={events} role="SUPPORT" partnerLabel="Support" draftLabels={draftLabels} />
+        <Read text={r.playoffRead} />
+      </Section>
     );
+    const warning = r.logic.warning && <Warning><p>{r.logic.warning}</p></Warning>;
+    const cited = <SourcesSection ids={allSources(r.sources, r.observedProPairings)} sources={sources} />;
+    if (only === "synergy") return <>{synergy}{proposedPart}{warning}</>;
+    if (only === "pro") return <>{pro}{cited}</>;
     return (
       <article className="panel pick-card scout">
         <Header role="BOT" id={r.champion} name={names[r.champion]} confidence={r.confidence} identities={r.identities} />
-        <Section layer="clash" title="Synergy">
-          <SBox noted={r.alternatives.some((id) => r.alternativeNotes[id])}>
-            <Group title="Preferred"><ChipList ids={r.clashDefault} names={names} role="SUPPORT" strong /></Group>
-            <Group title="Alternatives"><ChipList ids={r.alternatives} names={names} role="SUPPORT" notes={r.alternativeNotes} empty="none (default only)" /></Group>
-          </SBox>
-          <SBox support>
-            <Group title="Best jungle partners"><ChipList ids={r.surrounding.jungle} names={names} role="JUNGLE" /></Group>
-            <Group title="Best mids"><ChipList ids={r.surrounding.mid} names={names} role="MID" /></Group>
-          </SBox>
-        </Section>
-        <ProposedSection links={proposed} names={names} proCount={proCount} />
-        <Section layer="pro" title="Pro pairings">
-          <ProTable list={r.observedProPairings} names={names} sources={sources} events={events} role="SUPPORT" partnerLabel="Support" draftLabels={draftLabels} />
-          <Read text={r.playoffRead} />
-        </Section>
-        {r.logic.warning && <Warning><p>{r.logic.warning}</p></Warning>}
-        <SourcesSection ids={allSources(r.sources, r.observedProPairings)} sources={sources} />
+        {synergy}
+        {proposedPart}
+        {pro}
+        {warning}
+        {cited}
       </article>
     );
   }
@@ -374,24 +350,22 @@ function Report({ item, names, sources, events, draftLabels, proposed = [], proC
     const r = item.record;
     const other: Role = r.role === "MID" ? "JUNGLE" : "MID";
     const otherName = other === "MID" ? "mid" : "jungle";
-    if (only === "synergy") return (
-      <>
-        <Section layer="clash" title="Synergy">
-          <SBox>
-            <Group title={`Preferred ${otherName}`}><ChipList ids={r.clashDefault} names={names} role={other} strong /></Group>
-            <Group title="Alternatives"><ChipList ids={r.alternatives} names={names} role={other} notes={r.alternativeNotes} /></Group>
+    // The lane tab has no header to carry the downgraded mark, so its Synergy block says it.
+    const synergy = (downgraded: boolean) => (
+      <Section layer="clash" title="Synergy">
+        <SBox>
+          <Group title={`Preferred ${otherName}`}><ChipList ids={r.clashDefault} names={names} role={other} strong /></Group>
+          <Group title="Alternatives"><ChipList ids={r.alternatives} names={names} role={other} notes={r.alternativeNotes} /></Group>
+        </SBox>
+        {r.botShapes.length > 0 && (
+          <SBox support>
+            <Group title="Compatible bot shapes"><Shapes list={r.botShapes} names={names} /></Group>
           </SBox>
-          {r.botShapes.length > 0 && (
-            <SBox support>
-              <Group title="Compatible bot shapes"><Shapes list={r.botShapes} names={names} /></Group>
-            </SBox>
-          )}
-          {r.status === "downgraded" && <p className="xs caution-text">Downgraded</p>}
-        </Section>
-        <ProposedSection links={proposed} names={names} proCount={proCount} />
-      </>
+        )}
+        {downgraded && <p className="xs caution-text">Downgraded</p>}
+      </Section>
     );
-    if (only === "pro") return (
+    const pro = (
       <>
         <Section layer="pro" title="Pro pairings">
           <ProTable list={r.observedProPairings} names={names} sources={sources} events={events} role={other} partnerLabel={other === "MID" ? "Mid" : "Jungle"} draftLabels={draftLabels} />
@@ -406,40 +380,22 @@ function Report({ item, names, sources, events, draftLabels, proposed = [], proC
         <SourcesSection ids={allSources(r.sources, r.observedProPairings, r.observedBotShapes)} sources={sources} />
       </>
     );
+    if (only === "synergy") return <>{synergy(r.status === "downgraded")}{proposedPart}</>;
+    if (only === "pro") return pro;
     return (
       <article className="panel pick-card scout">
         <Header role={r.role} id={r.anchor} name={names[r.anchor]} confidence={r.confidence} identities={r.identities}>
           {r.status === "downgraded" && <span className="caution-text">downgraded</span>}
         </Header>
-        <Section layer="clash" title="Synergy">
-          <SBox>
-            <Group title={`Preferred ${otherName}`}><ChipList ids={r.clashDefault} names={names} role={other} strong /></Group>
-            <Group title="Alternatives"><ChipList ids={r.alternatives} names={names} role={other} notes={r.alternativeNotes} /></Group>
-          </SBox>
-          {r.botShapes.length > 0 && (
-            <SBox support>
-              <Group title="Compatible bot shapes"><Shapes list={r.botShapes} names={names} /></Group>
-            </SBox>
-          )}
-        </Section>
-        <ProposedSection links={proposed} names={names} proCount={proCount} />
-        <Section layer="pro" title="Pro pairings">
-          <ProTable list={r.observedProPairings} names={names} sources={sources} events={events} role={other} partnerLabel={other === "MID" ? "Mid" : "Jungle"} draftLabels={draftLabels} />
-          <ProShapes list={r.observedBotShapes} names={names} anchor={r.anchor} draftLabels={draftLabels} />
-          <Read text={r.playoffRead} />
-        </Section>
-        {r.history.length > 0 && (
-          <Section title="History" end={<span className="faint">older tendencies, not current</span>}>
-            {r.history.map((h) => <p key={h.partner} className="small"><b>{names[r.anchor]} + {names[h.partner]}</b> <span className="muted">({h.era})</span>: {h.note}</p>)}
-          </Section>
-        )}
-        <SourcesSection ids={allSources(r.sources, r.observedProPairings, r.observedBotShapes)} sources={sources} />
+        {synergy(false)}
+        {proposedPart}
+        {pro}
       </article>
     );
   }
   const r = item.record;
   const s = item.stats;
-  if (only === "synergy") return (
+  const synergy = (
     <>
       <Section layer="clash" title="Synergy">
         <SBox>
@@ -448,44 +404,32 @@ function Report({ item, names, sources, events, draftLabels, proposed = [], proC
           {r.surrounding.botShapes.length > 0 && <Group title="Bot shapes"><Shapes list={r.surrounding.botShapes} names={names} /></Group>}
         </SBox>
       </Section>
-      <ProposedSection links={proposed} names={names} proCount={proCount} />
+      {proposedPart}
       <CompShells shells={shells} id={r.champion} role="TOP" names={names} />
     </>
   );
-  if (only === "pro") return (
-    <>
-      <Section layer="pro" title="Pro pairings">
-        <ProTable list={r.observedProPairings} names={names} sources={sources} events={events} role="JUNGLE" partnerLabel="Jungle" draftLabels={draftLabels} />
-        <ProShapes list={r.observedBotShapes} names={names} anchor={r.champion} draftLabels={draftLabels} />
-        <Read text={r.playoffRead} />
-      </Section>
-      <SourcesSection ids={allSources(r.sources, r.observedProPairings, r.observedBotShapes)} sources={sources} />
-    </>
+  // The full card's Pro pairings header carries the playoff record; the lane tab shows its own usage above.
+  const pro = (end?: React.ReactNode) => (
+    <Section layer="pro" title="Pro pairings" end={end}>
+      <ProTable list={r.observedProPairings} names={names} sources={sources} events={events} role="JUNGLE" partnerLabel="Jungle" draftLabels={draftLabels} />
+      <ProShapes list={r.observedBotShapes} names={names} anchor={r.champion} draftLabels={draftLabels} />
+      <Read text={r.playoffRead} />
+    </Section>
   );
+  const cited = <SourcesSection ids={allSources(r.sources, r.observedProPairings, r.observedBotShapes)} sources={sources} />;
+  if (only === "synergy") return synergy;
+  if (only === "pro") return <>{pro()}{cited}</>;
   return (
     <article className="panel pick-card scout">
       <Header role="TOP" id={r.champion} name={names[r.champion]} identities={r.identities}>
         <span title="Blind-pick grade">Blind <b className="grade">{r.blindGrade}</b></span>
         {r.status === "downgraded" && <span className="caution-text">downgraded</span>}
       </Header>
-      <Section layer="clash" title="Synergy">
-        <SBox>
-          <Group title="Best jungle partners"><ChipList ids={r.surrounding.jungle} names={names} role="JUNGLE" /></Group>
-          <Group title="Best mids"><ChipList ids={r.surrounding.mid} names={names} role="MID" /></Group>
-          {r.surrounding.botShapes.length > 0 && <Group title="Bot shapes"><Shapes list={r.surrounding.botShapes} names={names} /></Group>}
-        </SBox>
-      </Section>
-      <ProposedSection links={proposed} names={names} proCount={proCount} />
-      <CompShells shells={shells} id={r.champion} role="TOP" names={names} />
-      <Section layer="pro" title="Pro pairings"
-        end={s && <span className="tnum">{s.picks} playoff picks · {Math.round(s.winRate * 100)}% WR{s.lowSample ? " · low sample" : ""}</span>}>
-        <ProTable list={r.observedProPairings} names={names} sources={sources} events={events} role="JUNGLE" partnerLabel="Jungle" draftLabels={draftLabels} />
-        <ProShapes list={r.observedBotShapes} names={names} anchor={r.champion} draftLabels={draftLabels} />
-        <Read text={r.playoffRead} />
-      </Section>
+      {synergy}
+      {pro(s && <span className="tnum">{s.picks} playoff picks · {Math.round(s.winRate * 100)}% WR{s.lowSample ? " · low sample" : ""}</span>)}
       <Section layer="logic" title="Logic"><p className="small"><b>Gives</b> {r.logic.gives}</p></Section>
       <Warning><p><b>Avoid</b> {r.logic.avoid}</p></Warning>
-      <SourcesSection ids={allSources(r.sources, r.observedProPairings, r.observedBotShapes)} sources={sources} />
+      {cited}
     </article>
   );
 }
