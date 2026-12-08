@@ -152,6 +152,10 @@ export function EnemyAdd({ champions, taken, byName, names, whereOf, full, onAdd
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [hi, setHi] = useState(0);
+  // The list is shut after an add (alan, 2026-12-08, UI audit H6): it used to reopen over the slot the champion had
+  // just landed in, hiding the placement and its lock ring. Focus stays in the field, so the next name can be typed at
+  // once; typing, an arrow key or a click opens the list again. Shut, Enter adds nothing.
+  const [listOpen, setListOpen] = useState(true);
   const input = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const q = text.trim().toLowerCase();
@@ -167,7 +171,7 @@ export function EnemyAdd({ champions, taken, byName, names, whereOf, full, onAdd
   const dupLine = dup ? `${names[dup] ?? dup} · locked in ${whereOf(dup) ?? "this draft"}` : undefined;
   const add = (id: string | undefined) => {
     if (!id) return;
-    onAdd(id); setText(""); setHi(0);
+    onAdd(id); setText(""); setHi(0); setListOpen(false);
   };
   const btn = useRef<HTMLButtonElement>(null);
   const close = (refocus = false) => {
@@ -176,10 +180,12 @@ export function EnemyAdd({ champions, taken, byName, names, whereOf, full, onAdd
   };
   const scrollTo = (i: number) => (listRef.current?.children[i] as HTMLElement | undefined)?.scrollIntoView({ block: "nearest" });
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!listOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setListOpen(true); return; }
     if (e.key === "ArrowDown") { e.preventDefault(); if (held) { setMoved(true); return; } const i = Math.min(hi + 1, matches.length - 1); setHi(i); scrollTo(i + (dup ? 1 : 0)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); const i = Math.max(hi - 1, 0); setHi(i); scrollTo(i + (dup ? 1 : 0)); }
     else if (e.key === "Enter") {
       e.preventDefault();
+      if (!listOpen) return;
       if (held) { shakeOnce(input.current); return; }
       const exact = byName.get(q); add(exact && !taken.includes(exact) ? exact : matches[hi]?.id);
     }
@@ -188,16 +194,16 @@ export function EnemyAdd({ champions, taken, byName, names, whereOf, full, onAdd
   if (!open) return (
     <button ref={btn} type="button" className="btn sm enemy-add-btn" aria-haspopup="listbox"
       title={full ? "All five enemy champions are in: change one from its slot" : "Placed with the whole lineup and marked likely; confirm the role from its slot later"}
-      {...whyOff(full, () => { setOpen(true); requestAnimationFrame(() => input.current?.focus()); })}>+ Add champion</button>
+      {...whyOff(full, () => { setOpen(true); setListOpen(true); requestAnimationFrame(() => input.current?.focus()); })}>+ Add champion</button>
   );
   return (
     <span className="enemy-add picker">
       <input autoComplete="off" spellCheck={false} ref={input} value={text} placeholder="Enemy champion…" aria-label="Add an enemy champion (role placed automatically)"
-        role="combobox" aria-autocomplete="list" aria-expanded={matches.length > 0} aria-controls="enemy-add-list"
-        aria-activedescendant={!held && matches[hi] ? `enemy-add-${matches[hi].id}` : undefined}
-        onChange={(e) => { setText(e.target.value); setHi(0); setMoved(false); if (listRef.current) listRef.current.scrollTop = 0; }} onKeyDown={onKey} onBlur={() => close()} />
+        role="combobox" aria-autocomplete="list" aria-expanded={listOpen && matches.length > 0} aria-controls="enemy-add-list"
+        aria-activedescendant={listOpen && !held && matches[hi] ? `enemy-add-${matches[hi].id}` : undefined}
+        onClick={() => setListOpen(true)} onChange={(e) => { setText(e.target.value); setListOpen(true); setHi(0); setMoved(false); if (listRef.current) listRef.current.scrollTop = 0; }} onKeyDown={onKey} onBlur={() => close()} />
       <span className="sr-only" role="status">{dupLine ?? ""}</span>
-      {(matches.length > 0 || dup) && (
+      {listOpen && (matches.length > 0 || dup) && (
         <ul id="enemy-add-list" ref={listRef} role="listbox" tabIndex={-1} className="picker-list">
           {dup && (
             <li className="taken" role="presentation" onMouseDown={(e) => e.preventDefault()}>
