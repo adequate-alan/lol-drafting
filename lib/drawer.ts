@@ -14,6 +14,7 @@
 // recorded games and tournament tables, logic = champion attributes). Nothing here scores or changes a saved record.
 import { observedFor, recordFor, savedLinks, type Slots } from "./comp-links";
 import type { DrawerData } from "./data";
+import { addHref } from "./draft-persist";
 import { gameKey, golggGameId } from "./draft-side";
 import { evidenceLine, type EventMap, type EvidenceLine } from "./evidence";
 import { patchLabel } from "./patch";
@@ -91,7 +92,7 @@ export function drawerActions(ctx: DrawerContext, pick: { id: string; role: Role
   const builds = pick.builds ? { label: "View Pro Builds", href: buildsLink(id, role, undefined, ctx.from) } : undefined;
   const pool = pick.inPool ? { label: "View in Champion Pool", href: poolHref(id, role) } : undefined;
   const syn = { label: "View Synergies", href: synergiesHref(id, role) };
-  const draft = { label: "Use in Draft Room", href: draftHref({ [role]: id }) };
+  const draft = { label: "Use in Draft Room", href: addHref({ [role]: id }) };
   // Pro Drafts: the open game's build for this champion, in the page's own build panel when the team row is known
   // (gameDraft), else on Pro Builds with that exact game.
   const game = ctx.game && pick.gameHasBuilds ? { label: "Inspect this game's build", href: pick.gameDraft ? proDraftHref(pick.gameDraft, role) : buildsHref(id, role, ctx.game) } : undefined;

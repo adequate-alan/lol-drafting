@@ -29,7 +29,7 @@ import { Select } from "./Select";
 import { Popover } from "./Popover";
 import { AUTO_BUILDS_KEY, MY_ROLE_KEY, buildsEntry, draftQuery, markOwnQuery, myBuildsHref, opensBuilds, parseRole } from "@/lib/my-role";
 import { noteDraftRole, restoredDraftRole, sessionStore } from "@/lib/synergy-nav";
-import { localStore, writeBoard } from "@/lib/draft-persist";
+import { foesOf, localStore, readReplaced, tabBoardStore, samePicks, writeBoard, writeReplaced, type StoredBoard } from "@/lib/draft-persist";
 import { ChampIcon, ChampionRow, Checkbox, WarningBadge, type Severity } from "./ui";
 import { scrollBehavior, shakeOnce, takenExact } from "@/lib/motion";
 import { CopyLink } from "./CopyLink";
@@ -81,7 +81,7 @@ const enemyDraftOf = (list: (string | undefined)[]): EnemyDraft => Object.fromEn
 const ORDER_NOTE = "Order: your preferred pairing first, then comp fit (synergy with your picks, team needs, matchups and risks). "
   + "Synergy, Pro, Counter, First rotation and Pro priority are labels on each row; pro game counts, counters and presence never move a row. Ties go to the row with more signals.";
 
-export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, initialFocus, initialFilter = "all", initialPatch, restored = false, metaPicks, legacyCheck = false }: {
+export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, initialFocus, initialFilter = "all", initialPatch, restored = false, replaced, metaPicks, legacyCheck = false }: {
   data: DraftData;
   sources: Record<string, Source>;
   drawerData: DrawerData;
@@ -90,6 +90,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   initialFocus?: Role; initialFilter?: Filter; // restored on the way back from Pro Builds
   initialPatch?: string; // ?patch=: the pro meta patch, when chosen
   restored?: boolean; // the board came back from this browser's storage (lib/draft-persist.ts), not from the URL
+  replaced?: StoredBoard; // the draft this link replaced, offered back under the header (never lose a draft silently)
   metaPicks: Record<string, { picks: number; winRate: number; lowSample: boolean }>;
   legacyCheck?: boolean; // ?legacy=1: a debugging switch that adds the previous Comp Check rules under Full analysis
 }) {
@@ -143,6 +144,17 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     const t = setTimeout(() => setCleared(undefined), 8000);
     return () => clearTimeout(t);
   }, [cleared]);
+  // The draft a link replaced (alan, 2026-12-08): kept for this tab until it is restored or dismissed, so a refresh
+  // still offers it. Clear draft has its own undo and drops it.
+  const [prior, setPrior] = useState<StoredBoard | undefined>(replaced);
+  useEffect(() => {
+    if (replaced) writeReplaced(tabBoardStore(), replaced);
+    else setPrior(readReplaced(tabBoardStore(), new Set(data.champions.map((c) => c.id))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const title = useRef<HTMLHeadingElement>(null);
+  // The notice leaves with its buttons, so keyboard focus goes to the page title, not to the top of the document.
+  const dropPrior = (refocus = false) => { setPrior(undefined); writeReplaced(tabBoardStore(), undefined); if (refocus) title.current?.focus({ preventScroll: true }); };
   const board = useRef<HTMLDivElement>(null);
   const drawerIndex = useDrawerIndex(drawerData);
   const hoverCard = useHoverIntent();
@@ -307,7 +319,25 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const previewLine = previewId && effects[previewId] && effects[previewId].plan.kind !== "none" ? { name: names[previewId] ?? previewId, text: effectLine(effects[previewId]) } : undefined;
   const togglePreview = (id: string) => { if (active) setPreviewed(previewId === id ? undefined : { role: active, id }); };
   const toggleCompareOf = (id: string) => { if (active) { setCompare(toggleCompare(compare, active, id)); setCmpFolded(false); } };
-  const lockCandidate = (id: string) => { if (active && !takenNow.includes(id)) lock(active, id); };
+  // Focus after a lock from the list (alan, 2026-12-08, UI audit H3): the locked row leaves with its role, and focus
+  // used to fall to the document. It now goes to the next decision: the first row of the role the room moves to, or
+  // the Comp Check heading once all five are locked. Never scrolls (preventScroll); a typed slot lock is unchanged.
+  const listPanel = useRef<HTMLDivElement>(null);
+  const refocus = useRef<{ from: Role; at: number; keys: boolean }>(undefined);
+  const lockCandidate = (id: string, keys = false) => { if (active && !takenNow.includes(id)) { refocus.current = { from: active, at: Date.now(), keys }; lock(active, id); } };
+  useEffect(() => {
+    const asked = refocus.current;
+    if (!asked || active === asked.from || ranking) return; // not asked, the room has not moved on, or the list is still catching up (its rows are replaced when it does)
+    if (Date.now() - asked.at > 1500) { refocus.current = undefined; return; } // never steal focus long after the lock
+    // Shift+Enter goes on to the next list's first row, ready for the next key. A clicked Lock keeps focus on the list
+    // itself instead: focusing a row previews it in the slot, which a pointer user did not ask for.
+    const target = active
+      ? (asked.keys ? listPanel.current?.querySelector<HTMLElement>(".fit-row .fit-lock") : listPanel.current)
+      : document.getElementById("comp-check"); // already focusable (tabIndex -1), labelled "Comp Check"
+    if (!target) return; // the next role's rows are still being ranked: the render that brings them tries again
+    refocus.current = undefined;
+    target.focus({ preventScroll: true });
+  });
   // Back on an empty board in this tab (the sidebar's Draft Room link): highlight the role left highlighted (read before
   // the effect below records this render's role).
   useEffect(() => {
@@ -403,7 +433,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   return (
     <div className="draft-room">
       <header className="page-header draft-head">
-        <div className="titles"><h1>Draft Room</h1></div>
+        <div className="titles"><h1 ref={title} tabIndex={-1}>Draft Room</h1></div>
         <div className="actions">
           <span className="xs muted tnum">{lockedCount}/5 locked{enemyIds.length ? ` · ${enemyIds.length} enemy` : ""}</span>
           {lockedCount >= 2 && <CompStatus read={planRead} />}
@@ -411,10 +441,17 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
             href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes) }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
           {cleared
             ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={() => { update(cleared.draft, cleared.enemy); setCompare(cleared.compare); setCleared(undefined); }}><span className="sw-in">Undo clear</span></button>
-            : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { setCleared({ draft, enemy: foes, compare }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, []); })}>Clear draft</button>}
+            : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { dropPrior(); setCleared({ draft, enemy: foes, compare }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, []); })}>Clear draft</button>}
           <span className="sr-only" role="status">{cleared ? "Draft cleared. Undo clear is available." : ""}</span>
         </div>
       </header>
+      {prior && !samePicks({ ally: draft, foes }, prior) && (
+        <div className="draft-prior" role="status">
+          <span>This replaced the draft you had open: <b>{[...ROLES.flatMap((r) => (prior.ally[r] ? [names[prior.ally[r]!] ?? prior.ally[r]!] : [])), ...(foesOf(prior).length ? [`${foesOf(prior).length} enemy`] : [])].join(", ")}</b>.</span>
+          <button className="btn sm" onClick={() => { const p = prior; dropPrior(true); setPreviewed(undefined); setFocus(p.focus); update({ ...p.ally }, foesOf(p)); }}>Restore my draft</button>
+          <button className="btn sm ghost" onClick={() => dropPrior(true)}>Keep this one</button>
+        </div>
+      )}
 
       <div className="my-role">
         <span className="label" id="my-role-label">I&apos;m playing</span>
@@ -478,7 +515,9 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       <MiniBoard show={pinned} draft={draft} enemy={enemy} active={active} names={names} onActivate={setFocus} fresh={fresh}
         summary={<CompSummaryLine read={planRead} active={active} className="cc-summary-mini" preview={previewLine} />} />
 
-      <div className="draft-layout">
+      {/* All five locked (audit H1): the recommendation column has nothing left to say, so Comp Check takes the page;
+          it goes back to the rail the moment a role reopens. */}
+      <div className={open.length ? "draft-layout" : "draft-layout complete"}>
         <div className="draft-main">
           <section className="recs" aria-label="Recommended Picks">
             {!open.length ? <p className="rec-empty">All five roles are locked.</p> : (
@@ -495,7 +534,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                   })}
                 </div>
                 {active && (
-                  <div className={`fit-role role-${active} ${ranking ? "ranking" : ""}`.trim()} aria-busy={ranking || undefined} role="tabpanel" aria-label={`${ROLE_LABEL[active]} recommendations`} onKeyDown={rowKeys}>
+                  <div ref={listPanel} tabIndex={-1} className={`fit-role role-${active} ${ranking ? "ranking" : ""}`.trim()} aria-busy={ranking || undefined} role="tabpanel" aria-label={`${ROLE_LABEL[active]} recommendations`} onKeyDown={rowKeys}>
                     <div className="fit-context">
                       <div className="seg fit-filters" role="group" aria-label="Show recommendations by signal">
                         {(listStarted ? FILTERS : START_FILTERS).map((f) => {
@@ -558,7 +597,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                             <FitRow c={c} duo={duo} tier={poolTier(data.pool, c.champion, active)} bot={draft.BOT ? names[draft.BOT] ?? draft.BOT : undefined} names={names} proCtx={proCtx} hovered={hover === c.champion}
                               previewed={previewId === c.champion} compareAt={compared.indexOf(c.champion) + 1} compareFull={compared.length >= COMPARE_MAX} effect={previewId === c.champion ? effects[c.champion] : undefined}
                               onPreview={() => togglePreview(c.champion)} onCompare={() => toggleCompareOf(c.champion)}
-                              onHover={(h) => preview(h ? c.champion : undefined)} onPick={() => lockCandidate(c.champion)} onOpen={() => setDrawer({ id: c.champion, role: active })}
+                              onHover={(h) => preview(h ? c.champion : undefined)} onPick={(keys) => lockCandidate(c.champion, keys)} onOpen={() => setDrawer({ id: c.champion, role: active })}
                               top={isLaneRole(active) ? laneCtx(data.laneUsage[active], c.champion, enemyDraft, draft, active === "JUNGLE" ? { hits: boardHits, responses: data.jungleBoard.responses[c.champion] ?? [] } : undefined) : undefined} />
                           </Fragment>
                         ))
@@ -574,7 +613,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
 
         </div>
 
-        <CompCheck preview={previewId && active ? <PreviewBlock name={names[previewId] ?? previewId} effect={effects[previewId]} busy={simBusy}
+        <CompCheck lead={!open.length} preview={previewId && active ? <PreviewBlock name={names[previewId] ?? previewId} effect={effects[previewId]} busy={simBusy}
             compared={compared.includes(previewId)} full={compared.length >= COMPARE_MAX} onLock={() => lockCandidate(previewId)} onCompare={() => toggleCompareOf(previewId)} /> : undefined}
           read={planRead} legacy={legacyCheck} draft={dDraft} enemyIds={enemyIds} champions={data.champions} botPairings={data.botPairings} active={active}
           bestOverall={activeRows.find((c) => !c.theoretical)?.champion} bestFixId={active ? fits[active]?.find((r) => r.bestFix)?.champion : undefined} proIds={proIds} names={names} grid={(siege, disengage) => <Indicators prof={prof} flags={planFlags(planRead)} picks={picks.length} siege={siege} disengage={disengage} />}>
@@ -610,7 +649,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
             ))}</div>
           </Disclosure>
         )}
-        {similar.length > 0 && <Disclosure section lazy summary="Similar pro drafts" meta={`${similar.length}`}>
+        {similar.length > 0 && <Disclosure key={open.length ? "folded" : "open"} open={!open.length} section lazy summary="Similar pro drafts" meta={`${similar.length}`}>
           {(
             <div className="table-wrap">
               <table>
@@ -818,7 +857,7 @@ function laneLine(duo: DuoCtx, id: string, names: Record<string, string>) {
 function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareAt, compareFull, effect, onHover, onPick, onOpen, onPreview, onCompare, top }: {
   c: Candidate; duo?: DuoCtx; tier?: Tier | null; bot?: string; names: Record<string, string>; proCtx: ProCtx; hovered: boolean; top?: TopCtx;
   previewed: boolean; compareAt: number; compareFull: boolean; effect?: PreviewEffect;
-  onHover: (on: boolean) => void; onPick: () => void; onOpen: () => void; onPreview: () => void; onCompare: () => void;
+  onHover: (on: boolean) => void; onPick: (keys?: boolean) => void; onOpen: () => void; onPreview: () => void; onCompare: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const rec = c.fit;
@@ -835,7 +874,7 @@ function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareA
   const onRow = (e: MouseEvent<HTMLDivElement>) => { if (!(e.target as HTMLElement).closest(OWN)) onPreview(); };
   // Enter / Space preview (the button's own click); Shift+Enter locks; C compares; Escape ends the preview.
   const onNameKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); onPick(); }
+    if (e.key === "Enter" && e.shiftKey) { e.preventDefault(); onPick(true); }
     else if ((e.key === "c" || e.key === "C") && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) { e.preventDefault(); if (canCompare) onCompare(); }
     else if (e.key === "Escape" && previewed) { e.preventDefault(); e.stopPropagation(); onPreview(); }
   };
@@ -863,7 +902,7 @@ function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareA
       {read ? <FitScore c={c} />
         : c.meta && !c.fit.parts.length && !c.pro && !c.counter ? <span className="fit-score" aria-hidden="true" />
           : <span className="fit-score" title="No champion attributes yet, so no comp fit">—</span>}
-      <button type="button" className="btn sm primary fit-lock-btn" onClick={onPick} tabIndex={previewed ? 0 : -1} aria-label={`Lock ${name} at ${ROLE_LABEL[c.role]}`}>Lock</button>
+      <button type="button" className="btn sm primary fit-lock-btn" onClick={() => onPick()} tabIndex={previewed ? 0 : -1} aria-label={`Lock ${name} at ${ROLE_LABEL[c.role]}`}>Lock</button>
       <button className="fit-toggle" aria-expanded={open} aria-label={`Why ${name}`} title={`${rec.parts.length} reasons`} onClick={() => setOpen((o) => !o)}>
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
       </button>
@@ -1082,7 +1121,8 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
     const c = champions.find((x) => x.id === value);
     return (
       <div className={cls} data-role={role} ref={slot}>
-        <button className="slot-body" onClick={() => onOpen(value, role)} data-drawer-trigger aria-haspopup="dialog"
+        <button className="slot-body" onClick={() => onOpen(value, role)} data-drawer-trigger aria-haspopup="dialog" aria-keyshortcuts="Delete Backspace"
+          onKeyDown={(e) => { if ((e.key === "Delete" || e.key === "Backspace") && e.target === e.currentTarget && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); refocus.current = true; remove(); } }}
           onPointerEnter={(e) => { if (e.pointerType === "mouse") { const el = e.currentTarget; hoverEnter(e, el, () => onHover({ id: value, role }, el)); } }}
           onPointerLeave={(e) => { if (e.pointerType === "mouse") { hoverLeave(e.currentTarget); onUnhover(); } }}>
           <span className="slot-icon" key={value}><ChampIcon id={value} name={name} role={ally ? role : undefined} size={ally ? "xxl" : "lg"} /></span>
@@ -1097,6 +1137,11 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
               <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M7.8 2.2 9.8 4.2 4.3 9.7 1.8 10.2 2.3 7.7Z" /></svg>
               <span className="slot-change-text">Change</span>
             </button>}
+        {/* Remove in one step (audit M1): the same removal as the picker's "Remove" row; focus lands in the emptied slot.
+            Enemy slots keep Remove in their role menu: their corner shares a line with the role tag. */}
+        {!menu && <button type="button" className="slot-remove" onClick={() => { refocus.current = true; remove(); }} aria-label={`Remove ${name} from ${label}`} title={`Remove ${name}`}>
+          <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8" /></svg>
+        </button>}
         {builds && <Link className="slot-builds" href={builds} title={`${name}'s recorded pro builds in this role`}>Pro Builds →</Link>}
       </div>
     );

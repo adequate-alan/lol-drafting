@@ -18,6 +18,7 @@ import {
 } from "@/components/BuildParts";
 import { ChampionProvider } from "@/components/ChampionInteraction";
 import type { DrawerContext } from "@/lib/drawer";
+import { addHref } from "@/lib/draft-persist";
 const PRO_BUILDS: DrawerContext = { page: "pro-builds" };
 import { BuildsTabs } from "@/components/BuildsTabs";
 import { GameDetail, GameHeader } from "@/components/GameBuild";
@@ -156,7 +157,7 @@ export function ProBuildsView({ index, names, events, drawerData }: {
   const active = FILTERS.filter((k) => get(k));
   const gameLabel = (r: BuildRow) => `${r.build.player} (${r.team})${r.opponent ? ` vs ${name(r.opponent.champion)}` : ""} · ${patchLabel(r.game.patch)} · ${shortDate(r.game.date)} · ${r.won ? "W" : "L"}`;
 
-  const draftHref = champion && role ? `/?${role.toLowerCase()}=${champion}` : undefined;
+  const draftHref = champion && role ? addHref({ [role]: champion }) : undefined;
   // Arriving from Draft Room: the way back restores that draft (picks, enemy row, role being picked, filter).
   const back = from ? <Link className="btn sm" href={backHref(from)}>← Back to Draft Room</Link> : undefined;
   const patches = buildPatches(index);

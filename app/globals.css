@@ -356,8 +356,7 @@ h3 { font-size: var(--fs); font-weight: var(--w-strong); letter-spacing: -.005em
 .page-header .title-row { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; }
 /* Pro-data freshness under a page title: subtle, one muted line. */
 .pro-freshness { display: flex; flex-wrap: wrap; gap: 0 var(--s2); margin: calc(-1 * var(--s2)) 0 var(--s4); }
-.pro-freshness > span + span::before { content: "·"; margin-right: var(--s2); }
-@media (max-width: 620px) { .pro-freshness { gap: 0 var(--s5); } .pro-freshness > span + span::before { content: none; } }
+@media (max-width: 620px) { .pro-freshness { gap: 0 var(--s5); } }
 .page-header .desc { max-width: 820px; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.4; }
 .page-header .actions { margin-left: auto; display: flex; gap: var(--s4); align-items: center; flex-wrap: wrap; }
 
@@ -1397,6 +1396,11 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 /* ===== Draft Room: draft board on top, picks for the open role (~70%) beside the Comp Check rail (~30%),
    research below. Gold = my team and the role being picked; oxblood = the enemy. ===== */
 .draft-head { align-items: center; margin-bottom: var(--s4); }
+/* The draft a link replaced, offered back (UI audit C1). A plain status line with two buttons: no toast, no timer. */
+.draft-prior { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: 0 0 var(--s4); padding: var(--s2) var(--s3);
+  border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface-raised); font-size: var(--fs-sm); color: var(--text-muted); }
+.draft-prior > span { flex: 1 1 240px; min-width: 0; }
+.draft-prior b { color: var(--text); font-weight: 600; }
 .board { position: relative; z-index: 7; display: grid; gap: var(--s3); margin-bottom: var(--s6); }
 /* Lane matchups under the board (DPM.LOL evidence, counter styling only on the lane that favors them). */
 .lane-reads { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); margin: calc(-1 * var(--s4)) 0 var(--s5); font-size: var(--fs-xs); color: var(--text-muted); }
@@ -1408,6 +1412,29 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .lane-read.them { color: var(--counter); }
 .lane-read.us { color: var(--accent-text); }
 .lane-read.insufficient, .lane-read.no-data { color: var(--text-faint); }
+/* Each read sits under its own lane's slots, in the board's grid (alan, 2026-12-08, audit M2). A caveat true of all
+   five lanes is said once on the row's last line; phones keep the wrapped list with every caveat on its lane. */
+.lane-cells, .lane-cell { display: contents; }
+.lane-shared { display: none; }
+@media (min-width: 761px) {
+  .lane-reads { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1) var(--s4); align-items: start; margin-top: calc(-1 * var(--s3)); }
+  .lane-cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s1) var(--s3); }
+  .lane-cell { display: block; min-width: 0; grid-row: 1; padding-left: var(--s4); }
+  .lane-read { display: block; max-width: 100%; text-align: left; line-height: 1.35; }
+  .lane-read-v { display: block; }
+  .lane-read .lane-read-role { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lane-cav { font-weight: 400; color: var(--text-faint); }
+  .lane-read-v + .lane-cav .lane-cav-dot, .lane-reads.all-stale .lane-cav.likely .lane-cav-dot { display: none; }
+  .lane-reads.all-stale .lane-cav.stale, .lane-reads.all-likely .lane-cav.likely { display: none; }
+  .lane-shared { display: block; color: var(--text-faint); }
+  .lane-shared, .lane-reads-more { padding-left: var(--s4); }
+}
+@media (min-width: 1181px) {
+  .lane-reads { grid-template-columns: 64px minmax(0, 1fr); }
+  .lane-reads-k { grid-row: 1 / span 3; line-height: 1.35; }
+  .lane-reads > :not(.lane-reads-k) { grid-column: 2; }
+  .lane-reads:not(:has(.lane-reads-k)) > * { grid-column: 1 / -1; padding-left: 0; }
+}
 .team-row { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s4); align-items: stretch; }
 .team-row.ally { z-index: 2; }
 .team-row.enemy { z-index: 1; }
@@ -1487,17 +1514,31 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .draft-slot.active input, .draft-slot input:focus-visible { background: var(--surface); border-color: var(--border-strong); }
 .draft-slot input:focus-visible { border-color: var(--accent); }
 .draft-slot:nth-child(n+4) .picker-list { left: auto; right: 0; }
-/* Locked slot: one quiet "Change" in the corner on hover; it never takes space from the name */
-.slot-change {
-  position: absolute; top: var(--s2); right: var(--s2); padding: 1px var(--s3); border: 1px solid transparent; border-radius: var(--r-sm);
+/* Locked slot (audit M1, alan 2026-12-08): "Change" and a one-step remove sit in the corner all the time, faint at rest
+   and firmer under the pointer or focus, so neither depends on hover. They never take space from the name. */
+.slot-change, .slot-remove {
+  position: absolute; top: var(--s2); border: 1px solid transparent; border-radius: var(--r-sm);
   background: var(--surface); font: inherit; font-family: var(--font-display); font-size: var(--fs-2xs); color: var(--text-faint); cursor: pointer;
-  opacity: 0; transition: opacity var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+  transition: color var(--t-fast), border-color var(--t-fast);
 }
-.draft-slot.enemy .slot-change { background: transparent; }
+.slot-change { right: calc(var(--s2) + 20px); padding: 1px var(--s3); }
+.slot-remove { right: var(--s2); display: grid; place-items: center; width: 18px; height: 18px; padding: 0; }
+.draft-slot.enemy .slot-change, .draft-slot.enemy .slot-remove { background: transparent; }
 .slot-change svg { display: none; }
-.draft-slot:hover .slot-change, .slot-change:focus-visible { opacity: 1; }
-.slot-change:hover { color: var(--text); border-color: var(--border-strong); }
-@media (hover: none) { .slot-change { opacity: .8; } }
+/* Enemy slots are one line shorter, so their corner control shares a line with the role tag ("MID likely"): one control
+   (the role menu, which holds Remove), and the tag keeps clear of it. Narrower boards show it as the pencil alone. The
+   menu's trigger stays in the corner on touch screens too (the shared tap-target rule made it position: relative). */
+@media (min-width: 761px) { .draft-slot.enemy .slot-change { right: var(--s2); } }
+.draft-slot .slot-change.pop-trigger { position: absolute; }
+.draft-slot.enemy.locked .role-tag { box-sizing: border-box; padding-right: 58px; }
+@media (min-width: 761px) and (max-width: 1180px) {
+  .draft-slot.enemy .slot-change { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; }
+  .draft-slot.enemy .slot-change .slot-change-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .draft-slot.enemy .slot-change svg { display: block; }
+  .draft-slot.enemy.locked .role-tag { padding-right: 24px; }
+}
+.draft-slot:hover .slot-change, .draft-slot:hover .slot-remove, .draft-slot:focus-within .slot-change, .draft-slot:focus-within .slot-remove { color: var(--text-muted); }
+.slot-change:hover, .slot-remove:hover, .draft-slot .slot-change:hover, .draft-slot .slot-remove:hover { color: var(--text); border-color: var(--border-strong); }
 /* My Role (alan, 2026-10-12): the role I play. A thin bar above the board; my slot gets a gold name and a "You" tag,
    never the picked-role outline, so it can't be mistaken for the role being picked. */
 .my-role { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin: calc(-1 * var(--s2)) 0 var(--s4); }
@@ -1595,7 +1636,6 @@ button.mini-slot:hover { border-color: var(--text-faint); }
 /* Signal labels on a row: one per independent signal, each in its layer's colour (Synergy gold, Pro gray-teal,
    Fit neutral logic, Counter oxblood, Risk amber). Labels only; none of them moves a row. */
 .sig-line { display: inline-flex; flex-wrap: wrap; gap: 0 var(--s3); min-width: 0; font-size: var(--fs-xs); font-weight: var(--w-control); color: var(--text-muted); white-space: nowrap; }
-.sig + .sig::before { content: "·"; margin-right: var(--s3); color: var(--text-faint); font-weight: 400; }
 .sig.syn { color: var(--clash); }
 .sig.syn.default { font-weight: var(--w-strong); }
 .sig.syn.proposed { font-weight: 400; }
@@ -1644,11 +1684,12 @@ button.fit-score:hover, button.fit-score.is-open { color: var(--text); }
    (gold), never locked: only its Lock button, Shift+Enter or the comparison's Lock locks. */
 .fit-row.previewed, .fit-row.previewed:hover { background: var(--accent-subtle); box-shadow: inset 1px 0 0 var(--accent); }
 .fit-row.previewed .name { color: var(--accent-text); }
-.fit-lock-btn { visibility: hidden; }
-.fit-row.previewed .fit-lock-btn { visibility: visible; }
-@media (hover: hover) { .fit-row:hover .fit-lock-btn { visibility: visible; } }
-/* Touch screens have no hover: the Lock column exists only on the previewed row, so the other rows keep their width. */
-@media (hover: none) { .fit-row:not(.previewed) .fit-lock-btn { display: none; } }
+/* One-click lock (alan, 2026-12-08, audit H2): every row shows its Lock all the time, so locking never depends on hover
+   or on previewing first. At rest it is quiet (hairline, muted); only the previewed row's Lock is gold, so the list
+   holds one gold Lock at most. */
+.fit-row:not(.previewed) .fit-lock-btn { background: transparent; border-color: var(--border); color: var(--text-muted); }
+.fit-row:not(.previewed):hover .fit-lock-btn, .fit-row.hovered:not(.previewed) .fit-lock-btn { border-color: var(--border-strong); color: var(--text); }
+.fit-row:not(.previewed) .fit-lock-btn:hover { border-color: var(--accent); background: var(--surface); color: var(--text); }
 .fit-preview { grid-column: 2 / -1; display: grid; gap: var(--s3); padding: var(--s3) 0 var(--s2); cursor: default; animation: pop-in var(--dur-pop) var(--ease-out); }
 .cmp-effect { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px var(--s4); margin: 0; font-size: var(--fs-xs); }
 .cmp-effect:empty { display: none; }
@@ -1721,6 +1762,19 @@ button.fit-score:hover, button.fit-score.is-open { color: var(--text); }
 .comp-check {
   position: sticky; top: calc(var(--mini-h) + var(--s5)); max-height: calc(100vh - var(--mini-h) - 2 * var(--s5)); overflow-y: auto;
   display: grid; gap: var(--s5); align-content: start; padding-left: var(--s6); border-left: 1px solid var(--border); scrollbar-width: thin;
+}
+/* Comp Check's sections sit in two groups (the read, then the numbers and folded detail). In the rail they flow as one
+   column. When all five roles are locked Comp Check leads the page (alan, 2026-12-08, audit H1): the empty
+   recommendation column goes, and on wide screens the read takes the left and the numbers the right. Narrower screens
+   already stack Comp Check under the board and keep that. */
+.cc-col { display: contents; }
+@media (min-width: 1181px) {
+  .draft-layout.complete { grid-template-columns: minmax(0, 1fr); }
+  .draft-layout.complete > .draft-main { display: none; }
+  .comp-check.lead { position: static; max-height: none; overflow: visible; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); column-gap: var(--s8); padding-left: 0; border-left: 0; }
+  .comp-check.lead > .cc-head, .comp-check.lead > .cc-unread { grid-column: 1 / -1; }
+  .comp-check.lead > .cc-col { display: grid; gap: var(--s5); align-content: start; min-width: 0; }
+  .comp-check.lead > .cc-col-data { padding-left: var(--s7); border-left: 1px solid var(--border); }
 }
 .cc-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
 .cc-head h2 { font-size: var(--fs-lg); }
@@ -1831,6 +1885,8 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   /* Each locked slot keeps its own Change, as a 24px corner button (not one stacked corner per row) */
   .draft-slot .slot-change { top: 0; right: 0; display: grid; place-items: start end; width: 24px; height: 24px; padding: 3px; border: 0; background: none; color: var(--text-muted); opacity: 1; }
   .draft-slot input { padding: 0 var(--s2); text-overflow: ellipsis; }
+  /* Phone slots are 56px wide: one corner button only. Removal stays in the picker (pencil, then Remove). */
+  .slot-remove { display: none; }
   .slot-change .slot-change-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .slot-change svg { display: block; }
   .draft-slot.open.active::after { display: none; }
@@ -1891,7 +1947,6 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .scout .scout-id h2 { font-size: var(--fs-3xl); line-height: 1; letter-spacing: -.01em; }
 .scout .scout-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: var(--fs-xs); color: var(--text-muted); }
 .scout .scout-tags { display: flex; flex-wrap: wrap; gap: 2px var(--s3); font-size: var(--fs-xs); color: var(--text-muted); }
-.scout .scout-tags span + span::before { content: "·"; margin-right: var(--s3); color: var(--text-faint); }
 .scout .scout-sec { padding: var(--s5) var(--s6); border-top: 1px solid var(--border); container-type: inline-size; }
 .scout .scout-sec.layer::before { top: var(--s5); bottom: var(--s5); }
 .scout-title { display: flex; align-items: center; gap: var(--s3); margin: 0 0 var(--s4); font-size: var(--fs-sm); font-weight: var(--w-strong); color: var(--text-muted); }
@@ -2063,7 +2118,6 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .shell-tags { display: flex; flex-wrap: wrap; gap: 2px var(--s3); line-height: 1.35; color: var(--text-muted); }
 .shell-by { color: var(--pro); }
 .shell.generalized .shell-by { color: var(--logic); }
-.shell-tag + .shell-tag::before, .shell-by + .shell-tag::before { content: "·"; margin-right: var(--s3); color: var(--text-faint); }
 .shell .shell-foot { flex: 1; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4) var(--pad-card) var(--s4); border-top: 1px solid var(--border); }
 /* Win condition leads; the supporting line reads under it */
 .shell .wc { margin: 0; font-family: var(--font-display); font-size: var(--fs-md); font-weight: var(--w-strong); line-height: 1.35; text-wrap: pretty; }
@@ -2145,7 +2199,6 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .arch-diff span + span::before { content: "·"; margin: 0 var(--s2); color: var(--text-faint); }
 .arch-diff .warn { color: var(--caution); }
 .shell-evidence { display: flex; flex-wrap: wrap; gap: 0 var(--s2); margin: 0; line-height: 1.35; color: var(--text-muted); }
-.shell-evidence span + span::before { content: "·"; margin-right: var(--s2); color: var(--text-faint); }
 .shell-evidence span:first-child { color: var(--text); }
 .shell-hit { margin: 0; color: var(--accent-text); }
 .comp-filters input[type="search"] { width: 170px; height: var(--control-h-sm); }
@@ -2161,14 +2214,14 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .lu-name { display: block; max-width: 100%; margin-top: 1px; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lu-job { display: -webkit-box; max-width: 100%; margin: 0; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: var(--fs-xs); line-height: 1.3; color: var(--text-muted); text-wrap: balance; }
 .lu-for { color: var(--logic); }
-/* Swaps: a quiet "⇄ n" at the same spot in all five; it reads only when the slot is hovered. */
+/* Swaps: a quiet "⇄ n" at the same spot in all five. Faint at rest, never dimmed with opacity (alan, 2026-12-08,
+   audit L3: at 45% the count fell under the 4.5:1 text contrast floor); the slot's hover lifts it to muted. */
 .lu-swaps {
   display: inline-flex; align-items: center; gap: 3px; margin-top: auto; padding: 1px var(--s2); border: 0; border-radius: var(--r-sm); background: none;
-  font: inherit; font-size: var(--fs-2xs); line-height: 1.4; color: var(--text-faint); white-space: nowrap; cursor: pointer; opacity: .45;
+  font: inherit; font-size: var(--fs-2xs); line-height: 1.4; color: var(--text-faint); white-space: nowrap; cursor: pointer;
   transition: color var(--t-fast), opacity var(--t-fast), background var(--t-fast);
 }
 .lu-swaps-n.num { font-family: var(--font-mono); }
-@media (hover: none) { .lu-swaps { opacity: 1; } } /* no hover to reveal it on touch */
 .lu-slot:hover .lu-swaps, .lu-swaps:focus-visible { opacity: 1; color: var(--text-muted); }
 .lu-swaps:hover, .lu-swaps[aria-expanded="true"] { opacity: 1; color: var(--logic); background: var(--logic-subtle); }
 /* A slot with pro swaps: a teal dot, readable without hover (Observed Pro Evidence) */
@@ -2627,7 +2680,6 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .seg button .count { color: var(--text-faint); font-size: var(--fs-2xs); }
 .pn-modes { margin-left: auto; display: inline-flex; gap: var(--s3); }
 .pn-meta { display: inline-flex; flex-wrap: wrap; gap: 0 var(--s3); }
-.pn-meta > * + *::before { content: "·"; margin-right: var(--s3); color: var(--text-faint); }
 .pn-meta b { color: var(--text); font-weight: var(--w-strong); }
 .pn-section + .pn-section { margin-top: var(--s6); }
 .pn-section > .section-header { margin-bottom: var(--s3); }
@@ -2840,6 +2892,29 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
      (UI/UX audit, 2026-12-07). Sideways it stays inside the row's gap so it never covers the Lock button. */
   .fit-toggle { position: relative; }
   .fit-toggle::after { content: ""; position: absolute; inset: -10px -4px; }
+  /* Every row's Lock is a tap target now (audit H2): the same 44px height, and sideways it stops short of the score and
+     the chevron's own margin, so a near miss never lands on the wrong control. */
+  .fit-lock-btn { position: relative; }
+  .fit-lock-btn::after { content: ""; position: absolute; inset: -10px -2px; }
+}
+
+/* Phone tap targets (alan, 2026-12-08, audit M7). These controls were 14 to 24px tall with nothing around them. Each
+   gets a larger target that ends where the next control begins, so no two targets overlap:
+   - a sort header's target is its whole header cell (th is already sticky, so it is the box), never the row under it;
+   - lane matchup lines and the links under them grow by padding, so each line owns its own band (the shared pop-trigger
+     margin made neighbouring lines overlap);
+   - search fields in toolbars and the Comp Library take the height of the other touch fields (32px);
+   - "n swaps" grows inside its own slot.
+   The candidate name needs nothing: a tap beside it lands on its row, which previews the same champion. A phone
+   slot's pencil stays 24px: it sits on a 56px slot, and any growth would come out of the slot's own target. */
+@media (pointer: coarse) {
+  th > button.sort::after { content: ""; position: absolute; inset: 0; }
+  .lane-read.pop-trigger { padding-block: 5px; }
+  .lane-read.pop-trigger::after { content: none; }
+  .lane-reads-more a { padding-block: 2px 8px; }
+  .toolbar input[type="search"], .comp-filters input[type="search"] { height: 32px; }
+  .lu-swaps { position: relative; }
+  .lu-swaps::after { content: ""; position: absolute; inset: -6px -4px; }
 }
 
 /* ===== Pairing Explorer (alan, 2026-11-13; components/PairingExplorer.tsx, lib/pairings.ts): an ADC + support pair chosen
@@ -3054,8 +3129,26 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 }
 
 /* Wide stat tables: a faint stripe on every other champion row so long rows track across */
-.pool-table tbody tr.pool-row:nth-child(even of .pool-row) > td,
-.hub-table tbody tr.click-row:nth-child(even of .click-row) > td { background: var(--surface-subtle); }
+/* The stripe used to outrank hover and the open row on every even row, because ":nth-child(even of .x)" counts the
+   class twice; written without the row class it ties with hover and loses to it and to .open (alan, 2026-12-08, T1). */
+.pool-table tbody tr:nth-child(even of .pool-row) > td,
+.hub-table tbody tr:nth-child(even of .click-row) > td { background: var(--surface-subtle); }
+/* Sorted column (alan, 2026-12-08, audit T1): its figures take the strong weight all the way down, so the column being
+   read is marked in the body as well as by the gold header. Weight only, no gold in the cells. One rule per position. */
+table:has(> thead th:nth-child(1) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(1),
+table:has(> thead th:nth-child(2) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(2),
+table:has(> thead th:nth-child(3) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(3),
+table:has(> thead th:nth-child(4) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(4),
+table:has(> thead th:nth-child(5) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(5),
+table:has(> thead th:nth-child(6) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(6),
+table:has(> thead th:nth-child(7) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(7),
+table:has(> thead th:nth-child(8) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(8),
+table:has(> thead th:nth-child(9) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(9),
+table:has(> thead th:nth-child(10) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(10),
+table:has(> thead th:nth-child(11) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(11),
+table:has(> thead th:nth-child(12) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(12),
+table:has(> thead th:nth-child(13) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(13),
+table:has(> thead th:nth-child(14) button.sort.active) > tbody > tr:is(.click-row, .pool-row) > td:nth-child(14) { font-weight: var(--w-strong); }
 .pool-table tbody tr.pool-row:hover > td, .hub-table tbody tr.click-row:hover > td { background: var(--surface-hover); }
 .pool-table tbody tr.pool-row.open > td, .hub-table tbody tr.click-row.open > td { background: var(--accent-subtle); }
 .prop-fold { margin-top: 0; }
@@ -3079,3 +3172,21 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
    view mounts and the footer is painted in view, then pushed off (layout shift ~0.12–0.15 on phones and tablets). While
    the main area holds nothing but that header, it keeps a screen's height so the footer starts below the fold. */
 .main:not(:has(> :not(template, .page-header))) { min-height: 100vh; }
+
+/* ===== Dotted runs (alan, 2026-12-08, audit M4). Items joined by "·" used to open a wrapped line with the separator
+   ("· Worlds 2026 Play-In"). Every item now carries its dot in front, and the run is shifted left by exactly one dot
+   slot and clipped there, so a dot at the start of any line (the first, or one after a wrap) is never painted, while
+   dots between items on a line look as before. One rule for every run built this way. ===== */
+.sig-line, .pro-freshness, .scout .scout-tags, .shell-tags, .shell-evidence, .pn-meta, .ins-video-head .pn-meta {
+  --dot-gap: var(--s3); --dot-slot: calc(.2em + var(--dot-gap));
+  margin-left: calc(-1 * var(--dot-slot)); clip-path: inset(-6px -100vw -6px var(--dot-slot));
+}
+.pro-freshness, .shell-evidence { --dot-gap: var(--s2); }
+.sig-line > .sig::before, .pro-freshness > span::before, .scout .scout-tags > span::before, .shell-tags > .shell-by::before, .shell-tags > .shell-tag::before, .shell-evidence > span::before, .pn-meta > *::before {
+  content: "·"; display: inline-block; width: .2em; margin-right: var(--dot-gap); text-align: center; color: var(--text-faint); font-weight: 400;
+}
+/* Phones stack the data status without dots. */
+@media (max-width: 620px) {
+  .pro-freshness { margin-left: 0; clip-path: none; }
+  .pro-freshness > span::before { content: none; }
+}
