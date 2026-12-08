@@ -86,6 +86,8 @@
   tab (keyed by Gol.gg player id). A name attaches only when the build's champion is the record's pick in that side and
   role, and the record's side is the row's team (same name, or the archive's short name with the same five picks); no
   recorded build, no name (LCK finals G3, 82964), never guessed.
+- **Phone tap targets (alan, 2026-12-08, audit M7; "Phone tap targets" block in `globals.css` under `(pointer: coarse)`, `tests/phone-targets.test.ts`, smoke "phone targets"):** on touch screens a sort header's target is its whole header cell; lane matchup lines and the links under them grow by padding (each line owns a 25px band, so the shared pop-trigger margin is switched off for them); toolbar and Comp Library search fields are 32px tall like the other touch fields; "n swaps" has a 28px target inside its own slot. Rule (alan): a bigger target ends where the next control begins, never over it. Left alone on purpose: the candidate name (a tap beside it lands on its row, which previews the same champion) and the phone slot pencil (24px on a 56px slot). Desktop is untouched.
+
 - **Pro Drafts game inspection** (alan, 2026-10-12; `lib/pro-drafts-game.ts`, `tests/pro-drafts-game.test.ts`): a row
   click (or its game link) opens the whole game in place, unfolded under its own two rows (alan, 2026-10-16; above the
   table only when the filters hide the game; `?id=`; clicking the open row again or Escape folds it, focus back on the
