@@ -3,6 +3,11 @@
 // this browser's localStorage, so going to another section, refreshing or reopening the site brings the draft back.
 // "I'm playing" keeps its own key (lib/my-role.ts) and is never stored here.
 //
+// Never lose a draft silently (alan, 2026-12-08, UI audit C1): when a link replaces a board that had picks, the room
+// keeps the previous board for this tab (REPLACED_KEY in sessionStorage) and offers to restore it whole: allied picks,
+// enemy picks and their roles, bans, the open role tab, the list filter and a chosen patch. A link that brings one champion or a pair (`?add=support:alistar`, addHref) joins the current board
+// instead of replacing it; only a full board (role slots, ?vs=, ?shell=: a shared draft, a comp, a pro game) replaces.
+//
 // Precedence: a URL that names a board (any role slot, ?vs= or ?shell=: a shared draft, a Pro Drafts or Comp Library
 // link, Back to Draft Room) always wins and replaces what was stored; only a bare room URL restores. Clear draft empties
 // the stored picks. Stored ids are checked against the roster: unknown ids are dropped, a champion appears once.
@@ -122,4 +127,69 @@ export function withPair(board: StoredBoard | undefined, picks: Partial<Record<R
   for (const r of ROLES) if (picks[r]) b.ally[r] = picks[r];
   b.focus = ROLES.find((r) => !b.ally[r]);
   return b;
+}
+
+// ---------- never lose a draft silently (UI audit C1) ----------
+
+export const REPLACED_KEY = "draft-room:replaced";
+/** This tab's storage (client only): the replaced draft does not follow the user to another tab. */
+export const tabBoardStore = (): Store | undefined => safe(() => window.sessionStorage);
+
+type Picks = { ally: Partial<Record<Role, string>>; foes: readonly EnemyPick[]; bans?: readonly string[] };
+const picksKey = (ally: Partial<Record<Role, string>>, foes: readonly EnemyPick[], bans: readonly string[] = []) =>
+  JSON.stringify([ROLES.map((r) => ally[r] ?? ""), foes.map((f) => [f.id, f.role ?? "", (f.flex ?? []).join("/")]), [...bans]]);
+
+/** Whether two boards hold the same draft: allies by role, enemies in order with their roles, bans in order. Settings are ignored. */
+export const samePicks = (a: Picks, b: StoredBoard) => picksKey(a.ally, a.foes, a.bans) === picksKey(b.ally, foesOf(b), b.bans);
+
+/** The board a link is about to replace: the stored one, when it has picks or bans and they differ from the incoming board. */
+export function replacedBoard(next: Picks, stored: StoredBoard | undefined): StoredBoard | undefined {
+  return stored && !isEmpty(stored) && !samePicks(next, stored) ? stored : undefined;
+}
+
+/** A link that adds champions to the current draft: `/?add=support:alistar` (one champion) or a pair. */
+export const addHref = (picks: Partial<Record<Role, string>>) => `/?add=${ROLES.filter((r) => picks[r]).map((r) => `${r.toLowerCase()}:${picks[r]}`).join(",")}`;
+
+/** The picks an `?add=` value names: known champions only, one per role, a champion once. */
+export function parseAdd(value: string | null | undefined, championIds: ReadonlySet<string>): Partial<Record<Role, string>> {
+  const out: Partial<Record<Role, string>> = {};
+  const seen = new Set<string>();
+  for (const part of (value ?? "").split(",")) {
+    const [r, id] = part.split(":");
+    const role = roleOf(r);
+    if (role && id && championIds.has(id) && !out[role] && !seen.has(id)) { out[role] = id; seen.add(id); }
+  }
+  return out;
+}
+
+/**
+ * Whether adding these picks changes something already on the board: a different champion locked in one of their roles,
+ * one of them already placed somewhere else (it moves), or one of them banned (the add lifts that ban, withPair). A pick
+ * that only fills an open slot displaces nothing.
+ */
+export function addDisplaces(board: StoredBoard | undefined, picks: Partial<Record<Role, string>>): boolean {
+  if (!board) return false;
+  const ids = new Set(Object.values(picks).filter(Boolean) as string[]);
+  return ROLES.some((r) => (picks[r] && board.ally[r] && board.ally[r] !== picks[r]) || (board.ally[r] && ids.has(board.ally[r]!) && picks[r] !== board.ally[r]))
+    || foesOf(board).some((f) => ids.has(f.id)) || (board.bans ?? []).some((id) => ids.has(id));
+}
+
+/** The stored board with the added picks, keeping the role tab the draft was on while that role stays open. */
+export function withAdded(board: StoredBoard | undefined, picks: Partial<Record<Role, string>>): StoredBoard {
+  const b = withPair(board, picks);
+  b.focus = board?.focus && !b.ally[board.focus] ? board.focus : undefined;
+  return b;
+}
+
+/** The replaced board kept for this tab, sanitized like the stored one (bans, role tab, filter and patch included). */
+export function readReplaced(store: Store | undefined, championIds: ReadonlySet<string>, filters: readonly string[] = []): StoredBoard | undefined {
+  const raw = store ? safe(() => store.getItem(REPLACED_KEY)) : undefined;
+  const b = raw ? sanitizeBoard(safe(() => JSON.parse(raw)), championIds, filters) : undefined;
+  return b && !isEmpty(b) ? b : undefined;
+}
+
+export function writeReplaced(store: Store | undefined, board: StoredBoard | undefined): void {
+  if (!store) return;
+  if (!board || isEmpty(board)) { safe(() => store.removeItem(REPLACED_KEY)); return; }
+  safe(() => store.setItem(REPLACED_KEY, JSON.stringify({ ally: board.ally, enemy: board.enemy, foes: board.foes, bans: board.bans, focus: board.focus, filter: board.filter, patch: board.patch })));
 }

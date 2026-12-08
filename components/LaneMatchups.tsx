@@ -12,6 +12,15 @@ import { topMatchupsHref } from "@/lib/top-matchups";
 import { Popover } from "./Popover";
 
 const ROLE_SHORT = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" } as const;
+/** The board column each lane sits under. */
+const LANE_COLUMN = { TOP: 1, JUNGLE: 2, MID: 3, BOT: 4, SUPPORT: 5 } as const;
+
+/** Caveats that hold for all five lanes, so the row may say them once. Fewer than five reads never share a caveat. */
+export function sharedCaveats(reads: Pick<LaneMatchup, "role" | "stale">[], unconfirmed: Partial<Record<LaneMatchup["role"], boolean>> = {}): { stale: boolean; likely: boolean } {
+  const all = reads.length === 5;
+  return { stale: all && reads.every((m) => !!m.stale), likely: all && reads.every((m) => !!unconfirmed[m.role]) };
+}
+
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 export function LaneMatchups({ reads, names, fresh, unconfirmed = {}, top }: {
@@ -22,12 +31,25 @@ export function LaneMatchups({ reads, names, fresh, unconfirmed = {}, top }: {
 }) {
   if (!reads.length && !top) return null;
   const n = (id: string) => names[id] ?? id;
+  // A caveat is said once for the row only when it is true of all five lanes (alan, 2026-12-08, audit M2); otherwise
+  // each lane keeps its own. The evidence card always keeps the lane's own patch, sample and role note.
+  const shared = sharedCaveats(reads, unconfirmed);
+  const more = top && (
+    <span className="lane-reads-more">
+      <span className="lane-read-role">{n(top.id)}</span>{" "}
+      <Link href={topMatchupsHref(top.id)} title={`${n(top.id)}'s favourable and difficult lane opponents, from ranked matchup data and the kits`}>lane matchups</Link>
+      {" · "}
+      <Link href={explorerHref(top.id, top.jungle, undefined, "top-jungle")} title={`Junglers for ${n(top.id)}: saved pairings, pro pairs and the gank plan with each. Opens Draft Insights; your draft stays as it is.`}>jungle partners</Link>
+    </span>
+  );
   return (
-    <div className="lane-reads" role="group" aria-label="Lane matchups from DPM.LOL">
+    <div className={`lane-reads${shared.stale ? " all-stale" : ""}${shared.likely ? " all-likely" : ""}`} role="group" aria-label="Lane matchups from DPM.LOL">
       {reads.length > 0 && <span className="lane-reads-k">Lane matchups</span>}
+      {reads.length > 0 && <div className="lane-cells">
       {reads.map((m) => (
-        <Popover key={m.role} label={`${ROLE_SHORT[m.role]} matchup: ${n(m.mine)} vs ${n(m.theirs)}`} triggerClass={`lane-read ${m.verdict}`} className="ce"
-          trigger={<><span className="lane-read-role">{ROLE_SHORT[m.role]}</span> {LANE_VERDICT_LABEL[m.verdict]}{m.winRate != null && m.verdict !== "no-data" && m.verdict !== "insufficient" ? <span className="mono"> {pct(m.winRate)}</span> : null}{m.stale ? " · older patch" : ""}{unconfirmed[m.role] ? <span className="faint"> · likely opponent</span> : null}</>}>
+        <div key={m.role} className="lane-cell" style={{ gridColumn: LANE_COLUMN[m.role] }}>
+        <Popover label={`${ROLE_SHORT[m.role]} matchup: ${n(m.mine)} vs ${n(m.theirs)}`} triggerClass={`lane-read ${m.verdict}`} className="ce"
+          trigger={<><span className="lane-read-role">{ROLE_SHORT[m.role]}</span> <span className="lane-read-v">{LANE_VERDICT_LABEL[m.verdict]}{m.winRate != null && m.verdict !== "no-data" && m.verdict !== "insufficient" ? <span className="mono"> {pct(m.winRate)}</span> : null}</span>{m.stale ? <span className="lane-cav stale"><span className="lane-cav-dot"> · </span>older patch</span> : null}{unconfirmed[m.role] ? <span className="lane-cav likely faint"><span className="lane-cav-dot"> · </span>likely opponent</span> : null}</>}>
           {() => (
             <div className="ce-card">
               <header className="pop-head"><span className="pop-title counter">Lane matchup</span><span>{LANE_VERDICT_LABEL[m.verdict]}{m.strong ? " · strong" : ""}</span></header>
@@ -47,15 +69,15 @@ export function LaneMatchups({ reads, names, fresh, unconfirmed = {}, top }: {
             </div>
           )}
         </Popover>
+        </div>
       ))}
-      {top && (
-        <span className="lane-reads-more">
-          <span className="lane-read-role">{n(top.id)}</span>{" "}
-          <Link href={topMatchupsHref(top.id)} title={`${n(top.id)}'s favourable and difficult lane opponents, from ranked matchup data and the kits`}>lane matchups</Link>
-          {" · "}
-          <Link href={explorerHref(top.id, top.jungle, undefined, "top-jungle")} title={`Junglers for ${n(top.id)}: saved pairings, pro pairs and the gank plan with each. Opens Draft Insights; your draft stays as it is.`}>jungle partners</Link>
+      </div>}
+      {(shared.stale || shared.likely) && (
+        <span className="lane-shared">
+          All five lanes: {[shared.stale && "older patch", shared.likely && "likely opponents, roles not confirmed"].filter(Boolean).join(" · ")}
         </span>
       )}
+      {more}
     </div>
   );
 }

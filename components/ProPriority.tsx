@@ -55,8 +55,8 @@ export function ProPrioritySection({ data, patchIndex, names, sources, params, C
   const max = Math.max(0.01, ...rows.map((r) => r.presence ?? 0));
 
   const sortHead = (k: PrioritySort, label: React.ReactNode, title: string, cls = "") => (
-    <th className={`num ${cls}`.trim()} title={title}>
-      <button className={`sort ${sort === k ? "active" : ""}`} aria-sort={sort === k ? "descending" : undefined} onClick={() => set("sort", k === "presence" ? undefined : k)}>{label}{sort === k ? " ↓" : ""}</button>
+    <th className={`num ${cls}`.trim()} title={title} aria-sort={sort === k ? "descending" : undefined}>
+      <button className={`sort ${sort === k ? "active" : ""}`} onClick={() => set("sort", k === "presence" ? undefined : k)}>{label}{sort === k ? " ↓" : ""}</button>
     </th>
   );
   const cols = 7 + Number(role === "ALL") + 2 * Number(showOrder) + Number(allPatches);
@@ -113,7 +113,7 @@ export function ProPrioritySection({ data, patchIndex, names, sources, params, C
                   const roles = rolesOf(r);
                   return (
                     <Fragment key={r.id}>
-                      <tr className={`click-row ${tabRole ? `role-${tabRole}` : ""} ${open ? "open" : ""}`} onClick={() => toggle(k)} tabIndex={0} aria-expanded={open}
+                      <tr className={`click-row ${tabRole ? `role-${tabRole}` : ""} ${open ? "open" : ""}`} data-row-champ={r.id} onClick={() => toggle(k)} tabIndex={0} aria-expanded={open}
                         onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(k); } }}>
                         <td><Champ id={r.id} r={tabRole ?? roles[0]} /></td>
                         {role === "ALL" && <td className="hide-sm nowrap">{roles.length ? roles.map((x, i) => (
