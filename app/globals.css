@@ -1680,6 +1680,29 @@ button.mini-slot:hover { border-color: var(--text-faint); }
 .sig-link { text-decoration: underline dotted; text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
 .sig-link:hover { text-decoration-style: solid; text-decoration-color: currentColor; }
 .fit-reason .drawback { color: var(--caution); }
+/* Candidate rows in two groups (audit H4, lib/chip-groups.ts): what decides the pick beside the name, then the reason,
+   then the pro record as one quiet line. A row with a pro record is three lines; its padding tightens so it stays
+   near 60px beside the 53px two-line rows. Tags that do not fit the record line are counted on a "+N" button
+   (components/RecordLine.tsx), never cut or faded without a sign. */
+.sig-line.decide .sig.tier:not(.out) { font-weight: var(--w-strong); }
+.fit-row:has(.sig-line.record) { padding-block: 3px; }
+.sig-line.record { display: flex; flex-wrap: nowrap; align-items: baseline; gap: var(--s3); margin-left: 0; clip-path: none; font-size: var(--fs-2xs); font-weight: 400; line-height: 1.3; color: var(--text-faint); }
+.record-k { flex: none; letter-spacing: .02em; }
+.record-items { --dot-gap: var(--s3); --dot-slot: calc(.2em + var(--dot-gap)); display: flex; flex-wrap: wrap; gap: 0 var(--s3); min-width: 0; max-height: 1.3em; overflow: hidden;
+  margin-left: calc(-1 * var(--dot-slot)); clip-path: inset(-6px -100vw -6px var(--dot-slot)); }
+.sig-line.record.all .record-items { max-height: none; }
+.record-items > .sig, .record-items > .pop-trigger, .record-items > a { flex: none; font-size: inherit; line-height: inherit; font-weight: 400; }
+.record-items > *::before { content: "·"; display: inline-block; width: .2em; margin-right: var(--dot-gap); text-align: center; color: var(--text-faint); font-weight: 400; }
+.record-more { position: relative; z-index: 1; flex: none; margin-left: auto; padding: 0 var(--s2); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text-muted); font: inherit; font-family: var(--font-mono); line-height: 1.2; cursor: pointer; }
+.record-more:hover { border-color: var(--border-strong); color: var(--text); }
+@media (pointer: coarse) {
+  .record-more::after { content: ""; position: absolute; inset: -8px -6px; }
+  /* Opened on a touch screen the tags stack: 25px apart, each with its own 25px target, so no tag takes its neighbour's tap. */
+  .sig-line.record.all .record-items { row-gap: 12px; padding-block: 5px; }
+  .sig-line.record.all .record-items > .pop-trigger::after { inset: -6px -3px; }
+}
+/* Phones: the reason may take two lines, so a tradeoff ("Less peel for Ziggs") is not cut off beside the Lock column. */
+@media (max-width: 760px) { .fit-reason.truncate { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; } }
 .fit-row.ref .name { color: var(--text-muted); }
 .fit-filters { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .fit-filters button:disabled { cursor: default; opacity: .5; }
