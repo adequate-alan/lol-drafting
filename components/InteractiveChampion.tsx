@@ -3,6 +3,7 @@
 // no UI imports so components/ui.tsx can use it in Chip and Duo without an import cycle.
 import { createContext, useContext } from "react";
 import type { Role } from "@/lib/schema";
+import { hoverEnter, hoverLeave } from "@/lib/hover-intent";
 
 type Target = { id: string; role?: Role };
 export interface ChampionCtxValue {
@@ -21,8 +22,8 @@ export function InteractiveChampion({ id, role, children, className = "" }: { id
     <button type="button" className={`champ-btn ${className}`.trim()} data-drawer-trigger aria-haspopup="dialog"
       onClick={(e) => { e.stopPropagation(); ctx.openDrawer(t); }}
       // Touch has no hover: a tap goes straight to the drawer.
-      onPointerEnter={(e) => { if (e.pointerType === "mouse") ctx.hover(t, e.currentTarget); }}
-      onPointerLeave={(e) => { if (e.pointerType === "mouse") ctx.unhover(); }}
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") { const el = e.currentTarget; hoverEnter(e, el, () => ctx.hover(t, el)); } }}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") { hoverLeave(e.currentTarget); ctx.unhover(); } }}
       onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) ctx.hover(t, e.currentTarget); }}
       onBlur={() => ctx.unhover()}>
       {children}

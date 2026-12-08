@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { PopoverSurface } from "./Popover";
 import { useLeave } from "./useLeave";
+import { hoverEnter, hoverLeave, watchPointer } from "@/lib/hover-intent";
 
 // Skip delay (alan, 2026-12-07, video 4 rule 8): once one tip has shown, the next opens after SWITCH_MS, with no
 // entrance, as long as the pointer reaches it within WARM_MS of the last tip closing (crossing the gap between two
@@ -17,6 +18,7 @@ const INTERACTIVE = "a[href], button, input, select, textarea, summary, label, [
 export function TipLayer() {
   const [tip, setTip] = useState<{ el: HTMLElement; text: string; warm: boolean }>();
   useEffect(() => {
+    watchPointer();
     const parked = new WeakMap<Element, string>();
     let current: HTMLElement | undefined;
     let shown = false;
@@ -30,17 +32,22 @@ export function TipLayer() {
     };
     const hide = () => {
       clearTimeout(timer);
-      if (current) restore(current);
+      if (current) { restore(current); hoverLeave(current); }
       current = undefined;
       if (shown) warmUntil = Date.now() + WARM_MS;
       shown = false;
       setTip(undefined);
     };
-    const show = (el: HTMLElement, text: string, park: boolean, delay: number, warm = false) => {
-      if (current && current !== el) restore(current);
+    // Takes the element over (its native title is parked at once, so the browser's own bubble never shows) without
+    // opening anything yet.
+    const claim = (el: HTMLElement, text: string, park: boolean) => {
+      if (current && current !== el) { restore(current); hoverLeave(current); }
       if (park) { parked.set(el, text); el.removeAttribute("title"); }
       current = el;
       clearTimeout(timer);
+    };
+    const show = (el: HTMLElement, text: string, park: boolean, delay: number, warm = false) => {
+      claim(el, text, park);
       timer = setTimeout(() => { shown = true; setTip({ el, text: text.trim(), warm }); }, delay);
     };
     const titled = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>("[title]") : null);
@@ -56,8 +63,19 @@ export function TipLayer() {
       if (!el) { if (current) hide(); return; }
       const text = el.getAttribute("title") ?? "";
       if (!text.trim()) return;
-      const warm = shown || Date.now() < warmUntil;
-      show(el, text, true, warm ? SWITCH_MS : SHOW_MS, warm);
+      // The mouse came here: the delay starts now. The content moved under a still mouse (a list re-ranked): the delay
+      // starts on the next movement, if the mouse is still on it (lib/hover-intent.ts).
+      const wasShown = shown;
+      let started = false;
+      claim(el, text, true);
+      hoverEnter(e, el, () => {
+        started = true;
+        if (current !== el) return;
+        const warm = shown || Date.now() < warmUntil;
+        show(el, text, false, warm ? SWITCH_MS : SHOW_MS, warm);
+      });
+      // Waiting for movement: a tip still up belongs to something that is no longer under the mouse.
+      if (!started && wasShown) { shown = false; warmUntil = Date.now() + WARM_MS; setTip(undefined); }
     };
     const out = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || !current) return;
