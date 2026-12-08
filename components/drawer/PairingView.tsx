@@ -7,7 +7,8 @@ import { useEffect, useRef } from "react";
 import { ProposedTag } from "@/components/ProposedSynergy";
 import { ChampIcon, SourceLinks } from "@/components/ui";
 import { GameList, Section, roleName, type DrawerEnv, type Partner } from "@/components/drawer/parts";
-import { draftHref, pairingDetail, synergiesHref } from "@/lib/drawer";
+import { pairingDetail, synergiesHref } from "@/lib/drawer";
+import { addHref } from "@/lib/draft-persist";
 import { describeLine } from "@/lib/evidence";
 import { CONFIDENCE_LABEL } from "@/lib/proposed";
 
@@ -22,7 +23,7 @@ export function PairingView({ env, partner, onBack }: { env: DrawerEnv; partner:
   useEffect(() => { head.current?.focus({ preventScroll: true }); }, [partner.id, partner.role]);
   const me = name(id), them = name(partner.id);
   const syn = synergiesHref(id, role);
-  const both = draftHref({ [role]: id, [partner.role]: partner.id });
+  const both = addHref({ [role]: id, [partner.role]: partner.id });
 
   return (
     <div className="dw-pairing">
