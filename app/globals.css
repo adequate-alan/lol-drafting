@@ -1742,6 +1742,19 @@ button.fit-score:hover, button.fit-score.is-open { color: var(--text); }
   position: sticky; top: calc(var(--mini-h) + var(--s5)); max-height: calc(100vh - var(--mini-h) - 2 * var(--s5)); overflow-y: auto;
   display: grid; gap: var(--s5); align-content: start; padding-left: var(--s6); border-left: 1px solid var(--border); scrollbar-width: thin;
 }
+/* Comp Check's sections sit in two groups (the read, then the numbers and folded detail). In the rail they flow as one
+   column. When all five roles are locked Comp Check leads the page (alan, 2026-12-08, audit H1): the empty
+   recommendation column goes, and on wide screens the read takes the left and the numbers the right. Narrower screens
+   already stack Comp Check under the board and keep that. */
+.cc-col { display: contents; }
+@media (min-width: 1181px) {
+  .draft-layout.complete { grid-template-columns: minmax(0, 1fr); }
+  .draft-layout.complete > .draft-main { display: none; }
+  .comp-check.lead { position: static; max-height: none; overflow: visible; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); column-gap: var(--s8); padding-left: 0; border-left: 0; }
+  .comp-check.lead > .cc-head, .comp-check.lead > .cc-unread { grid-column: 1 / -1; }
+  .comp-check.lead > .cc-col { display: grid; gap: var(--s5); align-content: start; min-width: 0; }
+  .comp-check.lead > .cc-col-data { padding-left: var(--s7); border-left: 1px solid var(--border); }
+}
 .cc-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
 .cc-head h2 { font-size: var(--fs-lg); }
 .cc-head-tags { display: inline-flex; align-items: center; gap: var(--s3); }
