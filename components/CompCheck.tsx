@@ -131,13 +131,15 @@ export function CompStatus({ read: p }: { read: PlanRead }) {
  *  condition needs? Plan jobs, critical gaps, weaknesses, accepted tradeoffs, what the open role should bring, and
  *  enemy-exposure tags. Explanatory only: it never feeds a score. Best fix / Best overall come from the
  *  recommendation ranking and say so. `legacy` (?legacy=1, a debugging switch) adds the previous rule list. */
-export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions, botPairings, active, bestOverall, bestFixId, proIds = [], names, grid, preview, children }: {
+export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions, botPairings, active, bestOverall, bestFixId, proIds = [], names, grid, preview, lead = false, children }: {
   read: PlanRead;
   preview?: ReactNode; // a previewed candidate's read (components/CandidateCompare.tsx), under the real read's head, never mixed into it
   legacy?: boolean; draft: Draft; enemyIds: string[]; champions: Champion[]; botPairings: BotPairing[]; active?: Role; bestOverall?: string;
   bestFixId?: string; // the ranking's best fix, so the rail and the list name the same champion
   proIds?: string[]; // candidates the list already shows through their pro games: not repeated as theoretical
   names: Record<string, string>; grid?: (siege: SiegeCell, disengage: SiegeCell) => ReactNode; children?: ReactNode;
+  // Comp Check leads the page (all five roles locked, audit H1): same sections, laid out in two columns on wide screens.
+  lead?: boolean;
 }) {
   const kits = useMemo(() => convertKits(champions), [champions]);
   // The enemy list is rebuilt on every Draft Room render; key the reads on its contents.
@@ -162,7 +164,7 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
   const identities = r.identity.all.filter((i) => i.score > 0).sort((a, b) => b.score - a.score);
 
   return (
-    <aside className="comp-check" id="comp-check" aria-label="Comp Check" tabIndex={-1}>
+    <aside className={lead ? "comp-check lead" : "comp-check"} id="comp-check" aria-label="Comp Check" tabIndex={-1}>
       <div className="cc-head">
         <h2>Comp Check</h2>
         <span className="cc-head-tags">
@@ -174,7 +176,7 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
       {preview}
 
       {p.confidence === "none" ? <p className="xs muted">{r.facts.n ? "The full read starts at two picks." : "Lock a pick to start."}</p> : (
-        <>
+        <div className="cc-col cc-col-read">
           <div className="cc-section cc-identity">
             <div className="cc-label">Plan</div>
             <p className="cc-headline">{p.headline}</p>
@@ -222,7 +224,13 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
               )}
             </div>
           )}
+        </div>
+      )}
 
+      {/* The numbers and the folded detail: a second column when Comp Check leads the page (5/5), in line otherwise. */}
+      <div className="cc-col cc-col-data">
+      {p.confidence !== "none" && (
+        <>
           {grid?.(siege, disengage)}
 
           {r.timing && (
@@ -258,6 +266,7 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
         )}
         {children}
       </details>
+      </div>
     </aside>
   );
 }

@@ -139,6 +139,18 @@ check("Champion Synergies ?champ=ziggs selects Ziggs", (await page.locator("main
 const recNames = async (role) => page.locator(`.recs .fit-role.role-${role} .fit-head .name`).allTextContents();
 const text = async (sel) => (await page.locator(sel).allTextContents()).join(" ");
 // Pro meta starting picks (alan, 2026-10-13): an empty board already lists the role's pro picks with real counts.
+// Focus after a list lock (alan, 2026-12-08, UI audit H3): Shift+Enter goes on to the next role's first row, no scroll.
+{
+  await open("/?mid=ahri");
+  await page.locator(".fit-row .fit-lock").first().focus();
+  await page.keyboard.press("Shift+Enter");
+  await page.waitForTimeout(600);
+  const at = await page.evaluate(() => ({ row: document.activeElement?.classList.contains("fit-lock"), y: window.scrollY, locked: document.querySelectorAll(".team-row.ally .slot-name").length }));
+  check("focus after a list lock: Shift+Enter lands on the next role's first row without scrolling", at.row === true && at.y === 0 && at.locked === 2, JSON.stringify(at));
+  await page.keyboard.press("Shift+Enter");
+  await page.waitForTimeout(600);
+  check("focus after a list lock: the shortcut chains", (await page.locator(".team-row.ally .slot-name").count()) === 3);
+}
 await openEmptyRoom();
 const startRows = await page.locator(".recs .fit-role.role-TOP .fit-row").count();
 const startText = await text(".recs .fit-role.role-TOP");
@@ -254,6 +266,18 @@ check("no Clash wording on the Draft Room", !/Clash/.test(await text("body")), "
   await page.keyboard.press("Enter");
   await page.keyboard.type("Poppy");
   await page.keyboard.press("Enter");
+  await page.waitForTimeout(150);
+  // The list stays shut after an add (alan, 2026-12-08, UI audit H6): the placement is visible, focus stays, typing reopens it.
+  const shut = await page.evaluate(() => ({ list: !!document.querySelector("#enemy-add-list"), field: document.activeElement?.getAttribute("role") === "combobox" }));
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  const stray = page.url();
+  await page.keyboard.type("y");
+  await page.waitForTimeout(100);
+  const reopened = await page.locator("#enemy-add-list li").count();
+  await page.keyboard.press("Backspace");
+  check("enemy add: the list stays shut after an add, focus stays in the field, a second Enter adds nothing and typing reopens it",
+    !shut.list && shut.field && /vs=poppy$/.test(stray) && reopened > 0, `${JSON.stringify(shut)} ${stray} ${reopened}`);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
   check("flex: Add champion works from the keyboard and Escape returns to the button",
@@ -285,6 +309,25 @@ await page.evaluate(() => window.scrollTo(0, 900));
 await page.waitForTimeout(400);
 check("scrolled: condensed draft bar stays visible", await page.locator(".draft-mini.show").isVisible(), "");
 check("no repeated layer-explainer line", !/stay separate on every page/.test(await text("body")), "");
+// Comp Check leads at 5/5 (alan, 2026-12-08, audit H1): with every role locked the empty recommendation column goes and
+// Comp Check takes the page with the same sections; reopening a role brings the rail back.
+{
+  await open("/?top=gangplank&jungle=vi&mid=ahri&bot=kaisa&support=nautilus");
+  await page.locator(".comp-check.lead").waitFor({ timeout: 8000 }).catch(() => {});
+  const shape = () => page.evaluate(() => {
+    const cc = document.querySelector(".comp-check"), main = document.querySelector(".draft-main"), board = document.querySelector(".board");
+    const sim = [...document.querySelectorAll(".draft-research details")].find((d) => /Similar pro drafts/.test(d.querySelector("summary")?.textContent ?? ""));
+    return { wide: cc.getBoundingClientRect().width / board.getBoundingClientRect().width, main: main ? getComputedStyle(main).display : "absent",
+      labels: [...cc.querySelectorAll(".cc-label")].map((l) => l.textContent).join(), sim: sim ? sim.open : null };
+  });
+  const full = await shape();
+  check("comp check at 5/5: takes the page, the empty list column is gone, similar pro drafts open", full.wide > 0.9 && full.main === "none" && /^Plan,Weak points/.test(full.labels) && full.sim !== false, JSON.stringify(full));
+  await page.locator(".draft-slot.role-SUPPORT .slot-change").click();
+  await page.locator(".picker-list li.remove").click();
+  await page.locator(".recs .fit-row").first().waitFor({ timeout: 8000 }).catch(() => {});
+  const back = await shape();
+  check("comp check at 5/5: reopening a role brings the list and the rail back", back.wide < 0.5 && back.main !== "none" && /Support should bring/.test(back.labels) && back.sim !== true, JSON.stringify(back));
+}
 // Locking through the UI keeps the base path in the URL and survives a refresh
 await openEmptyRoom();
 await page.locator('input[aria-label="BOT champion"]').fill("Sivi");
@@ -350,6 +393,31 @@ check("UI lock writes ?bot= under base path and survives refresh", afterLock.inc
   await open("/");
   check("persistent room: invalid or duplicate stored champions are dropped", (await allyNames()) === "Aatrox" && (await enemyNames()) === "Lulu", `${await allyNames()} | ${await enemyNames()}`);
   await page.evaluate(() => localStorage.removeItem("draft-room:board"));
+}
+
+// One-click lock (alan, 2026-12-08, audit H2): every row shows its Lock without hover or a preview, one click locks,
+// and only a previewed row's Lock is gold.
+{
+  await open("/?bot=jhin&focus=support");
+  const rows = page.locator(".recs .fit-role.role-SUPPORT .fit-row");
+  await rows.first().waitFor({ timeout: 8000 }).catch(() => {});
+  await page.mouse.move(0, 0);
+  const state = () => page.evaluate(() => {
+    const btns = [...document.querySelectorAll(".recs .fit-row .fit-lock-btn")];
+    const seen = btns.filter((b) => { const s = getComputedStyle(b); return s.visibility === "visible" && s.display !== "none" && b.offsetWidth > 0; }).length;
+    const gold = btns.filter((b) => getComputedStyle(b).backgroundColor !== "rgba(0, 0, 0, 0)").length;
+    return { rows: btns.length, seen, gold };
+  });
+  const rest = await state();
+  check("list lock: every row shows its Lock at rest, none of them gold", rest.rows > 0 && rest.seen === rest.rows && rest.gold === 0, JSON.stringify(rest));
+  await rows.nth(1).locator(".fit-head .name").click();
+  await page.locator(".fit-row.previewed").first().waitFor({ timeout: 8000 }).catch(() => {});
+  const shown = await state();
+  check("list lock: a preview locks nothing and holds the only gold Lock", shown.gold === 1 && !/[?&]support=/.test(page.url()), `${JSON.stringify(shown)} ${page.url()}`);
+  await rows.nth(1).locator(".fit-head .name").click();
+  await rows.first().locator(".fit-lock-btn").click();
+  await page.waitForFunction(() => /[?&]support=/.test(location.search), null, { timeout: 8000 }).catch(() => {});
+  check("list lock: one click on a row's Lock locks it, no preview first", /[?&]support=/.test(page.url()), page.url());
 }
 
 // Candidate preview and comparison (alan, 2026-10-19): a row click previews and never locks; Lock, Shift+Enter or the
@@ -423,6 +491,33 @@ await page.locator(".draft-slot.role-JUNGLE .slot-change").click();
 await page.locator(".picker-list li.remove").click();
 await page.waitForTimeout(200);
 check("Change keeps the pick on Escape; Remove clears it", /Cho'Gath/.test(kept) && (await page.locator(".draft-slot.role-JUNGLE .slot-name").count()) === 0 && !page.url().includes("jungle="), page.url());
+// Slot controls (alan, 2026-12-08, audit M1): Change and a one-step remove show without hover; Backspace removes only
+// from the focused slot itself, never while typing in a field or from another button.
+{
+  await open("/?top=aatrox&jungle=chogath&bot=ziggs");
+  await page.mouse.move(0, 0);
+  const seen = await page.evaluate(() => [...document.querySelectorAll(".draft-slot.locked")].map((s) => [".slot-change", ".slot-remove"].map((q) => {
+    const el = s.querySelector(q); const st = el && getComputedStyle(el);
+    return !!st && st.opacity === "1" && st.visibility === "visible" && st.display !== "none";
+  }).join()).join(" "));
+  check("slot: Change and remove show without hover", seen === "true,true true,true true,true", seen);
+  await page.locator(".draft-slot.role-JUNGLE .slot-remove").click();
+  await page.waitForTimeout(200);
+  const after = await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.tagName);
+  check("slot: remove takes one click and focus lands in the emptied slot", !page.url().includes("jungle=") && page.url().includes("top=aatrox") && after === "JUNGLE champion", `${page.url()} ${after}`);
+  await page.keyboard.type("ch");
+  for (const k of ["Backspace", "Backspace", "Backspace", "Delete"]) await page.keyboard.press(k);
+  await page.keyboard.press("Escape");
+  await page.locator(".draft-slot.role-BOT .slot-change").focus();
+  await page.keyboard.press("Backspace");
+  await page.waitForTimeout(150);
+  check("slot: Backspace in a field or on another button removes nothing", page.url().includes("top=aatrox") && page.url().includes("bot=ziggs"), page.url());
+  await page.keyboard.press("Escape");
+  await page.locator(".draft-slot.role-TOP .slot-body").focus();
+  await page.keyboard.press("Backspace");
+  await page.waitForTimeout(200);
+  check("slot: Backspace on the focused slot removes its pick", !page.url().includes("top=") && page.url().includes("bot=ziggs"), page.url());
+}
 // A name that is already locked (alan, 2026-12-08): "Vi" + Enter with Vi locked used to lock Viktor (Anivia on the enemy
 // side). Enter now locks nothing and a dimmed line says where Vi is; arrowing to another option still locks it.
 await open("/?jungle=vi");
@@ -442,6 +537,96 @@ await open("/?jungle=vi");
   await page.waitForTimeout(300);
   check("picker: an enemy slot does not lock another champion for a locked name", !page.url().includes("vs="), page.url());
   await page.keyboard.press("Escape");
+}
+// Bans (alan, 2026-12-08, audit D1): type a name and press Enter to ban, up to ten; a ban leaves the candidate list and
+// the pickers and changes no other row; it is kept in the link and this browser, and Clear draft's Undo brings it back.
+{
+  await open("/?bot=jhin&focus=support");
+  const rows = () => page.$$eval(".recs .fit-role.role-SUPPORT .fit-row", (rs) => rs.map((r) => `${r.querySelector(".fit-lock")?.textContent}:${r.querySelector(".fit-score")?.textContent ?? ""}`));
+  await page.locator(".recs .fit-row").first().waitFor({ timeout: 8000 }).catch(() => {});
+  const before = await rows();
+  const top = before[0]?.split(":")[0] ?? "";
+  await page.locator(".ban-add input").click();
+  for (const n of [top, "ahri"]) { await page.keyboard.type(n); await page.keyboard.press("Enter"); }
+  await page.waitForFunction(() => document.querySelectorAll(".ban-chip").length === 2, null, { timeout: 8000 }).catch(() => {});
+  const after = await rows();
+  const kept = before.filter((r) => r.split(":")[0] !== top);
+  check("bans: type and Enter bans, the field keeps focus, the link carries them", (await page.locator(".ban-chip").count()) === 2 && /[?&]ban=[a-z']+,ahri/.test(page.url())
+    && (await page.evaluate(() => document.activeElement?.closest(".ban-add") !== null)), page.url());
+  check("bans: a banned champion leaves the list and every other row is unchanged", after.length === before.length - 1 && after.join("|") === kept.join("|"), `${before.length} -> ${after.length}`);
+  await page.keyboard.type("jhin");
+  const lockedLine = (await page.locator("#ban-add-list li.taken").textContent().catch(() => "")) ?? "";
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("ahri");
+  const dupLine = (await page.locator("#ban-add-list li.taken").textContent().catch(() => "")) ?? "";
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  check("bans: a locked or already banned champion is refused and says why", /Jhin · locked in Bot/.test(lockedLine) && /Ahri · banned this draft/.test(dupLine) && (await page.locator(".ban-chip").count()) === 2, `${lockedLine} | ${dupLine}`);
+  await page.locator(".draft-slot.role-MID").click();
+  await page.locator(".draft-slot.role-MID input").fill("ahri");
+  const slotLine = (await page.locator(".draft-slot.role-MID .picker-list li.taken").textContent().catch(() => "")) ?? "";
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  check("bans: a banned champion cannot be locked from a picker", /Ahri · banned this draft/.test(slotLine) && !/[?&]mid=/.test(page.url()), `${slotLine} ${page.url()}`);
+  await open("/");
+  await page.locator(".ban-chip").first().waitFor({ timeout: 8000 }).catch(() => {});
+  check("bans: a bare room brings the bans back", (await page.locator(".ban-chip").count()) === 2 && /[?&]ban=/.test(page.url()), page.url());
+  await page.locator(".ban-chip button").first().click();
+  await page.waitForFunction(() => document.querySelectorAll(".ban-chip").length === 1, null, { timeout: 8000 }).catch(() => {});
+  await page.locator(".role-tab.role-SUPPORT").click();
+  await page.locator(".recs .fit-role.role-SUPPORT .fit-row").first().waitFor({ timeout: 8000 }).catch(() => {});
+  check("bans: one ban is removed on its own and its champion returns to the list", /[?&]ban=ahri(&|$)/.test(page.url()) && (await rows()).join("|") === before.join("|"), page.url());
+  await page.locator(".draft-head button", { hasText: "Clear draft" }).click();
+  const cleared = (await page.locator(".ban-chip").count()) === 0 && !/[?&]ban=/.test(page.url());
+  await page.locator(".draft-head button", { hasText: "Undo clear" }).click();
+  await page.waitForTimeout(150);
+  check("bans: Clear draft lifts them and Undo restores them with the picks", cleared && (await page.locator(".ban-chip").count()) === 1 && /bot=jhin/.test(page.url()) && /[?&]ban=ahri/.test(page.url()), page.url());
+  await page.evaluate(() => localStorage.removeItem("draft-room:board"));
+}
+// Bans and the replaced draft together (alan, 2026-12-08): Restore my draft brings back the whole previous state, bans
+// included; an add link keeps the bans, and lifts one only when it names that champion (then offers the draft back).
+{
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  const ally = async () => (await page.locator(".team-row.ally .slot-name").allInnerTexts()).join(",");
+  const foe = async () => (await page.locator(".team-row.enemy .slot-name").allInnerTexts()).join(",");
+  const banned = async () => (await page.locator(".ban-chip").count());
+  const state = async () => `${await ally()} / ${await foe()} / ${await banned()} banned / ${page.url().split("?")[1] ?? ""}`;
+  const prior = page.locator(".draft-prior");
+  await open("/?top=aatrox&bot=jhin&vs=mid:ahri,renekton&ban=vi,thresh&focus=support");
+  await open("/?support=nautilus");
+  check("bans + replaced draft: a shared link replaces the bans too and the offer names them", (await banned()) === 0 && /Aatrox, Jhin, 2 enemy, 2 banned/.test((await prior.textContent().catch(() => "")) ?? ""), (await prior.textContent().catch(() => "none")) ?? "");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(500);
+  await prior.locator("button", { hasText: "Restore my draft" }).click();
+  await page.waitForTimeout(300);
+  const tab = (await page.locator(".role-tab[aria-selected='true']").first().textContent().catch(() => "")) ?? "";
+  check("bans + replaced draft: Restore brings back both teams, enemy roles, the bans and the role tab", (await ally()) === "Aatrox,Jhin" && (await foe()) === "Renekton,Ahri" && (await banned()) === 2
+    && /[?&]ban=vi,thresh/.test(page.url()) && /vs=mid:ahri,renekton/.test(page.url()) && /Support/i.test(tab) && (await prior.count()) === 0, `${await state()} tab=${tab}`);
+  await open("/");
+  check("bans + replaced draft: the restored draft survives a refresh", (await ally()) === "Aatrox,Jhin" && (await foe()) === "Renekton,Ahri" && (await banned()) === 2, await state());
+  await open("/?add=support:nautilus");
+  check("bans + add link: a free champion joins, bans stay, nothing is offered", (await ally()) === "Aatrox,Jhin,Nautilus" && (await banned()) === 2 && (await prior.count()) === 0 && /[?&]ban=vi,thresh/.test(page.url()), await state());
+  await open("/?add=jungle:vi");
+  check("bans + add link: adding a banned champion lifts that ban and offers the draft back", (await ally()) === "Aatrox,Vi,Jhin,Nautilus" && (await banned()) === 1 && (await prior.count()) === 1 && /[?&]ban=thresh(&|$)/.test(page.url()), await state());
+  await prior.locator("button", { hasText: "Restore my draft" }).click();
+  await page.waitForTimeout(300);
+  check("bans + add link: Restore puts the ban back and frees the slot", (await ally()) === "Aatrox,Jhin,Nautilus" && (await banned()) === 2 && /[?&]ban=vi,thresh/.test(page.url()) && !/jungle=/.test(page.url()), await state());
+  await open("/?add=mid:orianna,jungle:sejuani");
+  check("bans + add link: a pair joins with the bans kept", (await ally()) === "Aatrox,Sejuani,Orianna,Jhin,Nautilus" && (await banned()) === 2 && (await prior.count()) === 0, await state());
+  await open("/?top=aatrox&vs=ahri&ban=aatrox,ahri,vi,vi,nope");
+  check("bans: a shared link cannot ban a champion it also locks", (await banned()) === 1 && (await page.locator(".ban-chip").first().getAttribute("title").catch(() => null)) !== undefined && (await ally()) === "Aatrox" && (await foe()) === "Ahri", await state());
+  await prior.locator("button", { hasText: "Restore my draft" }).click();
+  await page.waitForTimeout(300);
+  await page.locator(".draft-head button", { hasText: "Clear draft" }).click();
+  const empty = (await ally()) === "" && (await foe()) === "" && (await banned()) === 0;
+  await page.locator(".draft-head button", { hasText: "Undo clear" }).click();
+  await page.waitForTimeout(200);
+  check("bans + replaced draft: Clear then Undo restores picks, enemies and bans", empty && (await ally()) === "Aatrox,Sejuani,Orianna,Jhin,Nautilus" && (await foe()) === "Renekton,Ahri" && (await banned()) === 2 && (await prior.count()) === 0, await state());
+  await open("/");
+  check("bans + replaced draft: the undone draft survives a refresh", (await ally()) === "Aatrox,Sejuani,Orianna,Jhin,Nautilus" && (await banned()) === 2, await state());
+  await page.evaluate(() => { localStorage.removeItem("draft-room:board"); sessionStorage.removeItem("draft-room:replaced"); });
 }
 // Copy link (alan, 2026-12-08): the button confirms on itself and goes back; with nothing locked it explains why.
 await open("/?jungle=vi&vs=mid:ahri");
@@ -612,6 +797,32 @@ await page.reload({ waitUntil: "networkidle" });
 const persisted = await page.evaluate(() => document.documentElement.dataset.theme);
 check("theme toggle switches and persists", before !== after && persisted === after, `${before} -> ${after}, after reload ${persisted}`);
 await page.locator(".theme-toggle").click();
+// Table states (alan, 2026-12-08, audit T1): the row whose drawer is open stays marked, a striped row still shows
+// hover, and the sorted column's figures are strong all the way down.
+{
+  await open("/meta/");
+  const row = page.locator(".priority-table tr.click-row").nth(1); // an even, striped row
+  const surface = () => row.evaluate((tr) => `${getComputedStyle(tr.children[1]).backgroundColor} | ${getComputedStyle(tr.children[0]).boxShadow}`);
+  const rest = await surface();
+  await row.locator("td").nth(2).hover();
+  await page.mouse.move(700, 401);
+  await row.locator("td").nth(2).hover();
+  await page.waitForTimeout(250);
+  const hovered = await surface();
+  check("tables: a striped row shows hover", hovered.split(" | ")[0] !== rest.split(" | ")[0], `${rest} / ${hovered}`);
+  await row.locator(".champ-btn").first().click();
+  await page.waitForSelector("[role=dialog]");
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(300);
+  const marked = await surface();
+  const count = await page.$$eval(".priority-table tr.click-row", (rs) => rs.filter((tr) => getComputedStyle(tr.children[0]).boxShadow !== "none").length);
+  check("tables: the row whose drawer is open keeps the selected surface and its rule, alone", marked !== rest && /1px 0px 0px 0px inset/.test(marked) && count === 1, `${marked} · ${count} marked`);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(500);
+  check("tables: closing the drawer clears the row", (await surface()) === rest && (await page.locator("style[data-drawer-row]").count()) === 0, await surface());
+  const weights = await page.$$eval(".priority-table", ([t]) => { const th = t.querySelector("thead th:has(button.sort.active)"); const i = [...th.parentElement.children].indexOf(th); return [...t.querySelectorAll("tr.click-row")].slice(0, 5).map((tr) => [...tr.children].map((td, j) => (j === i ? "S" : "") + getComputedStyle(td).fontWeight).join(",")); });
+  check("tables: only the sorted column's figures are strong", weights.length > 0 && weights.every((w) => w.split(",").every((x) => x.startsWith("S") ? x === "S600" : x !== "600")), weights[0]);
+}
 // Champion Pool stats and the Demacia Cup evidence set
 {
   const rows = () => page.$$eval("tr.pool-row", (rs) => rs.map((r) => [...r.querySelectorAll("td")].map((td) => td.textContent.trim())));
@@ -667,6 +878,9 @@ await page.locator(".theme-toggle").click();
   check("meta: Pro priority defaults to the newest patch, never combined", /\(newest\)/.test(patchSel) && /only/.test(await text(".priority .section-header")), patchSel);
   const prioRows = () => page.$$eval(".priority-table tbody tr.click-row", (rs) => rs.map((r) => [...r.querySelectorAll("td")].map((td) => td.textContent.trim())));
   const games = Number(((await text(".priority-coverage")).match(/(\d+) games/) ?? [])[1]);
+  // Sorted column (alan, 2026-12-08, audit L2): the column header carries aria-sort, never the button inside it.
+  const sorted = await page.$$eval(".priority-table [aria-sort]", (els) => els.map((e) => `${e.tagName}:${e.getAttribute("aria-sort")}:${e.textContent.trim().slice(0, 8)}`));
+  check("meta: the sorted Pro priority column is announced on its header", sorted.length === 1 && /^TH:descending:Presence/.test(sorted[0]), sorted.join(" | "));
   let pr = await prioRows();
   const presIdx = (await page.$$eval(".priority-table thead th", (ths) => ths.map((t) => t.textContent.trim()))).findIndex((h) => h.startsWith("Presence"));
   const pres = pr.map((c) => parseInt(c[presIdx], 10)).filter((x) => !Number.isNaN(x));
@@ -719,6 +933,38 @@ await page.locator(".theme-toggle").click();
   const karmaRow = await page.locator(".pro-table tr", { hasText: "Karma" }).first().innerText().catch(() => "");
   // Counted from every recorded game since alan's Synergies audit (2026-11-13): games, teams, W–L, each event with its patch, latest date.
   check("pro pairings show games, teams, events with patch and date (Ezreal + Karma)", /Karma\s+\d+\s+\d+\s+\d+–\d+\s+.*Demacia Cup 26\.18.*\s+\w{3} \d+/.test(karmaRow), karmaRow.replace(/\s+/g, " "));
+}
+// Dotted runs (alan, 2026-12-08, audit M4): at a width where tag lines wrap, no wrapped line opens with a "·", dots
+// between items on a line still show, and the shifted runs add no sideways scroll.
+{
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await open("/comps/?kind=all");
+  const dots = await page.evaluate(() => {
+    const out = { runs: 0, wrapped: 0, leading: 0, clippedMid: 0 };
+    for (const c of document.querySelectorAll(".shell-tags, .shell-evidence, .pro-freshness, .sig-line, .pn-meta")) {
+      if (!c.offsetParent) continue;
+      const kids = [...c.children].filter((k) => k.offsetParent && getComputedStyle(k, "::before").content !== "none");
+      if (!kids.length) continue;
+      out.runs++;
+      const cs = getComputedStyle(c);
+      const edge = c.getBoundingClientRect().left - parseFloat(cs.marginLeft);
+      let prevTop = null;
+      for (const k of kids) {
+        const kr = k.getBoundingClientRect();
+        const lineStart = prevTop === null || Math.abs(kr.top - prevTop) > 4;
+        if (lineStart && prevTop !== null) out.wrapped++;
+        prevTop = kr.top;
+        const dotRight = kr.left + parseFloat(getComputedStyle(k, "::before").width);
+        if (lineStart && (cs.clipPath === "none" || dotRight > edge + 0.6)) out.leading++;
+        if (!lineStart && kr.left < edge - 0.5) out.clippedMid++;
+      }
+    }
+    out.sideways = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    return out;
+  });
+  check("dotted runs: no line opens with a separator dot", dots.runs > 0 && dots.leading === 0, JSON.stringify(dots));
+  check("dotted runs: dots between items on a line are not clipped, and nothing scrolls sideways", dots.clippedMid === 0 && dots.sideways <= 0, JSON.stringify(dots));
+  await page.setViewportSize({ width: 1280, height: 720 });
 }
 // Comp Library champion drawer
 {
@@ -818,6 +1064,8 @@ await page.locator(".theme-toggle").click();
     return Object.values(by).map((x) => [...x]);
   });
   check("comps: action rows line up across each grid row", rows.length > 0 && rows.every((r) => r.length === 1), JSON.stringify(rows));
+  // Swaps count (alan, 2026-12-08, audit L3): faint at rest, never dimmed with opacity.
+  check("comp library: the swaps count rests at full opacity", (await yp.locator(".lu-top .lu-swaps").evaluate((el) => getComputedStyle(el).opacity)) === "1");
   await yp.locator(".lu-top .lu-swaps").click();
   await yp.locator(".swap-menu .swap-item", { hasText: "Ambessa" }).click();
   await page.waitForTimeout(200);
@@ -1061,6 +1309,23 @@ check("draft room at 390px: slots scroll inside their rows, no page overflow", d
   await m.locator(".pick-card .champ-btn", { hasText: "Lulu" }).first().tap();
   await m.waitForTimeout(400);
   check("synergies at 390px: a tap opens the drawer directly", (await m.locator(".drawer").count()) === 1 && (await m.locator(".hovercard:not(.leaving)").count()) === 0, "");
+  // Phone tap targets (alan, 2026-12-08, audit M7): a tap at the edge of a sort header's cell sorts, the swaps count
+  // and lane links are at least 24px tall to a finger, and the Comp Library search field is 32px.
+  await m.keyboard.press("Escape");
+  await m.goto(base + "/meta/", { waitUntil: "networkidle" });
+  const head = m.locator(".priority-table th", { hasText: "Picks" }).first();
+  await head.scrollIntoViewIfNeeded();
+  const hb = await head.boundingBox();
+  await m.touchscreen.tap(hb.x + hb.width - 4, hb.y + 3);
+  await m.waitForTimeout(400);
+  check("phone targets: a tap in the corner of a header cell sorts by that column", /Picks ↓/.test(await m.locator(".priority-table thead").innerText()), await m.locator(".priority-table thead").innerText());
+  await m.goto(base + "/comps/?kind=all", { waitUntil: "networkidle" });
+  const reach = (sel) => m.locator(sel).first().evaluate((el) => { const a = getComputedStyle(el, "::after"); const b = el.getBoundingClientRect(); return a.content !== "none" && a.position === "absolute" ? b.height - parseFloat(a.top) - parseFloat(a.bottom) : b.height; });
+  const targets = { swaps: await reach(".lu-swaps"), search: await reach(".comp-search") };
+  await m.goto(base + "/?top=jax&vs=renekton", { waitUntil: "networkidle" });
+  targets.lane = await reach(".lane-read");
+  targets.link = await reach(".lane-reads-more a");
+  check("phone targets: swaps, search, lane reads and lane links are 24px or taller", Object.values(targets).every((h) => h >= 24) && targets.search >= 32, JSON.stringify(targets));
   await m.close();
 }
 await open("/comps/");
@@ -1189,6 +1454,19 @@ check("GenRang loads in the sidebar under the base path", await mascotOk(), "");
   check("pro drafts: at most one 1st Pick tag per game, and some games have one", bans.every((g) => g.firsts <= 1) && bans.some((g) => g.firsts === 1), `${bans.filter((g) => g.firsts).length} games marked`);
   check("pro drafts: no source links or read notes in the table", (await page.locator(".drafts-table .source-links, .drafts-table td.wrap").count()) === 0, "");
   check("pro drafts: the toolbar counts games", /^\d+ of \d+ games$/.test((await page.locator(".drafts-tools .count").textContent()) ?? ""), "");
+  // Speed (alan, 2026-12-08, audit H5): each game is its own grid so games off screen skip layout and paint; the header
+  // and every game share the same column edges, and every game stays in the page for browser find.
+  const fast = await page.evaluate(() => {
+    const gs = [...document.querySelectorAll(".drafts-table tbody.game-rows")];
+    const edges = (cells) => cells.map((c) => Math.round(c.getBoundingClientRect().left)).join();
+    const head = edges([...document.querySelectorAll(".drafts-table thead th")]);
+    const first = edges([...gs[0].querySelectorAll("tr:first-child td")]);
+    const last = gs[gs.length - 1];
+    return { skip: getComputedStyle(gs[0]).contentVisibility, head, first, games: gs.length, count: document.querySelector(".drafts-tools .count")?.textContent ?? "",
+      lastText: (last.querySelector(".team-name")?.textContent ?? "").length, roles: [document.querySelector(".drafts-table table")?.getAttribute("role"), gs[0].getAttribute("role"), gs[0].querySelector("tr")?.getAttribute("role"), gs[0].querySelector("td")?.getAttribute("role")].join() };
+  });
+  check("pro drafts speed: games off screen skip layout, columns line up with the header", fast.skip === "auto" && fast.head === fast.first, JSON.stringify(fast));
+  check("pro drafts speed: every game stays in the page and the table keeps its roles", fast.count.startsWith(`${fast.games} of `) && fast.lastText > 0 && fast.roles === "table,rowgroup,row,cell", JSON.stringify(fast));
   // A team seen on both sides, so the filtered view must show both colours.
   const team = [...new Set(rows.map((r) => r.team))].find((t) => ["blue", "red"].every((sd) => rows.some((r) => r.team === t && r.side === sd))) ?? "";
   await open(`/pro-drafts/?team=${encodeURIComponent(team)}`);
@@ -1756,6 +2034,23 @@ await open("/?top=jax&vs=renekton");
   await page.locator(".lane-read").first().click();
   const card = await text(".ce-card").catch(() => "");
   check("matchups: an automatically placed enemy top is not treated as confirmed", /Lane matchups/.test(line) && /role not confirmed/.test(card) && /if Renekton is their top/.test(card), card.slice(0, 160));
+}
+// Lane matchups under their slots (alan, 2026-12-08, audit M2): each read lines up with its lane's enemy slot, a caveat
+// true of all five lanes is said once, and a partly filled board keeps each lane's own caveats.
+{
+  const lanes = () => page.evaluate(() => {
+    const slots = [...document.querySelectorAll(".team-row.enemy .draft-slot")].map((s) => Math.round(s.getBoundingClientRect().left));
+    const cells = [...document.querySelectorAll(".lane-cell")].map((c) => ({ col: Number(c.style.gridColumn), left: Math.round(c.getBoundingClientRect().left), caveats: [...c.querySelectorAll(".lane-cav")].filter((x) => x.offsetParent).length }));
+    const note = document.querySelector(".lane-shared");
+    return { off: cells.filter((c) => Math.abs(c.left - slots[c.col - 1]) > 1).length, n: cells.length, caveats: cells.reduce((a, c) => a + c.caveats, 0), every: cells.every((c) => c.caveats > 0), note: note && note.offsetParent ? note.textContent : "" };
+  });
+  await open("/?top=gangplank&jungle=vi&mid=ahri&bot=kaisa&support=nautilus&vs=ksante,jarvan-iv,yone,ezreal,karma");
+  const full = await lanes();
+  check("lane matchups: five reads sit under their own lanes", full.n === 5 && full.off === 0, JSON.stringify(full));
+  check("lane matchups: a caveat shared by all five lanes is said once, never both ways", /likely opponents/.test(full.note) ? !(await page.locator(".lane-cav.likely").first().isVisible()) : true, JSON.stringify(full));
+  await open("/?top=gangplank&mid=ahri&vs=ksante,yone");
+  const part = await lanes();
+  check("lane matchups: a partly filled board keeps each lane's own caveats and no row note", part.n === 2 && part.off === 0 && part.every && part.note === "", JSON.stringify(part));
 }
 await open("/synergies/jungle/?champ=vi&view=partners&partner=vex");
 check("pairings: Synergies Jungle partners says whose record saves Vex + Vi", /on Vex.s record/.test(await text(".px-detail .layer.clash")) && /Vi.s record does not list Vex/.test(await text(".px-detail .layer.clash")), await text(".px-detail .layer.clash"));
