@@ -73,6 +73,7 @@ Explicitly rejected: generic SaaS dashboards, eyebrow labels, hero-metric strips
 
 - **Gold (`--accent`)** marks selection, preferred picks and primary actions, never decoration.
 - **Oxblood** is enemy and Counters only. **Caution amber** is risk. **Team blue / red** mark the recorded draft side.
+- **Semantic colour for outcomes** (Alan, Dec 8, 2026): `--success` green for success and `--danger` red for failure or a threat, where the meaning helps. They are never a substitute for gold, and never confused with oxblood.
 - Components use semantic tokens only; no raw hex outside section 1 of `globals.css`.
 - Every text token, `--text-faint` included, is at least 4.5:1 on page surfaces in both themes. The light focus ring is deep champagne (3:1 minimum). A quieter state uses a token colour, never opacity stacked on faint text.
 
@@ -107,7 +108,7 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 - **Committing actions confirm in place** (Dec 7, action-by-action review). An action that commits something (lock, pin, add to a trade) confirms on the thing that changed, within 600ms (`--dur-confirm`), and the change itself applies at once. Actions that only select, sort, filter or search stay instant. Removing something never animates. No stagger on tables, and no bounce, anticipation, squash or delay. Reduced motion turns every confirmation off.
 - **Arrive with a strong ease-out, leave faster with an ease-in.** Arrival `cubic-bezier(.16,1,.3,1)`; exit `cubic-bezier(.4,0,1,1)` at about 70% of the arrival; on-screen moves and crossfades `cubic-bezier(.4,0,.2,1)`.
 - **Durations:** hover 100ms, selection 140ms, menus and popovers at most 140ms in and 90ms out, panels at most 220ms in and 160ms out, theme 200ms. Never over 250ms for anything opened repeatedly.
-- **Come from somewhere.** A menu, popover or overlay arrives from its trigger and leaves toward it. Nothing scales from 0: start at 0.95 or more, or at the source element's own size.
+- **Come from somewhere.** A menu, popover or overlay arrives from its trigger and leaves toward it. Nothing scales from 0: start at 0.97 (0.95 reads as a zoom), or at the source element's own size.
 - **No bounce, squash, arcs or rubber-banding.** Scroll overscroll stays native.
 - **The theme switch is one crossfade** through View Transitions, never a transition on every element.
 - **Sliding selection**: on tab bars, segmented switches and chip rows, the highlight slides from the old option to the new one (180ms, `--dur-slide`, `cubic-bezier(.16,1,.3,1)`). The state changes at once and only an inert copy of the highlight moves. Section switches (main tabs, sub-tabs, drawer tabs) fade the new section in (160ms, `--dur-swap`, opacity only). Tables, sorts, filters and search results never fade. Reduced motion: no slide.
@@ -123,6 +124,14 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 - **Masked edges** on `.tabs`, `.seg` and `.drawer-tabs` strips only.
 - **Locks:** a small lock glyph sits beside the role tag. On a fresh lock the shackle drops shut over `--dur-slide` (180ms, ease-in) and the slot rings once (held for the first 30%, then fading linearly over `--dur-confirm`). Enemy slots ring in `--enemy-line`, and the mini board cell rings with the slot. Reduced motion: the lock shows closed, with no movement.
 - **Pin:** the icon scales in over `--dur-slide`; unpinning is instant.
+- **Entrances:** menus, popovers, hover cards and tips grow from `scale(.97)` at the trigger side; in-page reveals don't scale.
+- **Press:** `.btn` and `.icon-btn` dip to `scale(.97)` while held (in over `--dur-hover`, back over `--dur-release` 160ms). Never chips, tabs, rows or cards.
+- **Steppers:** ‹ › content slides 14px in the direction of travel over 160ms; tabs, filters and selections keep the plain swap.
+- **Disclosure height:** one the user opens grows over 180ms with `grid-template-rows`; closing is instant.
+- **Tooltips:** the first after 300ms; for 400ms after one closes the next shows without the delay or entrance.
+- **Temporary labels** ("Copied"): change at once, may use a short fade, hold about 1.5s, then change back (Alan, Dec 8, 2026).
+- **Errors:** the message stays and is announced; a shake (±4px, 2 cycles, 240ms, once, never while typing) is extra, never the only signal.
+- **Disabled controls say why**, reachable by tap and keyboard. **Undo** is preferred to a confirmation dialog.
 - **Sidebar marker**: the current section's surface and gold bar are one element that slides to the new section over `--dur-slide`. The first placement and resizes don't animate. With reduced motion it moves without sliding.
 - **Reduced motion:** no slide; short opacity fades stay.
 - **Never:** stagger in candidate lists, Pro Drafts, Meta, Pick order or any table.
@@ -139,7 +148,7 @@ Rules in the pinned Vercel guidelines that this site deliberately does not follo
 
 ## Design workflow
 
-Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read only at its own step, so nothing loads globally.
+Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read only at its own step, so nothing loads globally. For a design pass, audit and report first, then build only what Alan picks, one small PR per item (Dec 8, 2026). Alan's working preferences, the open and rejected items and past mistakes are in `docs/claude/design-knowledge.md`.
 
 1. **Direction.** This file is the brief. For a new kind of problem, read one or two matching sections of a relevant system in [Awesome Design MD](https://github.com/VoltAgent/awesome-design-md) (from a clone; never copy a file into this repo), decide, and record the rule here with a date. Borrow principles, never another product's look. [Taste Skill](https://github.com/Leonxlnx/taste-skill) is not used here (see "Tools reviewed" below).
 2. **Visual reference.** When Alan sends a screenshot of something he likes, write down five things before coding: its **text**; its **type** (size and weight relationships, line height, tracking, display vs body contrast); its **spacing** (gaps, padding, gutters, rhythm between blocks); its **components** (size, radius, fill vs outline, borders, shadows, icons, hover and press); and its **colour logic** (background, surfaces, accent, text tiers, borders). Map each to an existing token, and name any new token it would need before adding one. This is the study step of [Image-to-Code](https://github.com/Leonxlnx/imagegen-skills) applied to a real screenshot; its generate-an-image-first pipeline is not used.
