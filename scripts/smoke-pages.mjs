@@ -1437,6 +1437,10 @@ check("GenRang loads in the sidebar under the base path", await mascotOk(), "");
   check("pro drafts: at most one 1st Pick tag per game, and some games have one", bans.every((g) => g.firsts <= 1) && bans.some((g) => g.firsts === 1), `${bans.filter((g) => g.firsts).length} games marked`);
   check("pro drafts: no source links or read notes in the table", (await page.locator(".drafts-table .source-links, .drafts-table td.wrap").count()) === 0, "");
   check("pro drafts: the toolbar counts games", /^\d+ of \d+ games$/.test((await page.locator(".drafts-tools .count").textContent()) ?? ""), "");
+  // Page views are tabs (alan, 2026-12-08, audit M8): Games | Pick order is an underlined tab row like Synergies, not a
+  // boxed segment; filters stay segments and menus.
+  const viewTabs = await page.$$eval(".drafts-tabs", ([t]) => ({ tabs: t.classList.contains("tabs") && !t.classList.contains("seg"), on: [...t.querySelectorAll("button.active")].map((b) => `${b.textContent}:${b.getAttribute("aria-pressed")}:${getComputedStyle(b).borderBottomWidth}`).join(), n: t.querySelectorAll("button").length }));
+  check("pro drafts: Games | Pick order is a tab row with the open view underlined", viewTabs.tabs && viewTabs.n === 2 && viewTabs.on === "Games:true:2px", JSON.stringify(viewTabs));
   // Speed (alan, 2026-12-08, audit H5): each game is its own grid so games off screen skip layout and paint; the header
   // and every game share the same column edges, and every game stays in the page for browser find.
   const fast = await page.evaluate(() => {
