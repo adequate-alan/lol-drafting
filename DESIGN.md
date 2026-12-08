@@ -105,7 +105,7 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 
 - **Frequency decides motion.** Actions done many times a session (sort, filter, select, edit, drag, lock) change state instantly. Only arriving surfaces move, and only rare actions (theme, lightbox) may take more than 140ms.
 - **No artificial delay.** Nothing waits before it responds: no anticipation wind-ups, no stagger on data, no delay on a primary result. A secondary element may finish after the primary one (at most 60ms).
-- **Committing actions confirm in place** (Dec 7, action-by-action review). An action that commits something (lock, pin, add to a trade) confirms on the thing that changed, within 600ms (`--dur-confirm`), and the change itself applies at once. Actions that only select, sort, filter or search stay instant. Removing something never animates. No stagger on tables, and no bounce, anticipation, squash or delay. Reduced motion turns every confirmation off.
+- **Committing actions confirm in place** (Dec 7, action-by-action review). An action that commits something (lock, pin, add to a trade) confirms on the thing that changed, within 600ms (`--dur-confirm`), and the change itself applies at once. Actions that only select, sort, filter or search stay instant. Removing something never animates. No stagger on tables, and no bounce, anticipation, squash or delay. Reduced motion keeps a confirmation that only fades and drops any that moves (Alan, Dec 8, 2026).
 - **Arrive with a strong ease-out, leave faster with an ease-in.** Arrival `cubic-bezier(.16,1,.3,1)`; exit `cubic-bezier(.4,0,1,1)` at about 70% of the arrival; on-screen moves and crossfades `cubic-bezier(.4,0,.2,1)`.
 - **Durations:** hover 100ms, selection 140ms, menus and popovers at most 140ms in and 90ms out, panels at most 220ms in and 160ms out, theme 200ms. Never over 250ms for anything opened repeatedly.
 - **Come from somewhere.** A menu, popover or overlay arrives from its trigger and leaves toward it. Nothing scales from 0: start at 0.97 (0.95 reads as a zoom), or at the source element's own size.
@@ -122,7 +122,7 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 - **Theme:** a 200ms View Transition crossfade. Never a per-element transition again.
 - **Menus, popovers and hover cards** arrive from their trigger (`data-from`) and leave toward it.
 - **Masked edges** on `.tabs`, `.seg` and `.drawer-tabs` strips only.
-- **Locks:** a small lock glyph sits beside the role tag. On a fresh lock the shackle drops shut over `--dur-slide` (180ms, ease-in) and the slot rings once (held for the first 30%, then fading linearly over `--dur-confirm`). Enemy slots ring in `--enemy-line`, and the mini board cell rings with the slot. Reduced motion: the lock shows closed, with no movement.
+- **Locks:** a small lock glyph sits beside the role tag. On a fresh lock the shackle drops shut over `--dur-slide` (180ms, ease-in) and the slot rings once (held for the first 30%, then fading linearly over `--dur-confirm`). Enemy slots ring in `--enemy-line`, and the mini board cell rings with the slot. Reduced motion: the lock shows closed with no shackle drop, and the ring still appears and fades in place (Dec 8, 2026).
 - **Pin:** the icon scales in over `--dur-slide`; unpinning is instant.
 - **Entrances:** menus, popovers, hover cards and tips grow from `scale(.97)` at the trigger side; in-page reveals don't scale.
 - **Press:** `.btn` and `.icon-btn` dip to `scale(.97)` while held (in over `--dur-hover`, back over `--dur-release` 160ms). Never chips, tabs, rows or cards.
@@ -133,7 +133,7 @@ From the 30-principle UI/UX audit (Dec 7, 2026). These rules are shared by Adequ
 - **Errors:** the message stays and is announced; a shake (±4px, 2 cycles, 240ms, once, never while typing) is extra, never the only signal.
 - **Disabled controls say why**, reachable by tap and keyboard. **Undo** is preferred to a confirmation dialog.
 - **Sidebar marker**: the current section's surface and gold bar are one element that slides to the new section over `--dur-slide`. The first placement and resizes don't animate. With reduced motion it moves without sliding.
-- **Reduced motion:** no slide; short opacity fades stay.
+- **Reduced motion:** no slide; short opacity fades stay, the lock ring included.
 - **Never:** stagger in candidate lists, Pro Drafts, Meta, Pick order or any table.
 
 ## UI checklist exceptions

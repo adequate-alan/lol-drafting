@@ -2979,7 +2979,10 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   @keyframes sheet-in { from { opacity: 0; } }
   @keyframes sheet-out { to { opacity: 0; } }
   @keyframes lock-in { from { opacity: .5; } }
-  .draft-slot.fresh .slot-lock-shackle, .draft-slot.locked.fresh, .mini-slot.locked.fresh .champ, .pin-btn[data-just] .pin-icon.on { animation: none; }
+  /* A fresh lock still confirms itself (alan, 2026-12-08: restraint must not remove useful feedback): the slot's ring and
+     the mini cell's ring appear and fade in place. Nothing moves: no shackle drop, no pin settle, no growing outline. */
+  .draft-slot.fresh .slot-lock-shackle, .pin-btn[data-just] .pin-icon.on { animation: none; }
+  @keyframes mini-ring { 0%, 30% { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 1px; } to { outline: 2px solid transparent; outline-offset: 1px; } }
   .draft-mini, .draft-mini.show { transform: none; }
   @media (max-width: 960px) {
     .sidebar, .sidebar.open { transform: none; }
