@@ -112,3 +112,16 @@ describe("lock confirmation under reduced motion", () => {
     expect(ring).toMatch(/outline-offset: 1px;.*outline-offset: 1px;/);
   });
 });
+
+describe("keyboard focus rings appear at once (alan, 2026-12-08)", () => {
+  it("every box-shadow transition reads --t-ring, which a focused element sets to zero", () => {
+    expect(css).toMatch(/--dur-instant: 0s;/);
+    expect(css).toMatch(/:focus-visible \{ --t-ring: var\(--dur-instant\); \}/);
+    const shadowTransitions = [...css.matchAll(/transition:[^;}]*box-shadow ([^,;}]+)/g)].map((m) => m[1].trim());
+    expect(shadowTransitions.length).toBeGreaterThan(5);
+    expect(shadowTransitions.filter((t) => t !== "var(--t-ring)")).toEqual([]);
+  });
+  it("a text field's border and glow arrive together", () => {
+    expect(css).toMatch(/input:focus-visible, \.select-trigger:focus-visible, \.player-picker \.select-trigger:focus-within \{ transition-duration: var\(--dur-instant\); \}/);
+  });
+});
