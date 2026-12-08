@@ -38,6 +38,8 @@ import { whyOff } from "./whyOff";
 import { duoRead, explorerHref, kitsById, noteFor, topRead, type ChampionKit } from "@/lib/pairings";
 import type { PairingNote } from "@/lib/schema";
 import { rovingIndex, rovingKeys } from "./roving";
+import { Bans } from "./Bans";
+import { BANNED, addBan, banRefusal, bansParam, removeBan, takenText, unbanned, unbannedByRole } from "@/lib/bans";
 import { isLaneRole, PAIR_LABEL, USAGE_LABEL, type MidPair, type TopUsageMark, type TopUsageMarks } from "@/lib/top-draft";
 import { boardTraits, TRAIT_LABEL, type CompResponse, type TraitHit } from "@/lib/jungle-context";
 import { comparePatch } from "@/lib/patch";
@@ -81,12 +83,13 @@ const enemyDraftOf = (list: (string | undefined)[]): EnemyDraft => Object.fromEn
 const ORDER_NOTE = "Order: your preferred pairing first, then comp fit (synergy with your picks, team needs, matchups and risks). "
   + "Synergy, Pro, Counter, First rotation and Pro priority are labels on each row; pro game counts, counters and presence never move a row. Ties go to the row with more signals.";
 
-export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, initialFocus, initialFilter = "all", initialPatch, restored = false, metaPicks, legacyCheck = false }: {
+export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, initialBans = [], initialFocus, initialFilter = "all", initialPatch, restored = false, metaPicks, legacyCheck = false }: {
   data: DraftData;
   sources: Record<string, Source>;
   drawerData: DrawerData;
   initial: Draft;
   initialEnemy: EnemyPick[]; // from ?vs= (top:aatrox confirmed, a bare id placed automatically) or the stored board
+  initialBans?: string[]; // from ?ban= or the stored board (lib/bans.ts)
   initialFocus?: Role; initialFilter?: Filter; // restored on the way back from Pro Builds
   initialPatch?: string; // ?patch=: the pro meta patch, when chosen
   restored?: boolean; // the board came back from this browser's storage (lib/draft-persist.ts), not from the URL
@@ -97,6 +100,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // The enemy picks in the order they were entered, each with a confirmed or flexible role or none (lib/enemy-roles.ts).
   // The board places the whole lineup at once; `enemy` is that board, one slot per role in ROLES order.
   const [foes, setFoes] = useState<EnemyPick[]>(initialEnemy);
+  // Champions banned this draft (lib/bans.ts): out of the candidate lists and the pickers, and nothing else.
+  const [bans, setBans] = useState<string[]>(initialBans);
   const readFoes = useCallback((list: EnemyPick[]) => readEnemy(list, data.champions, data.enemyRoles.book, data.enemyRoles.patch), [data.champions, data.enemyRoles]);
   const foeRead = useMemo(() => readFoes(foes), [readFoes, foes]);
   const enemy = useMemo(() => ROLES.map((r) => foeRead.byRole[r]), [foeRead]);
@@ -137,7 +142,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const [cmpFolded, setCmpFolded] = useState(false);
   const setCompare = (next: CompareState) => { setCompareState(next); writeCompare(tabStore(), next); };
   // Clear draft keeps the last board for a few seconds so one misclick in champion select is recoverable.
-  const [cleared, setCleared] = useState<{ draft: Draft; enemy: EnemyPick[]; compare: CompareState }>();
+  const [cleared, setCleared] = useState<{ draft: Draft; enemy: EnemyPick[]; compare: CompareState; bans: string[] }>();
   useEffect(() => {
     if (!cleared) return;
     const t = setTimeout(() => setCleared(undefined), 8000);
@@ -165,16 +170,18 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     return () => io.disconnect();
   }, []);
 
-  const update = (next: Draft, nextEnemy = foes, nextPatch = chosenPatch) => {
+  const update = (next: Draft, nextEnemy = foes, nextPatch = chosenPatch, nextBans = bans) => {
     setDraft(next);
     setFoes(nextEnemy);
-    writeUrl(next, nextEnemy, nextPatch, focus);
+    if (nextBans !== bans) setBans(nextBans);
+    writeUrl(next, nextEnemy, nextPatch, focus, nextBans);
   };
-  const writeUrl = (next: Draft, nextEnemy: EnemyPick[], nextPatch: string | undefined, nextFocus: Role | undefined) => {
+  const writeUrl = (next: Draft, nextEnemy: EnemyPick[], nextPatch: string | undefined, nextFocus: Role | undefined, nextBans: string[] = bans) => {
     const q = new URLSearchParams();
     ROLES.forEach((r) => next[r] && q.set(r.toLowerCase(), next[r]!));
     const vs = enemyPicksParam(nextEnemy);
     if (vs) q.set("vs", vs);
+    if (nextBans.length) q.set("ban", bansParam(nextBans));
     if (nextPatch) q.set("patch", patchLabel(nextPatch));
     // The role tab the user chose, so a refresh or Back keeps it (only while that role is open).
     if (nextFocus && !next[nextFocus]) q.set("focus", nextFocus.toLowerCase());
@@ -193,7 +200,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     update(next);
     // Only a confirmed lock of my own role opens Pro Builds, and only with the preference on (alan, 2026-10-12).
     if (opensBuilds({ myRole, auto: autoBuilds, role, champion: id, previous: draft[role], hasBuilds: !!id && !!buildsEntry(drawerData.builds, id, role) }))
-      router.push(myBuildsHref(drawerData.builds, id!, role, draftQuery({ draft: next, vs: enemyPicksParam(foes), focus, filter })));
+      router.push(myBuildsHref(drawerData.builds, id!, role, draftQuery({ draft: next, vs: enemyPicksParam(foes), bans, focus, filter })));
   };
   // A champion typed into an enemy role slot is confirmed there; one added without a role is placed with the whole
   // lineup, and every automatic placement is read again (confirmed roles never move).
@@ -225,7 +232,12 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const ranking = dDraft !== draft || dRead !== foeRead;
   // Every enemy champion is taken, placed or not.
   const takenNow = useMemo(() => [...Object.values(draft), ...foes.map((p) => p.id)].filter((x): x is string => !!x), [draft, foes]);
-  const { boardHits, enemyIds, picks, prof, warns, needs, enemyDraft, proAll, fits, counters, unified, starting, recs, similar, shells } = useMemo(() => {
+  // Banned champions cannot be picked either: the pickers leave them out and say why when one is typed.
+  const banSet = useMemo(() => new Set(bans), [bans]);
+  const blocked = useMemo(() => (bans.length ? [...takenNow, ...bans] : takenNow), [takenNow, bans]);
+  const addBanned = (id: string) => { if (!banRefusal(bans, id, takenNow)) update(draft, foes, chosenPatch, addBan(bans, id, takenNow)); };
+  const removeBanned = (id: string) => update(draft, foes, chosenPatch, removeBan(bans, id));
+  const { boardHits, enemyIds, picks, prof, warns, needs, enemyDraft, proAll, fits: allFits, counters: allCounters, unified: allUnified, starting: allStarting, recs: allRecs, similar, shells } = useMemo(() => {
     // The draft-fit score and Comp Check read every enemy champion, whatever its role; only the counters read roles.
     const enemyIds = dRead.placements.map((p) => p.id);
     const picks = picksOf(dDraft, data.champions);
@@ -255,6 +267,12 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       shells: similarShells(dDraft, data.shells),
     };
   }, [dDraft, dRead, data, sources, roomPatch, drawerData.priority, reader]);
+  // Bans (lib/bans.ts) take rows out after the ranking: nothing above reads them, so no score, label or order of the
+  // rows that stay can change, and adding a ban never re-ranks the roster.
+  const { fits, unified, starting, recs, counters } = useMemo(() => ({
+    counters: banSet.size ? Object.fromEntries(Object.entries(allCounters).map(([r, rc]) => [r, rc && { ...rc, counters: unbanned(rc.counters, banSet) }])) as typeof allCounters : allCounters,
+    fits: unbannedByRole(allFits, banSet), unified: unbannedByRole(allUnified, banSet), starting: unbannedByRole(allStarting, banSet), recs: unbannedByRole(allRecs, banSet),
+  }), [allFits, allUnified, allStarting, allRecs, allCounters, banSet]);
   // Lane matchups: both sides of a lane locked, read from DPM rows only (labels, never the ranking).
   const laneReads = useMemo(() => laneMatchups(draft, foeRead.byRole, data.counters.dpm, data.newestPatch), [draft, foeRead, data.counters.dpm, data.newestPatch]);
   const placementAt = (r: Role): Placement | undefined => foeRead.placements.find((p) => p.role === r);
@@ -274,10 +292,10 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   useEffect(() => {
     const base = compareLoaded.current ? compare : readCompare(tabStore(), championIds);
     compareLoaded.current = true;
-    const next = pruneCompare(base, draft, takenNow);
+    const next = pruneCompare(base, draft, blocked);
     if (!sameCompare(next, compare)) setCompare(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft, foes]);
+  }, [draft, foes, bans]);
 
   // The role being picked: the one the user chose, else the open lane partner of a locked pick, else the open role
   // with the strongest fit.
@@ -295,8 +313,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // Top + jungle (alan, 2026-11-14): the same line for a jungler previewed beside a locked top, or a top beside a jungler.
   const duoPartner = active === "BOT" ? draft.SUPPORT : active === "SUPPORT" ? draft.BOT : active === "JUNGLE" ? draft.TOP : active === "TOP" ? draft.JUNGLE : undefined;
   const duo = active && duoPartner ? { role: active, partner: duoPartner, kits: kitMap, notes: data.pairingNotes } : undefined;
-  const previewId = previewed && previewed.role === active && !takenNow.includes(previewed.id) ? previewed.id : undefined;
-  const compared = useMemo(() => (active ? (compare[active] ?? []).filter((id) => !takenNow.includes(id)) : []), [active, compare, takenNow]);
+  const previewId = previewed && previewed.role === active && !blocked.includes(previewed.id) ? previewed.id : undefined;
+  const compared = useMemo(() => (active ? (compare[active] ?? []).filter((id) => !blocked.includes(id)) : []), [active, compare, blocked]);
   // Each candidate's read is the board with it in the open role, read by the Comp Check itself (useCandidateReads) from
   // the same deferred board as the ranking, so a lock never waits on it. Hovering never reads; only a preview or the
   // comparison does.
@@ -307,7 +325,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const previewLine = previewId && effects[previewId] && effects[previewId].plan.kind !== "none" ? { name: names[previewId] ?? previewId, text: effectLine(effects[previewId]) } : undefined;
   const togglePreview = (id: string) => { if (active) setPreviewed(previewId === id ? undefined : { role: active, id }); };
   const toggleCompareOf = (id: string) => { if (active) { setCompare(toggleCompare(compare, active, id)); setCmpFolded(false); } };
-  const lockCandidate = (id: string) => { if (active && !takenNow.includes(id)) lock(active, id); };
+  const lockCandidate = (id: string) => { if (active && !blocked.includes(id)) lock(active, id); };
   // Back on an empty board in this tab (the sidebar's Draft Room link): highlight the role left highlighted (read before
   // the effect below records this render's role).
   useEffect(() => {
@@ -329,8 +347,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // reopening the site brings it back; Clear draft empties it. A restored board also goes back in the URL so it can be
   // shared and Back / refresh read it as before.
   useEffect(() => {
-    writeBoard(localStore(), { ally: draft, enemy: enemyDraftOf(enemy), foes, focus, filter, patch: chosenPatch });
-  }, [draft, enemy, foes, focus, filter, chosenPatch]);
+    writeBoard(localStore(), { ally: draft, enemy: enemyDraftOf(enemy), foes, bans, focus, filter, patch: chosenPatch });
+  }, [draft, enemy, foes, bans, focus, filter, chosenPatch]);
   useEffect(() => {
     if (restored) writeUrl(draft, foes, chosenPatch, focus);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -361,11 +379,11 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     return LANE[active].flatMap((r) => (dRead.possible[r] ?? []).flatMap((id) => {
       const board = dRead.alt[id]?.[r];
       if (!board) return [];
-      const rc = counterPicks(dDraft, board, data, fits)[active];
-      const list = rc ? rc.counters.filter((c) => !c.theoretical).slice(0, 3).map((c) => c.champion) : [];
+      const rc = counterPicks(dDraft, board, data, allFits)[active];
+      const list = rc ? rc.counters.filter((c) => !c.theoretical && !banSet.has(c.champion)).slice(0, 3).map((c) => c.champion) : [];
       return rc ? [{ id, role: r, list, coverage: list.length ? undefined : rc.coverage }] : [];
     }));
-  }, [active, listStarted, dRead, dDraft, data, fits]);
+  }, [active, listStarted, dRead, dDraft, data, allFits, banSet]);
   const countOf = (f: Filter) => !active ? 0 : listStarted ? (f === "all" ? activeRows.length : activeRows.filter((c) => hasSignal(c, f)).length)
     : sortForView(starting[active] ?? [], f as StartView).length;
 
@@ -388,18 +406,18 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const setAutoBuilds = (on: boolean) => { setAutoBuildsState(on); store(AUTO_BUILDS_KEY, on ? "1" : undefined); };
   const mine = myRole ? draft[myRole] : undefined;
   const myEntry = mine && myRole ? buildsEntry(drawerData.builds, mine, myRole) : undefined;
-  const myHref = mine && myRole ? myBuildsHref(drawerData.builds, mine, myRole, draftQuery({ draft, vs: enemyPicksParam(foes), focus, filter })) : undefined;
+  const myHref = mine && myRole ? myBuildsHref(drawerData.builds, mine, myRole, draftQuery({ draft, vs: enemyPicksParam(foes), bans, focus, filter })) : undefined;
 
   const whereOf = useCallback((id: string) => {
     const mine = ROLES.find((r) => draft[r] === id);
     if (mine) return ROLE_LABEL[mine];
     const i = enemy.indexOf(id);
-    return i >= 0 ? `enemy ${ROLE_LABEL[ROLES[i]]}` : undefined;
-  }, [draft, enemy]);
-  const slotProps = { names, byName, champions: data.champions, taken: takenNow, whereOf, onOpen: (id: string, role?: Role) => { hoverCard.hide(); setDrawer({ id, role }); },
+    return i >= 0 ? `enemy ${ROLE_LABEL[ROLES[i]]}` : banSet.has(id) ? BANNED : undefined;
+  }, [draft, enemy, banSet]);
+  const slotProps = { names, byName, champions: data.champions, taken: blocked, whereOf, onOpen: (id: string, role?: Role) => { hoverCard.hide(); setDrawer({ id, role }); },
     onHover: hoverCard.hover, onUnhover: hoverCard.unhover };
 
-  const nothingToClear = !started && !Object.keys(compare).length;
+  const nothingToClear = !started && !Object.keys(compare).length && !bans.length;
   return (
     <div className="draft-room">
       <header className="page-header draft-head">
@@ -408,10 +426,10 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
           <span className="xs muted tnum">{lockedCount}/5 locked{enemyIds.length ? ` · ${enemyIds.length} enemy` : ""}</span>
           {lockedCount >= 2 && <CompStatus read={planRead} />}
           <CopyLink title="Copy a link that opens this draft" disabledReason={started ? undefined : "Lock a pick to share this draft"}
-            href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes) }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
+            href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes), bans }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
           {cleared
-            ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={() => { update(cleared.draft, cleared.enemy); setCompare(cleared.compare); setCleared(undefined); }}><span className="sw-in">Undo clear</span></button>
-            : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { setCleared({ draft, enemy: foes, compare }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, []); })}>Clear draft</button>}
+            ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={() => { update(cleared.draft, cleared.enemy, chosenPatch, cleared.bans); setCompare(cleared.compare); setCleared(undefined); }}><span className="sw-in">Undo clear</span></button>
+            : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : bans.length ? "Unlock every pick on both teams and lift the bans" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { setCleared({ draft, enemy: foes, compare, bans }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, [], chosenPatch, []); })}>Clear draft</button>}
           <span className="sr-only" role="status">{cleared ? "Draft cleared. Undo clear is available." : ""}</span>
         </div>
       </header>
@@ -453,7 +471,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
           <div className="enemy-head">
             <div className="team-label">Enemy</div>
             <div className="enemy-head-actions">
-              <EnemyAdd champions={data.champions} taken={takenNow} byName={byName} names={names} whereOf={whereOf} full={foes.length >= ROLES.length} onAdd={addEnemy} />
+              <EnemyAdd champions={data.champions} taken={blocked} byName={byName} names={names} whereOf={whereOf} full={foes.length >= ROLES.length} onAdd={addEnemy} />
               {!foes.length && <span className="enemy-add-hint">Unsure of their role? Add a champion and we&rsquo;ll place them automatically.</span>}
             </div>
           </div>
@@ -468,6 +486,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
             })}
           </div>
         </div>
+        <Bans bans={bans} champions={data.champions} locked={takenNow} byName={byName} names={names} whereOf={whereOf} onAdd={addBanned} onRemove={removeBanned} />
         <UnplacedEnemies read={foeRead} names={names} onSet={setEnemyRole} />
       </div>
 
@@ -645,7 +664,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
           leaving={quick.leaving} onGone={quick.end} onEnter={hoverCard.keep} onLeave={hoverCard.unhover} />
       )}
       {drawer && <ChampionDrawer target={drawer} data={drawerData} index={drawerIndex} onClose={() => setDrawer(undefined)} onSelect={setDrawer}
-        context={{ page: "draft", locked: [...Object.values(draft), ...enemy].filter((x): x is string => !!x), from: draftQuery({ draft, vs: enemyPicksParam(foes), focus, filter }) }} />}
+        context={{ page: "draft", locked: [...Object.values(draft), ...enemy].filter((x): x is string => !!x), from: draftQuery({ draft, vs: enemyPicksParam(foes), bans, focus, filter }) }} />}
     </div>
   );
 }
@@ -1028,7 +1047,7 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
   const dup = takenExact(q, byName, taken);
   const [moved, setMoved] = useState(false);
   const held = !!dup && !moved;
-  const dupLine = dup ? `${names[dup] ?? dup} · locked in ${whereOf(dup) ?? "this draft"}` : undefined;
+  const dupLine = dup ? takenText(names[dup] ?? dup, whereOf(dup)) : undefined;
   const mark = (name: string) => {
     const i = q ? name.toLowerCase().indexOf(q) : -1;
     return i < 0 ? name : <>{name.slice(0, i)}<mark>{name.slice(i, i + q.length)}</mark>{name.slice(i + q.length)}</>;

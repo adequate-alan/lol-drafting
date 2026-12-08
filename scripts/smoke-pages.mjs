@@ -426,6 +426,53 @@ await open("/?jungle=vi");
   check("picker: an enemy slot does not lock another champion for a locked name", !page.url().includes("vs="), page.url());
   await page.keyboard.press("Escape");
 }
+// Bans (alan, 2026-12-08, audit D1): type a name and press Enter to ban, up to ten; a ban leaves the candidate list and
+// the pickers and changes no other row; it is kept in the link and this browser, and Clear draft's Undo brings it back.
+{
+  await open("/?bot=jhin&focus=support");
+  const rows = () => page.$$eval(".recs .fit-role.role-SUPPORT .fit-row", (rs) => rs.map((r) => `${r.querySelector(".fit-lock")?.textContent}:${r.querySelector(".fit-score")?.textContent ?? ""}`));
+  await page.locator(".recs .fit-row").first().waitFor({ timeout: 8000 }).catch(() => {});
+  const before = await rows();
+  const top = before[0]?.split(":")[0] ?? "";
+  await page.locator(".ban-add input").click();
+  for (const n of [top, "ahri"]) { await page.keyboard.type(n); await page.keyboard.press("Enter"); }
+  await page.waitForFunction(() => document.querySelectorAll(".ban-chip").length === 2, null, { timeout: 8000 }).catch(() => {});
+  const after = await rows();
+  const kept = before.filter((r) => r.split(":")[0] !== top);
+  check("bans: type and Enter bans, the field keeps focus, the link carries them", (await page.locator(".ban-chip").count()) === 2 && /[?&]ban=[a-z']+,ahri/.test(page.url())
+    && (await page.evaluate(() => document.activeElement?.closest(".ban-add") !== null)), page.url());
+  check("bans: a banned champion leaves the list and every other row is unchanged", after.length === before.length - 1 && after.join("|") === kept.join("|"), `${before.length} -> ${after.length}`);
+  await page.keyboard.type("jhin");
+  const lockedLine = (await page.locator("#ban-add-list li.taken").textContent().catch(() => "")) ?? "";
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("ahri");
+  const dupLine = (await page.locator("#ban-add-list li.taken").textContent().catch(() => "")) ?? "";
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  check("bans: a locked or already banned champion is refused and says why", /Jhin · locked in Bot/.test(lockedLine) && /Ahri · banned this draft/.test(dupLine) && (await page.locator(".ban-chip").count()) === 2, `${lockedLine} | ${dupLine}`);
+  await page.locator(".draft-slot.role-MID").click();
+  await page.locator(".draft-slot.role-MID input").fill("ahri");
+  const slotLine = (await page.locator(".draft-slot.role-MID .picker-list li.taken").textContent().catch(() => "")) ?? "";
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  check("bans: a banned champion cannot be locked from a picker", /Ahri · banned this draft/.test(slotLine) && !/[?&]mid=/.test(page.url()), `${slotLine} ${page.url()}`);
+  await open("/");
+  await page.locator(".ban-chip").first().waitFor({ timeout: 8000 }).catch(() => {});
+  check("bans: a bare room brings the bans back", (await page.locator(".ban-chip").count()) === 2 && /[?&]ban=/.test(page.url()), page.url());
+  await page.locator(".ban-chip button").first().click();
+  await page.waitForFunction(() => document.querySelectorAll(".ban-chip").length === 1, null, { timeout: 8000 }).catch(() => {});
+  await page.locator(".role-tab.role-SUPPORT").click();
+  await page.locator(".recs .fit-role.role-SUPPORT .fit-row").first().waitFor({ timeout: 8000 }).catch(() => {});
+  check("bans: one ban is removed on its own and its champion returns to the list", /[?&]ban=ahri(&|$)/.test(page.url()) && (await rows()).join("|") === before.join("|"), page.url());
+  await page.locator(".draft-head button", { hasText: "Clear draft" }).click();
+  const cleared = (await page.locator(".ban-chip").count()) === 0 && !/[?&]ban=/.test(page.url());
+  await page.locator(".draft-head button", { hasText: "Undo clear" }).click();
+  await page.waitForTimeout(150);
+  check("bans: Clear draft lifts them and Undo restores them with the picks", cleared && (await page.locator(".ban-chip").count()) === 1 && /bot=jhin/.test(page.url()) && /[?&]ban=ahri/.test(page.url()), page.url());
+  await page.evaluate(() => localStorage.removeItem("draft-room:board"));
+}
 // Copy link (alan, 2026-12-08): the button confirms on itself and goes back; with nothing locked it explains why.
 await open("/?jungle=vi&vs=mid:ahri");
 {

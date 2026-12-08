@@ -9,6 +9,7 @@ import { ROLES, type Role, type Source } from "@/lib/schema";
 import { parseRole } from "@/lib/my-role";
 import type { Filter } from "@/lib/candidates";
 import { foesOf, localStore, openingBoard, readBoard } from "@/lib/draft-persist";
+import { cleanBans, parseBans } from "@/lib/bans";
 
 const FILTERS: Filter[] = ["all", "synergy", "pro", "fit", "counter", "priority", "rotation", "blind"];
 
@@ -29,6 +30,9 @@ export function DraftRoomView({ data, sources, drawerData, metaPicks }: {
   }
   // Enemy picks keep their entry order and how each role was set: `top:aatrox` confirmed, a bare id placed automatically.
   const initialEnemy = stored ? foesOf(stored) : parseEnemyPicks(q.get("vs"), data.champions, Object.values(initial) as string[]);
+  // Bans (lib/bans.ts): from ?ban= or the stored board, never a champion that is on the board.
+  const onBoard = [...(Object.values(initial) as string[]), ...initialEnemy.map((p) => p.id)];
+  const initialBans = stored ? cleanBans(stored.bans ?? [], ids, onBoard) : parseBans(q.get("ban"), ids, onBoard);
   // Coming back from Pro Builds: the role being picked and the list filter the draft was left on.
   const focus = stored ? stored.focus : parseRole(q.get("focus"));
   const initialFocus = focus && !initial[focus] ? focus : undefined;
@@ -39,10 +43,10 @@ export function DraftRoomView({ data, sources, drawerData, metaPicks }: {
   // useSearchParams, and re-keying there rebuilt the room on every lock, dropping the tab, filter, open rows, focus
   // and the Clear draft undo.
   const key = useRef<string>(undefined);
-  if (key.current === undefined || !ownQuery(q.toString())) key.current = JSON.stringify(initial) + JSON.stringify(initialEnemy) + (patch ?? "");
+  if (key.current === undefined || !ownQuery(q.toString())) key.current = JSON.stringify(initial) + JSON.stringify(initialEnemy) + (patch ?? "") + (initialBans.length ? `|${initialBans.join()}` : "");
   return (
     <DraftRoom key={key.current} data={data} sources={sources} drawerData={drawerData}
-      initial={initial} initialEnemy={initialEnemy} initialFocus={initialFocus} initialFilter={initialFilter} initialPatch={patch} restored={restored} metaPicks={metaPicks}
+      initial={initial} initialEnemy={initialEnemy} initialBans={initialBans} initialFocus={initialFocus} initialFilter={initialFilter} initialPatch={patch} restored={restored} metaPicks={metaPicks}
       legacyCheck={q.get("legacy") === "1"} />
   );
 }
