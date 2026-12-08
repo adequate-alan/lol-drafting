@@ -458,7 +458,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
       <ProFreshness items={freshness} compact />
 
       {/* Games | Pick order (alan, 2026-10-24). Switching keeps the shared filters (team, champion, role, tournament). */}
-      <div className="seg drafts-tabs" role="group" aria-label="Pro Drafts view">
+      <div className="tabs drafts-tabs" role="group" aria-label="Pro Drafts view">
         {([[undefined, "Games"], ["order", "Pick order"]] as const).map(([t, label]) => (
           <button key={label} type="button" className={f.tab === t ? "active" : ""} aria-pressed={f.tab === t}
             onClick={() => { if (f.tab !== t) go({ team: f.team, champion: f.champion, role: f.role, tournament: f.tournament, tab: t }, true); }}>{label}</button>
