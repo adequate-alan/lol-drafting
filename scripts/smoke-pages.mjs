@@ -340,7 +340,11 @@ check("no repeated layer-explainer line", !/stay separate on every page/.test(aw
     const n = Number(((await moreBtn.textContent()) ?? "").replace("+", ""));
     const row = moreBtn.locator("xpath=ancestor::div[contains(@class,'fit-row')]");
     const cut = await row.evaluate((r) => { const box = r.querySelector(".record-items").getBoundingClientRect(); return [...r.querySelectorAll(".record-items > *")].filter((c) => c.getBoundingClientRect().top >= box.bottom - 1).length; });
+    const shut = await row.evaluate((r) => { const box = r.querySelector(".record-items").getBoundingClientRect(); const items = [...r.querySelectorAll(".record-items > *")];
+      return { cutInert: items.filter((c) => c.getBoundingClientRect().top >= box.bottom - 1).every((c) => c.inert), seenInert: items.filter((c) => c.getBoundingClientRect().top < box.bottom - 1).some((c) => c.inert) }; });
+    check("candidate rows: clipped pro record tags are out of the tab order until opened", shut.cutInert && !shut.seenInert, JSON.stringify(shut));
     await moreBtn.click();
+    check("candidate rows: opened pro record tags can be reached again", (await row.locator(".record-items > [inert]").count()) === 0, "");
     const all = await row.evaluate((r) => { const box = r.querySelector(".record-items").getBoundingClientRect(); return { shown: [...r.querySelectorAll(".record-items > *")].every((c) => c.getBoundingClientRect().bottom <= box.bottom + 1), exp: r.querySelector(".record-more").getAttribute("aria-expanded"), prev: r.classList.contains("previewed") }; });
     check("candidate rows: hidden pro record tags are counted and one press shows them all", n > 0 && n === cut && all.shown && all.exp === "true" && !all.prev, JSON.stringify({ n, cut, all }));
   } else check("candidate rows: hidden pro record tags are counted and one press shows them all", false, "no +N button at 390px");
