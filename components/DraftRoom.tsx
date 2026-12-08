@@ -1049,6 +1049,9 @@ type SlotShared = {
   onHover: (t: DrawerTarget, el: HTMLElement) => void; onUnhover: () => void;
 };
 
+/** An unconfirmed enemy role in words: "Mid role not confirmed (likely · or Top)". For labels; the board shows a "?" on phones. */
+export const unsureText = (role: Role, note: string | undefined) => `${ROLE_LABEL[role]} role not confirmed${note ? ` (${note.replace(/ · /g, ", ")})` : ""}`;
+
 function DraftSlot({ side, role, value, fresh = false, active = false, mine = false, builds, preview, onActivate, onLock, suggested = [], names, byName, champions, taken, whereOf, onOpen, onHover, onUnhover, tagNote, provisional = false, menu }: SlotShared & {
   side: "ally" | "enemy"; role: Role; value?: string; fresh?: boolean; active?: boolean; mine?: boolean; builds?: string; preview?: string;
   onActivate?: () => void; onLock: (id: string | undefined) => void; suggested?: Recommendation[];
@@ -1151,11 +1154,13 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
           onKeyDown={(e) => { if ((e.key === "Delete" || e.key === "Backspace") && e.target === e.currentTarget && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); refocus.current = true; remove(); } }}
           onPointerEnter={(e) => { if (e.pointerType === "mouse") { const el = e.currentTarget; hoverEnter(e, el, () => onHover({ id: value, role }, el)); } }}
           onPointerLeave={(e) => { if (e.pointerType === "mouse") { hoverLeave(e.currentTarget); onUnhover(); } }}>
-          <span className="slot-icon" key={value}><ChampIcon id={value} name={name} role={ally ? role : undefined} size={ally ? "xxl" : "lg"} /></span>
-          <span className="slot-text">{roleTag}<span className="slot-name truncate">{name}</span></span>
+          <span className="slot-icon" key={value}><ChampIcon id={value} name={name} role={ally ? role : undefined} size={ally ? "xxl" : "lg"} />
+            {/* Phones drop the role line, so an unconfirmed enemy role keeps a "?" on the portrait (audit L4): not the dashed border alone. */}
+            {provisional && <span className="slot-unsure" aria-hidden="true">?</span>}</span>
+          <span className="slot-text">{roleTag}<span className="slot-name truncate">{name}</span>{provisional && <span className="slot-unsure-text">, {unsureText(role, tagNote)}</span>}</span>
         </button>
         {menu
-          ? <Popover label={`Role of ${name}: confirm, mark flexible, replace or remove`} triggerClass="slot-change" className="role-menu-pop"
+          ? <Popover label={provisional ? `${name}: ${unsureText(role, tagNote)}. Confirm the role, mark it flexible, replace or remove` : `Role of ${name}: confirm, mark flexible, replace or remove`} triggerClass="slot-change" className="role-menu-pop"
               trigger={<><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M7.8 2.2 9.8 4.2 4.3 9.7 1.8 10.2 2.3 7.7Z" /></svg><span className="slot-change-text">{provisional ? "Role" : "Change"}</span></>}>
               {(api) => menu(() => { api.close(); setEditing(true); }, api.close)}
             </Popover>
