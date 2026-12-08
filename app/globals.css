@@ -3166,6 +3166,11 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
 .sig-line > .sig::before, .pro-freshness > span::before, .scout .scout-tags > span::before, .shell-tags > .shell-by::before, .shell-tags > .shell-tag::before, .shell-evidence > span::before, .pn-meta > *::before {
   content: "·"; display: inline-block; width: .2em; margin-right: var(--dot-gap); text-align: center; color: var(--text-faint); font-weight: 400;
 }
+/* Data status as one line (audit M5): a quiet control with a chevron; the breakdown opens from it. Not a dotted run. */
+.pro-freshness.one { margin-left: 0; clip-path: none; }
+.fresh-line { display: inline-flex; align-items: center; gap: var(--s2); max-width: 100%; color: var(--text-muted); text-align: left; }
+.fresh-line:hover, .fresh-line.is-open { color: var(--text); }
+.fresh-line.is-open .select-chevron { transform: rotate(180deg); color: var(--accent-text); }
 /* Phones stack the data status without dots. */
 @media (max-width: 620px) {
   .pro-freshness { margin-left: 0; clip-path: none; }
