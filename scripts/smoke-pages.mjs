@@ -722,6 +722,25 @@ await open("/?jungle=vi&bot=caitlyn");
   check("phone header: the two buttons and the header hold still from 0/5 to 5/5 and through Clear draft", undo === 1 && new Set(seen).size === 1, seen.join(" || "));
   await m.close();
 }
+// No sideways scroll at 320px (alan, 2026-12-08): the picker's spoken status line stays inside its slot at every pick
+// count, and still carries its message.
+{
+  const m = await browser.newPage({ viewport: { width: 320, height: 760 }, hasTouch: true, isMobile: true });
+  const wide = [];
+  for (const q of ["", "?jungle=vi&bot=caitlyn&vs=top:gnar,jungle:sejuani,mid:syndra,bot:jhin,support:rell", "?jungle=vi&bot=caitlyn&mid=ahri&ban=zed,yasuo", "?top=aatrox&jungle=vi&mid=ahri&bot=caitlyn", "?top=aatrox&jungle=vi&mid=ahri&bot=caitlyn&support=nami"]) {
+    await m.goto(`${base}/${q}`, { waitUntil: "networkidle" });
+    const sw = await m.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > 320) wide.push(`${q} ${sw}`);
+  }
+  await m.goto(`${base}/?jungle=vi&bot=caitlyn&mid=ahri`, { waitUntil: "networkidle" });
+  await m.locator(".draft-slot input").first().focus();
+  await m.keyboard.type("Vi");
+  await m.keyboard.press("Enter");
+  await m.waitForTimeout(250);
+  const said = await m.evaluate(() => [...document.querySelectorAll(".picker > [role=status]")].map((e) => e.textContent).find(Boolean) ?? "");
+  check("phone 320: the Draft Room never scrolls sideways, and the picker still announces a locked name", wide.length === 0 && /locked in Jungle/.test(said), `${wide.join(" | ")} :: ${said}`);
+  await m.close();
+}
 // Off buttons say why (alan, 2026-12-08): Clear draft on an empty board is focusable, does nothing, and its tip is the reason.
 await open("/");
 {
