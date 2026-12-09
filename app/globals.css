@@ -3305,3 +3305,43 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
   .pro-freshness { margin-left: 0; clip-path: none; }
   .pro-freshness > span::before { content: none; }
 }
+
+/* ---------- Bottom navigation prototype (alan, 2026-12-09; components/Sidebar.tsx) ----------
+   Phones only and only while html.nav-bottom is set (?nav=bottom). Draft Room, Synergies, Pool, Pro Drafts and More
+   in a bar fixed to the bottom; More opens the other sections as a sheet above the bar. The menu button is hidden,
+   the top bar, the pinned draft strip and the champion field are where they were. Bars only: no blur, no pill. */
+.botnav { display: none; }
+@media (max-width: 960px) {
+  html.nav-bottom { --botnav-h: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  html.nav-bottom .botnav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: var(--botnav-h); padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--side-bg); border-top: 1px solid var(--side-border);
+  }
+  .botnav-item {
+    position: relative; display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 0; padding: 0 2px;
+    background: transparent; border: 0; color: var(--side-text); cursor: pointer; white-space: nowrap;
+    font-family: var(--font-display); font-size: var(--fs-2xs); font-weight: var(--w-control); line-height: 1;
+    -webkit-tap-highlight-color: transparent; transition: color var(--t-fast);
+  }
+  .botnav-item:hover { text-decoration: none; color: var(--side-text-strong); }
+  .botnav-item svg { width: 18px; height: 18px; opacity: .7; }
+  .botnav-item.active { color: var(--side-accent); font-weight: var(--w-strong); }
+  .botnav-item.active svg { opacity: 1; }
+  .botnav-item.active::before { content: ""; position: absolute; top: -1px; left: 22%; right: 22%; height: 2px; background: var(--side-accent); }
+  .botnav-item:focus-visible { outline: 2px solid var(--side-accent); outline-offset: -3px; }
+  html.nav-bottom .menu-btn { display: none; }
+  html.nav-bottom .main-col { padding-bottom: var(--botnav-h); }
+  html.nav-bottom .sidebar {
+    top: auto; right: 0; bottom: var(--botnav-h); width: auto; max-height: calc(100dvh - 48px - var(--botnav-h)); overflow-y: auto; overscroll-behavior: contain;
+    border-right: 0; border-top: 1px solid var(--side-border); transform: translateY(100%);
+  }
+  html.nav-bottom .sidebar.open { transform: none; }
+  html.nav-bottom .sidebar .nav-item.primary { display: none; }
+  html.nav-bottom .sidebar .nav-item, html.nav-bottom .sidebar .theme-toggle { height: 44px; }
+  html.nav-bottom .sidebar .side-mascot { display: none; }
+  html.nav-bottom .scrim { bottom: var(--botnav-h); }
+}
+@media (max-width: 960px) and (prefers-reduced-motion: reduce) {
+  html.nav-bottom .sidebar, html.nav-bottom .sidebar.open { transform: none; }
+}

@@ -34,6 +34,18 @@ const GROUPS = [
     ["/patch-notes", "Patch Notes", I.patch],
   ]],
 ] as const;
+// Bottom navigation prototype (alan, 2026-12-09; phones only, off unless switched on): the four sections reached most
+// while drafting, then More for the rest. Open any page with ?nav=bottom to switch it on in this browser and ?nav=menu
+// to switch it off. The existing menu is the default and is unchanged. "Pool" is the short label for Champion Pool.
+const PRIMARY = [
+  ["/", "Draft Room", "Draft Room", I.draft],
+  ["/synergies", "Synergies", "Synergies", I.synergy],
+  ["/pool", "Pool", "Champion Pool", I.pool],
+  ["/pro-drafts", "Pro Drafts", "Pro Drafts", I.pro],
+] as const;
+const PRIMARY_SECTIONS: readonly string[] = PRIMARY.map(([s]) => s);
+const NAV_PROTO_KEY = "da_nav_proto";
+const MORE_ICON = <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" strokeWidth="2.4" strokeLinecap="round" />;
 
 // Draft Assistant mark: a stem and five draft slots whose ends trace a "D". The middle slot is the pick being made.
 // Custom artwork, not a Riot logo. The sidebar is dark in both themes, so the gold reads on either.
@@ -71,6 +83,22 @@ export function Sidebar() {
   const path = raw.length > 1 ? raw.replace(/\/$/, "") : raw;
   const [open, setOpen] = useState(false);
   const menuBtn = useRef<HTMLButtonElement>(null);
+  const moreBtn = useRef<HTMLButtonElement>(null);
+  const [bottom, setBottom] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("nav");
+    let on = q === "bottom";
+    try {
+      if (q === "bottom") localStorage.setItem(NAV_PROTO_KEY, "1");
+      else if (q === "menu") localStorage.removeItem(NAV_PROTO_KEY);
+      on = localStorage.getItem(NAV_PROTO_KEY) === "1";
+    } catch { /* storage blocked: the switch lasts for this page only */ }
+    setBottom(on);
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle("nav-bottom", bottom);
+    return () => document.documentElement.classList.remove("nav-bottom");
+  }, [bottom]);
   // The section clicked is shown as current at once (and the phone menu closes), before the next page has rendered;
   // the route takes over when it arrives (alan, 2026-10-16: immediate active-state feedback).
   const [pending, setPending] = useState<string>();
@@ -78,7 +106,7 @@ export function Sidebar() {
   // Phones: Escape closes the navigation like every other overlay and hands focus back to the menu button.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); menuBtn.current?.focus(); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); (moreBtn.current ?? menuBtn.current)?.focus(); } };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
@@ -96,8 +124,8 @@ export function Sidebar() {
     const n = nav.current, m = marker.current;
     if (!n || !m) return;
     const it = n.querySelector<HTMLElement>(".nav-item.active");
-    if (!it) { m.hidden = true; placed.current = false; return; }
-    const nr = n.getBoundingClientRect(), r = it.getBoundingClientRect();
+    const nr = n.getBoundingClientRect(), r = it?.getBoundingClientRect();
+    if (!it || !r || !r.height) { m.hidden = true; placed.current = false; return; }
     m.classList.toggle("moving", animate && placed.current && !m.hidden);
     m.hidden = false;
     m.style.width = `${r.width}px`;
@@ -118,6 +146,17 @@ export function Sidebar() {
     setPending(href);
     setOpen(false);
   };
+  // Bottom bar: a tap on the section already open returns to its top and leaves the URL (and the draft in it) alone.
+  const goBottom = (e: React.MouseEvent, href: string) => {
+    if (routeActive(href) && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) {
+      e.preventDefault();
+      setOpen(false);
+      window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      return;
+    }
+    go(e, href);
+  };
+  const moreActive = !PRIMARY_SECTIONS.some((s) => active(s === "/synergies" ? synergies : s));
   return (
     <>
       <div className="topbar">
@@ -138,7 +177,7 @@ export function Sidebar() {
             <div key={group} className="nav-group">
               <div className="nav-label">{group}</div>
               {links.map(([section, label, icon]) => { const href = section === "/synergies" ? synergies : section; return (
-                <Link key={section} href={href} className={`nav-item ${active(href) ? "active" : ""}`} aria-current={active(href) ? "page" : undefined} onClick={(e) => go(e, href)}>
+                <Link key={section} href={href} className={`nav-item ${PRIMARY_SECTIONS.includes(section) ? "primary" : ""} ${active(href) ? "active" : ""}`} aria-current={active(href) ? "page" : undefined} onClick={(e) => go(e, href)}>
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
                   {label}
                 </Link>
@@ -153,6 +192,20 @@ export function Sidebar() {
           <ThemeToggle />
         </div>
       </aside>
+      {bottom && (
+        <nav className="botnav" aria-label="Main sections">
+          {PRIMARY.map(([section, label, name, icon]) => { const href = section === "/synergies" ? synergies : section; const on = !open && active(href); return (
+            <Link key={section} href={href} className={`botnav-item ${on ? "active" : ""}`} aria-label={name === label ? undefined : name} aria-current={active(href) ? "page" : undefined} onClick={(e) => goBottom(e, href)}>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
+              <span>{label}</span>
+            </Link>
+          ); })}
+          <button ref={moreBtn} type="button" className={`botnav-item ${open || moreActive ? "active" : ""}`} aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen((o) => !o)}>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">{MORE_ICON}</svg>
+            <span>More</span>
+          </button>
+        </nav>
+      )}
     </>
   );
 }
