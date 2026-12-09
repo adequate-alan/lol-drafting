@@ -2,8 +2,13 @@
   "note": "Summoner's Rift item history for historical Pro Builds. `archive` and `changes` are generated from patch-notes.json by scripts/item-history.ts (daily patch-notes workflow); `external` holds earlier changes with their source and check status; `ids` are Data Dragon item ids read on a runner.",
   "archive": {
     "first": "26.16",
-    "latest": "26.23",
+    "latest": "26.24",
     "patches": [
+      {
+        "patch": "26.24",
+        "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
+        "published": "2026-12-08"
+      },
       {
         "patch": "26.23",
         "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-23-notes/",
@@ -47,6 +52,31 @@
     ]
   },
   "changes": [
+    {
+      "id": "26.24/item-iceborn-gauntlet",
+      "item": "Iceborn Gauntlet",
+      "itemId": "6662",
+      "patch": "26.24",
+      "type": "buff",
+      "basis": "riot-wording",
+      "mode": "summoners-rift",
+      "source": {
+        "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
+        "anchor": "patch-Iceborn-Gauntlet",
+        "entry": "item-iceborn-gauntlet"
+      },
+      "lines": [
+        {
+          "label": "Ability Haste",
+          "before": "15",
+          "after": "20"
+        }
+      ],
+      "context": "Chilly Mittens has been frozen in time; We are buffing it so it can get back into the running as one of the cool kids on the block again.",
+      "origin": "riot-patch-notes",
+      "refreshStatus": "verified",
+      "lastChecked": "2026-12-09"
+    },
     {
       "id": "26.23/item-voltaic-cyclosword",
       "item": "Voltaic Cyclosword",
