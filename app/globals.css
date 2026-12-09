@@ -313,6 +313,13 @@ input:focus-visible, .select-trigger:focus-visible, .player-picker .select-trigg
     box-shadow: var(--shadow-pop);
   }
   .sidebar > .brand { display: none; }
+  /* Phone menu touch targets (alan, 2026-12-09): each section link is 44px tall (it was 28px, the desktop row), and
+     the menu scrolls when ten links and the footer are taller than a short screen. Desktop rows are unchanged. */
+  .sidebar { overflow-y: auto; overscroll-behavior: contain; }
+  .nav-item, .theme-toggle { height: 44px; }
+  .side-mascot { min-height: 44px; }
+  .menu-btn { position: relative; }
+  .menu-btn::after { content: ""; position: absolute; inset: -6px; }
   .sidebar.open { transform: none; visibility: visible; transition: transform var(--dur-panel) var(--ease-out), visibility 0s; }
   .scrim { position: fixed; inset: 48px 0 0 0; z-index: 35; background: var(--scrim); border: 0; padding: 0; }
   .main { padding: var(--s4) var(--s6) var(--s7); }
