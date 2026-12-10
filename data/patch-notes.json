@@ -8,17 +8,15 @@
       "title": "League of Legends Patch 26.24 Notes",
       "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
       "published": "2026-12-08",
-      "rev": "RnraAjF9R3P0P8MrKtsnBT",
+      "rev": "DEY39Ym8IA1xzGpd4xurbK",
       "midPatch": [],
       "excluded": [
         "Patch Highlights",
-        "Team Voice",
         "Classic",
         "ARAM: Mayhem",
         "Ranked Regalia",
         "Ranked 2026 Season End",
         "System Requirements",
-        "Vietnam Server Work",
         "Upcoming Skins & Chromas"
       ],
       "bugfixesLeftOut": 1,
@@ -720,7 +718,7 @@
           "updatedAt": "2026-12-09T00:18:47.377Z"
         }
       ],
-      "updatedAt": "2026-12-09T00:18:47.377Z"
+      "updatedAt": "2026-12-10T04:35:10.572Z"
     },
     {
       "patch": "26.23",
