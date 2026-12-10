@@ -1,4 +1,5 @@
 "use client";
+import { useKeyboardRoom } from "./useKeyboardRoom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
@@ -1148,6 +1149,7 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
     (list.current.children[hi + (editing && value ? 1 : 0) + (dup ? 1 : 0)] as HTMLElement | undefined)?.scrollIntoView({ block: "nearest" });
   }, [hi, editing, value]);
   // Open below the input, or above it when there is clearly more room there.
+  const room = useKeyboardRoom(input, list, open, text);
   const place = () => {
     const r = input.current?.getBoundingClientRect();
     if (r) { const below = window.innerHeight - r.bottom, above = r.top; setUp(below < 260 && above > below); }
@@ -1238,7 +1240,7 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
             {active && ally && !text && <kbd className={`slot-key ${keyLabel.length > 2 ? "long" : ""}`.trim()} aria-hidden="true" title="Press Alt+P (Option+P on a Mac) anywhere in the Draft Room to pick here">{keyLabel}</kbd>}
             <span className="sr-only" role="status">{open && dupLine ? dupLine : ""}</span>
             {open && (matches.length > 0 || current || dup) && (
-              <ul id={listId} ref={list} role="listbox" tabIndex={-1} className={`picker-list ${up ? "up" : ""}`}>
+              <ul id={listId} ref={list} role="listbox" tabIndex={-1} className={`picker-list ${up && room === undefined ? "up" : ""}`} style={room === undefined ? undefined : { maxHeight: room }}>
                 {dup && (
                   <li className="taken" role="presentation" onMouseDown={(e) => e.preventDefault()}>
                     <ChampIcon id={dup} name={names[dup] ?? dup} size="sm" /><span className="name">{dupLine}</span>

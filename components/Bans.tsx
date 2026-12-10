@@ -2,6 +2,7 @@
 // Draft Room bans (alan, 2026-12-08, audit D1; lib/bans.ts): a quiet row under the enemy team. Type a name and press
 // Enter to ban; the field keeps focus so the next name can be typed at once. Each ban is a small muted portrait with
 // its own remove button. A ban takes a champion out of the candidate lists and the pickers and does nothing else.
+import { useKeyboardRoom } from "./useKeyboardRoom";
 import { useMemo, useRef, useState } from "react";
 import { BANNED, MAX_BANS, takenText } from "@/lib/bans";
 import { shakeOnce, takenExact } from "@/lib/motion";
@@ -19,6 +20,7 @@ export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, o
   const [moved, setMoved] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const room = useKeyboardRoom(input, listRef, open, text);
   const strip = useRef<HTMLDivElement>(null);
   const full = bans.length >= MAX_BANS;
   const q = text.trim().toLowerCase();
@@ -88,7 +90,7 @@ export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, o
             onKeyDown={onKey} onBlur={() => { setOpen(false); setText(""); }} />
           <span className="sr-only" role="status">{open && dupLine ? dupLine : ""}</span>
           {show && (
-            <ul id="ban-add-list" ref={listRef} role="listbox" tabIndex={-1} className="picker-list">
+            <ul id="ban-add-list" ref={listRef} role="listbox" tabIndex={-1} className="picker-list" style={room === undefined ? undefined : { maxHeight: room }}>
               {dup && (
                 <li className="taken" role="presentation" onMouseDown={(e) => e.preventDefault()}>
                   <ChampIcon id={dup} name={names[dup] ?? dup} size="sm" /><span className="name">{dupLine}</span>

@@ -3345,3 +3345,18 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
 @media (max-width: 960px) and (prefers-reduced-motion: reduce) {
   html.nav-bottom .sidebar, html.nav-bottom .sidebar.open { transform: none; }
 }
+
+/* ---------- Phone text fields: no Safari zoom (alan, 2026-12-10, real-iPhone test) ----------
+   iOS Safari zooms the page when a focused text field's type is under 16px, and the champion, enemy and ban fields
+   were 12px. On touch screens every text field is 16px; its box keeps the height and width it had. Pinch zoom and
+   the viewport are not restricted. Desktop (a fine pointer) keeps its sizes. `html` and the chained :not() only lift the
+   selector above the per-field rules; add no font-size under 16px to a touch text field. */
+@media (pointer: coarse) {
+  html input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), html select, html textarea { font-size: 16px; }
+  /* The compact draft fields keep their small placeholder, so "Pick champion…" still fits its slot; Safari's zoom
+     looks at the field's own size, which stays 16px for what is typed. */
+  html .draft-slot input::placeholder, html .enemy-add input::placeholder, html .ban-add input::placeholder { font-size: var(--fs-sm); }
+  /* The bottom navigation prototype steps aside while a text field has focus, so it never sits between a field's
+     results and the keyboard (Android lifts fixed bars above the keyboard; iOS covers them). */
+  html.nav-bottom:has(input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus) .botnav { visibility: hidden; }
+}
