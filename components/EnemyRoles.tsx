@@ -1,4 +1,5 @@
 "use client";
+import { useKeyboardRoom } from "./useKeyboardRoom";
 import { takenText } from "@/lib/bans";
 // Enemy flex picks (alan, 2026-11-10; lib/enemy-roles.ts): add an enemy champion without a role, see where the whole
 // lineup places it and how sure that is, confirm a role, mark it flexible, swap or release it. A placement the user did
@@ -159,6 +160,7 @@ export function EnemyAdd({ champions, taken, byName, names, whereOf, full, onAdd
   const [listOpen, setListOpen] = useState(true);
   const input = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const room = useKeyboardRoom(input, listRef, open && listOpen, text);
   const q = text.trim().toLowerCase();
   const matches = useMemo(() => {
     const hit = (c: Champion) => !q || c.name.toLowerCase().includes(q) || c.aliases.some((a) => a.toLowerCase().includes(q));
@@ -205,7 +207,7 @@ export function EnemyAdd({ champions, taken, byName, names, whereOf, full, onAdd
         onClick={() => setListOpen(true)} onChange={(e) => { setText(e.target.value); setListOpen(true); setHi(0); setMoved(false); if (listRef.current) listRef.current.scrollTop = 0; }} onKeyDown={onKey} onBlur={() => close()} />
       <span className="sr-only" role="status">{dupLine ?? ""}</span>
       {listOpen && (matches.length > 0 || dup) && (
-        <ul id="enemy-add-list" ref={listRef} role="listbox" tabIndex={-1} className="picker-list">
+        <ul id="enemy-add-list" ref={listRef} role="listbox" tabIndex={-1} className="picker-list" style={room === undefined ? undefined : { maxHeight: room }}>
           {dup && (
             <li className="taken" role="presentation" onMouseDown={(e) => e.preventDefault()}>
               <ChampIcon id={dup} name={names[dup] ?? dup} size="sm" /><span className="name">{dupLine}</span>
