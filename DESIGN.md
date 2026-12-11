@@ -157,6 +157,19 @@ Reduced motion keeps fades only (Adequate removes those too, see its block).
 - **Reduced motion:** no slide; short opacity fades stay, the lock ring included.
 - **Never:** stagger in candidate lists, Pro Drafts, Meta, Pick order or any table.
 
+### Motion patterns for contributors (alan's motion brief, Dec 11, 2026)
+
+A permanent standard for any new motion here, from the 13-pattern audit of Dec 11, 2026. It adds to the rules above and never overrides them; the per-pattern findings are in that audit, not in this file.
+
+- **Latest input wins (top priority).** Every surface that opens, slides, sorts or counts can be reversed or retargeted mid-flight from what is on screen now (`getComputedStyle`, or `getBoundingClientRect` for positions), never restarted from its first frame, queued behind its own exit, or completed late. A tap or key during an exit reaches its target. Clean up animations, timers and listeners on unmount and on reversal. Shared helper: `lib/panel-motion.ts` (`retarget`, `exitPanel`, `returnPanel`).
+- **State first, motion second.** The state (selection, lock, sort order, `aria-*`) changes in the same frame as the input; motion only decorates the change. No animation is awaited by logic, and no motion delays a pick, ban, lock or result.
+- **Vocabulary:** hover 100ms, selection 140ms, slide 180ms, panels 220ms in / 160ms out, theme 200ms (tokens in `app/globals.css`); arrivals `--ease-out`, exits `--ease-in`, on-screen moves `--ease-move`. Transform and opacity only, Web Animations or CSS transitions, no animation library, no blanket `will-change`.
+- **Press:** scale .97 on `.btn` and `.icon-btn` only; never rows, cards, chips, tabs, inputs or navigation containers; the hit area keeps its box.
+- **Indicators:** a single inert copy slides between options (`components/SlideSelection.tsx`); never a second indicator system.
+- **Not here:** magnetic buttons, cursor spotlights, number tickers in tables, stagger, bounce, drag added for its own sake (see `docs/claude/design-knowledge.md`, Rejected).
+- **Reduced motion:** nothing travels, scales, glides or counts; short opacity fades stay where they carry state (lock ring, panels).
+- **Verify** at 4x CPU, under reduced motion, and with rapid repeats (open, close, re-open; switch, switch back; sort, sort again) before saying a motion change works. Say which results come from Chromium, WebKit emulation or a real iPhone.
+
 ## UI checklist exceptions
 
 Rules in the pinned Vercel guidelines that this site deliberately does not follow. `/ui-lint` drops findings these cover.

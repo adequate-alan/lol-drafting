@@ -13,7 +13,7 @@
 // data-drawer-trigger switch the drawer in place instead of closing it. The three layers keep separate blocks in every tab.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDirectionalSwap } from "./useDirectionalSwap";
 import { ChampIcon } from "@/components/ui";
 import { BuildsTab } from "@/components/drawer/BuildsTab";
@@ -28,6 +28,7 @@ import { proLinks, savedLinks, type Slots } from "@/lib/comp-links";
 import type { DrawerData } from "@/lib/data";
 import { drawerHash, isDrawerHash } from "@/lib/drawer-url";
 import { buildDrawerIndex, DRAWER_TABS, drawerActions, OTHER, rolesOf, savedPartners, type DrawerContext, type DrawerIndex, type DrawerTab } from "@/lib/drawer";
+import { exitPanel, returnPanel } from "@/lib/panel-motion";
 import { changesFor } from "@/lib/patch-changes";
 import { TIERS, type Tier } from "@/lib/pool-stats";
 import { gameIdOf } from "@/lib/pro-drafts-game";
@@ -72,11 +73,14 @@ export function poolTier(id: string, role: Role, data: DrawerData): { tier: Tier
   return undefined;
 }
 
-export function ChampionDrawer({ target, comp, data, index, context = OTHER, onClose, onSelect }: {
+export function ChampionDrawer({ target, comp, data, index, context = OTHER, onClose, onSelect, opened }: {
   // A drawer opened inside a comp (Comp Library) reads that comp's lineup, which a champion link cannot name: it stays
   // out of the address, and the page keeps its own #comp hash.
   target: DrawerTarget; comp?: CompContext; data: DrawerData; index: DrawerIndex; context?: DrawerContext;
   onClose: () => void; onSelect?: (t: DrawerTarget) => void;
+  /** The page's open request (its drawer state). A new one while the exit plays, the same champion included, keeps the
+   * drawer open: the latest input wins (alan's motion brief, 2026-12-11). Defaults to `target`. */
+  opened?: unknown;
 }) {
   const { id } = target;
   const { names, champs } = index;
@@ -106,7 +110,7 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
   const [patch, setPatch] = useState<string>();
 
   // ---- closing ----
-  // Closing plays a short exit (.drawer.closing) and then hands back to the page: focus returns to whatever opened the
+  // Closing plays a short exit (lib/panel-motion.ts) and then hands back to the page: focus returns to whatever opened the
   // drawer when it was still inside it, and onClose unmounts it. Every way out (×, Escape, click outside, Back) goes here.
   const [closing, setClosing] = useState(false);
   const opener = useRef<Element | null>(null);
@@ -120,8 +124,36 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
   }, []);
   const dismiss = useCallback(() => setClosing(true), []);
   const closeRef = useRef(dismiss);
-  // A champion picked while the exit plays (another row, the next slot) keeps the drawer open on that champion.
-  useEffect(() => setClosing(false), [id, target.role]);
+  // A champion opened while the exit plays (the same one again, another row, the next slot) keeps the drawer open on it
+  // (alan's motion brief, 2026-12-11: latest input wins, nothing queued). The exit turns around from where it is on
+  // screen instead of restarting the entrance from nothing; lib/reverse-exit.ts reads the frame before React drops the
+  // exit class. Every way out still runs the exit again from wherever it is.
+  const scrimRef = useRef<HTMLDivElement>(null);
+  const request = opened ?? target;
+  const lastRequest = useRef(request);
+  useLayoutEffect(() => {
+    const changed = lastRequest.current !== request;
+    lastRequest.current = request;
+    if (closing && changed) setClosing(false);
+  }, [request, closing]);
+  const exiting = useRef(false);
+  // Back started the exit and took the drawer's history entry with it: a re-open puts the entry back, so Back closes it.
+  const popped = useRef(false);
+  useLayoutEffect(() => {
+    if (closing) {
+      exiting.current = true;
+      const anim = exitPanel(ref.current, scrimRef.current, matchMedia("(max-width: 620px)").matches);
+      if (anim) anim.onfinish = () => { if (exiting.current) finish(); };
+      else finish();
+    } else if (exiting.current) {
+      exiting.current = false;
+      if (popped.current && inUrl.current) {
+        popped.current = false;
+        window.history.pushState({ ...window.history.state, championDrawer: true }, "", `${window.location.pathname}${window.location.search}${drawerHash(at.current)}`);
+      } else if (popped.current) { popped.current = false; window.history.pushState({ ...window.history.state, championDrawer: true }, ""); }
+      returnPanel(ref.current, scrimRef.current);
+    }
+  }, [closing, finish]);
   // Phones: the drawer is a bottom sheet over the page; the page behind it doesn't scroll while it is open.
   useEffect(() => {
     if (!window.matchMedia("(max-width: 620px)").matches) return;
@@ -129,7 +161,7 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
     root.style.overflow = "hidden";
     return () => { root.style.overflow = was; };
   }, []);
-  // The exit ends on animationend; the timer covers a browser that skips the animation.
+  // The exit ends when its animation finishes; the timer covers a browser that skips it (a background tab).
   useEffect(() => {
     if (!closing) return;
     const t = setTimeout(finish, 320);
@@ -144,7 +176,8 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
   // the page. Opening pushes one history entry (same URL); a pairing pushes a second; switching champions in place does not.
   const depth = () => 1 + (detailRef.current ? 1 : 0);
   useEffect(() => {
-    let popped = false, leaving: string | undefined;
+    let leaving: string | undefined;
+    popped.current = false;
     // The drawer's entry names the champion, role and tab in the hash (lib/drawer-url.ts). When the page was opened
     // from such a link, the entry underneath is first cleaned, so Back closes the drawer onto the plain page.
     const here = `${window.location.pathname}${window.location.search}`;
@@ -154,7 +187,7 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
     // A link inside the drawer first drops the drawer's entries, then navigates, so Back from the next page returns to
     // this page rather than to a stale drawer entry.
     const onPop = (e: PopStateEvent) => {
-      if (leaving) { popped = true; routerRef.current.push(leaving); return; }
+      if (leaving) { popped.current = true; routerRef.current.push(leaving); return; }
       if (e.state?.championDrawer) {
         // Still inside the drawer's entries: back out of a pairing (the champion stays, focus returns to the row that
         // opened it). The entry may already have been left by an in-place champion switch; then there is nothing to do.
@@ -165,7 +198,7 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
         }
         return;
       }
-      popped = true;
+      popped.current = true;
       closeRef.current();
     };
     const onKey = (e: KeyboardEvent) => {
@@ -197,9 +230,9 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
       document.removeEventListener("pointerdown", onDown);
       el?.removeEventListener("click", onLeave, true);
       // Drop the entries we pushed, unless back already did or a link inside the drawer is navigating away.
-      if (!popped && !leaving && window.history.state?.championDrawer) window.history.go(-depth());
+      if (!popped.current && !leaving && window.history.state?.championDrawer) window.history.go(-depth());
       // The page rewrote the entry meanwhile (its own filter or lock): there is nothing to step back to, so only the hash goes.
-      else if (!popped && !leaving && isDrawerHash(window.location.hash)) window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
+      else if (!popped.current && !leaving && isDrawerHash(window.location.hash)) window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
     };
   }, []);
 
@@ -261,8 +294,8 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
 
   return (
     <>
-    <div className={`drawer-scrim ${closing ? "closing" : ""}`.trim()} aria-hidden="true" />
-    <aside ref={ref} className={`drawer ${wide ? "wide" : ""} ${closing ? "closing" : ""}`.trim()} onAnimationEnd={(e) => { if (closing && e.target === e.currentTarget) finish(); }}
+    <div ref={scrimRef} className={`drawer-scrim ${closing ? "closing" : ""}`.trim()} aria-hidden="true" />
+    <aside ref={ref} className={`drawer ${wide ? "wide" : ""} ${closing ? "closing" : ""}`.trim()}
       role="dialog" aria-modal="false" aria-labelledby={titleId} tabIndex={-1} data-champ={id} data-role={role} data-tab={detail ? "pairing" : tab}>
       <header className="drawer-head">
         {prev && onSelect && (

@@ -60,7 +60,8 @@ export function ChampionProvider({ data, focus, context, children }: { data: Dra
   const [drawer, setDrawer] = useState<DrawerTarget>();
   const { card, hover, unhover, hide, keep } = useHoverIntent();
   const quick = useLeave(card && !drawer ? card : undefined);
-  const openDrawer = useCallback((t: DrawerTarget) => { hide(); setDrawer(t); }, [hide]);
+  // A fresh object per request, so opening the champion that is leaving counts as a new request (ChampionDrawer `opened`).
+  const openDrawer = useCallback((t: DrawerTarget) => { hide(); setDrawer({ ...t }); }, [hide]);
   useDrawerFromUrl(openDrawer, (id) => id in index.names);
   const ctx = useMemo(() => ({ openDrawer, hover, unhover }), [openDrawer, hover, unhover]);
   return (
@@ -71,7 +72,7 @@ export function ChampionProvider({ data, focus, context, children }: { data: Dra
           leaving={quick.leaving} onGone={quick.end} onEnter={keep} onLeave={unhover} />
       )}
       {drawer && drawerRowCss(drawer) && <style data-drawer-row="">{drawerRowCss(drawer)}</style>}
-      {drawer && <ChampionDrawer target={drawer} data={data} index={index} context={context} onClose={() => setDrawer(undefined)} onSelect={setDrawer} />}
+      {drawer && <ChampionDrawer target={drawer} opened={drawer} data={data} index={index} context={context} onClose={() => setDrawer(undefined)} onSelect={setDrawer} />}
     </ChampionCtx.Provider>
   );
 }
