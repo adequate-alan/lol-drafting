@@ -370,7 +370,7 @@ check("no repeated layer-explainer line", !/stay separate on every page/.test(aw
   check("comp check at 5/5: reopening a role brings the list and the rail back", back.wide < 0.5 && back.main !== "none" && /Support should bring/.test(back.labels) && back.sim !== true, JSON.stringify(back));
 }
 // Comp Check "how to play it" and Similar pro drafts' team marks (alan, 2026-12-11): the fight and timing lines come
-// from the read, a kept weakness carries its advice, and each pro row shows only its own team's mark beside the full
+// from the read, a kept weakness carries its advice, and each pro row shows its own team's mark (every team has one) beside the full
 // name, with the counts that matched it. Nothing overflows sideways.
 {
   await open("/?top=ornn&jungle=qiyana&mid=akali&bot=corki&support=nautilus");
@@ -381,9 +381,9 @@ check("no repeated layer-explainer line", !/stay separate on every page/.test(aw
     const rows = sim ? [...sim.querySelectorAll("tbody tr")].map((tr) => ({ team: tr.children[1].querySelector(".team-name-cell")?.textContent ?? "", marks: [...tr.children[1].querySelectorAll(".team-mark")].map((m) => ({ key: m.dataset.team ?? "", alt: m.querySelector("img")?.getAttribute("alt") ?? null, hidden: m.getAttribute("aria-hidden") })), why: tr.querySelector(".sim-why")?.textContent ?? "" })) : [];
     return { lines: cc.querySelector(".cc-play-lines")?.textContent ?? "", play: cc.querySelectorAll(".cc-play").length, rows, over: document.documentElement.scrollWidth - innerWidth };
   });
-  const own = pb.rows.every((r) => r.marks.length <= 1 && r.marks.every((m) => m.hidden === "true" && (m.key === "" || (m.key === "geng" && r.team === "Gen.G") || (m.key === "blg" && r.team === "Bilibili Gaming")) && (m.alt === null || m.alt === "")));
+  const own = pb.rows.every((r) => r.marks.length <= 1 && r.marks.every((m) => m.hidden === "true" && m.key === r.team && (m.alt === null || m.alt === "")));
   check("comp check: who starts and follows, and when to fight, from the read", /^FightGo in together: Nautilus starts; Qiyana and Akali follow\.When/.test(pb.lines) && pb.play > 0, pb.lines);
-  check("similar pro drafts: own team mark left of the full name, text-only otherwise, why it matched", pb.rows.length > 0 && own && pb.rows.some((r) => r.marks.some((m) => m.key === "geng")) && pb.rows.every((r) => /^\d\/5 same-role picks?( · \d in another role)?$|^\d in another role$/.test(r.why)) && pb.over <= 0,
+  check("similar pro drafts: every row's own team mark left of the full name, why it matched", pb.rows.length > 0 && own && pb.rows.every((r) => r.marks.length === 1) && pb.rows.every((r) => /^\d\/5 same-role picks?( · \d in another role)?$|^\d in another role$/.test(r.why)) && pb.over <= 0,
     JSON.stringify(pb.rows.slice(0, 3)));
 }
 // Locking through the UI keeps the base path in the URL and survives a refresh
