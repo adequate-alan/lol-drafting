@@ -1,0 +1,20 @@
+name: Motion check (throwaway)
+on:
+  push:
+    branches: [claude/motion-webkit-check]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save playwright@1.57.0 && npx playwright install --with-deps webkit chromium
+      - run: |
+          mkdir -p /tmp/site && ln -s "$PWD/out" /tmp/site/lol-drafting
+          (cd /tmp/site && python3 -m http.server 4173 --bind 127.0.0.1 &) ; sleep 2
+          node tools/motion-check/probe.mjs http://127.0.0.1:4173/lol-drafting
