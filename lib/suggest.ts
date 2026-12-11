@@ -101,12 +101,22 @@ export function similarProDrafts(draft: Draft, proDrafts: ProDraft[], limit = 6)
   return proDrafts
     .map((d) => ({
       draft: d,
+      of: lockedRoles.length, // the roles compared, for "3/4 same-role picks" (display only)
       sameRole: lockedRoles.filter((r) => d.picks[r] === draft[r]).length,
       anyRole: ROLES.filter((r) => all.has(d.picks[r])).length,
     }))
     .filter((x) => x.anyRole > 0)
     .sort((a, b) => b.sameRole - a.sameRole || b.anyRole - a.anyRole)
     .slice(0, limit);
+}
+
+/** Why a pro draft is listed (alan, 2026-12-11): the counts lib/suggest.ts similarProDrafts already compared, nothing
+ *  more. Same-role picks out of the roles you have locked, then any of your picks it has in another role. No score. */
+export function matchWhy(sameRole: number, anyRole: number, of: number): string {
+  const other = anyRole - sameRole;
+  const same = sameRole ? `${sameRole}/${of} same-role ${sameRole === 1 ? "pick" : "picks"}` : "";
+  const elsewhere = other > 0 ? `${other} in another role` : "";
+  return [same, elsewhere].filter(Boolean).join(" · ");
 }
 
 export function similarShells(draft: Draft, shells: CompShell[], limit = 4) {
