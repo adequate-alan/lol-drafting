@@ -8,6 +8,8 @@ import { teamNeeds, type Recommendation } from "@/lib/recommend";
 import { hoverEnter, hoverLeave } from "@/lib/hover-intent";
 import { blank, compFitOf, draftCandidates, hasSignal, startingCandidates, type Candidate, type Filter } from "@/lib/candidates";
 import { ROLES, type Attr, type Role, type Source } from "@/lib/schema";
+import { handoffDir, handoffPanel, isHandoff, settlePanel, type HandoffAsk } from "@/lib/role-handoff";
+import { slideFromActive } from "@/components/SlideSelection";
 import type { Tier } from "@/lib/pool-stats";
 import type { PriorityData } from "@/lib/pro-priority";
 import { describeLine } from "@/lib/evidence";
@@ -231,6 +233,9 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     setPreviewed(undefined);
     setFresh(`ally:${role}`);
     const next = { ...draft, [role]: id };
+    // Locking the role being picked hands the room to the next open role (lib/role-handoff.ts). Asked before the commit,
+    // while the locked tab is still the active one, so the underline can slide from it; the effect below decides.
+    if (id && role === active) { handoff.current = { from: role, at: Date.now() }; slideFromActive(roleTabs.current); }
     update(next);
     // Only a confirmed lock of my own role opens Pro Builds, and only with the preference on (alan, 2026-10-12).
     if (opensBuilds({ myRole, auto: autoBuilds, role, champion: id, previous: draft[role], hasBuilds: !!id && !!buildsEntry(drawerData.builds, id, role) }))
@@ -363,6 +368,16 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // used to fall to the document. It now goes to the next decision: the first row of the role the room moves to, or
   // the Comp Check heading once all five are locked. Never scrolls (preventScroll); a typed slot lock is unchanged.
   const listPanel = useRef<HTMLDivElement>(null);
+  // Role handoff (lib/role-handoff.ts): only the automatic move after a lock animates the incoming panel; any other
+  // change of role (a tab, Undo, Restore) settles a running handoff from its current frame. The last pick never animates.
+  const roleTabs = useRef<HTMLDivElement>(null);
+  const handoff = useRef<HandoffAsk>(undefined);
+  useLayoutEffect(() => {
+    const ask = handoff.current;
+    handoff.current = undefined;
+    if (isHandoff(ask, active, Date.now())) handoffPanel(listPanel.current, handoffDir(ask.from, active!));
+    else settlePanel(listPanel.current);
+  }, [active]);
   const refocus = useRef<{ from: Role; at: number; keys: boolean }>(undefined);
   const lockCandidate = (id: string, keys = false) => { if (active && !takenNow.includes(id)) { refocus.current = { from: active, at: Date.now(), keys }; lock(active, id); } };
   useEffect(() => {
@@ -597,7 +612,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
           <section className="recs" aria-label="Recommended Picks">
             {!open.length ? <p className="rec-empty">All five roles are locked.</p> : (
               <>
-                <div className="role-tabs" role="tablist" aria-label="Role to pick" onKeyDown={(e) => rovingKeys(e)}>
+                <div ref={roleTabs} className="role-tabs" role="tablist" aria-label="Role to pick" onKeyDown={(e) => rovingKeys(e)}>
                   {open.map((r) => {
                     const top = unified[r]?.[0];
                     return (

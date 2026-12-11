@@ -17,6 +17,12 @@ const ITEM = ".tabs > a, .tabs > button, .seg > a, .seg > button, .drawer-tab, .
 const SECTION = ".tabs, .drawer-tabs";
 
 type Box = { x: number; y: number; w: number; h: number };
+
+// The Draft Room's role handoff (alan, 2026-12-11): after Lock In moves the room to another role, the locked role's tab
+// leaves the strip and the gold underline slides from where it was to the new role's tab, exactly as a click would.
+// Called before the lock commits, while the locked tab is still the active one; a no-op until the layer is mounted.
+let handoffImpl: ((strip: HTMLElement) => void) | null = null;
+export function slideFromActive(strip: HTMLElement | null | undefined) { if (strip) handoffImpl?.(strip); }
 type Run = { ind: HTMLElement; strip: HTMLElement; hold: HTMLElement; anim: Animation };
 
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -82,6 +88,10 @@ export function SlideSelection() {
       if (!s0) return;
       const old = single(s0);
       if (!old || (old === it && !keyboard)) return;
+      follow(s0, old);
+    }
+    // waits for the strip's selection to leave `old`, then slides the copy from `old` (or the running copy) to it
+    function follow(s0: HTMLElement, old: HTMLElement) {
       const k = kind(s0), sr = s0.getBoundingClientRect(), key = keyOf(s0);
       // a slide still running starts from where its copy is now
       const from: Box = run && run.strip === s0 ? (({ left, top, width, height }) => ({ x: left, y: top, w: width, h: height }))(run.ind.getBoundingClientRect()) : box(old, k);
@@ -128,7 +138,8 @@ export function SlideSelection() {
     };
     document.addEventListener("click", onClick, true);
     document.addEventListener("keydown", onKey, true);
-    return () => { stop(); document.removeEventListener("click", onClick, true); document.removeEventListener("keydown", onKey, true); };
+    handoffImpl = (strip) => { if (strip.matches(STRIP)) { const old = single(strip); if (old) follow(strip, old); } };
+    return () => { handoffImpl = null; stop(); document.removeEventListener("click", onClick, true); document.removeEventListener("keydown", onKey, true); };
   }, []);
   return null;
 }
