@@ -115,10 +115,12 @@ describe("Similar pro drafts: why the row matched", () => {
 });
 
 describe("Similar pro drafts: team marks", () => {
-  it("only the two trusted logos, by the exact team names the data uses", () => {
-    expect(teamMarkKey("Gen.G")).toBe("geng");
-    expect(teamMarkKey("Bilibili Gaming")).toBe("blg");
-    for (const t of ["BLG", "GEN", "gen.g", "Hanwha Life Esports", "T1", ""]) expect(teamMarkKey(t), t).toBeUndefined();
+  // Full coverage of every team id is in tests/team-marks.test.ts.
+  it("exact ids and listed archive aliases only, never a partial or fuzzy match", () => {
+    expect(teamMarkKey("Gen.G")).toBe("Gen.G");
+    expect(teamMarkKey("Bilibili Gaming")).toBe("Bilibili Gaming");
+    expect(teamMarkKey("HLE")).toBe("HLE");
+    for (const t of ["BLG", "GEN", "gen.g", "Hanwha Life", "Liquid", ""]) expect(teamMarkKey(t), t).toBeUndefined();
   });
   it("the row's own team, left of its full name; never the opponent; decorative with a text-only fallback", () => {
     const room = read("components/DraftRoom.tsx");
@@ -127,6 +129,6 @@ describe("Similar pro drafts: team marks", () => {
     const logo = read("components/TeamLogo.tsx");
     expect(logo).toMatch(/alt="" draggable=\{false\}/);
     expect(logo).toMatch(/onError=\{\(\) => setFailed\(true\)\}/);
-    expect(logo).toMatch(/if \(!key \|\| failed\) return reserve \?/);
+    expect(logo).toMatch(/if \(!mark \|\| failed\) return reserve \?/);
   });
 });

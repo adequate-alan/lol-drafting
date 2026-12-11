@@ -2714,10 +2714,11 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .finals-team { display: inline-flex; align-items: center; gap: var(--s4); }
 .team-logo { flex: none; display: inline-grid; place-items: center; width: var(--team-logo); height: var(--team-logo); background: var(--ivory); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .team-logo img { display: block; user-select: none; }
-/* Compact mark beside a team name in a table: fixed 16px tile, ivory in both themes (the Gen.G lettering is black), a
-   neutral empty tile when there is no trusted logo, so names align (alan, 2026-12-11). */
+/* Compact mark beside a team name in a table: fixed 16px tile, ivory in both themes (dark for a white mark), text only
+   when there is no logo, with an invisible tile so names align (alan, 2026-12-11). */
 .team-name-cell { display: inline-flex; align-items: center; gap: var(--s2); min-width: 0; }
 .team-mark { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; background: var(--ivory); border: 1px solid var(--border); border-radius: 3px; }
+.team-mark.dark { background: var(--black); border-color: var(--black-line); } /* white marks with no dark variant (Team Liquid, Team Secret Whales) */
 .team-mark.none { visibility: hidden; }
 .team-mark img { display: block; user-select: none; }
 .sim-why { display: block; font-size: var(--fs-xs); color: var(--text-faint); font-variant-numeric: tabular-nums; }
