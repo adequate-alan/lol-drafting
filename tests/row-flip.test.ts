@@ -1,5 +1,6 @@
-// Animated sorting (alan's motion brief, 2026-12-11, pattern 10). Source-level checks; the rendered glide (rows on
-// screen only, latest sort wins, filters never animate, focus and open rows kept) is measured in a browser.
+// Animated sorting (alan's motion brief, 2026-12-11, pattern 10; proposed). Source-level checks only: the rendered
+// behaviour (a filter, search, tournament or patch mid-glide stops every glide; a second sort continues from the drawn
+// position) is checked in a browser by scripts/smoke-row-glide.mjs, part of scripts/smoke-pages.mjs.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -7,28 +8,32 @@ const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "u
 const hook = read("components/useRowFlip.ts");
 
 describe("row glide on a re-sort", () => {
-  it("animates transform only, from the drawn position, and cancels an earlier glide first", () => {
+  it("is restrained: transform only, --dur-slide, few rows, a short distance", () => {
+    expect(hook).toMatch(/const MAX_ROWS = 30, MAX_SHIFT = 96/);
+    expect(hook).toMatch(/getPropertyValue\("--dur-slide"\)/);
     expect(hook).toMatch(/tr\.animate\(\[\{ transform: `translateY\(\$\{dy\}px\)` \}, \{ transform: "none" \}\]/);
-    expect(hook).toMatch(/a\.id === "row-flip" && a\.cancel\(\)/);
-    expect(hook).toMatch(/getBoundingClientRect\(\)\.top - base/);
-    expect(hook).not.toMatch(/\b(height|width|top|left):\s/);
+    expect(hook).not.toMatch(/opacity|\b(height|width|left):\s/);
   });
-  it("only a sort glides: the same rows must be shown, rows off screen are skipped, and it is capped", () => {
-    expect(hook).toMatch(/keys\.some\(\(k\) => !s\.tops\.has\(k\)\)\) return;/);
-    expect(hook).toMatch(/if \(r\.bottom < top \|\| r\.top > bottom\) continue;/);
-    expect(hook).toMatch(/const MAX_ROWS = 60;/);
+  it("any change to the rows that is not a pure re-sort stops every running glide", () => {
+    expect(hook).toMatch(/\}, \[order, rows, box\]\);/);
+    expect(hook).toMatch(/if \(!s \|\| s\.order === order \|\| !same\(s\.rows, rows\) \|\| reduced\(\)\) \{ stop\(body\); return; \}/);
   });
-  it("is off under reduced motion and never delays the sort", () => {
-    expect(hook).toMatch(/reduced\(\)\) return;/);
+  it("reads layout from offsetTop and a glide's own eased progress, never a moving row's box", () => {
+    expect(hook).toMatch(/tr\.offsetTop \+ offsetOf\(tr\)/);
+    expect(hook).toMatch(/getComputedTiming\(\)\.progress/);
+    expect(hook).not.toMatch(/tr\.getBoundingClientRect/);
+  });
+  it("never delays the sort", () => {
     expect(hook).not.toMatch(/setTimeout|await|requestAnimationFrame/);
   });
-  it("Champion Pool and Meta Pro Priority glide; the sort itself is unchanged", () => {
+  it("Champion Pool and Meta Pro Priority pass their sort and shown rows; the sort itself is unchanged", () => {
     const pool = read("components/views/PoolView.tsx"), pri = read("components/ProPriority.tsx");
+    expect(pool).toMatch(/useRowFlip\(tableBox, sort, rows\.map\(\(r\) => r\.role \+ r\.id\)\.join\("\|"\)\)/);
     expect(pool).toMatch(/onClick=\{\(\) => \{ glide\(\); set\("sort", k === "tier" \? undefined : k\); \}\}/);
-    expect(pool).toMatch(/data-row-key=\{key\}/);
     expect(pri).toMatch(/onClick=\{\(\) => \{ glide\(\); set\("sort", k === "presence" \? undefined : k\); \}\}/);
-    expect(pri).toMatch(/data-row-key=\{k\}/);
-    expect(pool).toMatch(/const rows = sortRows\(/);
     expect(pri).toMatch(/const rows = sortRows\(forRole\(b\.rows, role\), sort, tabRole\);/);
+  });
+  it("the rendered regression is part of the smoke run", () => {
+    expect(read("scripts/smoke-pages.mjs")).toMatch(/await import\("\.\/smoke-row-glide\.mjs"\)/);
   });
 });

@@ -57,7 +57,7 @@ export function ProPrioritySection({ data, patchIndex, names, sources, params, C
 
   // Rows glide to their new place on a re-sort (components/useRowFlip.ts); the order itself changes at once.
   const tableBox = useRef<HTMLDivElement>(null);
-  const glide = useRowFlip(tableBox, `${role}:${sort}`);
+  const glide = useRowFlip(tableBox, `${role}:${sort}`, `${role}:${patch ?? "all"}:${rows.map((r) => r.id).join("|")}`);
   const sortHead = (k: PrioritySort, label: React.ReactNode, title: string, cls = "") => (
     <th className={`num ${cls}`.trim()} title={title} aria-sort={sort === k ? "descending" : undefined}>
       <button className={`sort ${sort === k ? "active" : ""}`} onClick={() => { glide(); set("sort", k === "presence" ? undefined : k); }}>{label}{sort === k ? " ↓" : ""}</button>
