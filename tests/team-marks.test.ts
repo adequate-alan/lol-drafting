@@ -43,6 +43,18 @@ describe("team mark provenance", () => {
     const listed = [...rows.map((r) => r.team), ...prov.existing.map((e: { team: string }) => e.team)].sort();
     expect(listed).toEqual(Object.keys(TEAM_MARKS).sort());
   });
+  it("each Riot file was already up before the team's first dated event (the logo of that era, not a later one)", () => {
+    const { proDrafts, events } = getDraftData();
+    const start = new Map(events.map((e) => [e.name, e.startDate ?? null]));
+    for (const r of rows as unknown as { team: string; image: { lastModified: string } }[]) {
+      const dates = proDrafts
+        .filter((d) => (TEAM_ALIASES[d.team] ?? d.team) === r.team)
+        .map((d) => start.get(d.tournament))
+        .filter((x): x is string => !!x);
+      expect(dates.length, r.team).toBeGreaterThan(0);
+      expect(r.image.lastModified < dates.sort()[0], `${r.team} ${r.image.lastModified}`).toBe(true);
+    }
+  });
   it("each mark file is the one its provenance names", () => {
     const src = read("components/team-marks.ts");
     for (const r of rows) expect(src, r.team).toContain(`"@/${r.file}"`);
