@@ -23,25 +23,34 @@ export function TeamLogo({ team, size = 56 }: { team: keyof typeof LOGOS; size?:
   );
 }
 
-// Compact team mark (alan, 2026-12-11): a small decorative logo immediately left of a team's name in a table (Draft
-// Room's Similar pro drafts). Every team the pro draft data can show has a local, optimized logo in components/team-marks.ts
-// (sources in assets/teams/provenance.json), matched only by its exact team id or a listed archive alias. A team without
-// one, or a logo that fails to load, is text only (an invisible tile of the same size where other rows have a mark, so
-// names stay aligned and nothing shifts). The name beside it is always shown in full: the mark adds nothing a screen
-// reader needs (empty alt, aria-hidden).
+// Team mark (alan, 2026-12-11; revised the same day: "logos should be bigger no square just the logo"): the team's
+// own logo, unboxed on a transparent background, immediately left of its name in a table (Draft Room's Similar pro
+// drafts). 28x24px on desktop, 26x22px on phones: an invisible alignment box, the logo contained in it, never clipped
+// or stretched. Each theme shows the official variant that reads on its background (components/team-marks.ts); where
+// Riot has none, the mark gets a hairline edge on its own outline in that theme only (`edge`). Matched only by exact
+// team id or a listed archive alias; a team without one, or a logo that fails to load, is text only (an empty box of
+// the same size where other rows have a mark, so names stay aligned). The name is always shown in full: the mark is
+// decorative (empty alt, aria-hidden).
 export const teamMarkKey = (team: string): string | undefined => (markOf(team) ? team : undefined);
+
+const BOX = { w: 28, h: 24 };
+const srcOf = (img: { src: string }) => (img.src.startsWith(BASE_PATH) || /^https?:/.test(img.src) ? img.src : `${BASE_PATH}${img.src}`);
 
 export function TeamMark({ team, reserve = false }: { team: string; reserve?: boolean }) {
   const mark = markOf(team);
   const [failed, setFailed] = useState(false);
   if (!mark || failed) return reserve ? <span className="team-mark none" aria-hidden="true" /> : null;
-  const { img, tile } = mark;
-  const box = 12; // inner box of the 16px tile
-  const scale = Math.min(box / img.width, box / img.height);
-  const src = img.src.startsWith(BASE_PATH) || /^https?:/.test(img.src) ? img.src : `${BASE_PATH}${img.src}`;
+  const same = mark.light === mark.dark;
+  const one = (theme: "light" | "dark") => {
+    const img = mark[theme];
+    const cls = [same ? "mk-both" : `mk-${theme}`, mark.edge ? `mk-edge-${mark.edge}` : ""].filter(Boolean).join(" ");
+    const scale = Math.min(BOX.w / img.width, BOX.h / img.height);
+    return <img key={theme} className={cls} src={srcOf(img)} width={Math.max(1, Math.round(img.width * scale))} height={Math.max(1, Math.round(img.height * scale))}
+      alt="" draggable={false} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+  };
   return (
-    <span className={`team-mark ${tile}`} aria-hidden="true" data-team={team}>
-      <img src={src} width={Math.max(1, Math.round(img.width * scale))} height={Math.max(1, Math.round(img.height * scale))} alt="" draggable={false} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+    <span className="team-mark" aria-hidden="true" data-team={team}>
+      {same ? one("light") : [one("light"), one("dark")]}
     </span>
   );
 }

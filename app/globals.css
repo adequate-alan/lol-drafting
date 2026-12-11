@@ -2717,10 +2717,19 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 /* Compact mark beside a team name in a table: fixed 16px tile, ivory in both themes (dark for a white mark), text only
    when there is no logo, with an invisible tile so names align (alan, 2026-12-11). */
 .team-name-cell { display: inline-flex; align-items: center; gap: var(--s2); min-width: 0; }
-.team-mark { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; background: var(--ivory); border: 1px solid var(--border); border-radius: 3px; }
-.team-mark.dark { background: var(--black); border-color: var(--black-line); } /* white marks with no dark variant (Team Liquid, Team Secret Whales) */
+/* Team marks: the logo itself, no tile (alan, 2026-12-11: "bigger no square just the logo"). An invisible 28x24 box
+   (26x22 on phones) keeps names aligned; the image is contained in it, never clipped or stretched. */
+.team-mark { flex: none; display: inline-grid; place-items: center; width: 28px; height: 24px; }
 .team-mark.none { visibility: hidden; }
-.team-mark img { display: block; user-select: none; }
+.team-mark img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; user-select: none; }
+.team-mark .mk-dark { display: none; }
+:root[data-theme="dark"] .team-mark .mk-light { display: none; }
+:root[data-theme="dark"] .team-mark .mk-dark { display: block; }
+/* One-colour marks with no variant for this background (Team Liquid and Team Secret Whales in light, FURIA in dark):
+   a hairline edge in the page's opposite ink, on the mark's own outline. */
+:root:not([data-theme="dark"]) .team-mark img.mk-edge-light { filter: drop-shadow(0 0 .6px rgba(9, 9, 9, .85)) drop-shadow(0 0 .4px rgba(9, 9, 9, .85)); }
+:root[data-theme="dark"] .team-mark img.mk-edge-dark { filter: drop-shadow(0 0 .6px rgba(255, 248, 238, .8)) drop-shadow(0 0 .4px rgba(255, 248, 238, .8)); }
+@media (max-width: 760px) { .team-mark { width: 26px; height: 22px; } }
 .sim-why { display: block; font-size: var(--fs-xs); color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .finals-team.won { color: var(--accent-text); }
 .finals-vs { color: var(--text-faint); font-size: var(--fs-xl); font-weight: var(--w-control); }

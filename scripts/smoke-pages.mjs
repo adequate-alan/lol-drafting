@@ -378,12 +378,12 @@ check("no repeated layer-explainer line", !/stay separate on every page/.test(aw
   const pb = await page.evaluate(() => {
     const cc = document.querySelector(".comp-check");
     const sim = [...document.querySelectorAll(".draft-research details")].find((d) => /Similar pro drafts/.test(d.querySelector("summary")?.textContent ?? ""));
-    const rows = sim ? [...sim.querySelectorAll("tbody tr")].map((tr) => ({ team: tr.children[1].querySelector(".team-name-cell")?.textContent ?? "", marks: [...tr.children[1].querySelectorAll(".team-mark")].map((m) => ({ key: m.dataset.team ?? "", alt: m.querySelector("img")?.getAttribute("alt") ?? null, hidden: m.getAttribute("aria-hidden") })), why: tr.querySelector(".sim-why")?.textContent ?? "" })) : [];
+    const rows = sim ? [...sim.querySelectorAll("tbody tr")].map((tr) => ({ team: tr.children[1].querySelector(".team-name-cell")?.textContent ?? "", marks: [...tr.children[1].querySelectorAll(".team-mark")].map((m) => { const cs = getComputedStyle(m); const img = [...m.querySelectorAll("img")].find((i) => getComputedStyle(i).display !== "none"); return { key: m.dataset.team ?? "", alt: img?.getAttribute("alt") ?? null, hidden: m.getAttribute("aria-hidden"), unboxed: cs.backgroundColor === "rgba(0, 0, 0, 0)" && cs.borderTopWidth === "0px" && cs.boxShadow === "none", shown: !!img && img.getBoundingClientRect().height >= 8, h: m.getBoundingClientRect().height }; }), why: tr.querySelector(".sim-why")?.textContent ?? "" })) : [];
     return { lines: cc.querySelector(".cc-play-lines")?.textContent ?? "", play: cc.querySelectorAll(".cc-play").length, rows, over: document.documentElement.scrollWidth - innerWidth };
   });
   const own = pb.rows.every((r) => r.marks.length <= 1 && r.marks.every((m) => m.hidden === "true" && m.key === r.team && (m.alt === null || m.alt === "")));
   check("comp check: who starts and follows, and when to fight, from the read", /^FightGo in together: Nautilus starts; Qiyana and Akali follow\.When/.test(pb.lines) && pb.play > 0, pb.lines);
-  check("similar pro drafts: every row's own team mark left of the full name, why it matched", pb.rows.length > 0 && own && pb.rows.every((r) => r.marks.length === 1) && pb.rows.every((r) => /^\d\/5 same-role picks?( · \d in another role)?$|^\d in another role$/.test(r.why)) && pb.over <= 0,
+  check("similar pro drafts: every row's own team logo, unboxed and 22px+ tall, left of the full name, why it matched", pb.rows.length > 0 && own && pb.rows.every((r) => r.marks.length === 1 && r.marks[0].unboxed && r.marks[0].shown && r.marks[0].h >= 22) && pb.rows.every((r) => /^\d\/5 same-role picks?( · \d in another role)?$|^\d in another role$/.test(r.why)) && pb.over <= 0,
     JSON.stringify(pb.rows.slice(0, 3)));
 }
 // Locking through the UI keeps the base path in the URL and survives a refresh
