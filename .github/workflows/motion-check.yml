@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: fee355c7b49eb97c49f7837e383954cdcdb5d74d, path: pr, fetch-depth: 50 }
+        with: { ref: c1934bbee4730bf9c193cc148a2f633c551aa54b, path: pr, fetch-depth: 50 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: cd pr && npm ci && npm run build
@@ -20,5 +20,5 @@ jobs:
           (cd /tmp/srv && python3 -m http.server 4173 --bind 127.0.0.1 &) ; sleep 2
       - env: { PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs, PR_DIR: "${{ github.workspace }}/pr" }
         run: |
-          for e in webkit chromium; do node tools/motion-check/undo-run.mjs $e >> /tmp/w.txt 2>&1 || true; done
+          for e in webkit chromium; do node tools/motion-check/tick-run.mjs $e >> /tmp/w.txt 2>&1 || true; done
           while read -r l; do echo "::notice title=fold::$(echo "$l" | cut -c1-600)"; done < /tmp/w.txt
