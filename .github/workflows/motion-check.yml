@@ -10,8 +10,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: df6f05c589b45b93a6125946b89edf67df164602, fetch-depth: 0 }
-      - uses: actions/checkout@v4
-        with: { path: probe }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm run build
