@@ -3,21 +3,26 @@ on:
   push:
     branches: [claude/motion-webkit-check]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  logos:
+  heads:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - run: node tools/logos/heads.mjs > /tmp/h.txt; head -c 60000 /tmp/h.txt; cat /tmp/h.txt | sed 's/::notice title=//' > /tmp/h2.txt; echo "::notice title=all::$(tr '\n' ' ' < /tmp/h2.txt | cut -c1-4000)"
+  tabs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: 7cb03785c88d24935326b97a326a3bdbe25bfe95 }
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install --no-save --prefix /tmp/sh sharp@0.34.4 && cp tools/logos/fetch.mjs /tmp/sh/fetch.mjs
-      - env:
-          TEAMS: '["Gen.G","Karmine Corp","T1","Bilibili Gaming","Team WE","BNK FearX","HANJIN BRION","FlyQuest","LYON","Invictus Gaming","MVK Esports","JD Gaming","KT Rolster","FURIA","Top Esports","Los Grandes","LGD Gaming","Team Vitality","Cloud9","Natus Vincere","Movistar KOI","Shopify Rebellion","Dplus KIA","Hanwha Life Esports","Team Liquid","RED Canids","GAM Esports","G2 Esports","CTBC Flying Oyster","Anyone s Legend","Team Secret Whales"]'
-          BY_SLUG: '{"Gen.G":"geng","Team WE":"team-we","JD Gaming":"jd-gaming","Los Grandes":"los","Cloud9":"cloud9","Team Liquid":"team-liquid"}'
-        run: node /tmp/sh/fetch.mjs
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: npm install --no-save --prefix /tmp/pw playwright@1.57.0 && /tmp/pw/node_modules/.bin/playwright install --with-deps webkit
       - run: |
-          git config user.name "adequate-alan"; git config user.email "54249725+adequate-alan@users.noreply.github.com"
-          mkdir -p /tmp/keep && cp -r out/logos /tmp/keep/
-          git checkout -q --orphan claude/team-logos-src && git rm -rq --cached . && rm -rf out tools .github
-          cp -r /tmp/keep/logos logos && git add logos && git commit -qm "Throwaway: team logos from LoL Esports with provenance (never merge)" && git push -fq origin claude/team-logos-src
+          mkdir -p /tmp/srv && ln -s "$PWD/out" /tmp/srv/lol-drafting
+          (cd /tmp/srv && python3 -m http.server 4173 --bind 127.0.0.1 &) ; sleep 2
+      - env: { PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs }
+        run: |
+          node scripts/smoke-tab-slide.mjs http://127.0.0.1:4173/lol-drafting webkit > /tmp/w.txt || true
+          while read -r l; do echo "::notice title=webkit::$(echo "$l" | cut -c1-600)"; done < /tmp/w.txt
