@@ -8,6 +8,7 @@ import { BANNED, MAX_BANS, takenText } from "@/lib/bans";
 import { shakeOnce, takenExact } from "@/lib/motion";
 import type { Champion } from "@/lib/schema";
 import { ChampIcon } from "./ui";
+import { Tick } from "./Tick";
 
 export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, onRemove, undo }: {
   bans: string[]; champions: Champion[]; locked: string[]; // champions on the board: they cannot be banned
@@ -109,7 +110,7 @@ export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, o
             </ul>
           )}
         </span>
-        {bans.length > 0 && <span className="ban-count xs faint tnum" aria-hidden="true">{bans.length}/{MAX_BANS}</span>}
+        {bans.length > 0 && <span className="ban-count xs faint tnum" aria-hidden="true"><Tick value={bans.length} />/{MAX_BANS}</span>}
       </div>
       <span className="sr-only" role="status">{bans.length ? `${bans.length} of ${MAX_BANS} bans: ${bans.map((id) => names[id] ?? id).join(", ")}` : ""}</span>
     </div>

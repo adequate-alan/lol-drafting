@@ -672,6 +672,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .sw-run > .sw-hold { border-bottom-color: transparent !important; }
 .seg.sw-run > .sw-hold { background: transparent !important; box-shadow: none !important; }
 .sw-in { animation: fade-in var(--dur-swap) var(--ease-out); }
+.tick { display: inline-block; } /* a count that marks its change (components/Tick.tsx): transform needs a box */
 .tabs[data-fade], .drawer-tabs[data-fade] {
   -webkit-mask-image: var(--fade), linear-gradient(#000, #000); mask-image: var(--fade), linear-gradient(#000, #000);
   -webkit-mask-size: 100% calc(100% - 1px), 100% 1px; mask-size: 100% calc(100% - 1px), 100% 1px;

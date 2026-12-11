@@ -2411,6 +2411,14 @@ if (shots) {
     for (const [w, h] of [[1440, 900], [390, 844]]) {
       const p = await browser.newPage({ viewport: { width: w, height: h } });
       await foldChecks(p, base, check, "chromium", w);
+    }
+  }
+  // Count change cue on the locked, enemy and ban counts (alan's motion brief, Dec 11): scripts/smoke-count-tick.mjs
+  {
+    const { countTickChecks } = await import("./smoke-count-tick.mjs");
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const p = await browser.newPage({ viewport: { width: w, height: h } });
+      await countTickChecks(p, base, check, "chromium", w);
       await p.close();
     }
   }
