@@ -5,24 +5,20 @@ on:
 permissions:
   contents: read
 jobs:
-  heads:
+  fold:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: node tools/logos/heads.mjs > /tmp/h.txt; head -c 60000 /tmp/h.txt; cat /tmp/h.txt | sed 's/::notice title=//' > /tmp/h2.txt; echo "::notice title=all::$(tr '\n' ' ' < /tmp/h2.txt | cut -c1-4000)"
-  tabs:
-    runs-on: ubuntu-24.04
-    steps:
       - uses: actions/checkout@v4
-        with: { ref: 7cb03785c88d24935326b97a326a3bdbe25bfe95 }
+        with: { ref: 388de94580a1ac7c3803e949ffc9b3c5d7b4723a, path: pr, fetch-depth: 50 }
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci && npm run build
-      - run: npm install --no-save --prefix /tmp/pw playwright@1.57.0 && /tmp/pw/node_modules/.bin/playwright install --with-deps webkit
+        with: { node-version: 22 }
+      - run: cd pr && npm ci && npm run build
+      - run: npm install --no-save --prefix /tmp/pw playwright@1.57.0 && /tmp/pw/node_modules/.bin/playwright install --with-deps webkit chromium
       - run: |
-          mkdir -p /tmp/srv && ln -s "$PWD/out" /tmp/srv/lol-drafting
+          mkdir -p /tmp/srv && ln -s "$PWD/pr/out" /tmp/srv/lol-drafting
           (cd /tmp/srv && python3 -m http.server 4173 --bind 127.0.0.1 &) ; sleep 2
-      - env: { PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs }
+      - env: { PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs, PR_DIR: "${{ github.workspace }}/pr" }
         run: |
-          node scripts/smoke-tab-slide.mjs http://127.0.0.1:4173/lol-drafting webkit > /tmp/w.txt || true
-          while read -r l; do echo "::notice title=webkit::$(echo "$l" | cut -c1-600)"; done < /tmp/w.txt
+          for e in webkit chromium; do node tools/motion-check/fold-run.mjs $e >> /tmp/w.txt 2>&1 || true; done
+          while read -r l; do echo "::notice title=fold::$(echo "$l" | cut -c1-600)"; done < /tmp/w.txt
