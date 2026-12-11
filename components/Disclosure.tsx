@@ -28,14 +28,19 @@ export function Disclosure({ summary, meta, children, open: initial = false, sec
     stop();
     const margin = parseFloat(getComputedStyle(el).marginTop) || 0;
     const full = el.scrollHeight;
-    const a = el.animate(foldFrames(start, end, margin, full), { duration: foldMs(start, end, full), easing: FOLD_EASE, fill: "forwards" });
+    const ms = foldMs(start, end, full);
+    const a = el.animate(foldFrames(start, end, margin, full), { duration: ms, easing: FOLD_EASE, fill: "forwards" });
     anim.current = a;
-    a.onfinish = () => {
+    const finish = () => {
+      clearTimeout(guard);
       if (anim.current !== a) return;
       anim.current = null;
       done?.();
       a.cancel();
     };
+    // A browser that stops sending animation events (a throttled or backgrounded page) still ends the fold.
+    const guard = setTimeout(finish, ms + 150);
+    a.onfinish = finish;
   };
 
   useLayoutEffect(() => {

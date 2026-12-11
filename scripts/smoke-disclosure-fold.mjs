@@ -3,15 +3,19 @@
 // so Playwright's latency cannot decide a result, then lands the reversing click or Enter on that frame.
 export async function foldChecks(page, base, check, engine, w) {
   await page.addInitScript(() => { const o = Element.prototype.animate; window.__folds = [];
-    Element.prototype.animate = function (k, opt) { if (Array.isArray(k) && k[0]?.height) window.__folds.push({ from: parseFloat(k[0].height), to: parseFloat(k[1].height), ms: opt?.duration }); return o.call(this, k, opt); }; });
+    Element.prototype.animate = function (k, opt) { if (Array.isArray(k) && k[0]?.height) window.__folds.push({ from: parseFloat(k[0].height), to: parseFloat(k[1].height), ms: opt?.duration });
+      const a = o.call(this, k, opt);
+      if (Array.isArray(k) && k[0]?.height && window.__holdAt != null) { a.pause(); a.currentTime = window.__holdAt; window.__holdAt = null; }
+      return a; }; });
   await page.goto(base + "/meta/");
   await page.locator("details.disclosure:not([open])").first().waitFor({ timeout: 8000 });
   const idx = await page.evaluate(() => { const all = [...document.querySelectorAll("details.disclosure")]; const d = all.find((x) => !x.open); d.scrollIntoView({ block: "center" }); return all.indexOf(d); });
   const d = page.locator("details.disclosure").nth(idx), s = d.locator(":scope > summary");
   const st = () => d.evaluate((e) => { const b = e.querySelector(":scope > .disclosure-body"); const all = b?.getAnimations() ?? [], a = all.filter((x) => !(x instanceof CSSAnimation) && !(x instanceof CSSTransition));
     return { open: e.open, closing: e.classList.contains("closing"), h: e.open && b ? b.getBoundingClientRect().height : 0, moving: a.filter((x) => x.playState === "running" || x.playState === "paused").length, anims: all.map((x) => `${x.constructor.name}:${x.playState}:${Object.keys(x.effect?.getKeyframes()[0] ?? {}).join("/")}`).join(","), y: e.querySelector("summary").getBoundingClientRect().top }; });
-  // Click (in the page, so no round trip lets the motion finish) and hold the height animation it starts at t ms.
-  const clickHold = (t) => d.evaluate(async (e, t) => { e.querySelector(":scope > summary").click(); await new Promise((r) => requestAnimationFrame(r)); for (const a of e.querySelector(":scope > .disclosure-body").getAnimations()) if (!(a instanceof CSSAnimation) && !(a instanceof CSSTransition)) { a.pause(); a.currentTime = t; } }, t);
+  // Click in the page and hold the height animation that click starts at t ms, from the moment it is created (the
+  // Element.animate wrapper above pauses it), so neither Playwright's round trip nor a slow first frame lets it finish.
+  const clickHold = (t) => d.evaluate((e, t) => { window.__holdAt = t; e.querySelector(":scope > summary").click(); }, t);
   const settle = () => page.waitForTimeout(320);
   const tag = `${engine} ${w}`;
   const y0 = (await st()).y;
