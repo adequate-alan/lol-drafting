@@ -50,7 +50,7 @@ describe("shared motion system", () => {
 
   it("reduced motion removes movement but keeps fades, instead of a global kill", () => {
     expect(reduced).not.toMatch(/animation-duration: 1ms|transition-duration: 1ms/);
-    for (const k of ["pop-in", "drawer-in", "drawer-out", "sheet-in", "lock-in", "from-below", "from-above", "from-right", "from-left", "to-below", "to-above"]) {
+    for (const k of ["pop-in", "drawer-in", "sheet-in", "lock-in", "from-below", "from-above", "from-right", "from-left", "to-below", "to-above"]) {
       const body = reduced.match(new RegExp(`@keyframes ${k} \\{([^}]*\\})`))?.[1] ?? "";
       expect(body, k).toMatch(/opacity/);
       expect(body, k).not.toMatch(/transform/);
@@ -68,7 +68,8 @@ describe("shared motion system", () => {
 describe("visual stability", () => {
   it("the drawer body never scrolls sideways and the drawer exits before it unmounts", () => {
     expect(css).toMatch(/\.drawer-body \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
-    expect(css).toMatch(/\.drawer\.closing \{ animation: drawer-out/);
+    // the exit is a Web Animation from the current frame (lib/panel-motion.ts); while it plays, taps pass through
+    expect(css).toMatch(/\.drawer\.closing, \.drawer-scrim\.closing \{ pointer-events: none; \}/);
   });
   it("the drawer's per-patch table scrolls inside its own box, so wider fonts never push the sheet sideways", () => {
     const pro = tsx.find(([f]) => f.endsWith("drawer/ProTab.tsx"))![1];
