@@ -5,12 +5,24 @@ on:
 permissions:
   contents: read
 jobs:
-  live:
+  handoff:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with: { ref: df6f05c589b45b93a6125946b89edf67df164602, fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with: { path: probe }
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
       - run: npm install --no-save --prefix /tmp/pw playwright@1.57.0 && /tmp/pw/node_modules/.bin/playwright install --with-deps webkit chromium
+      - run: |
+          mkdir -p /tmp/srv && ln -s "$PWD/out" /tmp/srv/lol-drafting
+          (cd /tmp/srv && python3 -m http.server 4173 --bind 127.0.0.1 &) ; sleep 2
       - env: { PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs }
-        run: node tools/motion-check/live.mjs
+        run: |
+          for e in webkit chromium; do
+            node scripts/smoke-role-handoff.mjs http://127.0.0.1:4173/lol-drafting $e > /tmp/$e.txt || true
+            echo "::notice title=$e $(grep -c ^PASS /tmp/$e.txt)/$(wc -l < /tmp/$e.txt) pass::$(grep ^FAIL /tmp/$e.txt | cut -c1-300 | tr '\n' ' ')"
+          done
+          while read -r l; do echo "::notice title=webkit::$(echo "$l" | cut -c1-400)"; done < /tmp/webkit.txt
