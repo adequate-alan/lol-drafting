@@ -150,13 +150,15 @@ describe("Finals Draft Lab", () => {
     expect(hub).toMatch(/final\.winner === GENG/);
   });
 
+  // Since 2026-12-11 assets/teams also holds every pro team's small mark for Similar pro drafts (tests/team-marks.test.ts);
+  // the hub itself still shows only the two finalists' large logos.
   it("team logos: the two finalists only, stored files, fixed size, alt text", () => {
     const logo = readFileSync("components/TeamLogo.tsx", "utf8");
     expect(logo).toMatch(/assets\/teams\/geng\.webp/);
     expect(logo).toMatch(/assets\/teams\/blg\.webp/);
     expect(logo).toMatch(/width=\{/);
     expect(logo).toMatch(/alt=\{`\$\{name\} logo`\}/);
-    expect(readdirSync("assets/teams").sort()).toEqual(["blg.webp", "geng.webp"]);
+    expect(readdirSync("assets/teams")).toEqual(expect.arrayContaining(["blg.webp", "geng.webp"]));
     expect(readFileSync("components/FinalsHub.tsx", "utf8").match(/<TeamLogo /g)).toHaveLength(2);
   });
 });

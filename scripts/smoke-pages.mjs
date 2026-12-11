@@ -369,6 +369,23 @@ check("no repeated layer-explainer line", !/stay separate on every page/.test(aw
   const back = await shape();
   check("comp check at 5/5: reopening a role brings the list and the rail back", back.wide < 0.5 && back.main !== "none" && /Support should bring/.test(back.labels) && back.sim !== true, JSON.stringify(back));
 }
+// Comp Check "how to play it" and Similar pro drafts' team marks (alan, 2026-12-11): the fight and timing lines come
+// from the read, a kept weakness carries its advice, and each pro row shows its own team's mark (every team has one) beside the full
+// name, with the counts that matched it. Nothing overflows sideways.
+{
+  await open("/?top=ornn&jungle=qiyana&mid=akali&bot=corki&support=nautilus");
+  await page.locator(".comp-check .cc-play-lines").waitFor({ timeout: 8000 }).catch(() => {});
+  const pb = await page.evaluate(() => {
+    const cc = document.querySelector(".comp-check");
+    const sim = [...document.querySelectorAll(".draft-research details")].find((d) => /Similar pro drafts/.test(d.querySelector("summary")?.textContent ?? ""));
+    const rows = sim ? [...sim.querySelectorAll("tbody tr")].map((tr) => ({ team: tr.children[1].querySelector(".team-name-cell")?.textContent ?? "", marks: [...tr.children[1].querySelectorAll(".team-mark")].map((m) => { const cs = getComputedStyle(m); const img = [...m.querySelectorAll("img")].find((i) => getComputedStyle(i).display !== "none"); return { key: m.dataset.team ?? "", alt: img?.getAttribute("alt") ?? null, hidden: m.getAttribute("aria-hidden"), unboxed: cs.backgroundColor === "rgba(0, 0, 0, 0)" && cs.borderTopWidth === "0px" && cs.boxShadow === "none", shown: !!img && img.getBoundingClientRect().height >= 8, h: m.getBoundingClientRect().height }; }), why: tr.querySelector(".sim-why")?.textContent ?? "" })) : [];
+    return { lines: cc.querySelector(".cc-play-lines")?.textContent ?? "", play: cc.querySelectorAll(".cc-play").length, rows, over: document.documentElement.scrollWidth - innerWidth };
+  });
+  const own = pb.rows.every((r) => r.marks.length <= 1 && r.marks.every((m) => m.hidden === "true" && m.key === r.team && (m.alt === null || m.alt === "")));
+  check("comp check: who starts and follows, and when to fight, from the read", /^FightGo in together: Nautilus starts; Qiyana and Akali follow\.When/.test(pb.lines) && pb.play > 0, pb.lines);
+  check("similar pro drafts: every row's own team logo, unboxed and 22px+ tall, left of the full name, why it matched", pb.rows.length > 0 && own && pb.rows.every((r) => r.marks.length === 1 && r.marks[0].unboxed && r.marks[0].shown && r.marks[0].h >= 22) && pb.rows.every((r) => /^\d\/5 same-role picks?( · \d in another role)?$|^\d in another role$/.test(r.why)) && pb.over <= 0,
+    JSON.stringify(pb.rows.slice(0, 3)));
+}
 // Locking through the UI keeps the base path in the URL and survives a refresh
 await openEmptyRoom();
 await page.locator('input[aria-label="BOT champion"]').fill("Sivi");
@@ -2378,6 +2395,20 @@ if (shots) {
   check("drawer at 390px: no sideways overflow, page locked behind a scrim", sheetX.over <= 0 && sheetX.lock === "hidden" && sheetX.scrim === "block", JSON.stringify(sheetX));
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Draft Room role handoff after Lock In (alan, 2026-12-11): scripts/smoke-role-handoff.mjs
+  {
+    const { roleHandoffChecks } = await import("./smoke-role-handoff.mjs");
+    await roleHandoffChecks(page, base, check);
+  }
+  // Disclosure fold: closing folds, a toggle mid-motion turns around (alan's motion brief, Dec 11): scripts/smoke-disclosure-fold.mjs
+  {
+    const { foldChecks } = await import("./smoke-disclosure-fold.mjs");
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const p = await browser.newPage({ viewport: { width: w, height: h } });
+      await foldChecks(p, base, check, "chromium", w);
+      await p.close();
+    }
+  }
   // Every section names itself in the tab
   await open("/pro-builds/");
   check("page titles: sections name themselves", (await page.title()) === "Pro Builds · Draft Assistant", await page.title());

@@ -8,13 +8,15 @@ import { teamNeeds, type Recommendation } from "@/lib/recommend";
 import { hoverEnter, hoverLeave } from "@/lib/hover-intent";
 import { blank, compFitOf, draftCandidates, hasSignal, startingCandidates, type Candidate, type Filter } from "@/lib/candidates";
 import { ROLES, type Attr, type Role, type Source } from "@/lib/schema";
+import { handoffDir, handoffPanel, isHandoff, settlePanel, type HandoffAsk } from "@/lib/role-handoff";
+import { slideFromActive } from "@/components/SlideSelection";
 import type { Tier } from "@/lib/pool-stats";
 import type { PriorityData } from "@/lib/pro-priority";
 import { describeLine } from "@/lib/evidence";
 import { patchKey, patchLabel, patchesOf, priorityMarks } from "@/lib/pro-priority";
 import { blindLabel, defaultPatch, engineReader, rotationLabel, sortForView, startLine, startingPicks, type StartView, type StartingPick } from "@/lib/starting-picks";
 import { counterPicks, describeEvidence, describePro, emptyText, laneMatchups, poolTier, preliminaryText, tierLabel, type Counter, type EnemyDraft, type RoleCounters } from "@/lib/counters";
-import { similarProDrafts, similarShells, type ProSuggestion, type SuggestData } from "@/lib/suggest";
+import { matchWhy, similarProDrafts, similarShells, type ProSuggestion, type SuggestData } from "@/lib/suggest";
 import type { DraftData, DrawerData } from "@/lib/data";
 import { ChampionDrawer, useDrawerIndex, type DrawerTarget } from "./ChampionDrawer";
 import { CompCheck, CompStatus, CompSummaryLine, planFlags, useCandidateReads, usePlanRead, type SiegeCell } from "./CompCheck";
@@ -52,6 +54,7 @@ import { Bans } from "./Bans";
 import { groupChips } from "@/lib/chip-groups";
 import { RecordLine } from "./RecordLine";
 import { BANNED, addBan, banRefusal, bansParam, removeBan, takenText, unbanned, unbannedByRole } from "@/lib/bans";
+import { TeamMark, teamMarkKey } from "./TeamLogo";
 import { EnemyAdd, EnemyRoleMenu, UnplacedEnemies, roleTagNote, laneFoeNote } from "./EnemyRoles";
 
 const ROLE_LABEL: Record<Role, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" };
@@ -231,6 +234,9 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     setPreviewed(undefined);
     setFresh(`ally:${role}`);
     const next = { ...draft, [role]: id };
+    // Locking the role being picked hands the room to the next open role (lib/role-handoff.ts). Asked before the commit,
+    // while the locked tab is still the active one, so the underline can slide from it; the effect below decides.
+    if (id && role === active) { handoff.current = { from: role, at: Date.now() }; slideFromActive(roleTabs.current); }
     update(next);
     // Only a confirmed lock of my own role opens Pro Builds, and only with the preference on (alan, 2026-10-12).
     if (opensBuilds({ myRole, auto: autoBuilds, role, champion: id, previous: draft[role], hasBuilds: !!id && !!buildsEntry(drawerData.builds, id, role) }))
@@ -363,6 +369,16 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // used to fall to the document. It now goes to the next decision: the first row of the role the room moves to, or
   // the Comp Check heading once all five are locked. Never scrolls (preventScroll); a typed slot lock is unchanged.
   const listPanel = useRef<HTMLDivElement>(null);
+  // Role handoff (lib/role-handoff.ts): only the automatic move after a lock animates the incoming panel; any other
+  // change of role (a tab, Undo, Restore) settles a running handoff from its current frame. The last pick never animates.
+  const roleTabs = useRef<HTMLDivElement>(null);
+  const handoff = useRef<HandoffAsk>(undefined);
+  useLayoutEffect(() => {
+    const ask = handoff.current;
+    handoff.current = undefined;
+    if (isHandoff(ask, active, Date.now())) handoffPanel(listPanel.current, handoffDir(ask.from, active!));
+    else settlePanel(listPanel.current);
+  }, [active]);
   const refocus = useRef<{ from: Role; at: number; keys: boolean }>(undefined);
   const lockCandidate = (id: string, keys = false) => { if (active && !takenNow.includes(id)) { refocus.current = { from: active, at: Date.now(), keys }; lock(active, id); } };
   useEffect(() => {
@@ -597,7 +613,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
           <section className="recs" aria-label="Recommended Picks">
             {!open.length ? <p className="rec-empty">All five roles are locked.</p> : (
               <>
-                <div className="role-tabs" role="tablist" aria-label="Role to pick" onKeyDown={(e) => rovingKeys(e)}>
+                <div ref={roleTabs} className="role-tabs" role="tablist" aria-label="Role to pick" onKeyDown={(e) => rovingKeys(e)}>
                   {open.map((r) => {
                     const top = unified[r]?.[0];
                     return (
@@ -729,9 +745,13 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
             <div className="table-wrap">
               <table>
                 <thead><tr><th>Game</th><th>Team</th>{ROLES.map((r) => <th key={r}><span className={`role-tag role-${r}`}>{r}</span></th>)}</tr></thead>
-                <tbody>{similar.map(({ draft: d }) => (
+                <tbody>{similar.map(({ draft: d, sameRole, anyRole, of }) => (
                   <tr key={d.id}>
-                    <td><Link className="cell-link nowrap" href={`/pro-drafts?id=${d.id}`}>{d.seriesGame}</Link></td><td className="muted nowrap">{d.team}</td>
+                    <td><Link className="cell-link nowrap" href={`/pro-drafts?id=${d.id}`}>{d.seriesGame}</Link></td>
+                    {/* This team's own mark only, never the opponent's (components/TeamLogo.tsx). The line under the name is
+                        why the row matched, from the same counts that ordered it (lib/suggest.ts similarProDrafts). */}
+                    <td className="muted nowrap"><span className="team-name-cell"><TeamMark team={d.team} reserve={similar.some((x) => teamMarkKey(x.draft.team))} />{d.team}</span>
+                      <span className="sim-why">{matchWhy(sameRole, anyRole, of)}</span></td>
                     {ROLES.map((r) => <td key={r}><ChampionRow id={d.picks[r]} name={names[d.picks[r]] ?? d.picks[r]} role={r} hit={draft[r] === d.picks[r]} /></td>)}
                   </tr>))}</tbody>
               </table>
@@ -1319,14 +1339,15 @@ function Indicators({ prof, flags, picks, siege, disengage }: { prof: ReturnType
   const share = prof.damage.physicalShare;
   const cells: { label: string; value: string; bad?: string; title?: string }[] = [
     { label: "Engage", value: !picks ? "—" : m.engage.best >= 2 ? "✓" : "None", title: m.engage.bestBy ? `Best engage: ${m.engage.bestBy}` : undefined },
-    { label: "Frontline", value: picks ? String(m.frontline.best) : "—", title: `Best ${m.frontline.best} · team ${m.frontline.total}` },
-    { label: "Peel", value: picks ? String(m.peel.total) : "—", title: `Team total · best ${m.peel.best}` },
+    // Bare kit numbers read as a scale of 0-3 (best champion) or as a team total; the cell says which (alan, 2026-12-11).
+    { label: "Frontline", value: picks ? `${m.frontline.best}/3` : "—", title: `Best champion ${m.frontline.best} of 3 · team total ${m.frontline.total}` },
+    { label: "Peel", value: picks ? `${m.peel.total} total` : "—", title: `Team total · best champion ${m.peel.best} of 3` },
     { label: "Disengage", value: disengage.value, title: disengage.title },
-    { label: "AD / AP", value: share === null ? "—" : `${Math.round(share * 100)} / ${Math.round((1 - share) * 100)}`, title: "Damage split, physical / magic" },
-    { label: "Sustained", value: picks ? String(m.sustainedDps.best) : "—" },
+    { label: "AD / AP", value: share === null ? "—" : `${Math.round(share * 100)}% / ${Math.round((1 - share) * 100)}%`, title: "Share of the damage threat: physical (AD) / magic (AP)" },
+    { label: "Sustained", value: picks ? `${m.sustainedDps.best}/3` : "—", title: "Sustained damage, best champion, 0-3" },
     { label: "Scaling", value: picks ? scale(m.scaling.best) : "—" },
-    { label: "Burst", value: picks ? String(m.burst.best) : "—" },
-    { label: "Poke", value: picks ? String(m.poke.best) : "—" },
+    { label: "Burst", value: picks ? `${m.burst.best}/3` : "—", title: "Burst, best champion, 0-3" },
+    { label: "Poke", value: picks ? `${m.poke.best}/3` : "—", title: "Poke, best champion, 0-3" },
     { label: "Siege", value: siege.value, title: siege.title },
     { label: "Objective control", value: picks ? scale(m.objectiveControl.best) : "—" },
     { label: "Side lane", value: picks ? scale(m.sidePressure.best) : "—" },
