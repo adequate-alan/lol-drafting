@@ -2383,6 +2383,15 @@ if (shots) {
     const { roleHandoffChecks } = await import("./smoke-role-handoff.mjs");
     await roleHandoffChecks(page, base, check);
   }
+  // Disclosure fold: closing folds, a toggle mid-motion turns around (alan's motion brief, Dec 11): scripts/smoke-disclosure-fold.mjs
+  {
+    const { foldChecks } = await import("./smoke-disclosure-fold.mjs");
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const p = await browser.newPage({ viewport: { width: w, height: h } });
+      await foldChecks(p, base, check, "chromium", w);
+      await p.close();
+    }
+  }
   // Every section names itself in the tab
   await open("/pro-builds/");
   check("page titles: sections name themselves", (await page.title()) === "Pro Builds · Draft Assistant", await page.title());
