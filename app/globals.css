@@ -1574,6 +1574,16 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
   .ban-chip button { width: 28px; height: 30px; }
   .ban-add input { height: 32px; }
 }
+/* Undo one removal where it happened (alan's motion brief pattern 13; lib/local-undo.ts): a small gold-text button in the
+   emptied slot's corner, or after the bans, for 8 seconds. It arrives with pop-in; nothing else moves. */
+.draft-slot > .slot-undo { position: absolute; top: var(--s2); right: var(--s2); z-index: 1; }
+.slot-undo, .ban-undo {
+  flex: none; padding: 0 var(--s3); line-height: 16px; border: 1px solid var(--border); border-radius: var(--r-sm); background: transparent;
+  font: inherit; font-family: var(--font-display); font-size: var(--fs-2xs); font-weight: var(--w-control); color: var(--accent-text); cursor: pointer;
+  animation: pop-in var(--dur-pop) var(--ease-out); transition: color var(--t-fast), border-color var(--t-fast);
+}
+.slot-undo:hover, .ban-undo:hover { color: var(--text); border-color: var(--border-strong); }
+@media (pointer: coarse) { .slot-undo { min-height: 26px; padding-inline: var(--s4); } .ban-undo { height: 32px; padding-inline: var(--s4); } }
 .enemy-add-btn { gap: var(--s2); }
 .enemy-add-btn:disabled:hover, .enemy-add-btn[aria-disabled="true"]:hover { border-color: var(--border-strong); background: var(--surface); color: var(--text); }
 .enemy-add-hint { font-size: var(--fs-xs); color: var(--text-muted); min-width: 0; }
@@ -2038,6 +2048,10 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .draft-slot.open:not(.active):not(.editing):not(:focus-within) .slot-body { justify-content: center; }
   .draft-slot.open:not(.active):not(.editing):not(:focus-within) .slot-text { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .draft-slot.open .champ.xxl.empty, .draft-slot.open .champ.lg.empty { --size: 34px; }
+  /* A slot that just lost its pick keeps Undo across the bottom of its folded tile (lib/local-undo.ts) */
+  .draft-slot.has-undo { position: relative; }
+  .draft-slot.has-undo > .slot-undo { top: 0; right: 0; }
+  .draft-slot.open.has-undo:not(.active):not(.editing):not(:focus-within) > .slot-undo { top: auto; left: 2px; right: 2px; bottom: 2px; padding: 0; min-height: 22px; background: var(--surface); }
   .picker { position: static; }
   .draft-slot .picker-list, .draft-slot:nth-child(n+4) .picker-list { left: 0; right: 0; width: auto; }
   .mini-slot { width: 28px; height: 28px; }

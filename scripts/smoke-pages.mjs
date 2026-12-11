@@ -2395,6 +2395,11 @@ if (shots) {
   check("drawer at 390px: no sideways overflow, page locked behind a scrim", sheetX.over <= 0 && sheetX.lock === "hidden" && sheetX.scrim === "block", JSON.stringify(sheetX));
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Sliding selection on every true tab strip (alan, 2026-12-11): scripts/smoke-tab-slide.mjs, desktop and 390px
+  {
+    const { tabSlideChecks } = await import("./smoke-tab-slide.mjs");
+    for (const w of [1440, 390]) await tabSlideChecks(page, base, check, "chromium", w);
+  }
   // Draft Room role handoff after Lock In (alan, 2026-12-11): scripts/smoke-role-handoff.mjs
   {
     const { roleHandoffChecks } = await import("./smoke-role-handoff.mjs");
@@ -2417,11 +2422,26 @@ if (shots) {
       await p.close();
     }
   }
+  // Local undo of a removed pick or ban (alan's motion brief, Dec 11): scripts/smoke-local-undo.mjs
+  {
+    const { localUndoChecks } = await import("./smoke-local-undo.mjs");
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const u = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500 });
+      const p = await u.newPage();
+      await localUndoChecks(p, base, check, "chromium", w);
+      await u.close();
+    }
+  }
   // Every section names itself in the tab
   await open("/pro-builds/");
   check("page titles: sections name themselves", (await page.title()) === "Pro Builds · Draft Assistant", await page.title());
 }
 check("no failed requests / console errors", problems.length === 0, problems.slice(0, 10).join(" | "));
+// ---------- Row glide on a re-sort (alan's review, 2026-12-11): scripts/smoke-row-glide.mjs ----------
+{
+  const { rowGlideChecks } = await import("./smoke-row-glide.mjs");
+  await rowGlideChecks(page, base, check);
+}
 await browser.close();
 const failed = results.filter((r) => !r.ok);
 for (const r of results) console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.name}${r.detail ? `  [${r.detail}]` : ""}`);
