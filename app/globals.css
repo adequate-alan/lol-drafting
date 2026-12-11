@@ -393,6 +393,7 @@ h3 { font-size: var(--fs); font-weight: var(--w-strong); letter-spacing: -.005em
 .disclosure > summary::-webkit-details-marker { display: none; }
 .disclosure > summary::before { content: "▸"; font-size: 9px; color: var(--text-faint); transition: transform var(--t-fast); }
 .disclosure[open] > summary::before { transform: rotate(90deg); }
+.disclosure.closing > summary::before { transform: none; } /* the chevron turns back as the fold starts */
 .disclosure > summary:hover { color: var(--text); }
 .disclosure > .disclosure-body { display: grid; gap: var(--s2); max-width: 900px; margin-top: var(--s3); line-height: 1.45; }
 /* Opening settles the body in (alan, 2026-10-16); the summary line never moves. */
