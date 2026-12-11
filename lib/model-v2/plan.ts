@@ -17,6 +17,7 @@ import {
 } from "./analyze";
 import type { ChampionKit } from "./schema";
 import { followOf } from "./follow";
+import { playbook, type Playbook } from "./playbook";
 import { ANALYSIS as T } from "./thresholds";
 
 // Every threshold the plan read uses, in one place for review. Heuristics on the 0–3 kit scales.
@@ -90,6 +91,11 @@ export interface PlanRead {
   // plays that role (every available kit in the role, tried in its place); the rest are held back, never invented.
   unread: { role: Role; id: string }[];
   withheld: number; // gaps held back because the unread pick could be covering them
+  // The headline without its "The plan still needs ..." sentence, for surfaces that list the missing jobs right below.
+  lead: string;
+  // How to play it (./playbook.ts): who starts and follows, the top weakness and how to play around it, when to fight.
+  // Built from this read only; never a score. Empty below a read.
+  play: Playbook;
 }
 const SHOWN = 3;
 
@@ -589,8 +595,13 @@ export function analyzePlan(draft: Draft, champions: ChampionKit[], enemyIds: st
     : top && top.tier === "critical" ? `${id || "No clear plan"}, but ${short(top)}`
     : open && needed.length ? `${id || "No clear plan"}: the ${open.toLowerCase()} must bring ${needed.slice(0, 2).map((x) => short(x).replace(/^missing /, "")).join(" and ")}`
     : id || "No clear plan";
+  const lead = headline.replace(/ The plan still needs .*$/, "");
+  const t = n >= T.earlyRead ? timing(f) : null;
+  const play: Playbook = confidence === "none" ? { fight: null, watch: null, timing: null }
+    // An incomplete read (a pick without a kit) names no starter or follower: the unread pick could be either.
+    : { ...playbook(primary?.id ?? null, slots, real, t), ...(unread.length ? { fight: null } : {}) };
   return {
-    confidence, picks: n, headline,
+    confidence, picks: n, headline, lead, play,
     identity: { primary, secondary },
     plan,
     winCondition: primary && n >= T.earlyRead ? winCondition(primary.id, slots, f, secondary?.id ?? null) : null,
@@ -600,7 +611,7 @@ export function analyzePlan(draft: Draft, champions: ChampionKit[], enemyIds: st
     accepted,
     needs,
     roleNeeds: roleNeeds(openRoles, needs, champions, taken),
-    timing: n >= T.earlyRead ? timing(f) : null,
+    timing: t,
     open, needed, merged,
     enemyRead: !theirs.length ? "none" : theirs.length >= 5 ? "full" : "partial",
     unread, withheld,
