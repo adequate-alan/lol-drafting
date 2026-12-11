@@ -2378,6 +2378,11 @@ if (shots) {
   check("drawer at 390px: no sideways overflow, page locked behind a scrim", sheetX.over <= 0 && sheetX.lock === "hidden" && sheetX.scrim === "block", JSON.stringify(sheetX));
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Draft Room role handoff after Lock In (alan, 2026-12-11): scripts/smoke-role-handoff.mjs
+  {
+    const { roleHandoffChecks } = await import("./smoke-role-handoff.mjs");
+    await roleHandoffChecks(page, base, check);
+  }
   // Every section names itself in the tab
   await open("/pro-builds/");
   check("page titles: sections name themselves", (await page.title()) === "Pro Builds · Draft Assistant", await page.title());
