@@ -27,6 +27,13 @@ for (const engine of ["webkit", "chromium"]) {
       const s = []; for (let i = 0; i < 5; i++) { s.push(await op(page)); await page.waitForTimeout(30); }
       await page.waitForTimeout(400);
       R.reopenFrames = s; R.reopenStaysOpen = (await page.locator(".drawer:not(.closing)").count()) === 1;
+      R.settled = await page.evaluate(() => { const d = document.querySelector(".drawer"); return d ? { op: getComputedStyle(d).opacity, tr: getComputedStyle(d).transform, anims: d.getAnimations().map((a) => `${a.playState}:${a.currentTime|0}`) } : "gone"; });
+      // a second close/re-open, 100ms into the exit
+      await page.keyboard.press("Escape"); await page.waitForTimeout(100); await trig.click({ force: true }); await page.waitForTimeout(500);
+      R.settled2 = await page.evaluate(() => { const d = document.querySelector(".drawer"); return d ? +(+getComputedStyle(d).opacity).toFixed(2) : "gone"; });
+      // plain close: gone after the exit
+      await page.keyboard.press("Escape"); await page.waitForTimeout(500); R.plainClose = (await page.locator(".drawer").count()) === 0;
+      await trig.click(); await page.waitForTimeout(400);
       await page.keyboard.press("Escape"); await page.waitForTimeout(500);
       R.closed = (await page.locator(".drawer").count()) === 0;
       // sort glide
@@ -45,7 +52,7 @@ for (const engine of ["webkit", "chromium"]) {
       // keyboard press + menu morph
       if (kind === "desktop") {
         await page.goto(`${base}/`, { waitUntil: "networkidle" });
-        const btn = page.locator(".btn").first(); await btn.focus(); await page.keyboard.down("Enter"); await page.waitForTimeout(120);
+        const btn = page.locator(".btn:not([aria-disabled='true']):not(:disabled):visible").first(); await btn.focus(); await page.keyboard.down("Enter"); await page.waitForTimeout(120);
         R.kbPress = await btn.evaluate((e) => getComputedStyle(e).transform); await page.keyboard.up("Enter");
       } else {
         const m = page.locator(".menu-btn");
