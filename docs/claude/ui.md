@@ -344,8 +344,8 @@
   highlight (`.active`) slides from the old option to the new one; the state changes at once and only an inert copy moves.
   Section tabs (`.tabs`, `.drawer-tabs`) fade the new section in and a route change fades `main.main` in (opacity only);
   `.seg` filters and role tabs slide only. Tables, sorts and filters never fade. Reduced motion: no slide, fades kept.
-  Row glide (alan's motion brief, 2026-12-11, pattern 10; PROPOSED in a draft PR, not approved, and DESIGN.md's
-  "tables never move" rule stands until alan says otherwise; `components/useRowFlip.ts`, `data-row-key`): a sort click on
+  Row glide (alan's motion brief, 2026-12-11, pattern 10; approved as DESIGN.md's "Sort-only row glide", the one
+  exception to instant tables; `components/useRowFlip.ts`, `data-row-key`): a sort click on
   Champion Pool or Meta Pro Priority notes where each row is drawn, the order changes at once, and up to 30 rows on screen
   glide at most 96px over `--dur-slide`. Any other change to the rows (filter, search, tournament, patch) stops every
   glide. Rendered checks: `scripts/smoke-row-glide.mjs`. Reduced motion: none.

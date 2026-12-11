@@ -1,5 +1,5 @@
 "use client";
-// Animated sorting (alan's motion brief, 2026-12-11, pattern 10; proposed, not yet approved). Re-sorting a table swaps
+// Animated sorting (alan's motion brief, 2026-12-11, pattern 10; DESIGN.md "Sort-only row glide"). Re-sorting a table swaps
 // every row in place, so the eye loses the row it was following. Here the order still changes at once (sort, aria-sort,
 // focus and open rows are the real state, set in the same frame); only rows on screen glide a short way from where they
 // were drawn to their new place: transform only, --dur-slide, at most MAX_ROWS rows, at most MAX_SHIFT px.

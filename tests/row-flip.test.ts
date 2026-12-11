@@ -1,4 +1,4 @@
-// Animated sorting (alan's motion brief, 2026-12-11, pattern 10; proposed). Source-level checks only: the rendered
+// Animated sorting (alan's motion brief, 2026-12-11, pattern 10; DESIGN.md "Sort-only row glide"). Source-level checks only: the rendered
 // behaviour (a filter, search, tournament or patch mid-glide stops every glide; a second sort continues from the drawn
 // position) is checked in a browser by scripts/smoke-row-glide.mjs, part of scripts/smoke-pages.mjs.
 import { readFileSync } from "node:fs";
@@ -35,5 +35,12 @@ describe("row glide on a re-sort", () => {
   });
   it("the rendered regression is part of the smoke run", () => {
     expect(read("scripts/smoke-pages.mjs")).toMatch(/await import\("\.\/smoke-row-glide\.mjs"\)/);
+  });
+  it("DESIGN.md names the sort-only glide as the one exception to instant tables, with its limits", () => {
+    const design = read("DESIGN.md");
+    expect(design).toMatch(/\*\*Sort-only row glide\*\*/);
+    expect(design).toMatch(/up to 30 rows on screen glide at most 96px/);
+    expect(design).toMatch(/stops every glide at once/);
+    expect(design).toMatch(/Tables, sorts, filters and search results never fade/);
   });
 });
