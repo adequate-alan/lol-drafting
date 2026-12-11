@@ -16,7 +16,9 @@ writeFileSync("out/logos/lolesports-teams.json", JSON.stringify(teams.map((t) =>
 const out = [];
 for (const name of NAMES) {
   const n = norm(name);
-  const exact = teams.filter((t) => norm(t.name) === n);
+  // Explicit same-organisation records (sponsor or city in Riot's name), chosen by hand and listed in the PR.
+  const BY_SLUG = JSON.parse(process.env.BY_SLUG ?? "{}");
+  const exact = BY_SLUG[name] ? teams.filter((t) => t.slug === BY_SLUG[name]) : teams.filter((t) => norm(t.name) === n);
   const pick = exact.filter((t) => t.status === "active").length ? exact.filter((t) => t.status === "active") : exact;
   if (pick.length !== 1) {
     const near = teams.filter((t) => norm(t.name).includes(n) || n.includes(norm(t.name)) || norm(t.code ?? "") === n).slice(0, 6);
@@ -24,15 +26,26 @@ for (const name of NAMES) {
     continue;
   }
   const t = pick[0];
-  try {
-    const img = await fetch(t.image);
+  const one = async (url, tag) => {
+    const img = await fetch(url);
+    if (!img.ok) throw new Error(`HTTP ${img.status}`);
     const buf = Buffer.from(await img.arrayBuffer());
     const ext = (img.headers.get("content-type") ?? "").includes("svg") ? "svg" : "png";
-    writeFileSync(`out/logos/original/${t.slug}.${ext}`, buf);
-    const webp = await sharp(buf, { density: 300 }).resize(48, 48, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 90 }).toBuffer();
-    writeFileSync(`out/logos/${t.slug}.webp`, webp);
-    out.push({ team: name, status: "ok", source: "LoL Esports (Riot Games) official team record", api: "esports-api.lolesports.com/persisted/gw/getTeams", lolesportsId: t.id, lolesportsName: t.name, slug: t.slug, code: t.code, league: t.homeLeague?.name ?? null, teamStatus: t.status, imageUrl: t.image, originalSha256: createHash("sha256").update(buf).digest("hex"), originalBytes: buf.length, webpBytes: webp.length, fetchedAt: new Date().toISOString() });
+    writeFileSync(`out/logos/original/${t.slug}${tag}.${ext}`, buf);
+    const base = sharp(buf, { density: 300 }).resize(48, 48, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } });
+    const webp = await base.clone().webp({ quality: 90 }).toBuffer();
+    writeFileSync(`out/logos/${t.slug}${tag}.webp`, webp);
+    // Mean luminance of the visible pixels, to tell a white mark (unreadable on the ivory tile) from a dark one.
+    const { data, info } = await base.clone().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    let l = 0, a = 0;
+    for (let i = 0; i < data.length; i += info.channels) { const al = data[i + 3] / 255; if (al < 0.5) continue; l += (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255; a++; }
+    return { url, sha256: createHash("sha256").update(buf).digest("hex"), bytes: buf.length, webpBytes: webp.length, luminance: a ? +(l / a).toFixed(3) : null, coverage: +(a / (48 * 48)).toFixed(3) };
+  };
+  try {
+    const main = await one(t.image, "");
+    const alt = t.alternativeImage ? await one(t.alternativeImage, "-alt").catch((e) => ({ error: String(e) })) : null;
+    out.push({ team: name, status: "ok", source: "LoL Esports (Riot Games) official team record", api: "esports-api.lolesports.com/persisted/gw/getTeams", lolesportsId: t.id, lolesportsName: t.name, slug: t.slug, code: t.code, league: t.homeLeague?.name ?? null, teamStatus: t.status, image: main, alternativeImage: alt, fetchedAt: new Date().toISOString() });
   } catch (e) { out.push({ team: name, status: "download-failed", imageUrl: t.image, error: String(e) }); }
 }
 writeFileSync("out/logos/provenance.json", JSON.stringify(out, null, 1));
-for (const o of out) console.log(`::notice title=${o.team}::${o.status} ${o.lolesportsName ?? ""} ${o.slug ?? ""} ${o.league ?? ""} ${o.candidates ? JSON.stringify(o.candidates.map((c) => `${c.name}/${c.code}/${c.league}/${c.status}`)).slice(0, 300) : ""}`);
+for (const o of out) console.log(`::notice title=${o.team}::${o.status} ${o.lolesportsName ?? ""} ${o.slug ?? ""} L=${o.image?.luminance} alt=${o.alternativeImage?.luminance ?? "-"} ${o.candidates ? JSON.stringify(o.candidates.map((c) => `${c.name}/${c.code}/${c.league}/${c.status}`)).slice(0, 300) : ""}`);
