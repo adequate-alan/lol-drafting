@@ -5,36 +5,12 @@ on:
 permissions:
   contents: read
 jobs:
-  probe:
+  live:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci && npm run build && mv out /tmp/out-new
-      - name: Build main and the previous row-glide commit
-        run: |
-          for ref in origin/main 4b2911a; do d=/tmp/src-$(echo $ref | tr '/' '-'); git worktree add $d $ref; (cd $d && npm ci --silent && npm run build >/dev/null && mv out $d-out); done
+        with: { node-version: 22 }
       - run: npm install --no-save --prefix /tmp/pw playwright@1.57.0 && /tmp/pw/node_modules/.bin/playwright install --with-deps webkit chromium
-      - name: Serve
-        run: |
-          for x in new:4173 main:4174 old:4175; do n=${x%%:*}; p=${x##*:}; case $n in new) o=/tmp/out-new;; main) o=/tmp/src-origin-main-out;; old) o=/tmp/src-4b2911a-out;; esac; mkdir -p /tmp/s-$n && ln -s $o /tmp/s-$n/lol-drafting; (cd /tmp/s-$n && python3 -m http.server $p --bind 127.0.0.1 >/dev/null 2>&1 &); done; sleep 2
-      - name: Row glide regression, WebKit and Chromium, fixed and previous
-        env: { PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs }
-        run: |
-          for e in webkit chromium; do for x in new:4173 old:4175; do
-            node scripts/smoke-row-glide.mjs http://127.0.0.1:${x##*:}/lol-drafting $e > /tmp/rg.txt || true
-            while IFS= read -r l; do echo "::notice title=glide ${x%%:*} $e::$l"; done < /tmp/rg.txt
-          done; done
-      - name: Probe
-        env: { PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs }
-        run: NODE_PATH=/tmp/pw/node_modules node tools/motion-check/probe.mjs http://127.0.0.1:4173/lol-drafting || true
-      - name: Full smoke on main and on the three PRs together (runner reaches Data Dragon)
-        env: { PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs }
-        run: |
-          for x in main:4174 new:4173; do
-            mkdir -p /tmp/shots-${x%%:*}; node scripts/smoke-pages.mjs http://127.0.0.1:${x##*:}/lol-drafting /tmp/shots-${x%%:*} > /tmp/sm.txt 2>&1 || true
-            echo "::notice title=smoke ${x%%:*}::$(tail -1 /tmp/sm.txt)"
-            grep '^FAIL' /tmp/sm.txt | head -20 | while IFS= read -r l; do echo "::notice title=smoke ${x%%:*} fail::${l:0:300}"; done
-          done
+      - env: { PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs }
+        run: node tools/motion-check/live.mjs
