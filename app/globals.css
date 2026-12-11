@@ -306,6 +306,12 @@ input:focus-visible, .select-trigger:focus-visible, .player-picker .select-trigg
     background: transparent; color: var(--side-text-strong); border: 1px solid var(--side-border); cursor: pointer;
   }
   .menu-btn:hover { border-color: var(--side-accent); }
+  /* Menu ↔ close (alan's motion brief 2026-12-11, pattern 7): the three bars fold into the × over --dur-slide, same
+     16px box, centre and stroke; the label and aria-expanded change at once. Reduced motion: the icon swaps. */
+  .menu-btn .bar { transform-box: view-box; transform-origin: 8px 8px; transition: transform var(--dur-slide) var(--ease-move), opacity var(--dur-hover) var(--ease-move); }
+  .menu-btn[aria-expanded="true"] .bar.top { transform: rotate(45deg) scaleX(1.15) translateY(3.5px); }
+  .menu-btn[aria-expanded="true"] .bar.mid { opacity: 0; transform: scaleX(.4); }
+  .menu-btn[aria-expanded="true"] .bar.bot { transform: rotate(-45deg) scaleX(1.15) translateY(-3.5px); }
   .sidebar {
     position: fixed; top: 48px; left: 0; bottom: 0; width: min(280px, 86vw); height: auto; z-index: 40;
     transform: translateX(-100%); visibility: hidden;
@@ -595,7 +601,13 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 }
 /* Press feedback (alan, 2026-12-07, video 4 rule 2): buttons dip to .97 while held (100ms in, 160ms back). Buttons and
    icon buttons only, never chips, tabs, rows or cards; off under reduced motion. */
-.btn:active:not(:disabled):not([aria-disabled="true"]), .icon-btn:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(.97); transition-duration: var(--dur-hover); }
+.btn:active:not(:disabled):not([aria-disabled="true"]), .icon-btn:active:not(:disabled):not([aria-disabled="true"]),
+.btn.kb-press, .icon-btn.kb-press { transform: scale(.97); transition-duration: var(--dur-hover); }
+/* Enter and Space press the same way (components/PressFeedback.tsx, alan's motion brief 2026-12-11); so does a tap on
+   iOS, which needs a touchstart listener for :active. A champion portrait that opens its details dips inside its own
+   box: only the portrait scales (.96), never the row, chip, name or hit area around it. */
+:is(.champ-btn, .fit-icon, .cmp-champ) .champ { transition: transform var(--dur-release) var(--ease-out); }
+:is(.champ-btn, .fit-icon, .cmp-champ):active .champ { transform: scale(.96); transition-duration: var(--dur-hover); }
 .btn:hover { border-color: var(--accent); background: var(--surface-hover); color: var(--text); text-decoration: none; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
 .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--accent-contrast); }
@@ -3231,7 +3243,8 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
     .sidebar.open { opacity: 1; transition: opacity var(--dur-panel) ease-out, visibility 0s; }
   }
   .check-mark { transform: none; }
-  .btn:active, .icon-btn:active { transform: none; }
+  .btn:active, .icon-btn:active, .btn.kb-press, .icon-btn.kb-press, :is(.champ-btn, .fit-icon, .cmp-champ):active .champ { transform: none; }
+  .menu-btn .bar { transition: none; }
   .select-chevron, .disclosure > summary::before, .fit-toggle svg, .match-row .row-chevron { transition: none; }
   html { scroll-behavior: auto; }
 }

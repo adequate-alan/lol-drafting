@@ -3,7 +3,8 @@
 // changes and each champion's history. Observed Pro Evidence only; numbers come from lib/pro-priority.ts and are never
 // combined across patches unless "All patches" is picked.
 import Link from "next/link";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
+import { useRowFlip } from "@/components/useRowFlip";
 import { CATEGORY_LABEL, changesFor, patchHref, type PatchIndex } from "@/lib/patch-changes";
 import { Disclosure } from "@/components/Disclosure";
 import { whyOff } from "@/components/whyOff";
@@ -54,9 +55,12 @@ export function ProPrioritySection({ data, patchIndex, names, sources, params, C
   const showOrder = b.orderGames > 0;
   const max = Math.max(0.01, ...rows.map((r) => r.presence ?? 0));
 
+  // Rows glide to their new place on a re-sort (components/useRowFlip.ts); the order itself changes at once.
+  const tableBox = useRef<HTMLDivElement>(null);
+  const glide = useRowFlip(tableBox, `${role}:${sort}`);
   const sortHead = (k: PrioritySort, label: React.ReactNode, title: string, cls = "") => (
     <th className={`num ${cls}`.trim()} title={title} aria-sort={sort === k ? "descending" : undefined}>
-      <button className={`sort ${sort === k ? "active" : ""}`} onClick={() => set("sort", k === "presence" ? undefined : k)}>{label}{sort === k ? " ↓" : ""}</button>
+      <button className={`sort ${sort === k ? "active" : ""}`} onClick={() => { glide(); set("sort", k === "presence" ? undefined : k); }}>{label}{sort === k ? " ↓" : ""}</button>
     </th>
   );
   const cols = 7 + Number(role === "ALL") + 2 * Number(showOrder) + Number(allPatches);
@@ -90,7 +94,7 @@ export function ProPrioritySection({ data, patchIndex, names, sources, params, C
           <Disclosure summary="How these numbers work">
             <p>Presence = games a champion was picked or banned ÷ games on the patch with both teams&apos; bans recorded. Pick rate = picks ÷ games; ban rate = games banned ÷ games; win rate = wins ÷ picks. Games are unique games, never team-games. Bans have no role: on a role tab, picks are that role&apos;s recorded picks, while bans and presence stay champion-wide. A patch is counted from its recorded Gol.gg games when every game of the tournament is recorded; otherwise from the tournament&apos;s Gol.gg table, and only when the whole tournament was played on that one patch (that table has no sides, dates or pick order). First rotation = each team&apos;s first three picks (six per game, before the second ban phase), from each team&apos;s pick order as the Gol.gg game page lists it in the standard tournament draft; shown only where that order is stored. Three columns keep apart signals that are easy to confuse: Early is first-rotation priority (picks in the first three), Late is picks after the second ban phase, and Bans is ban pressure, each beside its sample (picks with a recorded order, or games with every ban recorded). A champion picked often but late is popular, not prioritised. * is fewer than 5 picks. Pro evidence only: it never changes saved pairings or the Draft Room order.</p>
           </Disclosure>
-          <div className="table-wrap tall hub-table priority-table">
+          <div className="table-wrap tall hub-table priority-table" ref={tableBox}>
             <table>
               <thead><tr>
                 <th>Champion</th>
@@ -113,7 +117,7 @@ export function ProPrioritySection({ data, patchIndex, names, sources, params, C
                   const roles = rolesOf(r);
                   return (
                     <Fragment key={r.id}>
-                      <tr className={`click-row ${tabRole ? `role-${tabRole}` : ""} ${open ? "open" : ""}`} data-row-champ={r.id} onClick={() => toggle(k)} tabIndex={0} aria-expanded={open}
+                      <tr className={`click-row ${tabRole ? `role-${tabRole}` : ""} ${open ? "open" : ""}`} data-row-champ={r.id} data-row-key={k} onClick={() => toggle(k)} tabIndex={0} aria-expanded={open}
                         onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(k); } }}>
                         <td><Champ id={r.id} r={tabRole ?? roles[0]} /></td>
                         {role === "ALL" && <td className="hide-sm nowrap">{roles.length ? roles.map((x, i) => (
