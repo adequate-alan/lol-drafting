@@ -1,5 +1,5 @@
 // Throwaway cross-engine motion probe (branch claude/motion-webkit-check, never merged). Prints ::notice lines.
-import { webkit, chromium, devices } from "playwright";
+const { webkit, chromium, devices } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright");
 const base = process.argv[2];
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#7E6426"/></svg>';
 const out = (k, v) => console.log(`::notice title=${k}::${JSON.stringify(v)}`);
