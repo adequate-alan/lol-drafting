@@ -2422,6 +2422,15 @@ if (shots) {
       await p.close();
     }
   }
+  // Pro Builds recorded-games strip slides from the side of the picked game (alan's motion brief, Dec 11): scripts/smoke-games-slide.mjs
+  {
+    const { gamesSlideChecks } = await import("./smoke-games-slide.mjs");
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const p = await browser.newPage({ viewport: { width: w, height: h } });
+      await gamesSlideChecks(p, base, check, "chromium", w);
+      await p.close();
+    }
+  }
   // Local undo of a removed pick or ban (alan's motion brief, Dec 11): scripts/smoke-local-undo.mjs
   {
     const { localUndoChecks } = await import("./smoke-local-undo.mjs");
