@@ -10,6 +10,7 @@
 // `vs` is the matchup (alan, 2026-11-12): only builds whose verified lane opponent (lib/pro-builds.ts `laneOpponent`,
 // the game's ten-champion role record) is that champion; it combines with every other filter.
 // The rail renders from the build-time index; the build records load as their own chunk (lib/pro-builds-bundle.ts).
+import { useDirectionalSwap } from "@/components/useDirectionalSwap";
 import { useUrlParams } from "@/components/useUrlParams";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -296,18 +297,24 @@ function GamesView({ rows, current, player, vs, name, evName, onPick, onMatchup 
     const el = strip.current?.querySelector<HTMLElement>(".build-pick.active"), box = strip.current;
     if (el && box && (el.offsetLeft < box.scrollLeft || el.offsetLeft + el.offsetWidth > box.scrollLeft + box.clientWidth)) box.scrollLeft = el.offsetLeft - box.offsetLeft - 8;
   }, [r.key]);
+  // The strip is an ordered, newest-first list, so the game that opens slides in from the side it sits on (alan's motion
+  // brief, Dec 11, 2026, pattern 9: directional transitions only for ordered flows; components/useDirectionalSwap.ts).
+  // A filter, a player or a champion change keeps the plain swap: only a pick in this strip marks a direction.
+  const detail = useRef<HTMLDivElement>(null);
+  const slide = useDirectionalSwap(detail, [r.key]);
+  const at = rows.indexOf(r);
   return (
     <>
       <div className="build-picks" ref={strip} role="listbox" aria-label="Recorded games" onKeyDown={(e) => rovingKeys(e, "[role='option']")}>
-        {rows.map((x) => (
-          <button key={x.key} type="button" role="option" aria-selected={x === r} tabIndex={rovingIndex(x === r)} className={`build-pick side-${x.side} ${x === r ? "active" : ""}`} onClick={() => onPick(x.game.id)}
+        {rows.map((x, i) => (
+          <button key={x.key} type="button" role="option" aria-selected={x === r} tabIndex={rovingIndex(x === r)} className={`build-pick side-${x.side} ${x === r ? "active" : ""}`} onClick={() => { if (i !== at) slide(i > at ? 1 : -1); onPick(x.game.id); }}
             title={`${x.build.player} (${x.team}) vs ${x.opponent ? `${x.opponent.player ?? "?"} · ${name(x.opponent.champion)} (${x.opponentTeam})` : `${x.opponentTeam}, lane opponent not verified`}\n${evName(x)} · ${patchLabel(x.game.patch)} · ${shortDate(x.game.date)} · ${x.side} side · ${x.won ? "win" : "loss"}`}>
             <span className="small nowrap"><PlayerAvatar id={x.build.playerId} name={x.build.player} size="xs" /> {isPinned(String(x.build.playerId)) && <PinIcon on />}<b>{x.build.player}</b> <span className="muted">{team.isPinned(x.team) && <PinIcon on />}{x.team}</span></span>
             <span className="xs muted nowrap">{x.opponent ? <>vs <span className="build-pick-vs">{name(x.opponent.champion)}</span> · </> : <>vs ? · </>}{shortDate(x.game.date)} <span className={x.won ? "win" : "loss"}>{x.won ? "W" : "L"}</span></span>
           </button>
         ))}
       </div>
-      <GameDetail r={r} name={name} evName={evName} matchup={vs ? undefined : onMatchup} />
+      <div ref={detail} className="build-game-swap"><GameDetail r={r} name={name} evName={evName} matchup={vs ? undefined : onMatchup} /></div>
     </>
   );
 }

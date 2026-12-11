@@ -2383,6 +2383,15 @@ if (shots) {
     const { roleHandoffChecks } = await import("./smoke-role-handoff.mjs");
     await roleHandoffChecks(page, base, check);
   }
+  // Pro Builds recorded-games strip slides from the side of the picked game (alan's motion brief, Dec 11): scripts/smoke-games-slide.mjs
+  {
+    const { gamesSlideChecks } = await import("./smoke-games-slide.mjs");
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const p = await browser.newPage({ viewport: { width: w, height: h } });
+      await gamesSlideChecks(p, base, check, "chromium", w);
+      await p.close();
+    }
+  }
   // Every section names itself in the tab
   await open("/pro-builds/");
   check("page titles: sections name themselves", (await page.title()) === "Pro Builds · Draft Assistant", await page.title());
