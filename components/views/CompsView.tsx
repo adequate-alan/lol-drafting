@@ -107,7 +107,7 @@ export function CompsView({ names, sources, drafts, allShells, extras, evidence,
     intent.hide();
     setMenu(undefined);
     setFree(undefined);
-    setOpen(slot);
+    setOpen({ ...slot }); // a fresh request, so re-opening a leaving drawer keeps it (ChampionDrawer `opened`)
   };
   const openFree = (target: DrawerTarget & { role: Role }, comp: CompContext, el: HTMLElement) => {
     if (!open && !free) opener.current = el;
@@ -356,11 +356,11 @@ export function CompsView({ names, sources, drafts, allShells, extras, evidence,
           leaving={quick.leaving} onGone={quick.end} onEnter={intent.keep} onLeave={intent.unhover} />
       )}
       {free && (
-        <ChampionDrawer target={free.target} comp={free.comp} data={data} index={index} context={COMPS} onClose={close}
+        <ChampionDrawer target={free.target} opened={free} comp={free.comp} data={data} index={index} context={COMPS} onClose={close}
           onSelect={(t: DrawerTarget) => t.role && setFree({ target: { id: t.id, role: t.role }, comp: free.comp })} />
       )}
       {open && openShell && (
-        <ChampionDrawer target={{ id: shellDraft(openShell, swapsOf(openShell.id))[open.role], role: open.role }} comp={compOf(openShell, swapsOf(openShell.id))}
+        <ChampionDrawer target={{ id: shellDraft(openShell, swapsOf(openShell.id))[open.role], role: open.role }} opened={open} comp={compOf(openShell, swapsOf(openShell.id))}
           data={data} index={index} context={COMPS} onClose={close} onSelect={(t: DrawerTarget) => t.role && setOpen({ shell: open.shell, role: t.role })} />
       )}
     </>
