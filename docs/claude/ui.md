@@ -330,7 +330,10 @@
   Selecting, locking and filtering change state instantly (only a fresh lock acknowledges itself); only arriving surfaces
   move. Reduced motion keeps fades and drops movement (no global kill); JS scrolling uses `scrollBehavior()` from
   `lib/motion.ts`. The drawer exits before unmounting and returns focus to its opener; on phones it has a scrim and holds
-  the page still. Every dropdown is a fixed portal placed by `menuPlace` (`components/Select.tsx`; PinPicker too), opens
+  the page still. Since 2026-12-11 (alan's motion brief, pattern 12) the exit is interruptible (`lib/panel-motion.ts`): any
+  new open request while it plays, the same champion included, keeps the drawer open and turns it back from the frame on
+  screen (it used to be lost, or restart the entrance from nothing); a re-open after Back puts the history entry back;
+  the leaving drawer and scrim take no taps, so the next tap reaches the page. Each page passes its drawer state as `opened`. Every dropdown is a fixed portal placed by `menuPlace` (`components/Select.tsx`; PinPicker too), opens
   on click / typing / arrows, never on focus. Tab lists and option strips use `components/roving.ts` (one Tab stop, arrow
   keys). Hover cards swap in place between neighbours. Draft Room derives everything from the board in one `useMemo`
   and never re-keys on its own URL writes (`markOwnQuery`), so a lock keeps the tab, filter, open rows, focus and undo.
