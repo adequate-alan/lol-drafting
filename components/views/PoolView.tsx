@@ -57,7 +57,7 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
 
   // Rows glide to their new place on a re-sort (components/useRowFlip.ts); the order itself changes at once.
   const tableBox = useRef<HTMLDivElement>(null);
-  const glide = useRowFlip(tableBox, sort);
+  const glide = useRowFlip(tableBox, sort, rows.map((r) => r.role + r.id).join("|"));
   const sortHead = (k: SortKey, label: string, num = true, cls = "") => (
     <th className={`${num ? "num" : ""} ${cls}`.trim() || undefined} aria-sort={sort === k ? "descending" : undefined}><button className={`sort ${sort === k ? "active" : ""}`}
       onClick={() => { glide(); set("sort", k === "tier" ? undefined : k); }}>{label}{sort === k ? " ↓" : ""}</button></th>
