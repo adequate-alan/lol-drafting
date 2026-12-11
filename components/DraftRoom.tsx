@@ -51,6 +51,7 @@ import { ComparePanel, EffectList, PreviewBlock } from "./CandidateCompare";
 import type { BlindLine } from "@/lib/top-blind";
 import { applyRole, counterClaim, enemyPicksParam, placeInSlot, readEnemy, type EnemyPick, type EnemyRead, type Placement, type RoleAction } from "@/lib/enemy-roles";
 import { Bans } from "./Bans";
+import { Tick } from "./Tick";
 import { groupChips } from "@/lib/chip-groups";
 import { RecordLine } from "./RecordLine";
 import { BANNED, addBan, banRefusal, bansParam, removeBan, takenText, unbanned, unbannedByRole } from "@/lib/bans";
@@ -515,7 +516,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       <header className="page-header draft-head">
         <div className="titles"><h1 ref={title} tabIndex={-1}>Draft Room</h1></div>
         <div className="actions">
-          <span className="draft-count xs muted tnum"><span>{lockedCount}/5 locked</span>{enemyIds.length > 0 && <><span className="sep"> · </span><span>{enemyIds.length} enemy</span></>}</span>
+          <span className="draft-count xs muted tnum"><span><Tick value={lockedCount} />/5 locked</span>{enemyIds.length > 0 && <><span className="sep"> · </span><span><Tick value={enemyIds.length} /> enemy</span></>}</span>
           {/* On a phone the header is two fixed rows (globals.css ".draft-head" phone block): title + comp status, then counter + buttons. */}
           <StatusStrip>{lockedCount >= 2 && <CompStatus read={planRead} />}</StatusStrip>
           <span className="draft-btns">
