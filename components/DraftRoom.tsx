@@ -14,7 +14,7 @@ import { describeLine } from "@/lib/evidence";
 import { patchKey, patchLabel, patchesOf, priorityMarks } from "@/lib/pro-priority";
 import { blindLabel, defaultPatch, engineReader, rotationLabel, sortForView, startLine, startingPicks, type StartView, type StartingPick } from "@/lib/starting-picks";
 import { counterPicks, describeEvidence, describePro, emptyText, laneMatchups, poolTier, preliminaryText, tierLabel, type Counter, type EnemyDraft, type RoleCounters } from "@/lib/counters";
-import { similarProDrafts, similarShells, type ProSuggestion, type SuggestData } from "@/lib/suggest";
+import { matchWhy, similarProDrafts, similarShells, type ProSuggestion, type SuggestData } from "@/lib/suggest";
 import type { DraftData, DrawerData } from "@/lib/data";
 import { ChampionDrawer, useDrawerIndex, type DrawerTarget } from "./ChampionDrawer";
 import { CompCheck, CompStatus, CompSummaryLine, planFlags, useCandidateReads, usePlanRead, type SiegeCell } from "./CompCheck";
@@ -52,6 +52,7 @@ import { Bans } from "./Bans";
 import { groupChips } from "@/lib/chip-groups";
 import { RecordLine } from "./RecordLine";
 import { BANNED, addBan, banRefusal, bansParam, removeBan, takenText, unbanned, unbannedByRole } from "@/lib/bans";
+import { TeamMark, teamMarkKey } from "./TeamLogo";
 import { EnemyAdd, EnemyRoleMenu, UnplacedEnemies, roleTagNote, laneFoeNote } from "./EnemyRoles";
 
 const ROLE_LABEL: Record<Role, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" };
@@ -729,9 +730,13 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
             <div className="table-wrap">
               <table>
                 <thead><tr><th>Game</th><th>Team</th>{ROLES.map((r) => <th key={r}><span className={`role-tag role-${r}`}>{r}</span></th>)}</tr></thead>
-                <tbody>{similar.map(({ draft: d }) => (
+                <tbody>{similar.map(({ draft: d, sameRole, anyRole, of }) => (
                   <tr key={d.id}>
-                    <td><Link className="cell-link nowrap" href={`/pro-drafts?id=${d.id}`}>{d.seriesGame}</Link></td><td className="muted nowrap">{d.team}</td>
+                    <td><Link className="cell-link nowrap" href={`/pro-drafts?id=${d.id}`}>{d.seriesGame}</Link></td>
+                    {/* This team's own mark only, never the opponent's (components/TeamLogo.tsx). The line under the name is
+                        why the row matched, from the same counts that ordered it (lib/suggest.ts similarProDrafts). */}
+                    <td className="muted nowrap"><span className="team-name-cell"><TeamMark team={d.team} reserve={similar.some((x) => teamMarkKey(x.draft.team))} />{d.team}</span>
+                      <span className="sim-why">{matchWhy(sameRole, anyRole, of)}</span></td>
                     {ROLES.map((r) => <td key={r}><ChampionRow id={d.picks[r]} name={names[d.picks[r]] ?? d.picks[r]} role={r} hit={draft[r] === d.picks[r]} /></td>)}
                   </tr>))}</tbody>
               </table>
@@ -1319,14 +1324,15 @@ function Indicators({ prof, flags, picks, siege, disengage }: { prof: ReturnType
   const share = prof.damage.physicalShare;
   const cells: { label: string; value: string; bad?: string; title?: string }[] = [
     { label: "Engage", value: !picks ? "—" : m.engage.best >= 2 ? "✓" : "None", title: m.engage.bestBy ? `Best engage: ${m.engage.bestBy}` : undefined },
-    { label: "Frontline", value: picks ? String(m.frontline.best) : "—", title: `Best ${m.frontline.best} · team ${m.frontline.total}` },
-    { label: "Peel", value: picks ? String(m.peel.total) : "—", title: `Team total · best ${m.peel.best}` },
+    // Bare kit numbers read as a scale of 0-3 (best champion) or as a team total; the cell says which (alan, 2026-12-11).
+    { label: "Frontline", value: picks ? `${m.frontline.best}/3` : "—", title: `Best champion ${m.frontline.best} of 3 · team total ${m.frontline.total}` },
+    { label: "Peel", value: picks ? `${m.peel.total} total` : "—", title: `Team total · best champion ${m.peel.best} of 3` },
     { label: "Disengage", value: disengage.value, title: disengage.title },
-    { label: "AD / AP", value: share === null ? "—" : `${Math.round(share * 100)} / ${Math.round((1 - share) * 100)}`, title: "Damage split, physical / magic" },
-    { label: "Sustained", value: picks ? String(m.sustainedDps.best) : "—" },
+    { label: "AD / AP", value: share === null ? "—" : `${Math.round(share * 100)}% / ${Math.round((1 - share) * 100)}%`, title: "Share of the damage threat: physical (AD) / magic (AP)" },
+    { label: "Sustained", value: picks ? `${m.sustainedDps.best}/3` : "—", title: "Sustained damage, best champion, 0-3" },
     { label: "Scaling", value: picks ? scale(m.scaling.best) : "—" },
-    { label: "Burst", value: picks ? String(m.burst.best) : "—" },
-    { label: "Poke", value: picks ? String(m.poke.best) : "—" },
+    { label: "Burst", value: picks ? `${m.burst.best}/3` : "—", title: "Burst, best champion, 0-3" },
+    { label: "Poke", value: picks ? `${m.poke.best}/3` : "—", title: "Poke, best champion, 0-3" },
     { label: "Siege", value: siege.value, title: siege.title },
     { label: "Objective control", value: picks ? scale(m.objectiveControl.best) : "—" },
     { label: "Side lane", value: picks ? scale(m.sidePressure.best) : "—" },
