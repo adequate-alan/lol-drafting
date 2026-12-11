@@ -344,6 +344,9 @@
   highlight (`.active`) slides from the old option to the new one; the state changes at once and only an inert copy moves.
   Section tabs (`.tabs`, `.drawer-tabs`) fade the new section in and a route change fades `main.main` in (opacity only);
   `.seg` filters and role tabs slide only. Tables, sorts and filters never fade. Reduced motion: no slide, fades kept.
+  Coverage (alan, 2026-12-11): `scripts/smoke-tab-slide.mjs` clicks through every visible strip with one selected option on
+  eleven pages at 1440 and 390px, checks the copy lands, that a change mid-slide starts from where the copy is drawn
+  (no jump), arrow keys on a tablist, and reduced motion; `tests/tab-slide.test.ts` keeps every `role="tablist"` on a strip class.
   Row glide (alan's motion brief, 2026-12-11, pattern 10; approved as DESIGN.md's "Sort-only row glide", the one
   exception to instant tables; `components/useRowFlip.ts`, `data-row-key`): a sort click on
   Champion Pool or Meta Pro Priority notes where each row is drawn, the order changes at once, and up to 30 rows on screen
