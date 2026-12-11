@@ -142,6 +142,9 @@ Reduced motion keeps fades only (Adequate removes those too, see its block).
 - **Masked edges** on `.tabs`, `.seg` and `.drawer-tabs` strips only.
 - **Locks:** a small lock glyph sits beside the role tag. On a fresh lock the shackle drops shut over `--dur-slide` (180ms, ease-in) and the slot rings once (held for the first 30%, then fading linearly over `--dur-confirm`). Enemy slots ring in `--enemy-line`, and the mini board cell rings with the slot. Reduced motion: the lock shows closed with no shackle drop, and the ring still appears and fades in place (Dec 8, 2026).
 - **Pin:** the icon scales in over `--dur-slide`; unpinning is instant.
+- **Press for every input** (alan's motion brief, Dec 11, 2026): Enter and Space press `.btn` and `.icon-btn` like a pointer (`components/PressFeedback.tsx`, `.kb-press`), and a passive touchstart listener lets iOS Safari show `:active`. A champion portrait that opens details dips to .96 inside its own box (`.champ-btn`, `.fit-icon`, `.cmp-champ`); the row, chip and name never scale.
+- **Menu ↔ ×:** the phone menu's three bars fold into the close mark over `--dur-slide`; the label and `aria-expanded` change at once. Reduced motion: the icon swaps.
+- **Undo clear** puts the board back at once; the picks, bans and mini cells that return fade in over `--dur-swap` and "Draft restored." is announced. Clearing never animates.
 - **Video 4 rules here:** 1, 2, 4, 5, 7 and 8 as written above (press on `.btn` and `.icon-btn`; first tooltip after 300ms). Rule 3's shake is used for a refused picker Enter (a champion already locked), with the reason shown and announced. Rule 6's exceptions are the disclosure height and the sidebar marker.
 - **Temporary labels** ("Copied"): change at once, may use a short fade, hold about 1.5s, then change back (Alan, Dec 8, 2026).
 - **Errors:** the message stays and is announced; a shake (±4px, 2 cycles, 240ms, once, never while typing) is extra, never the only signal.
