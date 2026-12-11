@@ -2414,6 +2414,16 @@ if (shots) {
       await p.close();
     }
   }
+  // Local undo of a removed pick or ban (alan's motion brief, Dec 11): scripts/smoke-local-undo.mjs
+  {
+    const { localUndoChecks } = await import("./smoke-local-undo.mjs");
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const u = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500 });
+      const p = await u.newPage();
+      await localUndoChecks(p, base, check, "chromium", w);
+      await u.close();
+    }
+  }
   // Every section names itself in the tab
   await open("/pro-builds/");
   check("page titles: sections name themselves", (await page.title()) === "Pro Builds · Draft Assistant", await page.title());
