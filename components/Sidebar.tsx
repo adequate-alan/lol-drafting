@@ -164,7 +164,8 @@ export function Sidebar() {
         <button ref={menuBtn} className="menu-btn" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="sidebar"
           onClick={() => setOpen((o) => !o)}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-            {open ? <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /> : <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />}
+            {/* three bars that fold into a × (globals.css, .menu-btn .bar) */}
+            <path className="bar top" d="M2.5 4.5h11" /><path className="bar mid" d="M2.5 8h11" /><path className="bar bot" d="M2.5 11.5h11" />
           </svg>
         </button>
       </div>
