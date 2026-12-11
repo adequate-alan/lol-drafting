@@ -17,6 +17,7 @@ import { SourceBadge } from "./ui";
 import { compSummary, summaryText } from "@/lib/comp-summary";
 import { scrollBehavior } from "@/lib/motion";
 import { FINDING_LESSONS, lessonHref } from "@/lib/draft-insights";
+import { PLAY_AROUND } from "@/lib/model-v2/playbook";
 
 const SEVERITY = { major: "Major", moderate: "Moderate", minor: "Minor" } as const;
 
@@ -51,7 +52,9 @@ function PlanPoint({ w, open }: { w: PlanFinding; open: Role | null }) {
   const sev = tierSev(w);
   return (
     <details className={`cc-point ${sev}`}>
-      <summary><span className={`sev ${sev}`}>{tierLabel(w, open)}</span>{w.label}</summary>
+      <summary><span className={`sev ${sev}`}>{tierLabel(w, open)}</span>{w.label}
+        {/* How to play around it (lib/model-v2/playbook.ts), visible while folded; the reason stays inside. */}
+        {w.tier !== "accepted" && PLAY_AROUND[w.id] && <span className="cc-play">{PLAY_AROUND[w.id]}</span>}</summary>
       <p>{w.why}{w.tier === "needed" ? ` ${fixersText(w)}` : ""}{switchText(w)}</p>
       <Exposure w={w} />
       {FINDING_LESSONS[w.id] && <Link className="ins-learn" href={lessonHref(FINDING_LESSONS[w.id])}>Learn why · Draft Insights</Link>}
@@ -161,7 +164,7 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
     title: `Siege ${sg.score}/3 · structure pressure ${sg.pressure}${sg.sources.length ? ` (${sg.sources.map((s) => s.c.name).join(", ")})` : ""} · range ${sg.reach} · waveclear ${sg.clear} · poke ${sg.poke} · disengage ${sg.safety}`,
   };
   const disengage: SiegeCell = !r.facts.n ? { value: "—", title: "No picks yet" }
-    : { value: String(Math.round(r.facts.disengage)), title: `Team total disengage from kits · counter-engage ${Math.round(r.facts.counterEngage)}` };
+    : { value: `${Math.round(r.facts.disengage)} total`, title: `Team total disengage from kits · counter-engage ${Math.round(r.facts.counterEngage)}` };
   const identities = r.identity.all.filter((i) => i.score > 0).sort((a, b) => b.score - a.score);
 
   return (
@@ -180,11 +183,26 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
         <div className="cc-col cc-col-read">
           <div className="cc-section cc-identity">
             <div className="cc-label">Plan</div>
-            <p className="cc-headline">{p.headline}</p>
-            {p.winCondition && <p className="cc-win">{p.winCondition}</p>}
+            <p className="cc-headline">{p.plan ? p.lead : p.headline}</p>
+            {/* A dive's fight line ("Go in together: X starts; Y follows") says what its win condition says, with roles. */}
+            {p.winCondition && !(p.plan?.identity === "dive" && p.play.fight) && <p className="cc-win">{p.winCondition}</p>}
+            {(p.play.fight || p.play.timing) && (
+              <dl className="cc-play-lines">
+                {p.play.fight && <div><dt>Fight</dt><dd>{p.play.fight}</dd></div>}
+                {p.play.timing && <div><dt>When</dt><dd>{p.play.timing}</dd></div>}
+              </dl>
+            )}
             {p.enemyRead !== "none" && <p className="xs muted">Read from your picks; the {p.enemyRead === "full" ? "" : "revealed "}enemy picks only mark which gaps they can exploit.</p>}
             {p.plan && (
-              <ul className="cc-jobs" aria-label={`${p.plan.label} needs`}>{p.plan.jobs.map((j) => {
+              <ul className="cc-jobs" aria-label={`${p.plan.label} needs`}>
+                {/* Jobs the comp already covers fold into one line (who covers each is under Full analysis); only what
+                    is missing or not read yet gets its own line. */}
+                {p.plan.jobs.some((j) => j.met) && (
+                  <li className="met"><span aria-hidden="true">✓</span><span className="sr-only">Has: </span>
+                    {p.plan.jobs.every((j) => j.met) ? `Covers all ${p.plan.jobs.length} ${p.plan.label.toLowerCase()} jobs` : `Covers ${p.plan.jobs.filter((j) => j.met).length} of ${p.plan.jobs.length} ${p.plan.label.toLowerCase()} jobs`}
+                  </li>
+                )}
+                {p.plan.jobs.filter((j) => !j.met).map((j) => {
                 const w = jobFinding(j.id);
                 const state = j.met ? "met" : j.unread ? "unread" : w?.tier === "needed" ? "needed" : "missing";
                 return (
@@ -210,7 +228,9 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
             <div className="cc-section">
               <div className="cc-label">{roleName(active)} should bring</div>
               {!needs.length ? <p className="xs muted">Nothing specific; take the best fit.</p> : (
-                <ol className="cc-needs">{needs.map((n) => <li key={n.id}><b>{n.label}</b><span>{n.because}</span></li>)}</ol>
+                // A need that only restates a missing plan job ("Dive: damage that reaches the backline") points back to it
+                // instead of repeating it under every need.
+                <ol className="cc-needs">{needs.map((n) => <li key={n.id}><b>{n.label}</b>{p.plan && n.because.startsWith(`${p.plan.label}: `) ? <span>For the missing {p.plan.label.toLowerCase()} job above</span> : <span>{n.because}</span>}</li>)}</ol>
               )}
               {(best || bestOverall) && (
                 <div className="cc-picks">
@@ -218,7 +238,7 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
                   <p className="xs muted">From the recommendation ranking</p>
                   {best && <div><span className="k">Best fix</span><b>{names[best.champion] ?? best.champion}</b><span className="t">{best.fixes.map((f) => f.label).join(", ")}{best.tradeoffs.length ? ` · costs: ${best.tradeoffs.join("; ")}` : ""}</span></div>}
                   {bestOverall && <div><span className="k">Best overall</span><b>{names[bestOverall] ?? bestOverall}</b><span className="t">Top of the recommendation list</span></div>}
-                  {fix?.restricted && fix.theoretical.some((c) => !proIds.includes(c.champion)) && (
+                  {fix?.restricted && draft.BOT && fix.theoretical.some((c) => !proIds.includes(c.champion)) && (
                     <div className="theory"><span className="k">Theoretical</span><span className="t">{fix.theoretical.filter((c) => !proIds.includes(c.champion)).slice(0, 4).map((c) => names[c.champion] ?? c.champion).join(", ")}: outside {names[draft.BOT!] ?? draft.BOT}&apos;s saved supports, not recommended</span></div>
                   )}
                 </div>
@@ -249,7 +269,8 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
                 })}
               </div>
               <p className="sr-only">{strongestText(r.timing)}</p>
-              <p className="xs muted">{r.timing.text}</p>
+              {/* The plan's "When" line already says this as advice; the curve's own sentence stays when it does not. */}
+              {!p.play.timing && <p className="xs muted">{r.timing.text}</p>}
             </div>
           )}
         </>
@@ -259,7 +280,12 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
 
       <details className="cc-section cc-more">
         <summary>Full analysis</summary>
-        {opportunities.length > 0 && <div className="cc-section"><div className="cc-label">Into the enemy</div>{opportunities.map((w) => <p key={w.id} className="xs"><b>{w.label}.</b> {w.text}</p>)}</div>}
+        {p.plan && (
+          <div className="cc-section"><div className="cc-label">{p.plan.label} jobs</div>
+            <ul className="cc-scores">{p.plan.jobs.map((j) => <li key={j.id}><span>{j.met ? "✓" : "✗"} {j.label}</span><span className="cc-by">{j.met ? j.by : "missing"}</span></li>)}</ul>
+          </div>
+        )}
+                {opportunities.length > 0 && <div className="cc-section"><div className="cc-label">Into the enemy</div>{opportunities.map((w) => <p key={w.id} className="xs"><b>{w.label}.</b> {w.text}</p>)}</div>}
         {identities.length > 0 && (
           <div className="cc-section"><div className="cc-label">Identity scores</div>
             <ul className="cc-scores">{identities.map((i) => <li key={i.id} title={i.because}><span>{IDENTITY_LABEL[i.id]}</span><span className="cc-v">{i.score.toFixed(1)}</span></li>)}</ul>
