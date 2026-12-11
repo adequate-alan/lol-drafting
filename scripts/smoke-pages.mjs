@@ -2414,6 +2414,11 @@ if (shots) {
   check("page titles: sections name themselves", (await page.title()) === "Pro Builds · Draft Assistant", await page.title());
 }
 check("no failed requests / console errors", problems.length === 0, problems.slice(0, 10).join(" | "));
+// ---------- Row glide on a re-sort (alan's review, 2026-12-11): scripts/smoke-row-glide.mjs ----------
+{
+  const { rowGlideChecks } = await import("./smoke-row-glide.mjs");
+  await rowGlideChecks(page, base, check);
+}
 await browser.close();
 const failed = results.filter((r) => !r.ok);
 for (const r of results) console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.name}${r.detail ? `  [${r.detail}]` : ""}`);
