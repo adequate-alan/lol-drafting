@@ -10,10 +10,11 @@ import type { Champion } from "@/lib/schema";
 import { ChampIcon } from "./ui";
 import { Tick } from "./Tick";
 
-export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, onRemove }: {
+export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, onRemove, undo }: {
   bans: string[]; champions: Champion[]; locked: string[]; // champions on the board: they cannot be banned
   byName: Map<string, string>; names: Record<string, string>; whereOf: (id: string) => string | undefined;
   onAdd: (id: string) => void; onRemove: (id: string) => void;
+  undo?: { name: string; onUndo: () => void }; // a ban just lifted that can still be put back (lib/local-undo.ts)
 }) {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
@@ -73,7 +74,7 @@ export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, o
         {bans.map((id) => {
           const name = names[id] ?? id;
           return (
-            <span key={id} className="ban-chip" title={`${name}: banned, out of the lists and pickers`}>
+            <span key={id} className="ban-chip" data-ban={id} title={`${name}: banned, out of the lists and pickers`}>
               <ChampIcon id={id} name={name} size="sm" />
               <span className="ban-name truncate">{name}</span>
               <button type="button" aria-label={`Remove ban: ${name}`} onClick={() => remove(id)}>
@@ -82,6 +83,7 @@ export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, o
             </span>
           );
         })}
+        {undo && <button type="button" className="ban-undo" onClick={undo.onUndo} aria-label={`Undo: ban ${undo.name} again`} title={`Ban ${undo.name} again`}>Undo</button>}
         <span className="ban-add picker">
           <input autoComplete="off" spellCheck={false} ref={input} value={text} aria-disabled={full || undefined} readOnly={full}
             placeholder={full ? "Ten bans: remove one to add another" : bans.length ? "Ban another…" : "Ban a champion…"} aria-label={`Ban a champion (${bans.length} of ${MAX_BANS})`}
