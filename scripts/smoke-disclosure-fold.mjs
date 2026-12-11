@@ -11,12 +11,12 @@ export async function foldChecks(page, base, check, engine, w) {
   await page.locator("details.disclosure:not([open])").first().waitFor({ timeout: 8000 });
   const idx = await page.evaluate(() => { const all = [...document.querySelectorAll("details.disclosure")]; const d = all.find((x) => !x.open); d.scrollIntoView({ block: "center" }); return all.indexOf(d); });
   const d = page.locator("details.disclosure").nth(idx), s = d.locator(":scope > summary");
-  const st = () => d.evaluate((e) => { const b = e.querySelector(":scope > .disclosure-body"); const all = b?.getAnimations() ?? [], a = all.filter((x) => !(x instanceof CSSAnimation) && !(x instanceof CSSTransition));
+  const st = () => d.evaluate((e) => { window.__holdAt = null; const b = e.querySelector(":scope > .disclosure-body"); const all = b?.getAnimations() ?? [], a = all.filter((x) => !(x instanceof CSSAnimation) && !(x instanceof CSSTransition));
     return { open: e.open, closing: e.classList.contains("closing"), h: e.open && b ? b.getBoundingClientRect().height : 0, moving: a.filter((x) => x.playState === "running" || x.playState === "paused").length, anims: all.map((x) => `${x.constructor.name}:${x.playState}:${Object.keys(x.effect?.getKeyframes()[0] ?? {}).join("/")}`).join(","), y: e.querySelector("summary").getBoundingClientRect().top }; });
   // Click in the page and hold the height animation that click starts at t ms, from the moment it is created (the
   // Element.animate wrapper above pauses it), so neither Playwright's round trip nor a slow first frame lets it finish.
   const clickHold = (t) => d.evaluate((e, t) => { window.__holdAt = t; e.querySelector(":scope > summary").click(); }, t);
-  const settle = () => page.waitForTimeout(320);
+  const settle = () => page.waitForTimeout(600); // 180ms fold plus a slow engine's click round trip
   const tag = `${engine} ${w}`;
   const y0 = (await st()).y;
   const last = () => page.evaluate(() => window.__folds.at(-1));
