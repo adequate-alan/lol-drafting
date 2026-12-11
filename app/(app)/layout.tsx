@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ScrollKeeper } from "@/components/ScrollKeeper";
 import { EdgeFade } from "@/components/EdgeFade";
 import { SlideSelection } from "@/components/SlideSelection";
+import { PressFeedback } from "@/components/PressFeedback";
 import { ConfirmPin } from "@/components/ConfirmPin";
 import { Sidebar } from "@/components/Sidebar";
 import { TipLayer } from "@/components/TipLayer";
@@ -30,6 +31,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <ScrollKeeper />
       <EdgeFade />
       <SlideSelection />
+      <PressFeedback />
       <ConfirmPin />
     </div>
   );

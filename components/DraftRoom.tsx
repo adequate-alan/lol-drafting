@@ -2,7 +2,7 @@
 import { useKeyboardRoom } from "./useKeyboardRoom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { Fragment, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { picksOf, profile, RULES, warnings, type Draft, type DraftWarning } from "@/lib/evaluate";
 import { teamNeeds, type Recommendation } from "@/lib/recommend";
 import { hoverEnter, hoverLeave } from "@/lib/hover-intent";
@@ -167,6 +167,22 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // The notice leaves with its buttons, so keyboard focus goes to the page title, not to the top of the document.
   const dropPrior = (refocus = false) => { setPrior(undefined); writeReplaced(tabBoardStore(), undefined); if (refocus) title.current?.focus({ preventScroll: true }); };
   const board = useRef<HTMLDivElement>(null);
+  // Undo clear puts the picks and bans back with a short fade where they reappear (alan's motion brief 2026-12-11,
+  // pattern 13), and says so. Clearing never animates. The board is restored before the first frame; the fade only
+  // marks what came back, and a later undo starts a fresh one. Reduced motion keeps the fade (no movement).
+  const [undone, setUndone] = useState(0);
+  useLayoutEffect(() => {
+    if (!undone) return;
+    const v = getComputedStyle(document.documentElement).getPropertyValue("--dur-swap").trim(); // the minifier writes .16s
+    const dur = (/ms$/.test(v) ? parseFloat(v) : parseFloat(v) * 1000) || 160;
+    document.querySelectorAll<HTMLElement>(".board .draft-slot.locked .slot-icon, .ban-chip, .draft-mini .mini-slot.locked .champ").forEach((el) => {
+      if (typeof el.animate !== "function") return;
+      el.getAnimations().filter((a) => a.id === "restore").forEach((a) => a.cancel());
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: "cubic-bezier(.16, 1, .3, 1)", id: "restore" });
+    });
+    const t = setTimeout(() => setUndone(0), 1500);
+    return () => clearTimeout(t);
+  }, [undone]);
   const drawerIndex = useDrawerIndex(drawerData);
   const hoverCard = useHoverIntent();
   const quick = useLeave(hoverCard.card && !drawer ? hoverCard.card : undefined);
@@ -491,10 +507,10 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
             <CopyLink title="Copy a link that opens this draft" disabledReason={started ? undefined : "Lock a pick to share this draft"}
               href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes), bans }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
             {cleared
-              ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={() => { update(cleared.draft, cleared.enemy, chosenPatch, cleared.bans); setCompare(cleared.compare); setCleared(undefined); }}><span className="sw-in">Undo clear</span></button>
+              ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={() => { update(cleared.draft, cleared.enemy, chosenPatch, cleared.bans); setCompare(cleared.compare); setCleared(undefined); setUndone((n) => n + 1); }}><span className="sw-in">Undo clear</span></button>
               : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : bans.length ? "Unlock every pick on both teams and lift the bans" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { dropPrior(); setCleared({ draft, enemy: foes, compare, bans }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, [], chosenPatch, []); })}><span>Clear draft</span></button>}
           </span>
-          <span className="sr-only" role="status">{cleared ? "Draft cleared. Undo clear is available." : ""}</span>
+          <span className="sr-only" role="status">{cleared ? "Draft cleared. Undo clear is available." : undone ? "Draft restored." : ""}</span>
         </div>
       </header>
       {prior && !samePicks({ ally: draft, foes, bans }, prior) && (
