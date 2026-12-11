@@ -1915,6 +1915,14 @@ button.fit-score:hover, button.fit-score.is-open { color: var(--text); }
 .cc-headline { margin: 0; font-family: var(--font-display); font-weight: var(--w-strong); font-size: var(--fs-md); line-height: 1.3; }
 .cc-win { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
 .cc-ok { margin: 0; color: var(--success); font-size: var(--fs-sm); font-weight: var(--w-strong); }
+/* How to play it (alan, 2026-12-11): two labelled lines under the plan; the key column holds its width so the answers align. */
+.cc-play-lines { display: grid; gap: var(--s1); margin: 0; }
+.cc-play-lines > div { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); column-gap: var(--s2); font-size: var(--fs-xs); }
+.cc-play-lines dt { color: var(--text-faint); }
+.cc-play-lines dd { margin: 0; color: var(--text); }
+.cc-point summary:has(.cc-play) { flex-wrap: wrap; row-gap: 2px; }
+.cc-play { flex-basis: 100%; font-size: var(--fs-xs); font-weight: 400; color: var(--text); }
+.cc-by { text-align: right; color: var(--text-faint); }
 .cc-point { padding: 1px 0 1px var(--s4); border-left: 1px solid var(--logic-line); }
 .cc-point.major { border-left-color: var(--danger); }
 .cc-point.moderate { border-left-color: var(--caution); }
@@ -2721,6 +2729,23 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .finals-team { display: inline-flex; align-items: center; gap: var(--s4); }
 .team-logo { flex: none; display: inline-grid; place-items: center; width: var(--team-logo); height: var(--team-logo); background: var(--ivory); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .team-logo img { display: block; user-select: none; }
+/* Compact mark beside a team name in a table: fixed 16px tile, ivory in both themes (dark for a white mark), text only
+   when there is no logo, with an invisible tile so names align (alan, 2026-12-11). */
+.team-name-cell { display: inline-flex; align-items: center; gap: var(--s2); min-width: 0; }
+/* Team marks: the logo itself, no tile (alan, 2026-12-11: "bigger no square just the logo"). An invisible 28x24 box
+   (26x22 on phones) keeps names aligned; the image is contained in it, never clipped or stretched. */
+.team-mark { flex: none; display: inline-grid; place-items: center; width: 28px; height: 24px; }
+.team-mark.none { visibility: hidden; }
+.team-mark img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; user-select: none; }
+.team-mark .mk-dark { display: none; }
+:root[data-theme="dark"] .team-mark .mk-light { display: none; }
+:root[data-theme="dark"] .team-mark .mk-dark { display: block; }
+/* One-colour marks with no variant for this background (Team Liquid and Team Secret Whales in light, FURIA in dark):
+   a hairline edge in the page's opposite ink, on the mark's own outline. */
+:root:not([data-theme="dark"]) .team-mark img.mk-edge-light { filter: drop-shadow(0 0 .6px rgba(9, 9, 9, .85)) drop-shadow(0 0 .4px rgba(9, 9, 9, .85)); }
+:root[data-theme="dark"] .team-mark img.mk-edge-dark { filter: drop-shadow(0 0 .6px rgba(255, 248, 238, .8)) drop-shadow(0 0 .4px rgba(255, 248, 238, .8)); }
+@media (max-width: 760px) { .team-mark { width: 26px; height: 22px; } }
+.sim-why { display: block; font-size: var(--fs-xs); color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .finals-team.won { color: var(--accent-text); }
 .finals-vs { color: var(--text-faint); font-size: var(--fs-xl); font-weight: var(--w-control); }
 .finals-score { font-family: var(--font-mono); font-size: var(--fs-2xl); }
