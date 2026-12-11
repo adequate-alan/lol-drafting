@@ -3,7 +3,8 @@ import { useUrlParams } from "@/components/useUrlParams";
 import { ProFreshness } from "@/components/ProFreshness";
 import type { Freshness } from "@/lib/pro-games";
 import { resultsToTop } from "@/lib/motion";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useRowFlip } from "@/components/useRowFlip";
 import { ChampionProvider } from "@/components/ChampionInteraction";
 import type { DrawerContext } from "@/lib/drawer";
 const POOL: DrawerContext = { page: "pool" };
@@ -54,9 +55,12 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
     && (!q || (names[r.id] ?? r.id).toLowerCase().includes(q))), sort);
   const ongoing = events.filter((e) => e.status === "ongoing");
 
+  // Rows glide to their new place on a re-sort (components/useRowFlip.ts); the order itself changes at once.
+  const tableBox = useRef<HTMLDivElement>(null);
+  const glide = useRowFlip(tableBox, sort, rows.map((r) => r.role + r.id).join("|"));
   const sortHead = (k: SortKey, label: string, num = true, cls = "") => (
     <th className={`${num ? "num" : ""} ${cls}`.trim() || undefined} aria-sort={sort === k ? "descending" : undefined}><button className={`sort ${sort === k ? "active" : ""}`}
-      onClick={() => set("sort", k === "tier" ? undefined : k)}>{label}{sort === k ? " ↓" : ""}</button></th>
+      onClick={() => { glide(); set("sort", k === "tier" ? undefined : k); }}>{label}{sort === k ? " ↓" : ""}</button></th>
   );
 
   return (
@@ -77,7 +81,7 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
         <input autoComplete="off" spellCheck={false} type="search" placeholder="Search champions…" aria-label="Search champions" value={get("q") ?? ""} onChange={(e) => set("q", e.target.value || undefined)} />
         <span className="count">{rows.length} champions</span>
       </div>
-      <div className="table-wrap tall pool-table">
+      <div className="table-wrap tall pool-table" ref={tableBox}>
         <table>
           <thead><tr>
             <th>Champion</th><th className="hide-sm">Role</th>{sortHead("tier", "Tier", false)}
@@ -93,7 +97,7 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
               const isOpen = open === key;
               return (
                 <Fragment key={key}>
-                  <tr id={`pool-${r.role}-${r.id}`} className={`role-${r.role} pool-row ${isOpen ? "open" : ""}`} data-row-champ={r.id} data-row-role={r.role} onClick={() => setOpen(isOpen ? undefined : key)}
+                  <tr id={`pool-${r.role}-${r.id}`} data-row-key={key} className={`role-${r.role} pool-row ${isOpen ? "open" : ""}`} data-row-champ={r.id} data-row-role={r.role} onClick={() => setOpen(isOpen ? undefined : key)}
                     tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(isOpen ? undefined : key); } }}>
                     <td><ChampionRow id={r.id} name={names[r.id] ?? r.id} role={r.role} /><span className="sr-only">{isOpen ? ", details shown" : ", press Enter for details"}</span></td>
                     <td className="hide-sm"><span className={`role-tag role-${r.role}`}>{r.role}</span></td>
