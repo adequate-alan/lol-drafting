@@ -153,6 +153,7 @@ Reduced motion keeps fades only (Adequate removes those too, see its block).
 - **Sidebar marker**: the current section's surface and gold bar are one element that slides to the new section over `--dur-slide`. The first placement and resizes don't animate. With reduced motion it moves without sliding.
 - **Reduced motion:** no slide; short opacity fades stay, the lock ring included.
 - **Never:** stagger in candidate lists, Pro Drafts, Meta, Pick order or any table.
+- **Row glide on a re-sort** (alan's motion brief, Dec 11, 2026; proposed, pending his approval because it amends "tables never move"): on Champion Pool and Meta Pro Priority, choosing a sort column reorders the rows at once, and the rows on screen glide from their old place over `--dur-panel` (transform only, `components/useRowFlip.ts`). Latest sort wins; a filter, search, tournament or patch is a new dataset and replaces rows at once; reduced motion: no glide. Never a fade or stagger.
 
 ## UI checklist exceptions
 
