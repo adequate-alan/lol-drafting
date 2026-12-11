@@ -1,0 +1,880 @@
+[
+ {
+  "team": "Gen.G",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "100205573495116443",
+  "lolesportsName": "Gen.G Esports",
+  "slug": "geng",
+  "code": "GEN",
+  "league": "LCK",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1773829250929_GENGLOGO_GOLD.png",
+   "sha256": "dc6a7b357062a26f8215f020b6e3140477493600c8e4806011445cc55722ddc9",
+   "bytes": 12484,
+   "webpBytes": 1514,
+   "luminance": 0.737,
+   "coverage": 0.444
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1773829250929_GENGLOGO_GOLD.png",
+   "sha256": "dc6a7b357062a26f8215f020b6e3140477493600c8e4806011445cc55722ddc9",
+   "bytes": 12484,
+   "webpBytes": 1514,
+   "luminance": 0.737,
+   "coverage": 0.444
+  },
+  "fetchedAt": "2026-12-11T21:47:23.887Z"
+ },
+ {
+  "team": "Karmine Corp",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "111692118851466302",
+  "lolesportsName": "Karmine Corp",
+  "slug": "karmine-corp",
+  "code": "KC",
+  "league": "LEC",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1704714951336_KC.png",
+   "sha256": "0de457d7762ca0d3376b6a29ba13cd890c26c750e140bd1ca63a5227cd322ad2",
+   "bytes": 65413,
+   "webpBytes": 2166,
+   "luminance": 0.728,
+   "coverage": 0.472
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1704714951337_KC.png",
+   "sha256": "0de457d7762ca0d3376b6a29ba13cd890c26c750e140bd1ca63a5227cd322ad2",
+   "bytes": 65413,
+   "webpBytes": 2166,
+   "luminance": 0.728,
+   "coverage": 0.472
+  },
+  "fetchedAt": "2026-12-11T21:47:24.238Z"
+ },
+ {
+  "team": "T1",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "98767991853197861",
+  "lolesportsName": "T1",
+  "slug": "t1",
+  "code": "T1",
+  "league": "LCK",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1726801573959_539px-T1_2019_full_allmode.png",
+   "sha256": "f8c8ec8a6a7c351d768425f411170a940a64aaf33f534101b94bbcbb50e4a009",
+   "bytes": 16197,
+   "webpBytes": 1074,
+   "luminance": 0.208,
+   "coverage": 0.162
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1726801573959_539px-T1_2019_full_allmode.png",
+   "sha256": "f8c8ec8a6a7c351d768425f411170a940a64aaf33f534101b94bbcbb50e4a009",
+   "bytes": 16197,
+   "webpBytes": 1074,
+   "luminance": 0.208,
+   "coverage": 0.162
+  },
+  "fetchedAt": "2026-12-11T21:47:24.269Z"
+ },
+ {
+  "team": "Bilibili Gaming",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "99566404853854212",
+  "lolesportsName": "BILIBILI GAMING",
+  "slug": "bilibili-gaming",
+  "code": "BLG",
+  "league": "LPL",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1682322954525_Bilibili_Gaming_logo_20211.png",
+   "sha256": "86bec7c42ffac90feac3555e2e15741660d734f1168715e88cbc8cbd2404dfe1",
+   "bytes": 22151,
+   "webpBytes": 1938,
+   "luminance": 0.694,
+   "coverage": 0.225
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1682322954527_Bilibili_Gaming_logo_20211.png",
+   "sha256": "86bec7c42ffac90feac3555e2e15741660d734f1168715e88cbc8cbd2404dfe1",
+   "bytes": 22151,
+   "webpBytes": 1938,
+   "luminance": 0.694,
+   "coverage": 0.225
+  },
+  "fetchedAt": "2026-12-11T21:47:24.571Z"
+ },
+ {
+  "team": "Team WE",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "98767991887166787",
+  "lolesportsName": "Xi'an Team WE",
+  "slug": "team-we",
+  "code": "WE",
+  "league": "LPL",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1634763008788_220px-Team_WE_logo.png",
+   "sha256": "f49303a0fcd06ba26a77b8167c9e6ba9b11be045c1c49d21e899a8be00c57afc",
+   "bytes": 7754,
+   "webpBytes": 1340,
+   "luminance": 0.297,
+   "coverage": 0.295
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1634763008788_220px-Team_WE_logo.png",
+   "sha256": "f49303a0fcd06ba26a77b8167c9e6ba9b11be045c1c49d21e899a8be00c57afc",
+   "bytes": 7754,
+   "webpBytes": 1340,
+   "luminance": 0.297,
+   "coverage": 0.295
+  },
+  "fetchedAt": "2026-12-11T21:47:24.842Z"
+ },
+ {
+  "team": "BNK FearX",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "100725845022060229",
+  "lolesportsName": "BNK FEARX",
+  "slug": "fearx",
+  "code": "BFX",
+  "league": "LCK",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1734691810721_BFXfullcolorfordarkbg.png",
+   "sha256": "a57c196ad821f136d890cb290366ea85da43ad2deb12dbe3713042dfdd9cbb66",
+   "bytes": 130938,
+   "webpBytes": 2498,
+   "luminance": 0.226,
+   "coverage": 0.783
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1734691810721_BFXfullcolorfordarkbg.png",
+   "sha256": "a57c196ad821f136d890cb290366ea85da43ad2deb12dbe3713042dfdd9cbb66",
+   "bytes": 130938,
+   "webpBytes": 2498,
+   "luminance": 0.226,
+   "coverage": 0.783
+  },
+  "fetchedAt": "2026-12-11T21:47:24.906Z"
+ },
+ {
+  "team": "HANJIN BRION",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "105505619546859895",
+  "lolesportsName": "HANJIN BRION",
+  "slug": "fredit-brion",
+  "code": "BRO",
+  "league": "LCK",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1716454325887_Nowyprojekt.png",
+   "sha256": "fcea979341a070f1e0b076f4945513ac1f1e6446bff1697cdae9a9b0a34264f8",
+   "bytes": 27760,
+   "webpBytes": 1972,
+   "luminance": 0.496,
+   "coverage": 0.352
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1716454325888_Nowyprojekt.png",
+   "sha256": "fcea979341a070f1e0b076f4945513ac1f1e6446bff1697cdae9a9b0a34264f8",
+   "bytes": 27760,
+   "webpBytes": 1972,
+   "luminance": 0.496,
+   "coverage": 0.352
+  },
+  "fetchedAt": "2026-12-11T21:47:25.259Z"
+ },
+ {
+  "team": "FlyQuest",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "98926509892121852",
+  "lolesportsName": "FlyQuest",
+  "slug": "flyquest",
+  "code": "FLY",
+  "league": "LCS",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/flyquest-new-on-dark.png",
+   "sha256": "4355df9862d35f3bbf9705dd44e7f72d8c516efd4cf14a5f5c4d73a50157f59d",
+   "bytes": 37648,
+   "webpBytes": 2068,
+   "luminance": 0.411,
+   "coverage": 0.366
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/flyquest-new-on-dark.png",
+   "sha256": "4355df9862d35f3bbf9705dd44e7f72d8c516efd4cf14a5f5c4d73a50157f59d",
+   "bytes": 37648,
+   "webpBytes": 2068,
+   "luminance": 0.411,
+   "coverage": 0.366
+  },
+  "fetchedAt": "2026-12-11T21:47:25.300Z"
+ },
+ {
+  "team": "LYON",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "99566405941863385",
+  "lolesportsName": "LYON",
+  "slug": "lyon-gaming",
+  "code": "LYON",
+  "league": "LCS",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1743717443673_isotypelyon-03.png",
+   "sha256": "a73744c47e6e23e25f6237f55a4afe55455cc7680fd0eee08ebdc44c743c63e6",
+   "bytes": 376725,
+   "webpBytes": 2430,
+   "luminance": 0.659,
+   "coverage": 0.243
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1743717443673_isotypelyon-03.png",
+   "sha256": "a73744c47e6e23e25f6237f55a4afe55455cc7680fd0eee08ebdc44c743c63e6",
+   "bytes": 376725,
+   "webpBytes": 2430,
+   "luminance": 0.659,
+   "coverage": 0.243
+  },
+  "fetchedAt": "2026-12-11T21:47:25.911Z"
+ },
+ {
+  "team": "Invictus Gaming",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "99566404848691211",
+  "lolesportsName": "Invictus Gaming",
+  "slug": "invictus-gaming",
+  "code": "IG",
+  "league": "LPL",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1634762917340_300px-Invictus_Gaming_logo.png",
+   "sha256": "c749d8f59af9e4c8464e976e5f49372af83b277abfc34cc5e671bba5bb30082b",
+   "bytes": 36335,
+   "webpBytes": 1922,
+   "luminance": 0.536,
+   "coverage": 0.783
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1592591780362_InvictusGamingIG-03-FullonLight.png",
+   "sha256": "9689b9542b77c98f25feb7f3579a925f362f8e5e367e2177d28c9d30b5300b68",
+   "bytes": 18970,
+   "webpBytes": 1146,
+   "luminance": 0,
+   "coverage": 0.378
+  },
+  "fetchedAt": "2026-12-11T21:47:26.251Z"
+ },
+ {
+  "team": "MVK Esports",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "107251245690956393",
+  "lolesportsName": "MVK Esports",
+  "slug": "saigon-buffalo-esports",
+  "code": "MVK",
+  "league": "LCP",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1767089709161_White_Logo.png",
+   "sha256": "9537757f16402f92c936afbeff866ac56cd4745c1c195bd1a5def06ecd6de94e",
+   "bytes": 51554,
+   "webpBytes": 1282,
+   "luminance": 0.747,
+   "coverage": 0.28
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1767089709161_Orange_Black_Logo.png",
+   "sha256": "806a86c316f176bda8f10211e7ff83145cb1a6b7f94108ab6badc2c167387a2a",
+   "bytes": 48169,
+   "webpBytes": 1652,
+   "luminance": 0.301,
+   "coverage": 0.28
+  },
+  "fetchedAt": "2026-12-11T21:47:26.623Z"
+ },
+ {
+  "team": "JD Gaming",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "99566404852189289",
+  "lolesportsName": "Beijing JDG Esports",
+  "slug": "jd-gaming",
+  "code": "JDG",
+  "league": "LPL",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1627457924722_29.png",
+   "sha256": "4c61b67a32fe8b72242e9feb9126214aae34cd1bd13eb6a735513b355b47af09",
+   "bytes": 18749,
+   "webpBytes": 1394,
+   "luminance": 0.254,
+   "coverage": 0.158
+  },
+  "alternativeImage": null,
+  "fetchedAt": "2026-12-11T21:47:26.888Z"
+ },
+ {
+  "team": "KT Rolster",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "99566404579461230",
+  "lolesportsName": "kt Rolster",
+  "slug": "kt-rolster",
+  "code": "KT",
+  "league": "LCK",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/kt_darkbackground.png",
+   "sha256": "ef79ee4224661bfc2beae68e15d2df5958f0dc62a572122686826e8b8454c69c",
+   "bytes": 41491,
+   "webpBytes": 1820,
+   "luminance": 0.307,
+   "coverage": 0.322
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/kt_whitebackground.png",
+   "sha256": "c3eeb5d614a3d3ed0625aa0352212b7c815487805bd1b5283b776269b7243223",
+   "bytes": 40467,
+   "webpBytes": 1694,
+   "luminance": 0.269,
+   "coverage": 0.318
+  },
+  "fetchedAt": "2026-12-11T21:47:27.292Z"
+ },
+ {
+  "team": "FURIA",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "100205576309502431",
+  "lolesportsName": "FURIA",
+  "slug": "furia",
+  "code": "FUR",
+  "league": "CBLOL",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/FURIA---black.png",
+   "sha256": "a159a0339d38ccb3263a4a8130e956a3cf6020b48e3a952cf5287567480c9109",
+   "bytes": 38530,
+   "webpBytes": 1762,
+   "luminance": 0.248,
+   "coverage": 0.637
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/FURIA---black.png",
+   "sha256": "a159a0339d38ccb3263a4a8130e956a3cf6020b48e3a952cf5287567480c9109",
+   "bytes": 38530,
+   "webpBytes": 1762,
+   "luminance": 0.248,
+   "coverage": 0.637
+  },
+  "fetchedAt": "2026-12-11T21:47:27.322Z"
+ },
+ {
+  "team": "Top Esports",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "99566404854685458",
+  "lolesportsName": "TOP ESPORTS",
+  "slug": "top-esports",
+  "code": "TES",
+  "league": "LPL",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1592592064571_TopEsportsTES-01-FullonDark.png",
+   "sha256": "b45234426fcce4afb03007f0e32517e98d5d9fd57e8a8743bda4d54ab2017a21",
+   "bytes": 7996,
+   "webpBytes": 1264,
+   "luminance": 0.398,
+   "coverage": 0.322
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1592592064573_TopEsportsTES-03-FullonLight.png",
+   "sha256": "b45234426fcce4afb03007f0e32517e98d5d9fd57e8a8743bda4d54ab2017a21",
+   "bytes": 7996,
+   "webpBytes": 1264,
+   "luminance": 0.398,
+   "coverage": 0.322
+  },
+  "fetchedAt": "2026-12-11T21:47:27.597Z"
+ },
+ {
+  "team": "Los Grandes",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "109480204628225868",
+  "lolesportsName": "LOS",
+  "slug": "los",
+  "code": "LOS",
+  "league": "CBLOL",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1784013312149_LOS-OLaranja.png",
+   "sha256": "09a96481630deed73f8f1b38b3ecd49b477466f2c589c7d0cde4427a11d9287c",
+   "bytes": 11143,
+   "webpBytes": 1966,
+   "luminance": 0.465,
+   "coverage": 0.556
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1784013312149_LOS-OLaranja.png",
+   "sha256": "09a96481630deed73f8f1b38b3ecd49b477466f2c589c7d0cde4427a11d9287c",
+   "bytes": 11143,
+   "webpBytes": 1966,
+   "luminance": 0.465,
+   "coverage": 0.556
+  },
+  "fetchedAt": "2026-12-11T21:47:27.875Z"
+ },
+ {
+  "team": "LGD Gaming",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "99566404846951820",
+  "lolesportsName": "LGD GAMING",
+  "slug": "lgd-gaming",
+  "code": "LGD",
+  "league": "LPL",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/LGD-FullonDark-1.png",
+   "sha256": "8b7882b7d6837c5e66d6cbb58c25d3cb4cf34278b5b178700d0486a534d6efbe",
+   "bytes": 32792,
+   "webpBytes": 1896,
+   "luminance": 0.583,
+   "coverage": 0.503
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/LGD-FullonLight-1.png",
+   "sha256": "507a79170e04991455caeaf88f3c75c7887684933a8f2a9f67e0a55ed7a6c2c6",
+   "bytes": 32797,
+   "webpBytes": 1896,
+   "luminance": 0.583,
+   "coverage": 0.503
+  },
+  "fetchedAt": "2026-12-11T21:47:28.099Z"
+ },
+ {
+  "team": "Team Vitality",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "99322214695067838",
+  "lolesportsName": "Team Vitality",
+  "slug": "team-vitality",
+  "code": "VIT",
+  "league": "LEC",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1675865863968_Vitality_FullColor.png",
+   "sha256": "995a6eca0df12178da907748d131300b558062aae3c774c3776f78b75bf74cc5",
+   "bytes": 75245,
+   "webpBytes": 1454,
+   "luminance": 0.927,
+   "coverage": 0.338
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1675865863970_Vitality_FullColor.png",
+   "sha256": "995a6eca0df12178da907748d131300b558062aae3c774c3776f78b75bf74cc5",
+   "bytes": 75245,
+   "webpBytes": 1454,
+   "luminance": 0.927,
+   "coverage": 0.338
+  },
+  "fetchedAt": "2026-12-11T21:47:28.597Z"
+ },
+ {
+  "team": "Cloud9",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "98767991877340524",
+  "lolesportsName": "Cloud9 Kia",
+  "slug": "cloud9",
+  "code": "C9",
+  "league": "LCS",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1736924120254_C9Kia_IconBlue_Transparent_2000x2000.png",
+   "sha256": "0ce8ccb2085c7b2751431bdfd7d80ce5302f9ffa9f5e48627fccdcd2493fbbc8",
+   "bytes": 26434,
+   "webpBytes": 2222,
+   "luminance": 0.564,
+   "coverage": 0.284
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1736924120255_C9Kia_IconBlue_Transparent_2000x2000.png",
+   "sha256": "0ce8ccb2085c7b2751431bdfd7d80ce5302f9ffa9f5e48627fccdcd2493fbbc8",
+   "bytes": 26434,
+   "webpBytes": 2222,
+   "luminance": 0.564,
+   "coverage": 0.284
+  },
+  "fetchedAt": "2026-12-11T21:47:28.990Z"
+ },
+ {
+  "team": "Natus Vincere",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "114868016111590239",
+  "lolesportsName": "Natus Vincere",
+  "slug": "natus-vincere",
+  "code": "NAVI",
+  "league": "LEC",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1752746833620_NAVI_FullColor.png",
+   "sha256": "097eb60d0b177a14b42c4f0fb99600561ec521e0492330777aab7b9ca588dff6",
+   "bytes": 5824,
+   "webpBytes": 1446,
+   "luminance": 0.418,
+   "coverage": 0.526
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1752746833620_NAVI_FullColor.png",
+   "sha256": "097eb60d0b177a14b42c4f0fb99600561ec521e0492330777aab7b9ca588dff6",
+   "bytes": 5824,
+   "webpBytes": 1446,
+   "luminance": 0.418,
+   "coverage": 0.526
+  },
+  "fetchedAt": "2026-12-11T21:47:29.026Z"
+ },
+ {
+  "team": "Movistar KOI",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "103461966965149786",
+  "lolesportsName": "Movistar KOI",
+  "slug": "mad-lions",
+  "code": "MKOI",
+  "league": "LEC",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1734012609283_MKOI_FullColor_Blue.png",
+   "sha256": "593f217f20fd0b1afd31af74932c84d7147eeb9fe491f15986fbec4ac4c1590e",
+   "bytes": 69133,
+   "webpBytes": 1720,
+   "luminance": 0.57,
+   "coverage": 0.282
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1734012609284_MKOI_FullColor_Blue.png",
+   "sha256": "593f217f20fd0b1afd31af74932c84d7147eeb9fe491f15986fbec4ac4c1590e",
+   "bytes": 69133,
+   "webpBytes": 1720,
+   "luminance": 0.57,
+   "coverage": 0.282
+  },
+  "fetchedAt": "2026-12-11T21:47:29.660Z"
+ },
+ {
+  "team": "Shopify Rebellion",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "111504538396430510",
+  "lolesportsName": "Shopify Rebellion",
+  "slug": "shopify-rebellion",
+  "code": "SR",
+  "league": "LCS",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1701424227458_Teams204_Shopify_1632869404072.png",
+   "sha256": "ae7f5a10d655647b04bd6d52f9aee74c8b7cd3fe4555c64ae5e4163606023635",
+   "bytes": 7922,
+   "webpBytes": 606,
+   "luminance": 1,
+   "coverage": 0.329
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1701424227460_Shopify_Rebellion_2021_lightmode.png",
+   "sha256": "2b441eab400f5b57878f446727aff9e7cc0af174a7849c2937da2a5e1617cdaf",
+   "bytes": 50192,
+   "webpBytes": 702,
+   "luminance": 0.12,
+   "coverage": 0.331
+  },
+  "fetchedAt": "2026-12-11T21:47:30.113Z"
+ },
+ {
+  "team": "Dplus KIA",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "100725845018863243",
+  "lolesportsName": "Dplus KIA",
+  "slug": "dwg-kia",
+  "code": "DK",
+  "league": "LCK",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1673260049703_DPlusKIALOGO11.png",
+   "sha256": "78858b2ab64fe8538a5ce68312f044576512817d64a03d22d3fdf2147e5040ab",
+   "bytes": 7480,
+   "webpBytes": 744,
+   "luminance": 1,
+   "coverage": 0.236
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1673260049704_DPlusKIALOGO2.png",
+   "sha256": "d07ea8242c8f4eee3d6c5878eb083c887ad9f60b02a43bdd71c7b2c30cc43bae",
+   "bytes": 7110,
+   "webpBytes": 728,
+   "luminance": 0.002,
+   "coverage": 0.236
+  },
+  "fetchedAt": "2026-12-11T21:47:30.462Z"
+ },
+ {
+  "team": "Hanwha Life Esports",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "100205573496804586",
+  "lolesportsName": "Hanwha Life Esports",
+  "slug": "hanwha-life-esports",
+  "code": "HLE",
+  "league": "LCK",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1631819564399_hle-2021-worlds.png",
+   "sha256": "54276ba06d8c1da2a37d8fbc6dea11e802ef8f17bf8b59aa254b62668f1cbfee",
+   "bytes": 70404,
+   "webpBytes": 1546,
+   "luminance": 0.775,
+   "coverage": 0.104
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/hle-2021-color-on-light2.png",
+   "sha256": "6c44b9ab475660f69aae8b455cd4bb6ef199093a922fa8d5b5c98ffc2f4dd291",
+   "bytes": 61943,
+   "webpBytes": 1660,
+   "luminance": 0.495,
+   "coverage": 0.106
+  },
+  "fetchedAt": "2026-12-11T21:47:30.799Z"
+ },
+ {
+  "team": "Team Liquid",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "98926509885559666",
+  "lolesportsName": "Team Liquid Alienware",
+  "slug": "team-liquid",
+  "code": "TLAW",
+  "league": "LCS",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1769357207762_TLAlienware_Minimal_Bug-White.png",
+   "sha256": "908ebc7965bf8d8eccaeaaef82b82ef59e26e53820b5eacb871ef068a484d8d6",
+   "bytes": 31612,
+   "webpBytes": 1928,
+   "luminance": 0.947,
+   "coverage": 0.359
+  },
+  "alternativeImage": null,
+  "fetchedAt": "2026-12-11T21:47:30.821Z"
+ },
+ {
+  "team": "RED Canids",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "109546405520674816",
+  "lolesportsName": "RED Canids",
+  "slug": "red-canids",
+  "code": "RED",
+  "league": "CBLOL",
+  "teamStatus": "archived",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1671545496840_RED_Canidslogo_square.webp",
+   "sha256": "8a95616386365f67e8cc67ea85608166486dede775fb29bc01219c0d97991bfa",
+   "bytes": 55354,
+   "webpBytes": 1654,
+   "luminance": 0.431,
+   "coverage": 0.655
+  },
+  "alternativeImage": null,
+  "fetchedAt": "2026-12-11T21:47:30.841Z"
+ },
+ {
+  "team": "GAM Esports",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "98767991954244555",
+  "lolesportsName": "GAM Esports",
+  "slug": "gam-esports",
+  "code": "GAM",
+  "league": "LCP",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1643263093448_GAMyellow.png",
+   "sha256": "3cee23a1259ac23a99cfb739231ee3844d626d4e6cff816af0a73b99b402148b",
+   "bytes": 77813,
+   "webpBytes": 2758,
+   "luminance": 0.759,
+   "coverage": 0.269
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1643263093449_GAMyellow.png",
+   "sha256": "3cee23a1259ac23a99cfb739231ee3844d626d4e6cff816af0a73b99b402148b",
+   "bytes": 77813,
+   "webpBytes": 2758,
+   "luminance": 0.759,
+   "coverage": 0.269
+  },
+  "fetchedAt": "2026-12-11T21:47:31.200Z"
+ },
+ {
+  "team": "G2 Esports",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "98767991926151025",
+  "lolesportsName": "G2 Esports",
+  "slug": "g2-esports",
+  "code": "G2",
+  "league": "LEC",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/G2-FullonDark.png",
+   "sha256": "0c942cae056dae4229dd71ed796fd70f44fb0489b700e7a7e7b31972c6f63072",
+   "bytes": 18636,
+   "webpBytes": 1302,
+   "luminance": 0.996,
+   "coverage": 0.164
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/G2-FullonLight.png",
+   "sha256": "2def0c4a1a119c5449d47d0fe7c5dcaf502ebd0c65174983b4de2161bf90bc58",
+   "bytes": 16727,
+   "webpBytes": 1244,
+   "luminance": 0.003,
+   "coverage": 0.164
+  },
+  "fetchedAt": "2026-12-11T21:47:31.504Z"
+ },
+ {
+  "team": "CTBC Flying Oyster",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "107700199633958891",
+  "lolesportsName": "CTBC Flying Oyster",
+  "slug": "ctbc-flying-oyster",
+  "code": "CFO",
+  "league": "LCP",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1656307849320_CFO_Logo.png",
+   "sha256": "cd34e587b8405d05942153c685e21b91ca3efa4598fefa8b607cd86224a2f1a5",
+   "bytes": 69614,
+   "webpBytes": 2330,
+   "luminance": 0.401,
+   "coverage": 0.57
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1656307849321_CFO_Logo.png",
+   "sha256": "cd34e587b8405d05942153c685e21b91ca3efa4598fefa8b607cd86224a2f1a5",
+   "bytes": 69614,
+   "webpBytes": 2330,
+   "luminance": 0.401,
+   "coverage": 0.57
+  },
+  "fetchedAt": "2026-12-11T21:47:31.861Z"
+ },
+ {
+  "team": "Anyone s Legend",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "99566404856367466",
+  "lolesportsName": "Anyone's Legend",
+  "slug": "anyones-legend",
+  "code": "AL",
+  "league": "LPL",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1641199582689_.png",
+   "sha256": "716ae0c322274c45e291c37e9a1c7785c4e8f712765cecb08f8fa0f95f2ff3da",
+   "bytes": 144779,
+   "webpBytes": 1414,
+   "luminance": 0.353,
+   "coverage": 0.14
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1641199582691_.png",
+   "sha256": "716ae0c322274c45e291c37e9a1c7785c4e8f712765cecb08f8fa0f95f2ff3da",
+   "bytes": 144779,
+   "webpBytes": 1414,
+   "luminance": 0.353,
+   "coverage": 0.14
+  },
+  "fetchedAt": "2026-12-11T21:47:32.258Z"
+ },
+ {
+  "team": "Team Secret Whales",
+  "status": "ok",
+  "source": "LoL Esports (Riot Games) official team record",
+  "api": "esports-api.lolesports.com/persisted/gw/getTeams",
+  "lolesportsId": "113661839307879869",
+  "lolesportsName": "Team Secret Whales",
+  "slug": "team-secret-whales",
+  "code": "TSW",
+  "league": "LCP",
+  "teamStatus": "active",
+  "image": {
+   "url": "http://static.lolesports.com/teams/1774598000328_White_EyeText_600p.png",
+   "sha256": "0f276ab8356250f16b8fecddb6daab580e18ed6859c2904f08eb5eaae2d437a6",
+   "bytes": 19000,
+   "webpBytes": 1058,
+   "luminance": 1,
+   "coverage": 0.179
+  },
+  "alternativeImage": {
+   "url": "http://static.lolesports.com/teams/1774598000328_White_EyeText_600p.png",
+   "sha256": "0f276ab8356250f16b8fecddb6daab580e18ed6859c2904f08eb5eaae2d437a6",
+   "bytes": 19000,
+   "webpBytes": 1058,
+   "luminance": 1,
+   "coverage": 0.179
+  },
+  "fetchedAt": "2026-12-11T21:47:32.289Z"
+ }
+]
