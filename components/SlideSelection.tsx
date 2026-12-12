@@ -4,12 +4,11 @@
 // switching it off on one option and on on the next, so the eye lost where it went. This layer, mounted once in the app
 // layout, slides one copy of the highlight (the gold underline, or the segment's surface and gold outline) from the old
 // option to the new one over --dur-slide, then hands back to the real one. The selection itself still changes at once:
-// nothing waits on the slide. The section a tab row switches fades in over --dur-swap (opacity only, no delay), and so
-// does the page after a route change. Filters (.seg) and the Draft Room's role tabs slide only: their content is a
+// nothing waits on the slide. The section a tab row switches fades in over --dur-swap (opacity only, no delay); a
+// switch to another site section is a crossfade of its own (components/RouteFade.tsx). Filters (.seg) and the Draft Room's role tabs slide only: their content is a
 // recommendation list, which never fades or staggers. Reduced motion: no slide (movement); the fades stay, as
 // everywhere on the site.
-import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 const STRIP = ".tabs, .seg, .drawer-tabs, .role-tabs";
 const ITEM = ".tabs > a, .tabs > button, .seg > a, .seg > button, .drawer-tab, .role-tab";
@@ -54,15 +53,6 @@ function fadeIn(el: Element) {
 }
 
 export function SlideSelection() {
-  const path = usePathname();
-  const first = useRef(true);
-  // a route change: the page fades in (opacity only)
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    const main = document.querySelector("main.main");
-    if (main) fadeIn(main);
-  }, [path]);
-
   useEffect(() => {
     let run: Run | null = null;
     const stop = () => {
