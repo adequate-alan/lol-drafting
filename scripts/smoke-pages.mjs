@@ -2441,6 +2441,16 @@ if (shots) {
       await u.close();
     }
   }
+  // Section switches crossfade, no blank frame or flash, rapid switches and Back / Forward (alan, Dec 12): scripts/smoke-route-fade.mjs
+  {
+    const { routeFadeChecks } = await import("./smoke-route-fade.mjs");
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const u = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500 });
+      const p = await u.newPage();
+      await routeFadeChecks(p, base, check, "chromium", w);
+      await u.close();
+    }
+  }
   // Every section names itself in the tab
   await open("/pro-builds/");
   check("page titles: sections name themselves", (await page.title()) === "Pro Builds · Draft Assistant", await page.title());
