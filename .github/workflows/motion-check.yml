@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: 4558c879db9426985cf9896b857e453bc2b06c35, path: pr, fetch-depth: 50 }
+        with: { ref: 0959ade4102d1032851c1028075ce3ba23d0c81e, path: pr, fetch-depth: 50 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: cd pr && npm ci && npm run build
