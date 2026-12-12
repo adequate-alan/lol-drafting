@@ -10,7 +10,11 @@ export async function routeFadeChecks(page, base, check, engine, w) {
   const tag = `${engine} ${w}`;
   const phone = w < 500;
   await page.addInitScript(() => {
-    window.__rf = { on: false, rec: [] };
+    window.__rf = { on: false, rec: [], anims: [] };
+    // every fade RouteFade starts on the content column, as keyframes: a slow engine (CI WebKit) may draw only a frame or
+    // two of a 160ms fade, so the arrival is read from the animation itself as well as from the sampled frames
+    const o = Element.prototype.animate;
+    Element.prototype.animate = function (k, opt) { if (window.__rf.on && this.matches?.("main.main")) window.__rf.anims.push({ from: +k[0]?.opacity, to: +k.at(-1)?.opacity, ms: opt?.duration ?? null, path: location.pathname }); return o.call(this, k, opt); };
     const loop = () => {
       if (window.__rf.on) {
         const m = document.querySelector("main.main");
@@ -23,8 +27,9 @@ export async function routeFadeChecks(page, base, check, engine, w) {
   await page.goto(`${base}/?mid=ahri&jungle=vi`);
   await page.locator(".draft-count").waitFor({ timeout: 15000 });
   await page.waitForTimeout(400);
-  const start = () => page.evaluate(() => { window.__rf.rec = []; window.__rf.on = true; });
+  const start = () => page.evaluate(() => { window.__rf.rec = []; window.__rf.anims = []; window.__rf.on = true; });
   const stop = () => page.evaluate(() => { window.__rf.on = false; return window.__rf.rec; });
+  const anims = () => page.evaluate(() => window.__rf.anims);
   // the sidebar link for a section; on a phone the menu opens first (the bottom bar is an opt-in prototype)
   const press = async (to) => {
     if (phone && !(await page.locator("#sidebar a.nav-item").first().isVisible())) {
@@ -53,12 +58,15 @@ export async function routeFadeChecks(page, base, check, engine, w) {
     await page.waitForFunction((h) => { const t = document.querySelector("main.main h1")?.textContent?.trim(); return t && t !== h; }, h1, { timeout: 15000 }).catch(() => {});
     const ok = await settled();
     const rec = await stop();
+    const a = await anims();
     const r = read(rec, h1);
     h1 = rec.at(-1)?.h1 ?? h1;
-    one.push({ key, ok, ...r, top: rec.at(-1)?.y ?? null });
+    // the press dims (to .5) and the arrival rises from at most .75 to 1
+    const dim = a.some((x) => x.to === 0.5), rise = a.some((x) => x.to === 1 && x.from >= 0.45 && x.from <= 0.751);
+    one.push({ key, ok, ...r, dim, rise, top: rec.at(-1)?.y ?? null });
   }
   check(`route fade ${tag}: each section switch dims and rises, no blank frame, no flash, nothing moves, opens at the top`,
-    one.every((r) => r.ok && r.min >= 0.45 && r.firstNew !== null && r.firstNew < 0.99 && r.drop <= 0.02 && !r.moved && r.top === 0), JSON.stringify(one));
+    one.every((r) => r.ok && r.min >= 0.45 && r.firstNew !== null && r.dim && r.rise && r.drop <= 0.02 && !r.moved && r.top === 0), JSON.stringify(one));
 
   // 2. Rapid switches: three presses ~60ms apart land on the last one, settle once, never blank.
   await start();
