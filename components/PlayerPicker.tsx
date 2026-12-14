@@ -4,6 +4,7 @@
 // pinned entries are listed first and marked in the game strip. Reuses the shared dropdown's surface
 // (.select-trigger / .select-menu).
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { TeamMark } from "./TeamLogo";
 import { createPortal } from "react-dom";
 import { useLeave } from "@/components/useLeave";
 import { menuPlace, type MenuPos } from "@/components/Select";
@@ -90,10 +91,13 @@ const NOUN: Record<PinKind, [string, string]> = {
  * A typeable, pinnable filter: "" means all. `options` are [value, label] in the current scope (a tournament is pinned
  * by its event id and shown by its name).
  */
-export function PinPicker({ kind, value, options: entries, onChange, placeholder, nouns }: {
+export function PinPicker({ kind, value, options: entries, onChange, placeholder, nouns, teamMarks }: {
   kind: PinKind; value: string; options: [string, string][]; onChange: (v: string) => void; placeholder?: string;
   /** What the menu names its rows when they are not the pin kind itself (Pro Builds' Matchup lists champions). */
   nouns?: [string, string];
+  /** Team menus only: each team row shows the team's own logo left of its full name (Pro Drafts Games, alan
+   *  2026-12-14). The same local marks as the Games rows (components/TeamLogo.tsx); "All teams" stays text only. */
+  teamMarks?: boolean;
 }) {
   // Players show their portrait (or initials) and champions their icon beside the name; the rest show text only.
   const avatar = (v: string) => (!v ? null : kind === "player" ? <PlayerAvatar id={v} name={labelOf.get(v) ?? v} size="xs" />
@@ -197,7 +201,7 @@ export function PinPicker({ kind, value, options: entries, onChange, placeholder
             <li key={p || "all"} id={`${id}-${i}`} role="option" aria-selected={p === value} data-value={p}
               className={`select-option ${i === active ? "is-active" : ""} ${p && first(p) && !first(rows[i + 1] ?? "") && rows[i + 1] ? "last-pinned" : ""}`.trim()}
               onMouseDown={(e) => e.preventDefault()} onMouseMove={() => i !== active && setActive(i)} onClick={() => pick(p)}>
-              <span className="select-label player-chip">{avatar(p)}{label(p)}</span>
+              <span className="select-label player-chip">{teamMarks && kind === "team" && p ? <TeamMark team={p} reserve /> : avatar(p)}{label(p)}</span>
               {p && (
                 <button type="button" className="pin-btn" aria-pressed={isPinned(p)} aria-label={`${isPinned(p) ? "Unpin" : "Pin"} ${label(p)}`}
                   title={isPinned(p) ? "Pinned: listed first, saved in this browser" : `Pin this ${pinNoun}`}

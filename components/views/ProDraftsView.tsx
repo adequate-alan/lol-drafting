@@ -304,7 +304,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
   // are the same ones Pro Builds uses (tournaments by event id, so the URL keeps the tournament name).
   const pick = (key: keyof Filters, kind: PinKind, options: [string, string][]) => (
     <label className="select-field"><span>{key === "series" ? "Series" : key.charAt(0).toUpperCase() + key.slice(1)}</span>
-      <PinPicker kind={kind} value={f[key] ?? ""} options={options} onChange={(v) => setFilter(key, v)} /></label>
+      <PinPicker kind={kind} value={f[key] ?? ""} options={options} onChange={(v) => setFilter(key, v)} teamMarks={kind === "team"} /></label>
   );
   const teamPins = usePins("team");
   const pinnedTeams = useMemo(() => new Set(teamPins.pins), [teamPins.pins]);

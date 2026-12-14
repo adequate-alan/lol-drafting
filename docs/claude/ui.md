@@ -67,7 +67,11 @@
   (`TeamMark` with `reserve`, so a team without a verified mark keeps an empty box and names align). Games tab only: the
   Pick order tab and the open game panel show none. The team column is 232px (192px plus the logo and its gap) so names
   that fit before still fit; below 760px a name may take a second line instead of an ellipsis, and at 400px and below
-  the logo is 22x19 and the pick gaps 2px.
+  the pick gaps are 2px. Games marks are a little smaller than Similar pro drafts' (alan, 2026-12-14): 24x21, 22x19 below
+  760px, 20x17 at 400px and below, each box the files' 7:6 shape so a mark is contained whole at its own proportions
+  (measured: rendered ratio = file ratio for every mark). The Games Team filter (`PinPicker teamMarks`) shows each team's
+  logo left of its name in the open menu, 24x21, decorative; "All teams" is text only; search, keyboard, pins, taps and
+  option names are unchanged. Other team menus (Pick order, Pro Builds) stay text only.
   Rows carry no side tooltip (alan, 2026-10-13: the strip already says it); a visually hidden "Blue side:" / "Red
   side:" in the team cell names it for screen readers, and the open game labels each team's side. Champion hover cards
   stay. **Pins** (alan, 2026-10-13): Team, Champion, Tournament and Series are typeable `PinPicker`s
