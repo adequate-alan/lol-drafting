@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // Unconfirmed enemy role on phones (alan, 2026-12-08, audit L4): a "?" on the portrait and words in the name, never the
-// dashed border alone.
+// border or surface treatment alone.
 describe("phone enemy slots: unconfirmed role", () => {
   const room = readFileSync("components/DraftRoom.tsx", "utf8");
   const css = readFileSync("app/globals.css", "utf8");
@@ -19,7 +19,8 @@ describe("phone enemy slots: unconfirmed role", () => {
     expect(block).toMatch(/\.slot-unsure \{[^}]*display: grid/);
     expect(block).toMatch(/\.slot-unsure-text \{[^}]*clip-path: inset\(50%\)/);
   });
-  it("keeps the dashed border as well", () => {
-    expect(css).toMatch(/\.draft-slot\.enemy\.provisional \{ border-style: dashed; \}/);
+  it("gives an unconfirmed role a quieter surface without dashed lines", () => {
+    expect(css).toMatch(/\.draft-slot\.enemy\.provisional:not\(\.editing\)\s*\{[^}]*background:\s*var\(--surface-sunken\)/);
+    expect(css).not.toMatch(/:\s*[^;{}]*\bdashed\b[^;{}]*[;}]/);
   });
 });
