@@ -8,6 +8,7 @@
 // also used by Pro Builds and Pinned Players). The game is named by its Gol.gg game id and the build by the team row
 // and role (lib/pro-drafts-game.ts), never by a row's position. A build Gol.gg did not give is said to be missing.
 import { ProFreshness } from "@/components/ProFreshness";
+import { TeamMark } from "@/components/TeamLogo";
 import { ORDER_KEYS, PickOrderStats, type OrderParams } from "@/components/PickOrderStats";
 import type { OrderGame } from "@/lib/pick-order";
 import type { ScopeEvent } from "@/lib/tournament-scope";
@@ -202,7 +203,10 @@ const GameRows = memo(function GameRows({ g, meta, href, isOpen, openId, fresh, 
             {/* The strip carries the side visually (no hover tooltip, alan 2026-10-13); this names it for screen readers. */}
             <span className="sr-only">{SIDE_LABEL[side]}: </span>
             <span className="team-line">
-              {pinned.has(d.team) && <PinIcon on />}<span className="team-name truncate">{d.team}</span>
+              {/* The team's own logo immediately left of its full name (alan, 2026-12-14), the same local marks and unboxed
+                  styling as Similar pro drafts (components/TeamLogo.tsx). A team without a verified mark keeps an empty box
+                  of the same size so names line up; the mark is decorative, the name stays the label. */}
+              {pinned.has(d.team) && <PinIcon on />}<TeamMark team={d.team} reserve /><span className="team-name truncate">{d.team}</span>
               {/* Game facts in fixed slots at the right (alan, 2026-11-07): W / L lines up down the table, "1st pick"
                   after it only when Gol.gg marks it; the empty slot keeps the result in place on the other team. */}
               <span className="team-marks">
