@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
-  <!-- Draft Assistant Home Screen icon: the sidebar's brand mark (a stem and five draft slots tracing a "D") in champagne
-       on the sidebar black. Full bleed with no rounded corners, because iOS and Android apply their own mask; the mark
-       stays inside the central 80% circle so a maskable crop never cuts it. Rendered by scripts/build-app-icons.mjs. -->
-  <rect width="28" height="28" fill="#090909"/>
-  <g fill="#D2B983" transform="translate(14 14) scale(.68) translate(-14 -14)">
-    <rect x="3" y="2.5" width="3" height="23" rx="1"/>
-    <rect x="8" y="2.5" width="11" height="3" rx="1" opacity=".5"/>
-    <rect x="8" y="7.5" width="15" height="3" rx="1" opacity=".5"/>
-    <rect x="8" y="12.5" width="17" height="3" rx="1"/>
-    <rect x="8" y="17.5" width="15" height="3" rx="1" opacity=".5"/>
-    <rect x="8" y="22.5" width="11" height="3" rx="1" opacity=".5"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128"><rect width="128" height="128" fill="#0C0C0F"/><g transform="translate(15 16) scale(.76)" fill="#FFFDF6"><path d="M17 91C31 69 49 46 72 20c6-6 13-4 14 5 2 12 1 28-1 38-1 5-4 5-4 1L74 32C57 52 41 73 28 93c-2 3-1 4 3 2 15-9 30-19 44-30l-4 8c-15 14-31 26-47 33-10 4-14-4-7-15Z"/><path d="M14 56C38 44 71 36 108 34c7 0 10 4 6 8-5 5-14 10-23 15l6-9C76 50 53 54 32 61c16 10 33 19 51 25 6 2 8 0 9-4l3-8c2 6 2 14-1 20-2 4-7 5-13 3-23-8-44-19-67-33-4-2-4-6 0-8Z"/></g></svg>
