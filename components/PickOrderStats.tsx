@@ -15,6 +15,7 @@ import {
 import { comparePatchDesc } from "@/lib/evidence";
 import { ROLES } from "@/lib/schema";
 import { scopeLabel, type ScopeEvent } from "@/lib/tournament-scope";
+import { TournamentMark } from "@/components/TournamentMark";
 
 export type OrderParams = PickFilter & { pos?: string; sort?: string; open?: string; dim?: string };
 
@@ -71,7 +72,7 @@ export function PickOrderStats({ games, names, events, shortNames, params, set }
         {sel("side", "Side", "Both sides", SIDES)}
         {sel("patch", "Patch", "All patches", patches.map((p) => [p, p]))}
         <Select showLabel label="Tournament" value={params.tournament ?? ""} onChange={(v) => set({ tournament: v || undefined, stage: undefined, open: undefined })}
-          options={[{ value: "", label: "All tournaments" }, ...tournaments.map((t) => ({ value: t, label: shortNames[t] ?? t }))]} />
+          options={[{ value: "", label: "All tournaments" }, ...tournaments.map((t) => ({ value: t, label: shortNames[t] ?? t, icon: <TournamentMark event={t} /> }))]} />
         {stages.length > 1 && sel("stage", "Stage", "Every stage", stages.map((s) => [s, s]))}
         <label className="select-field"><span>Team</span>
           <PinPicker kind="team" value={params.team ?? ""} options={uniq(all.map((p) => p.team)).map((t) => [t, t])} onChange={(v) => set({ team: v || undefined, open: undefined })} /></label>

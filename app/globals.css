@@ -3410,6 +3410,17 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
   html.nav-bottom .sidebar, html.nav-bottom .sidebar.open { transform: none; }
 }
 
+/* Tournament marks (alan, 2026-12-14; components/TournamentMark.tsx): the official mark, unboxed, left of the tournament
+   name where that label identifies the tournament. A 20x14 alignment box sitting on the text line, the mark contained in
+   it; the name keeps its full text. White and gold marks get a hairline edge on their own outline on the light page. */
+.tournament-mark { --tm-w: 20px; --tm-h: 14px; display: inline-grid; place-items: center; width: var(--tm-w); height: var(--tm-h); margin-right: var(--s2); vertical-align: -2px; flex: none; }
+.tournament-mark img { display: block; max-width: var(--tm-w); max-height: var(--tm-h); width: auto; height: auto; object-fit: contain; user-select: none; }
+:root:not([data-theme="dark"]) .tournament-mark img.tm-edge-light { filter: drop-shadow(0 0 .6px rgba(9, 9, 9, .85)) drop-shadow(0 0 .4px rgba(9, 9, 9, .85)); }
+:root[data-theme="dark"] .tournament-mark img.tm-edge-dark { filter: drop-shadow(0 0 .6px rgba(255, 248, 238, .8)) drop-shadow(0 0 .4px rgba(255, 248, 238, .8)); }
+.tournament-name { white-space: nowrap; }
+.player-chip .tournament-mark { margin-right: 0; }
+@media (max-width: 760px) { .tournament-mark { --tm-w: 18px; --tm-h: 13px; } }
+
 /* ---------- Phone text fields: no Safari zoom (alan, 2026-12-10, real-iPhone test) ----------
    iOS Safari zooms the page when a focused text field's type is under 16px, and the champion, enemy and ban fields
    were 12px. On touch screens every text field is 16px; its box keeps the height and width it had. Pinch zoom and
@@ -3449,3 +3460,4 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
 html.install-on .main-col { padding-bottom: calc(var(--botnav-h, env(safe-area-inset-bottom, 0px)) + 84px); }
 html:has(input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus) .install-banner,
 html:has(.update-notice) .install-banner { visibility: hidden; }
+

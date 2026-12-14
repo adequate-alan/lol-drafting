@@ -14,6 +14,7 @@ import { shortDate } from "@/lib/evidence";
 import { patchLabel } from "@/lib/patch";
 import { championBuildsHref, gameHref, pinnedOnChampion, profileHref, type PinnedOnChampion } from "@/lib/pinned-players";
 import type { BuildRow } from "@/lib/pro-builds";
+import { TournamentMark } from "@/components/TournamentMark";
 
 let loaded: Promise<BuildRow[]> | undefined;
 const load = () => (loaded ??= import("@/lib/pro-builds-bundle").then((m) => m.rows));
@@ -98,7 +99,7 @@ function PinnedRow({ p, champ, env, from, open, onToggle }: {
                   <span className="dw-row-main">
                     <span className="dw-row-name">vs {r.opponentTeam}<span className={`res ${r.won ? "win" : "loss"}`}>{r.won ? "W" : "L"}</span></span>
                     <span className="dw-row-sub tnum">
-                      {[event(r), patchLabel(r.game.patch), shortDate(r.game.date), roleName(r.build.role), r.team !== p.team ? `with ${r.team}` : undefined].filter(Boolean).join(" · ")}
+                      <TournamentMark event={r.game.event} />{[event(r), patchLabel(r.game.patch), shortDate(r.game.date), roleName(r.build.role), r.team !== p.team ? `with ${r.team}` : undefined].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                   <span className="dw-chevron" aria-hidden="true">›</span>

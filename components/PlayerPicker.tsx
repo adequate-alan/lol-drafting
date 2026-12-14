@@ -9,6 +9,7 @@ import { useLeave } from "@/components/useLeave";
 import { menuPlace, type MenuPos } from "@/components/Select";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { ChampIcon } from "@/components/ui";
+import { TournamentMark } from "@/components/TournamentMark";
 import { isLegacyPin, migratePins, togglePin } from "@/lib/pinned-players";
 import type { BuildRow } from "@/lib/pro-builds";
 
@@ -95,9 +96,11 @@ export function PinPicker({ kind, value, options: entries, onChange, placeholder
   /** What the menu names its rows when they are not the pin kind itself (Pro Builds' Matchup lists champions). */
   nouns?: [string, string];
 }) {
-  // Players show their portrait (or initials) and champions their icon beside the name; the rest show text only.
+  // Players show their portrait (or initials), champions their icon and tournaments their verified mark (by event id,
+  // components/tournament-marks.ts) beside the name; the rest show text only.
   const avatar = (v: string) => (!v ? null : kind === "player" ? <PlayerAvatar id={v} name={labelOf.get(v) ?? v} size="xs" />
-    : kind === "champion" ? <ChampIcon id={v} name={labelOf.get(v) ?? v} size="xs" /> : null);
+    : kind === "champion" ? <ChampIcon id={v} name={labelOf.get(v) ?? v} size="xs" />
+    : kind === "event" ? <TournamentMark event={v} /> : null);
   const id = useId();
   const { isPinned, toggle } = usePins(kind);
   const [noun, plural] = nouns ?? NOUN[kind];
@@ -130,14 +133,15 @@ export function PinPicker({ kind, value, options: entries, onChange, placeholder
   const placeMenu = useCallback(() => {
     const r = box.current?.querySelector(".select-trigger")?.getBoundingClientRect();
     if (!r) return;
-    const next = menuPlace(r, Math.max(options.length, 6) + 1, 150, 280);
+    // Tournament rows carry a mark and a pin, so their menu starts wider and is placed to fit on a phone.
+    const next = menuPlace(r, Math.max(options.length, 6) + 1, kind === "event" ? 230 : 150, 280);
     const now = next.top != null ? "below" : "above";
     side.current ??= now;
     if (side.current === now) return setPos(next);
     const room = side.current === "below" ? window.innerHeight - r.bottom - 12 : r.top - 12;
     setPos(side.current === "below" ? { ...next, top: r.bottom + 4, bottom: undefined, maxHeight: Math.min(300, room) }
       : { ...next, top: undefined, bottom: window.innerHeight - r.top + 4, maxHeight: Math.min(300, room) });
-  }, [options.length]);
+  }, [options.length, kind]);
   useLayoutEffect(() => { if (open) placeMenu(); else { setPos(null); side.current = undefined; } }, [open, placeMenu]);
   useEffect(() => {
     if (!open) return;

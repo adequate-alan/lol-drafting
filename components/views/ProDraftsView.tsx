@@ -33,6 +33,7 @@ import { shortDate } from "@/lib/evidence";
 import { gameKey } from "@/lib/draft-side";
 import { buildsHref, type BuildRow } from "@/lib/pro-builds";
 import { banPhases, bansOf, buildFor, buildParam, carryBuild, draftOrder, gameIdOf, gameView, latestBatch, newSince, parseBuildParam, pickedFirst, playerOf, SEEN_KEY, VISIT_KEY, type GameFactBook, type GameView } from "@/lib/pro-drafts-game";
+import { TournamentMark } from "@/components/TournamentMark";
 
 // view: the open game's layout, Composition (default, by role) or Draft order (`view=order`, by pick). Kept while
 // browsing games, so a study of pick order carries from one game to the next.
@@ -180,8 +181,8 @@ function DraftOrderView({ view, facts, names, hasBuilds, target, onPick }: {
 
 /** One game's rows: the game cell, then each team's line with its bans and five picks. Memoized, so opening or closing a
  *  game re-renders only the games whose state changed, never the whole list (a phone felt every tap otherwise). */
-const GameRows = memo(function GameRows({ g, meta, href, isOpen, openId, fresh, pinned, champion, names, facts, onOpen }: {
-  g: GameGroup; meta: string; href: string; isOpen: boolean; openId?: string; fresh: boolean; pinned: ReadonlySet<string>; champion?: string;
+const GameRows = memo(function GameRows({ g, meta, metaEvent, href, isOpen, openId, fresh, pinned, champion, names, facts, onOpen }: {
+  g: GameGroup; meta: string; metaEvent?: string; href: string; isOpen: boolean; openId?: string; fresh: boolean; pinned: ReadonlySet<string>; champion?: string;
   names: Record<string, string>; facts: GameFactBook; onOpen: (d: ProDraft, e?: React.MouseEvent) => void;
 }) {
   const first = g.rows[0].d;
@@ -195,7 +196,7 @@ const GameRows = memo(function GameRows({ g, meta, href, isOpen, openId, fresh, 
             <td role="cell" className="game-cell" rowSpan={g.rows.length}>
               <Link className="cell-link" href={href} prefetch={false} aria-expanded={isOpen} title={`${d.team} vs ${d.opponent} · ${d.seriesGame}`} onClick={(e) => onOpen(d, e)}>
                 <span className="game-name truncate">{n && d.stage ? `${d.stage} ${n}` : d.seriesGame}{fresh && <span className="new-tag">New</span>}</span>
-                <span className="game-meta-line xs muted">{meta}</span>
+                <span className="game-meta-line xs muted"><TournamentMark event={metaEvent} />{meta}</span>
               </Link>
             </td>
           )}
@@ -317,7 +318,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
   const quick: { key: keyof Filters; value: string; label: React.ReactNode; title: string }[] = [
     ...teamPins.pins.filter((t) => teamSet.has(t)).map((t) => ({ key: "team" as const, value: t, label: t, title: `Team: ${t}` })),
     ...champPins.pins.filter((c) => champSet.has(c)).map((c) => ({ key: "champion" as const, value: c, label: <><ChampIcon id={c} name={names[c] ?? c} size="xs" />{names[c] ?? c}</>, title: `Champion: ${names[c] ?? c}` })),
-    ...eventPins.pins.map(tournamentName).filter((t) => t in eventIds && all.some((d) => d.tournament === t)).map((t) => ({ key: "tournament" as const, value: t, label: shortNames[t] ?? t, title: `Tournament: ${t}` })),
+    ...eventPins.pins.map(tournamentName).filter((t) => t in eventIds && all.some((d) => d.tournament === t)).map((t) => ({ key: "tournament" as const, value: t, label: <><TournamentMark event={eventIds[t]} />{shortNames[t] ?? t}</>, title: `Tournament: ${t}` })),
     ...seriesPins.pins.filter((x) => seriesSet.has(x)).map((x) => ({ key: "series" as const, value: x, label: x, title: `Series: ${x}` })),
   ];
   // One game is one unit: its blue row then its red row under a shared game cell; a one-sided view keeps the game cell.
@@ -368,7 +369,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
           <div className="panel-head game-panel-head">
             <div className="game-id">
               <h2>{selected.team} <span className="faint">vs</span> {selected.opponent}</h2>
-              <span className="small muted game-panel-meta">{selected.seriesGame} · {meta(selected)} <SourceLinks ids={[...new Set(view.teams.flatMap((t) => t.d.sources))]} sources={sources} /></span>
+              <span className="small muted game-panel-meta">{selected.seriesGame} · <TournamentMark event={eventIds[selected.tournament]} />{meta(selected)} <SourceLinks ids={[...new Set(view.teams.flatMap((t) => t.d.sources))]} sources={sources} /></span>
             </div>
             <div className="end">
               <Link className="btn sm primary" href={`/?${new URLSearchParams(Object.fromEntries(ROLES.map((r) => [r.toLowerCase(), selected.picks[r]])))}`}>Open in Draft Room</Link>
@@ -512,7 +513,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
             const isOpen = g.rows.some((r) => r.d.id === f.id);
             return (
               <Fragment key={g.key}>
-              <GameRows g={g} meta={gameMeta(g.rows[0].d)} href={link(g.rows[0].d)} isOpen={isOpen} openId={isOpen ? f.id : undefined} fresh={fresh.has(gameIdOf(g.rows[0].d))}
+              <GameRows g={g} meta={gameMeta(g.rows[0].d)} metaEvent={eventIds[g.rows[0].d.tournament]} href={link(g.rows[0].d)} isOpen={isOpen} openId={isOpen ? f.id : undefined} fresh={fresh.has(gameIdOf(g.rows[0].d))}
                 pinned={pinnedTeams} champion={f.champion} names={names} facts={facts} onOpen={onOpen} />
               {isOpen && panel && <tbody role="rowgroup" className="game-expand"><tr role="row"><td role="cell" colSpan={7}><div className="game-expand-inner">{panel}</div></td></tr></tbody>}
               {!isOpen && closing?.key === g.key && (

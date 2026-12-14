@@ -18,6 +18,7 @@ import {
 } from "@/lib/pro-priority";
 import { ROLES, type Role, type Source } from "@/lib/schema";
 import { inTournament, resolveScope, scopeLabel } from "@/lib/tournament-scope";
+import { TournamentMark } from "@/components/TournamentMark";
 
 const DASH = <span className="faint">—</span>;
 const pp = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : "±"}${Math.abs(Math.round(x * 100))} pp`;
@@ -25,7 +26,7 @@ const pp = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : "±"}${Math.abs(Math.
 type Params = { get: (k: string) => string | undefined; set: (k: string, v: string | undefined) => void };
 
 function tournamentOptions(d: PriorityData) {
-  return priorityScopes(d).map((c) => ({ value: c.value, label: `${c.label} · ${c.games} games${c.ongoing ? " · ongoing" : ""}` }));
+  return priorityScopes(d).map((c) => ({ value: c.value, label: `${c.label} · ${c.games} games${c.ongoing ? " · ongoing" : ""}`, icon: <TournamentMark event={c.value} /> }));
 }
 
 export function ProPrioritySection({ data, patchIndex, names, sources, params, Champ }: {
