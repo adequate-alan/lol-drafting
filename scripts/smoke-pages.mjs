@@ -87,6 +87,28 @@ check("Champion Synergies page title names the role", (await page.title()) === "
 await openEmptyRoom();
 const navBg = await page.locator("aside.sidebar").evaluate((e) => getComputedStyle(e).backgroundColor);
 check("CSS loads under base path", navBg !== "rgba(0, 0, 0, 0)" && navBg !== "rgb(255, 255, 255)", navBg);
+{
+  const idle = page.locator(".draft-slot.open:not(.enemy):not(.active)").first();
+  const active = page.locator(".draft-slot.open.active:not(.enemy)").first();
+  const read = (loc) => loc.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { border: s.borderTopStyle, color: s.borderTopColor, fill: s.backgroundColor,
+      icon: el.querySelector(".champ.empty") ? getComputedStyle(el.querySelector(".champ.empty")).borderTopStyle : null };
+  });
+  await page.mouse.move(0, 0);
+  const before = await read(idle);
+  const picked = await read(active);
+  await idle.hover();
+  await idle.evaluate(async (el) => { await Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {}))); });
+  const hover = await read(idle);
+  check("Draft Room: idle, hover and active borders stay solid, with distinct fills",
+    [before, hover, picked].every((s) => s.border === "solid" && s.icon !== "dashed")
+      && new Set([before.fill, hover.fill, picked.fill]).size === 3
+      && before.color !== hover.color && hover.color !== picked.color,
+    JSON.stringify({ before, hover, picked }));
+  await page.mouse.move(0, 0);
+}
+
 
 // Client navigation through the sidebar keeps the base path
 // Sidebar label, then the page title it opens (Synergies opens Champion Synergies).
@@ -1450,7 +1472,7 @@ check("draft room at 390px: slots scroll inside their rows, no page overflow", d
   const targets = { swaps: await reach(".lu-swaps"), search: await reach(".comp-search") };
   await m.goto(base + "/?top=jax&vs=renekton", { waitUntil: "networkidle" });
   // Unconfirmed enemy role on phones (alan, 2026-12-08, audit L4): the role line is hidden at this width, so the slot
-  // carries a "?" and says so in its name; a confirmed slot has neither. Not the dashed border alone.
+  // carries a "?" and says so in its name; a confirmed slot has neither. Not a border style alone.
   const unsure = await m.$$eval(".team-row.enemy .draft-slot.locked", (els) => els.map((s) => { const q = s.querySelector(".slot-unsure"); return { prov: s.classList.contains("provisional"), mark: !!q && getComputedStyle(q).display !== "none" && q.getBoundingClientRect().width >= 12, said: /role not confirmed/.test(s.querySelector(".slot-body").textContent), h: Math.round(s.getBoundingClientRect().height) }; }));
   check("phone enemy slots: an unconfirmed role shows a ? and says so, a confirmed one does not", unsure.length === 1 && unsure.every((x) => x.prov === x.mark && x.prov === x.said && x.h <= 60), JSON.stringify(unsure));
   targets.lane = await reach(".lane-read");
