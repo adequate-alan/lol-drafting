@@ -2482,8 +2482,12 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
    Side strips sit on the team cell, W / L after the team name, a stronger rule between games, none inside one. ===== */
 /* Team column: 192px plus the 28px team logo and its gap (alan, 2026-12-14), so names that fit before still fit. */
 .drafts-table { --row-h: 40px; --drafts-game-col: 164px; --drafts-team-col: 232px; }
-/* The logo may reach 3px into the row padding above and below so the name line, and the table's density, stay as they were. */
-.drafts-table .team-line .team-mark { margin-block: -3px; }
+/* The logo may reach into the row padding above and below so the name line, and the table's density, stay as they were.
+   Games marks are a little smaller than Similar pro drafts' (alan, 2026-12-14): 24x21, 22x19 on phones, 20x17 at 400px
+   and below; the box keeps the files' 7:6 shape, so every mark is contained whole at its own proportions. */
+.drafts-table .team-line .team-mark { width: 24px; height: 21px; margin-block: -2px; }
+/* The Games Team filter: each team's logo left of its name in the open menu, the same size as in the rows. */
+.player-options .team-mark { width: 24px; height: 21px; }
 .drafts-table th, .drafts-table td { padding: var(--s2) var(--s4); }
 /* Game and team columns stay put while the five picks scroll on narrow screens. */
 .drafts-table .game-cell, .drafts-table .team-cell { position: sticky; z-index: 1; background: var(--surface); }
@@ -2604,12 +2608,13 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .drafts-table .first-pick .fp-short { display: inline; }
   /* With the team logo beside it the phone line has no room for most full names on one line, so a name may take a
      second line instead of an ellipsis (alan, 2026-12-14: keep full names). */
+  .drafts-table .team-line .team-mark { width: 22px; height: 19px; }
   .drafts-table .team-line .team-name { white-space: normal; overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.15; }
   /* Narrow phones (375px and below): a smaller logo and tighter pick gaps give the name back the room the logo took. */
   @media (max-width: 400px) {
     .drafts-table tr { gap: 0 var(--s1); }
     .drafts-table .team-line { gap: var(--s2); }
-    .drafts-table .team-mark { width: 22px; height: 19px; }
+    .drafts-table .team-line .team-mark { width: 20px; height: 17px; }
   }
   .drafts-table .pick-cell { padding: var(--s1) 0; }
   .drafts-table .pick-cell .champ { --size: var(--icon-md); }

@@ -98,4 +98,19 @@ describe("team logos in Pro Drafts Games rows (alan, 2026-12-14)", () => {
   it("the team column grows by the logo and its gap, so names that fit before still fit", () => {
     expect(css).toMatch(/--drafts-team-col: 232px;/);
   });
+  it("Games marks are a little smaller than Similar pro drafts', each box the files' 7:6 shape (alan, 2026-12-14)", () => {
+    for (const [w, h] of [[24, 21], [22, 19], [20, 17]]) {
+      expect(css).toMatch(new RegExp(`\\.drafts-table \\.team-line \\.team-mark \\{ width: ${w}px; height: ${h}px;`));
+      expect(Math.abs(w / h - 56 / 48)).toBeLessThan(0.05);
+    }
+    expect(css).toMatch(/^\.team-mark \{[^}]*width: 28px; height: 24px/m);
+  });
+  it("the Games Team filter shows each team's logo in its options, All teams text only, and no other menu does", () => {
+    const picker = read("components/PlayerPicker.tsx");
+    expect(picker).toMatch(/teamMarks && kind === "team" && p \? <TeamMark team=\{p\} reserve \/> : avatar\(p\)/);
+    expect(view.match(/teamMarks=/g)).toHaveLength(1);
+    expect(view).toMatch(/teamMarks=\{kind === "team"\}/);
+    for (const f of ["components/PickOrderStats.tsx", "components/views/ProBuildsView.tsx", "components/views/PinnedPlayersView.tsx"]) expect(read(f), f).not.toMatch(/teamMarks/);
+    expect(css).toMatch(/\.player-options \.team-mark \{ width: 24px; height: 21px; \}/);
+  });
 });
