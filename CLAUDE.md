@@ -155,7 +155,8 @@ inconsistent, critique finds what is ineffective, polish improves what already w
   `tests/static-site.test.ts` enforces this.
 - The site is public by alan's choice (2026-10-10): there is no login, and every page and its data can be read.
   Don't add fake client-side password protection.
-- Data files are read at build time by `lib/data.ts` (`server-only`); nothing goes in `public/`.
+- Data files are read at build time by `lib/data.ts` (`server-only`); nothing goes in `public/` except the Home Screen
+  icons in `public/app-icon/` (manifest icons, rendered by `scripts/build-app-icons.mjs`). No service worker.
 - Never commit `.env*` files, secrets or tokens.
 
 ## Commit authorship

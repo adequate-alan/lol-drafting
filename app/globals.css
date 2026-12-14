@@ -3412,3 +3412,28 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
      results and the keyboard (Android lifts fixed bars above the keyboard; iOS covers them). */
   html.nav-bottom:has(input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus) .botnav { visibility: hidden; }
 }
+
+/* ---------- Add to Home Screen banner (alan, 2026-12-14; components/InstallBanner.tsx) ----------
+   A compact panel fixed to the bottom of a phone or tablet: the app icon, the name, one line of steps and a dismiss.
+   Above the home indicator, or above the bottom navigation prototype's bar when that is on. It sits under the menu
+   scrim, the drawer and every popover (z-index 34), steps aside while a text field has focus or the site-updated
+   notice is up, and the page keeps room below its last row while it shows, so it never covers a control for good. */
+.install-banner {
+  position: fixed; z-index: 34; left: var(--s4); right: var(--s4); bottom: calc(var(--s4) + var(--botnav-h, env(safe-area-inset-bottom, 0px)));
+  max-width: 460px; margin-inline: auto; box-sizing: border-box;
+  display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s2) var(--s4) var(--s4);
+  background: var(--surface-raised); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-pop); font-size: var(--fs-sm);
+  animation: sheet-in var(--dur-panel) var(--ease-out);
+}
+.install-banner.leaving { animation: sheet-out var(--dur-panel-out) var(--ease-in) forwards; pointer-events: none; }
+.install-icon { flex: none; width: 40px; height: 40px; border-radius: var(--r-avatar); box-shadow: 0 0 0 1px var(--champ-ring); }
+.install-text { display: grid; gap: 2px; min-width: 0; flex: 1; line-height: 1.35; }
+.install-text b { font-family: var(--font-display); font-weight: var(--w-strong); font-size: var(--fs-md); }
+.install-text span { color: var(--text-muted); }
+.install-share { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; color: var(--accent); }
+.install-banner .btn { flex: none; }
+.install-close { flex: none; width: 44px; height: 44px; font-size: 20px; }
+html.install-on .main-col { padding-bottom: calc(var(--botnav-h, env(safe-area-inset-bottom, 0px)) + 84px); }
+html:has(input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus) .install-banner,
+html:has(.update-notice) .install-banner { visibility: hidden; }
