@@ -459,7 +459,7 @@ th .role-tag, .seg .role-tag { font-size: inherit; color: inherit; font-weight: 
 .champ.lg { --size: var(--icon-lg); border-radius: var(--r); }
 .champ.xl { --size: var(--icon-xl); border-radius: var(--r); }
 .champ.xxl { --size: var(--icon-xxl); border-radius: var(--r); }
-.champ.empty { background: transparent; box-shadow: none; border: 1px dashed var(--border-strong); color: var(--text-faint); font-weight: var(--w-strong); }
+.champ.empty { background: var(--surface); box-shadow: none; border: 1px solid var(--border); color: var(--text-faint); font-weight: var(--w-strong); }
 
 /* A thin translucent ring over the portrait (alan, 2026-12-08): art of any colour keeps a clean edge on ivory and on
    near-black, where a solid border colour would vanish into dark splash art or cut into light art. */
@@ -481,7 +481,7 @@ th .role-tag, .seg .role-tag { font-size: inherit; color: inherit; font-weight: 
 }
 .chip.plain { padding-left: 6px; }
 .chip.strong { border-color: var(--clash-line); background: var(--clash-subtle); }
-.chip.dim { color: var(--text-muted); border: 1px dashed var(--clash-line); }
+.chip.dim { color: var(--text-muted); border: 1px solid var(--clash-line); }
 .chip-list { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); min-width: 0; }
 /* A chip with a written note takes its own line; the note wraps within the column. */
 .chip-noted { display: flex; align-items: flex-start; gap: var(--s3); flex: 1 1 100%; min-width: 0; }
@@ -497,7 +497,7 @@ th .role-tag, .seg .role-tag { font-size: inherit; color: inherit; font-weight: 
 .layer.clash::before { width: 1px; background: var(--clash-line); }
 .layer.pro::before { background: var(--pro-line); }
 .layer.logic::before { background: var(--logic-line); opacity: .7; }
-.layer.clash.proposed::before { width: 0; background: none; border-left: 1px dashed var(--clash-line); }
+.layer.clash.proposed::before { width: 0; background: none; border-left: 1px solid var(--clash-line); }
 .layer-label { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s3); font-size: var(--fs-xs); font-weight: var(--w-strong); color: var(--text-muted); }
 .layer.clash .layer-label { color: var(--clash); }
 .layer.pro .layer-label { color: var(--pro); }
@@ -809,10 +809,10 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .pop-points .pts.neg { color: var(--danger); }
 .popover.fs { width: 320px; }
 .popover.ce { width: 320px; }
-/* Counter card kit read: General Draft Logic (neutral gray, dashed rule), after the statistic, never styled as evidence */
-.ce-read { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px dashed var(--logic-line); font-size: var(--fs-xs); }
+/* Counter card kit read: General Draft Logic (neutral gray, quiet rule), after the statistic, never styled as evidence */
+.ce-read { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--logic-line); font-size: var(--fs-xs); }
 .ce-read-title { display: flex; align-items: center; gap: var(--s2); margin: 0; font-family: var(--font-display); font-size: var(--fs-xs); font-weight: var(--w-control); color: var(--logic); }
-.ce-read-tag { padding: 0 4px; font-size: var(--fs-2xs); font-weight: 400; color: var(--logic); border: 1px dashed var(--logic-line); border-radius: var(--r-sm); }
+.ce-read-tag { padding: 0 4px; font-size: var(--fs-2xs); font-weight: 400; color: var(--logic); border: 1px solid var(--logic-line); border-radius: var(--r-sm); }
 .ce-read-lead { margin: var(--s2) 0 0; color: var(--text-muted); }
 .ce-read-lines { display: grid; gap: var(--s2); margin: var(--s2) 0 0; padding: 0; list-style: none; }
 .ce-read-lines li { padding-left: var(--s4); position: relative; }
@@ -957,7 +957,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-row-name { font-family: var(--font-display); font-size: var(--fs-sm); font-weight: var(--w-control); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dw-row-sub { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.35; overflow-wrap: anywhere; }
 .dw-partner.proposed .dw-row-name { color: var(--text); }
-.dw-partner.proposed .champ { outline: 1px dashed var(--clash-line); outline-offset: 1px; }
+.dw-partner.proposed .champ { outline: 1px solid var(--clash-line); outline-offset: 1px; }
 .dw-row-end { flex: none; }
 .dw-chevron { flex: none; width: 12px; text-align: center; color: var(--text-faint); font-size: var(--fs-sm); }
 .dw-row:hover .dw-chevron { color: var(--text); }
@@ -1166,7 +1166,7 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .pick-rail li.rail-player-row > button:first-child { flex: 1; min-width: 0; }
 .pick-rail li.rail-player-row > button.pin-btn { flex: none; width: auto; padding: var(--s2); margin-right: var(--s2); }
 .pick-rail li.rail-player-row > button.pin-btn .pin-icon { margin: 0; }
-.pinned-empty { display: grid; gap: var(--s2); padding: var(--s5); border: 1px dashed var(--border-strong); border-radius: var(--r-lg); }
+.pinned-empty { display: grid; gap: var(--s2); padding: var(--s5); border: 1px solid var(--border-strong); border-radius: var(--r-lg); }
 .pinned-table td .pin-btn .pin-icon { margin: 0; }
 .champ-strip { display: inline-flex; align-items: center; gap: 2px; }
 .form { display: inline-flex; gap: 3px; font-family: var(--font-mono); font-size: var(--fs-xs); }
@@ -1300,7 +1300,7 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .bicon.sm { width: var(--icon-sm); height: var(--icon-sm); }
 .bicon.lg { width: var(--icon-lg); height: var(--icon-lg); }
 .bicon img { width: 100%; height: 100%; display: block; }
-.bicon.empty { border-style: dashed; border-color: var(--border); background: transparent; }
+.bicon.empty { border-style: solid; border-color: var(--border); background: transparent; }
 .bicon.dim { opacity: .3; filter: grayscale(1); border-color: var(--border); }
 .bicon.chosen { border-color: var(--pro-line); }
 .bicon.completed { border-color: var(--accent); }
@@ -1525,10 +1525,12 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .slot-name { display: block; font-size: var(--fs-xl); line-height: 1.15; }
 .slot-player { display: block; font-family: var(--font); font-size: var(--fs-sm); font-weight: 400; color: var(--text-muted); line-height: 1.2; }
 .ghost .champ { opacity: .5; box-shadow: 0 0 0 1px var(--accent); }
-/* My team: locked = gold rule on top; open = dashed; the role being picked = gold outline and a pointer */
+/* My team: locked = gold rule on top; open = quiet inset surface; the role being picked = gold outline and a pointer */
 .draft-slot.locked:not(.enemy) { border-color: var(--border-strong); box-shadow: inset 0 2px 0 var(--accent); }
-.draft-slot.open { background: transparent; border-style: dashed; border-color: var(--border-strong); cursor: text; }
-.draft-slot.open:hover { border-color: var(--text-faint); background: var(--surface-hover); }
+.draft-slot.open { background: var(--surface-sunken); border-color: var(--border); cursor: text; }
+@media (hover: hover) {
+  .draft-slot.open:not(.active):hover { border-color: var(--text-faint); background: var(--surface-hover); }
+}
 .draft-slot.open.active, .draft-slot.editing { border-style: solid; border-color: var(--accent); background: var(--accent-subtle); box-shadow: 0 0 0 1px var(--accent); }
 .draft-slot.open.active::after { content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
 /* Enemy: smaller slots on an oxblood wash, oxblood rule on top */
@@ -1537,8 +1539,8 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .draft-slot.enemy .slot-name { font-size: var(--fs-lg); }
 .draft-slot.enemy.locked { background: var(--enemy-subtle); border-color: var(--border-strong); box-shadow: inset 0 2px 0 var(--enemy-line); }
 .draft-slot.enemy.open { border-color: var(--border); }
-/* Enemy flex picks (lib/enemy-roles.ts): a role placed automatically is dashed and says "likely"; a confirmed one is solid */
-.draft-slot.enemy.provisional { border-style: dashed; }
+/* Enemy flex picks: the likely/flex label and mobile question badge mark unconfirmed roles. */
+.draft-slot.enemy.provisional:not(.editing) { background: var(--surface-sunken); box-shadow: inset 0 2px 0 var(--border-strong); }
 /* Unconfirmed enemy role on phones (audit L4): the role line is hidden there, so a small "?" sits on the portrait and
    the same fact is in the slot's accessible name. Wider screens show the words ("likely", "flex Top / Mid") instead. */
 .slot-unsure, .slot-unsure-text { display: none; }
@@ -1683,9 +1685,11 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .cc-summary svg { flex: none; color: var(--text-muted); }
 .comp-check { scroll-margin-top: calc(48px + var(--mini-h) + var(--s8)); }
 .mini-team { display: flex; gap: 3px; }
-.mini-slot { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px dashed var(--border-strong); border-radius: var(--r); background: transparent; font: inherit; color: var(--text-faint); }
+.mini-slot { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r); background: transparent; font: inherit; color: var(--text-faint); }
 button.mini-slot { cursor: pointer; }
-button.mini-slot:hover { border-color: var(--text-faint); }
+@media (hover: hover) {
+  button.mini-slot:not(.locked):hover { border-color: var(--text-faint); background: var(--surface-hover); }
+}
 .mini-slot.locked { border: 0; }
 .mini-team:not(.enemy) .mini-slot.locked .champ { box-shadow: 0 0 0 1px var(--accent); }
 .mini-slot.enemy.locked .champ { box-shadow: 0 0 0 1px var(--enemy-line); }
@@ -1869,7 +1873,7 @@ button.fit-score:hover, button.fit-score.is-open { color: var(--text); }
 .fit-why .k-need .k { color: var(--logic); }
 .fit-why .k-matchup .k { color: var(--enemy); }
 .fit-why .k-risk .k, .fit-why .k-risk .pts { color: var(--danger); }
-.fit-pro, .fit-counter, .fit-logic { padding-top: var(--s2); border-top: 1px dashed var(--border); }
+.fit-pro, .fit-counter, .fit-logic { padding-top: var(--s2); border-top: 1px solid var(--border); }
 .fit-pro .k, .fit-pro .t { color: var(--pro); }
 .fit-counter .k { color: var(--counter); }
 
@@ -1937,7 +1941,7 @@ button.fit-score:hover, button.fit-score.is-open { color: var(--text); }
 .cc-needs li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s3); font-size: var(--fs-sm); counter-increment: need; }
 .cc-needs li::before { content: counter(need); grid-row: span 2; padding-top: 1px; font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--accent-text); }
 .cc-needs li span { font-size: var(--fs-xs); color: var(--text-muted); }
-.cc-picks { display: grid; gap: var(--s2); padding-top: var(--s3); border-top: 1px dashed var(--border); }
+.cc-picks { display: grid; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--border); }
 .cc-picks > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: var(--s3); font-size: var(--fs-sm); }
 .cc-picks .k { grid-row: span 2; padding-top: 1px; font-family: var(--font-display); font-size: var(--fs-xs); color: var(--text-faint); }
 .cc-picks .t { font-size: var(--fs-xs); color: var(--text-muted); }
@@ -2082,7 +2086,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .pick-rail a.active .rail-name { color: var(--accent-text); }
 .pick-rail .rail-sub { font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pick-rail .rail-empty { padding: var(--s4); font-size: var(--fs-xs); color: var(--text-faint); }
-.pick-rail li:not(.proposed) + li.proposed { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px dashed var(--border); }
+.pick-rail li:not(.proposed) + li.proposed { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--border); }
 @media (max-width: 900px) {
   .split { grid-template-columns: minmax(0, 1fr); }
   .pick-rail { position: static; max-height: none; }
@@ -2109,7 +2113,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 @container (min-width: 960px) { .scout-grid.n4:not(.noted) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container (min-width: 1240px) { .scout-grid.n4.noted { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* Supporting picks (jungle, mid, bot shape) sit under the partners, a step quieter */
-.scout-grid.support { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px dashed var(--border); }
+.scout-grid.support { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--border); }
 .scout-grid.support .scout-group-title { color: var(--text-faint); }
 .scout-group { min-width: 0; }
 .scout-group-title { margin-bottom: var(--s3); }
@@ -2139,8 +2143,8 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .scout .scout-sources { padding: var(--s4) var(--s5); }
 }
 
-/* Proposed synergy (lib/proposed.ts): same gold family as Synergy, but dashed so it never reads as saved */
-.prop-tag { padding: 0 var(--s2); font-size: var(--fs-2xs); font-weight: var(--w-control); color: var(--text-muted); white-space: nowrap; border: 1px dashed var(--clash-line); border-radius: var(--r-sm); }
+/* Proposed synergy (lib/proposed.ts): muted tint distinguishes proposed from saved */
+.prop-tag { background: var(--clash-subtle); padding: 0 var(--s2); font-size: var(--fs-2xs); font-weight: var(--w-control); color: var(--text-muted); white-space: nowrap; border: 1px solid var(--clash-line); border-radius: var(--r-sm); }
 .prop-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); min-width: 0; }
 .prop-role { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4) var(--s6); min-width: 0; }
 .prop-role > * { min-width: 0; }
@@ -2152,7 +2156,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .prop-conf.provisional { color: var(--caution); }
 .prop-pro { color: var(--pro); }
 .prop-identity { margin: 0 0 var(--s4); color: var(--text-muted); font-size: var(--fs-sm); }
-.pool-proposed { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px dashed var(--clash-line); }
+.pool-proposed { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--clash-line); }
 
 /* ===== Top Synergies draft usage (alan, 2026-10-13; components/TopDraft.tsx, TopRail.tsx): observed blind / response
    usage in the Pro layer's gray-teal, the saved grade in the Synergy gold, the kit read in Logic gray. A response is never
@@ -2273,14 +2277,14 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .src-toggle { display: inline-flex; align-items: center; gap: .25em; min-height: 24px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-xs); color: var(--text-muted); cursor: pointer; }
 .src-toggle:hover, .src-toggle[aria-expanded="true"] { color: var(--text); }
 .src-toggle:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--r-sm); }
-.shell-details { display: grid; gap: var(--s3); padding-top: var(--s3); border-top: 1px dashed var(--border); }
+.shell-details { display: grid; gap: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--border); }
 .shell-why-full { margin: 0; font-size: var(--fs-xs); line-height: 1.45; color: var(--text-muted); }
 .shell-sources { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-xs); }
 .shell-sources li { display: flex; flex-wrap: wrap; gap: 2px var(--s4); }
 .shell-sources a { color: var(--pro); }
 /* Observed variations (pro evidence): changed picks at full strength, shared picks dimmed; one row per lineup */
 .shell-toggles { gap: 2px var(--s4); }
-.shell-variations { display: grid; gap: var(--s3); margin: 0; padding: var(--s3) 0 0; list-style: none; border-top: 1px dashed var(--pro-line); font-size: var(--fs-xs); }
+.shell-variations { display: grid; gap: var(--s3); margin: 0; padding: var(--s3) 0 0; list-style: none; border-top: 1px solid var(--pro-line); font-size: var(--fs-xs); }
 .var-row { display: grid; gap: 3px; }
 .var-lineup { display: inline-flex; gap: 3px; }
 .var-pick { opacity: .45; }
@@ -2316,7 +2320,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .arch-sub { margin: 0; font-size: var(--fs-sm); font-weight: var(--w-strong); }
 .arch-list { display: grid; gap: var(--s4); margin: 0 0 var(--s2); padding: 0; list-style: none; font-size: var(--fs-xs); }
 .arch-item { display: grid; gap: var(--s1); justify-items: start; scroll-margin-top: 16px; }
-.arch-item + .arch-item { padding-top: var(--s4); border-top: 1px dashed var(--border); }
+.arch-item + .arch-item { padding-top: var(--s4); border-top: 1px solid var(--border); }
 .arch-item:target { box-shadow: 0 0 0 1px var(--accent); border-radius: var(--r-sm); }
 .arch-item.review .arch-why { color: var(--text); }
 .arch-row-head { margin: 0; line-height: 1.4; }
@@ -2398,7 +2402,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .swap-item.on { background: var(--logic-subtle); }
 .swap-item.original { margin-bottom: 2px; border-bottom: 1px solid var(--border); border-radius: var(--r) var(--r) 0 0; }
 /* Preview strip: slate (General Draft Logic), between the lineup and the win condition */
-.shell-preview { display: grid; gap: 3px; margin: 0 var(--pad-card) var(--s4); padding: var(--s3) var(--s4); font-size: var(--fs-xs); background: var(--logic-subtle); border: 1px dashed var(--logic-line); border-radius: var(--r); }
+.shell-preview { display: grid; gap: 3px; margin: 0 var(--pad-card) var(--s4); padding: var(--s3) var(--s4); font-size: var(--fs-xs); background: var(--logic-subtle); border: 1px solid var(--logic-line); border-radius: var(--r); }
 .shell-preview .btn.sm { height: 20px; padding: 0 var(--s3); }
 .pv-title { display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
 .pv-title .ldot, .pv-title b { color: var(--logic); }
@@ -2852,7 +2856,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .pattern p { margin: 2px 0 var(--s2); font-size: var(--fs-sm); }
 
 /* ===== Patch Notes: Riot's official changes, compact rows, before → after in mono. Buff / nerf are colored text only.
-   Riot's note and the draft implications (analysis, dashed tag) stay folded under each entry. ===== */
+   Riot's note and the draft implications (analysis, outlined tag) stay folded under each entry. ===== */
 .toolbar.pn-tools { position: sticky; top: 0; z-index: 6; margin-bottom: var(--s5); border-bottom: 1px solid var(--border); border-radius: var(--r-lg); }
 .pn-step { display: inline-flex; align-items: center; gap: var(--s1); }
 .pn-step .icon-btn:disabled, .pn-step .icon-btn[aria-disabled="true"] { opacity: .35; cursor: default; background: transparent; }
@@ -2903,7 +2907,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .pn-affects { margin: 0; }
 .pn-fold { margin-top: 0; }
 .pn-fold > .disclosure-body p { margin: 0; }
-.pn-analysis { margin-left: var(--s2); padding: 0 4px; font-size: var(--fs-2xs); color: var(--logic); border: 1px dashed var(--logic-line); border-radius: var(--r-sm); }
+.pn-analysis { margin-left: var(--s2); padding: 0 4px; font-size: var(--fs-2xs); color: var(--logic); border: 1px solid var(--logic-line); border-radius: var(--r-sm); }
 .pn-patch { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--accent-text); white-space: nowrap; }
 .pn-range { margin: 0 0 var(--s4); }
 .pn-hits { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
@@ -3110,7 +3114,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .px-slot.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .px-slot.anchor .px-role { color: var(--accent-text); }
 .px-slot:disabled { cursor: default; color: var(--text); }
-.px-empty { width: var(--icon-lg); height: var(--icon-lg); flex: none; border: 1px dashed var(--border-strong); border-radius: var(--r); background: var(--surface-sunken); }
+.px-empty { width: var(--icon-lg); height: var(--icon-lg); flex: none; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface-sunken); }
 .px-slot-text { display: grid; gap: 2px; min-width: 0; }
 .px-role { font-size: var(--fs-xs); color: var(--text-muted); font-weight: var(--w-strong); }
 .px-name { font-family: var(--font-display); font-size: var(--fs-md); font-weight: var(--w-strong); }
