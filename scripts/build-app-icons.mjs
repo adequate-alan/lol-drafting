@@ -1,0 +1,15 @@
+// Renders the Home Screen icons from assets/app-icon.svg (run by hand after changing the artwork; the PNGs are
+// committed). apple-icon.png is Next's apple-touch-icon file convention; public/app-icon/ holds the manifest icons.
+import { readFileSync } from "node:fs";
+import sharp from "sharp";
+
+const svg = readFileSync(new URL("../assets/app-icon.svg", import.meta.url));
+const out = [
+  ["../app/apple-icon.png", 180],
+  ["../public/app-icon/icon-192.png", 192],
+  ["../public/app-icon/icon-512.png", 512],
+];
+for (const [file, size] of out) {
+  await sharp(svg, { density: Math.ceil((size / 28) * 72) }).resize(size, size).flatten({ background: "#090909" }).png().toFile(new URL(file, import.meta.url).pathname);
+  console.log(file, size);
+}

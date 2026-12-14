@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28">
+  <!-- Draft Assistant Home Screen icon: the sidebar's brand mark (a stem and five draft slots tracing a "D") in champagne
+       on the sidebar black. Full bleed with no rounded corners, because iOS and Android apply their own mask; the mark
+       stays inside the central 80% circle so a maskable crop never cuts it. Rendered by scripts/build-app-icons.mjs. -->
+  <rect width="28" height="28" fill="#090909"/>
+  <g fill="#D2B983" transform="translate(14 14) scale(.68) translate(-14 -14)">
+    <rect x="3" y="2.5" width="3" height="23" rx="1"/>
+    <rect x="8" y="2.5" width="11" height="3" rx="1" opacity=".5"/>
+    <rect x="8" y="7.5" width="15" height="3" rx="1" opacity=".5"/>
+    <rect x="8" y="12.5" width="17" height="3" rx="1"/>
+    <rect x="8" y="17.5" width="15" height="3" rx="1" opacity=".5"/>
+    <rect x="8" y="22.5" width="11" height="3" rx="1" opacity=".5"/>
+  </g>
+</svg>

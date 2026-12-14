@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   title: { default: "Draft Assistant", template: "%s · Draft Assistant" },
   description: "League of Legends drafting tool. Fan project, not endorsed by Riot Games.",
   robots: { index: false, follow: false },
+  // Home Screen title and standalone launch on iOS; the icon is app/apple-icon.png and the identity is app/manifest.ts.
+  appleWebApp: { capable: true, title: "Draft Assistant", statusBarStyle: "default" },
 };
 
 // Runs before first paint so a saved (or OS) theme never flashes the other one.

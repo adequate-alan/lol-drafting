@@ -8,6 +8,7 @@ import { ConfirmPin } from "@/components/ConfirmPin";
 import { Sidebar } from "@/components/Sidebar";
 import { TipLayer } from "@/components/TipLayer";
 import { UpdateNotice } from "@/components/UpdateNotice";
+import { InstallBanner } from "@/components/InstallBanner";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -28,6 +29,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </footer>
       </div>
       <UpdateNotice />
+      <InstallBanner />
       <TipLayer />
       <ScrollKeeper />
       <EdgeFade />
