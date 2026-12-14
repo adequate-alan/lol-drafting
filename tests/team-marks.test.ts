@@ -84,3 +84,18 @@ describe("team mark presentation (alan: \"bigger no square just the logo\")", ()
     expect(rule(".team-mark")).not.toMatch(/overflow/);
   });
 });
+
+describe("team logos in Pro Drafts Games rows (alan, 2026-12-14)", () => {
+  const view = read("components/views/ProDraftsView.tsx");
+  const css = read("app/globals.css");
+  it("each row's own team logo sits immediately left of its full name, with an aligned empty box when there is none", () => {
+    expect(view).toMatch(/<TeamMark team=\{d\.team\} reserve \/><span className="team-name truncate">\{d\.team\}<\/span>/);
+    expect(view.match(/<TeamMark /g)).toHaveLength(1);
+  });
+  it("Games only: Pick order shows no team logos", () => {
+    expect(read("components/PickOrderStats.tsx")).not.toMatch(/TeamMark|team-mark/);
+  });
+  it("the team column grows by the logo and its gap, so names that fit before still fit", () => {
+    expect(css).toMatch(/--drafts-team-col: 232px;/);
+  });
+});
