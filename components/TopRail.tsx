@@ -11,6 +11,7 @@ import { isPriority, laneViews, type TopView } from "./TopDraft";
 import { patchKey, patchLabel } from "@/lib/patch";
 import { inTopScope, topPatches, topRows, type PriorityBrief, type TopDraftBundle, type TopRow } from "@/lib/top-draft";
 import { resolveScope, scopeChoices, scopeKey, scopeLabel } from "@/lib/tournament-scope";
+import { TournamentMark } from "@/components/TournamentMark";
 
 const BASE_FILTERS: [UseFilter, string][] = [["", "All"], ["blind", "Blind"], ["response", "Response"], ["both", "Both"]];
 export type UseFilter = "" | "blind" | "response" | "both" | "duo" | "meta";
@@ -129,7 +130,7 @@ export function TopRailTools({ scope, set }: { scope: TopScopeState; set: (key: 
         <Select label="Patch" value={scope.patchParam} onChange={(v) => set("patch", v)}
           options={[{ value: "all", label: "All patches" }, ...scope.patches.map((p) => ({ value: patchLabel(p), label: patchLabel(p) }))]} />
         <Select label="Tournament" value={scope.event ?? ""} onChange={(v) => set("event", v || undefined)}
-          options={[{ value: "", label: "All tournaments" }, ...scope.events.map((e) => ({ value: e.id, label: e.short }))]} />
+          options={[{ value: "", label: "All tournaments" }, ...scope.events.map((e) => ({ value: e.id, label: e.short, icon: <TournamentMark event={e.id} /> }))]} />
         <Select label="Sort" value={scope.sort} onChange={(v) => set("sort", v || undefined)} options={TOP_SORTS.map(([value, label]) => ({ value, label }))} className="span-2" />
       </div>
     </>

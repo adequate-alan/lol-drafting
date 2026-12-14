@@ -14,6 +14,7 @@ import { shortDate } from "@/lib/evidence";
 import { patchLabel } from "@/lib/patch";
 import { profileHref } from "@/lib/pinned-players";
 import type { BuildRow } from "@/lib/pro-builds";
+import { TournamentName } from "@/components/TournamentMark";
 
 export function GameHeader({ r, name, evName, compact, end, matchup }: {
   r: BuildRow; name: (id: string) => string; evName: (r: BuildRow) => string; compact?: boolean; end?: ReactNode;
@@ -38,7 +39,7 @@ export function GameHeader({ r, name, evName, compact, end, matchup }: {
         {!r.opponent && <span className="small game-vs"><span className="faint">vs</span><span className="muted" title={r.opponentUnknown}>{r.opponentTeam} · lane opponent not verified</span></span>}
       </div>
       <div className="game-meta xs muted tnum">
-        <span>{evName(r)}{r.game.stage ? ` · ${r.game.stage.charAt(0) + r.game.stage.slice(1).toLowerCase().replace(/(\d)/, " $1")}` : ""}</span>
+        <span><TournamentName event={r.game.event}>{evName(r)}</TournamentName>{r.game.stage ? ` · ${r.game.stage.charAt(0) + r.game.stage.slice(1).toLowerCase().replace(/(\d)/, " $1")}` : ""}</span>
         <span>{r.game.series} · game {r.game.game}</span>
         <span>{patchLabel(r.game.patch)} · {shortDate(r.game.date)}</span>
         <span className="side-tag" title={`${r.team} played on the ${r.side} side in this game`}>{r.side === "blue" ? "Blue" : "Red"} side</span>

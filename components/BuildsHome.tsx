@@ -15,6 +15,7 @@ import { gameHref, playerDirectory, playerProfile, profileHref } from "@/lib/pin
 import { buildsHref, matchupHref, type BuildRow } from "@/lib/pro-builds";
 import { readViewed, recentBuilds, RECENT_KEY, type HomeFilter, type Viewed } from "@/lib/pro-builds-home";
 import type { Role } from "@/lib/schema";
+import { TournamentName } from "@/components/TournamentMark";
 
 const ROLE_NAME: Record<Role, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" };
 const PAGE = 25;
@@ -116,7 +117,7 @@ export function BuildsHome({ rows, failed, filter, notFound, name, evName, onCle
                             <span className="home-player-text opp-text"><b>{name(r.opponent.champion)}</b><span className="muted">{[r.opponent.player, r.opponentTeam].filter(Boolean).join(" · ")}</span></span>
                           </Link>
                         ) : <span className="home-player-text opp-text" title={r.opponentUnknown}><span className="muted">Not verified</span><span className="muted">{r.opponentTeam}</span></span>}</td>
-                        <td className="hide-phone nowrap">{evName(r)}</td>
+                        <td className="hide-phone nowrap"><TournamentName event={r.game.event}>{evName(r)}</TournamentName></td>
                         <td className="tnum nowrap">{patchLabel(r.game.patch)}</td>
                         <td className="tnum nowrap hide-phone">{shortDate(r.game.date) ?? "—"}</td>
                         <td><span className={r.won ? "win" : "loss"}>{r.won ? <>W<span className="res-rest">in</span></> : <>L<span className="res-rest">oss</span></>}</span></td>

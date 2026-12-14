@@ -19,6 +19,7 @@ import { shownPartners } from "@/lib/proposed";
 import { ProposedGroups, ProposedTag } from "@/components/ProposedSynergy";
 import { ROLES, type BotPairing, type MidJunglePairing, type ObservedPairing, type ProposedRecord, type Role, type TopPick } from "@/lib/schema";
 import { comparePatch, patchLabel, samePatch } from "@/lib/patch";
+import { TournamentMark } from "@/components/TournamentMark";
 
 const TIER_LABEL = Object.fromEntries(TIERS) as Record<Tier, string>;
 const DASH = <span className="faint">—</span>;
@@ -75,7 +76,7 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
         <Select label="Pool tier" value={tier ?? ""} onChange={(v) => set("tier", v || undefined)}
           options={[{ value: "", label: "All tiers" }, ...TIERS.map(([t, l]) => ({ value: t, label: l }))]} />
         <Select label="Tournament" value={event ?? ""} onChange={(v) => set("event", v || undefined)}
-          options={[{ value: "", label: "All tournaments" }, ...events.map((e) => ({ value: e.id, label: `${e.short}${e.status === "ongoing" ? " (ongoing)" : ""}` }))]} />
+          options={[{ value: "", label: "All tournaments" }, ...events.map((e) => ({ value: e.id, label: `${e.short}${e.status === "ongoing" ? " (ongoing)" : ""}`, icon: <TournamentMark event={e.id} /> }))]} />
         <Select label="Patch" value={patch ?? ""} onChange={(v) => set("patch", v ? patchLabel(v) : undefined)}
           options={[{ value: "", label: "All patches" }, ...patches.map((p) => ({ value: p, label: patchLabel(p) }))]} />
         <input autoComplete="off" spellCheck={false} type="search" placeholder="Search champions…" aria-label="Search champions" value={get("q") ?? ""} onChange={(e) => set("q", e.target.value || undefined)} />
@@ -193,7 +194,7 @@ function Detail({ row: r, names, data, eventMap, bot, midJungle, top, proposed }
             <tbody>
               {r.stats.map((x) => { const { event: e, stat: s } = x, pres = presenceOf(x); return (
                 <tr key={e.id}>
-                  <td className="nowrap">{e.short}{e.status === "ongoing" && <span className="badge pro ongoing">Ongoing</span>}</td>
+                  <td className="nowrap"><TournamentMark event={e.id} />{e.short}{e.status === "ongoing" && <span className="badge pro ongoing">Ongoing</span>}</td>
                   <td className="num">{patchLabel(e.patch)}</td><td className="num">{e.games ?? "—"}</td><td className="num">{s.picks}</td><td className="num">{s.bans ?? "—"}</td>
                   <td className="num">{pres != null ? pct(pres) : "—"}</td><td className="num">{pct(s.winRate)}</td>
                   <td className="xs nowrap">{roleShare(s) ?? "—"}</td>

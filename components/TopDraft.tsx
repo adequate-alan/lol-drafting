@@ -19,6 +19,7 @@ import { TopMatchups } from "./TopMatchups";
 import type { LessonBook } from "@/lib/pairings";
 import type { Role } from "@/lib/schema";
 import type { BlindLine } from "@/lib/top-blind";
+import { TournamentMark } from "@/components/TournamentMark";
 import {
   BOT_DETAIL_LABEL, draftSequence, sameTurn, dpmCounter, DUO_SHAPE_LABEL, duoResponses, duoRows, LOW_SAMPLE, MIN_CLASSIFIED, PAIR_LABEL, topPatches, topRows, USAGE_LABEL,
   type BotRead, type DuoResponse, type DuoSelection, type Side, type DuoShape, type GameBrief, type LaneRole, type Pair, type PriorityBrief, type Seen, type TopDraftBundle, type TopRow, type TopScope, type TopSelection,
@@ -97,7 +98,7 @@ function TopGameDetail({ game, focus, names, bundle, pair }: { game: GameBrief; 
   return (
     <div className="top-game">
       <p className="xs muted tnum">
-        {event} · {patchLabel(game.patch)} · {shortDate(game.date) ?? game.date} · {game.series} G{game.gameNo}
+        <TournamentMark event={game.event} />{event} · {patchLabel(game.patch)} · {shortDate(game.date) ?? game.date} · {game.series} G{game.gameNo}
         {" · "}{game[game.winner].team} won
       </p>
       <p className="small">

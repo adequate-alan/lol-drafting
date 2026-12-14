@@ -1,0 +1,54 @@
+{
+  "_about": "Tournament marks (alan, 2026-12-14): the official mark of each tracked tournament, shown small beside its name (components/tournament-marks.ts, components/TournamentMark.tsx). Each file is a 48px-tall PNG, trimmed of empty margin and scaled down with no other change, made in the browser from the league image Riot's LoL Esports site (lolesports.com) shows for that league, read from static.lolesports.com on 2026-12-14 (public page and image only; no API key). Official hosting verifies the source; it is not permission to republish. Edition check: each source file's Last-Modified header predates the tournament it marks, and Riot's own schedule labels that edition's matches with the same league image, so no file is a later rebrand. sourceSha256 is the file Riot served; sha256 is the file in this folder. edgeOn names the theme where the single official variant does not read (white or gold on the light page): the site draws a hairline edge on the mark's own outline there, no box.",
+  "unavailable": [],
+  "marks": [
+    {
+      "file": "assets/tournaments/worlds.png",
+      "events": ["worlds-2026", "worlds-2026-play-in", "worlds-2026-all"],
+      "source": "LoL Esports (Riot Games) league record \"Worlds\" (slug worlds), shown on lolesports.com for every Worlds 2026 match, play-in to final",
+      "page": "https://lolesports.com/en-US/leagues/worlds",
+      "url": "https://static.lolesports.com/leagues/1592594612171_WorldsDarkBG.png",
+      "lastModified": "2020-06-19",
+      "sourceBytes": 19358,
+      "sourceSize": [600, 600],
+      "sourceSha256": "84a2df992f961410231f3f248ca38c21eb279dcace0d82b12b17cdb8aca360b4",
+      "size": [47, 48],
+      "sha256": "7e5443106f4e0c15ea8a9285a950a78a000d1075def1575a71cc2b81a0b1762c",
+      "colour": "white (Riot's dark-background variant; no light variant on the league record)",
+      "edgeOn": "light",
+      "edition": "Riot's Worlds league mark, unchanged since 2020 and the one Riot shows for Worlds 2026 games; not a Worlds 2026 event-specific logo"
+    },
+    {
+      "file": "assets/tournaments/lck.png",
+      "events": ["lck-2026-playoffs"],
+      "source": "LoL Esports (Riot Games) league record \"LCK\" (slug lck)",
+      "page": "https://lolesports.com/en-US/leagues/lck",
+      "url": "https://static.lolesports.com/leagues/lck-color-on-black.png",
+      "lastModified": "2021-01-04",
+      "sourceBytes": 22172,
+      "sourceSize": [1000, 1000],
+      "sourceSha256": "1d0893042bde8b3e62e0e789ebdc380ac829d5b9c028c8cff80dcbf73aabe331",
+      "size": [70, 48],
+      "sha256": "2041e47c73dabffa89e23e0e936e9c4301f469ba25cc7a550bc608db8bc39a11",
+      "colour": "white (Riot's on-black variant; no light variant on the league record)",
+      "edgeOn": "light",
+      "edition": "the LCK league mark introduced for the 2021 season and still on Riot's LCK record in December 2026, so the mark in use for the 2026 season playoffs"
+    },
+    {
+      "file": "assets/tournaments/demacia-cup.png",
+      "events": ["demacia-cup-2026"],
+      "source": "LoL Esports (Riot Games) league record \"DCGI\" (Demacia Cup Global Invitational, slug demacia_cup)",
+      "page": "https://lolesports.com/en-US/leagues/demacia_cup",
+      "url": "https://static.lolesports.com/leagues/1788253732774_94x-81.png",
+      "lastModified": "2026-09-01",
+      "sourceBytes": 32518,
+      "sourceSize": [1000, 1000],
+      "sourceSha256": "5ca7601772a48e94b30a65001183e37c184ee89265e6d6682b51aecb26774a7f",
+      "size": [44, 48],
+      "sha256": "b3f036b7810121f050b835acd0cf20ea8124bb8a43817d084d60e93d27a665be",
+      "colour": "gold, one colour",
+      "edgeOn": "light",
+      "edition": "uploaded 2026-09-01, a month before the 2026 event (Oct 3-17); the league has only this edition"
+    }
+  ]
+}

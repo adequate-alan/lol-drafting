@@ -3,11 +3,12 @@
 // themes. APG "select-only combobox": focus stays on the trigger, options are tracked with aria-activedescendant.
 // The menu is portalled and fixed-positioned so toolbars and tables never clip it; it flips above the trigger when
 // there is more room there and scrolls internally.
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLeave } from "./useLeave";
 
-export type SelectOption = { value: string; label: string };
+/** `icon` (optional) sits before the label in the trigger and the menu, e.g. a tournament mark; typeahead reads `label`. */
+export type SelectOption = { value: string; label: string; icon?: ReactNode };
 
 export type MenuPos = { left: number; width: number; maxHeight: number; top?: number; bottom?: number };
 
@@ -143,7 +144,7 @@ export function Select({ label, value, options, onChange, showLabel = false, cla
       aria-activedescendant={open ? optId(active) : undefined}
       {...(showLabel ? { "aria-labelledby": labelId } : { "aria-label": label })}
       data-value={value} onClick={() => (open ? close() : openMenu())} onKeyDown={onKeyDown}>
-      <span className="select-value">{current?.label ?? ""}</span>
+      <span className="select-value">{current?.icon}{current?.label ?? ""}</span>
       <svg className="select-chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
   );
@@ -161,7 +162,7 @@ export function Select({ label, value, options, onChange, showLabel = false, cla
           className={`select-option ${i === active ? "is-active" : ""}`.trim()}
           onMouseDown={(e) => e.preventDefault()} onMouseMove={() => i !== active && setActive(i)} onClick={() => choose(i)}>
           <svg className="select-check" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2 4.2 7.4 8 2.8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <span className="select-label">{o.label}</span>
+          <span className="select-label">{o.icon}{o.label}</span>
         </li>
       ))}
     </ul>,

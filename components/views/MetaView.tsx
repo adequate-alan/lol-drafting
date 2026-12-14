@@ -16,6 +16,7 @@ import { patchKey, patchLabel, patchesOf, priorityScopes } from "@/lib/pro-prior
 import { inTournament, resolveScope, scopeLabel as scopeName } from "@/lib/tournament-scope";
 import { ROLES, type Role, type Rule, type Source } from "@/lib/schema";
 import { ProPrioritySection } from "@/components/ProPriority";
+import { TournamentMark } from "@/components/TournamentMark";
 
 const DASH = <span className="faint">—</span>;
 
@@ -71,7 +72,7 @@ export function MetaView({ names, sources, input, rules, drawerData, freshness }
               const s = eventSummary(hub, e, sources);
               return (
                 <tr key={e.id} className={eventId && selected.includes(e) ? "selected" : undefined}>
-                  <td className="nowrap"><b>{e.short}</b> <span className="xs muted hide-sm">{e.name}</span></td>
+                  <td className="nowrap"><TournamentMark event={e.id} /><b>{e.short}</b> <span className="xs muted hide-sm">{e.name}</span></td>
                   <td className="num">{patchLabel(e.patch)}</td>
                   <td className="hide-sm nowrap">{e.startDate ? (e.endDate ? `${shortDate(e.startDate)}–${shortDate(e.endDate)}` : `From ${shortDate(e.startDate)}`) : DASH}</td>
                   <td>{e.status === "ongoing" ? <span className="badge pro">Ongoing</span> : <span className="xs muted">Completed</span>}</td>
