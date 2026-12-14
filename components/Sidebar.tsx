@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SYNERGIES_ROLE_EVENT, sessionStore, storedSynergiesRole, synergiesNavHref } from "@/lib/synergy-nav";
+import { BRAND_CREAM, BRAND_CROSS, BRAND_GOLD, BRAND_STAR } from "@/lib/brand-mark";
 import { GenRang } from "./GenRang";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -47,15 +48,14 @@ const PRIMARY_SECTIONS: readonly string[] = PRIMARY.map(([s]) => s);
 const NAV_PROTO_KEY = "da_nav_proto";
 const MORE_ICON = <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" strokeWidth="2.4" strokeLinecap="round" />;
 
-// Draft Assistant mark: a stem and five draft slots whose ends trace a "D". The middle slot is the pick being made.
-// Custom artwork, not a Riot logo. The sidebar is dark in both themes, so the gold reads on either.
+// Draft Assistant mark: alan's hand-drawn Cross Stroke star (lib/brand-mark.ts), the same artwork as the favicon and the
+// Home Screen icon, transparent here. The view box is cropped to the star; the geometry is untouched. The sidebar and
+// phone header are dark in both themes, so the gold star and cream cross stroke read on either.
 function BrandMark({ className = "brand-mark" }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 28 28" aria-hidden="true">
-      <rect x="3" y="2.5" width="3" height="23" rx="1" fill="var(--side-accent)" />
-      {[[2.5, 11], [7.5, 15], [12.5, 17], [17.5, 15], [22.5, 11]].map(([y, w], i) => (
-        <rect key={y} x="8" y={y} width={w} height="3" rx="1" fill="var(--side-accent)" opacity={i === 2 ? 1 : 0.5} />
-      ))}
+    <svg className={className} viewBox="9 7 109 109" aria-hidden="true">
+      <path d={BRAND_STAR} fill={BRAND_GOLD} />
+      <path d={BRAND_CROSS} fill={BRAND_CREAM} />
     </svg>
   );
 }
