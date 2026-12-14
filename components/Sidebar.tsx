@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SYNERGIES_ROLE_EVENT, sessionStore, storedSynergiesRole, synergiesNavHref } from "@/lib/synergy-nav";
 import { BRAND_CREAM, BRAND_CROSS, BRAND_GOLD, BRAND_STAR } from "@/lib/brand-mark";
+import { isStandalone } from "@/lib/install-prompt";
+import { NAV_PROTO_KEY, type NavChoice, bottomNavOn, navQueryChoice, navStoreValue, storedNavChoice } from "@/lib/nav-mode";
 import { GenRang } from "./GenRang";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -35,9 +37,10 @@ const GROUPS = [
     ["/patch-notes", "Patch Notes", I.patch],
   ]],
 ] as const;
-// Bottom navigation prototype (alan, 2026-12-09; phones only, off unless switched on): the four sections reached most
-// while drafting, then More for the rest. Open any page with ?nav=bottom to switch it on in this browser and ?nav=menu
-// to switch it off. The existing menu is the default and is unchanged. "Pool" is the short label for Champion Pool.
+// Bottom navigation (alan, 2026-12-09; phones only): the four sections reached most while drafting, then More for the
+// rest. On by default only in the app launched from the Home Screen (alan, 2026-12-14); the menu stays the default in a
+// browser. ?nav=bottom and ?nav=menu switch it on or off in this browser and are remembered (lib/nav-mode.ts).
+// "Pool" is the short label for Champion Pool.
 const PRIMARY = [
   ["/", "Draft Room", "Draft Room", I.draft],
   ["/synergies", "Synergies", "Synergies", I.synergy],
@@ -45,7 +48,6 @@ const PRIMARY = [
   ["/pro-drafts", "Pro Drafts", "Pro Drafts", I.pro],
 ] as const;
 const PRIMARY_SECTIONS: readonly string[] = PRIMARY.map(([s]) => s);
-const NAV_PROTO_KEY = "da_nav_proto";
 const MORE_ICON = <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" strokeWidth="2.4" strokeLinecap="round" />;
 
 // Draft Assistant mark: alan's hand-drawn Cross Stroke star (lib/brand-mark.ts), the same artwork as the favicon and the
@@ -84,18 +86,20 @@ export function Sidebar() {
   const [open, setOpen] = useState(false);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const moreBtn = useRef<HTMLButtonElement>(null);
-  const [bottom, setBottom] = useState(false);
+  // null until the browser is read: html.nav-bottom may already be set before paint (NAV_SCRIPT in app/layout.tsx), so
+  // nothing touches the class until the choice is known.
+  const [bottom, setBottom] = useState<boolean | null>(null);
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("nav");
-    let on = q === "bottom";
+    const query = navQueryChoice(window.location.search);
+    let stored: NavChoice = null;
     try {
-      if (q === "bottom") localStorage.setItem(NAV_PROTO_KEY, "1");
-      else if (q === "menu") localStorage.removeItem(NAV_PROTO_KEY);
-      on = localStorage.getItem(NAV_PROTO_KEY) === "1";
-    } catch { /* storage blocked: the switch lasts for this page only */ }
-    setBottom(on);
+      if (query) localStorage.setItem(NAV_PROTO_KEY, navStoreValue(query));
+      stored = storedNavChoice(localStorage.getItem(NAV_PROTO_KEY));
+    } catch { /* storage blocked: an explicit switch lasts for this page only */ }
+    setBottom(bottomNavOn({ query, stored, standalone: isStandalone(window) }));
   }, []);
   useEffect(() => {
+    if (bottom === null) return;
     document.documentElement.classList.toggle("nav-bottom", bottom);
     return () => document.documentElement.classList.remove("nav-bottom");
   }, [bottom]);

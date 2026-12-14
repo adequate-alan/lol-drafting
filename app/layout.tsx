@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
+import { NAV_SCRIPT } from "@/lib/nav-mode";
 
 // Space Grotesk (SIL OFL 1.1, github.com/floriankarsten/space-grotesk; license in assets/fonts) for titles, navigation,
 // tabs, buttons, labels and champion names. Self-hosted and preloaded by the build; nothing loads from a font CDN.
@@ -32,6 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* the phone browser bar follows the theme; the script below and ThemeToggle keep it in step (/ui-lint, Dec 7) */}
         <meta name="theme-color" id="theme-color" content="#FFF8EE" />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* the Home Screen app opens with the bottom bar, never the menu button first (lib/nav-mode.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: NAV_SCRIPT }} />
       </head>
       <body>{children}</body>
     </html>
