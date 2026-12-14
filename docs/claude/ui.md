@@ -62,6 +62,12 @@
   (`content-visibility`), the menus fold behind one Filters button (count, Clear and pinned chips stay out), hover tints
   only where a pointer hovers, rows are memoized (`GameRows`) so a tap re-renders only the changed games, and the tapped
   game keeps its place when an open game above it folds.
+  **Team logos in Games rows** (alan, 2026-12-14; `tests/team-marks.test.ts`): each row's own team logo sits immediately
+  left of its full name (after the pinned star), the same local marks, resolver and unboxed styling as Similar pro drafts
+  (`TeamMark` with `reserve`, so a team without a verified mark keeps an empty box and names align). Games tab only: the
+  Pick order tab and the open game panel show none. The team column is 232px (192px plus the logo and its gap) so names
+  that fit before still fit; below 760px a name may take a second line instead of an ellipsis, and at 400px and below
+  the logo is 22x19 and the pick gaps 2px.
   Rows carry no side tooltip (alan, 2026-10-13: the strip already says it); a visually hidden "Blue side:" / "Red
   side:" in the team cell names it for screen readers, and the open game labels each team's side. Champion hover cards
   stay. **Pins** (alan, 2026-10-13): Team, Champion, Tournament and Series are typeable `PinPicker`s
