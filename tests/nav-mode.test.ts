@@ -37,7 +37,7 @@ describe("phone navigation mode", () => {
     const localStorage = { getItem: (k: string) => { if (storageThrows) throw new Error("blocked"); return k === NAV_PROTO_KEY ? stored : null; } };
     const document = { documentElement: { classList: { add: (c: string) => classes.add(c) } } };
     new Function("location", "localStorage", "navigator", "matchMedia", "document", NAV_SCRIPT)({ search }, localStorage, navigator, matchMedia, document);
-    return classes.has("nav-bottom");
+    return { bottom: classes.has("nav-bottom"), gestureSpace: classes.has("nav-ios-home") };
   };
   const cases = [
     { search: "", stored: null, displayMode: "browser" },
@@ -53,7 +53,7 @@ describe("phone navigation mode", () => {
   it.each(cases)("pre-paint script matches the Sidebar: %o", (c) => {
     const standalone = isStandalone({ navigator: c.iosStandalone === undefined ? {} : { standalone: c.iosStandalone }, matchMedia: (q) => ({ matches: q === `(display-mode: ${c.displayMode})` }) });
     const expected = bottomNavOn({ query: navQueryChoice(c.search), stored: c.storageThrows ? null : storedNavChoice(c.stored), standalone });
-    expect(run(c)).toBe(expected);
+    expect(run(c)).toEqual({ bottom: expected, gestureSpace: c.iosStandalone === true });
   });
   it("runs before first paint, beside the theme script", () => {
     const layout = readFileSync("app/layout.tsx", "utf8");

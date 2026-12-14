@@ -32,5 +32,6 @@ export function bottomNavOn({ query, stored, standalone }: { query: NavChoice; s
 
 // Runs before first paint (app/layout.tsx), so an installed launch never shows the menu button and then swaps it for
 // the bar. It mirrors bottomNavOn and isStandalone (lib/install-prompt.ts); tests/nav-mode.test.ts runs it against
-// the same cases. It only sets the class; it stores nothing (Sidebar stores an explicit ?nav= choice).
-export const NAV_SCRIPT = `try{var q=new URLSearchParams(location.search).get("nav"),s=null;try{s=localStorage.getItem("${NAV_PROTO_KEY}")}catch(e){}var c=q==="bottom"||q==="menu"?q:s==="1"?"bottom":s==="0"?"menu":null;var a=navigator.standalone===true||["standalone","fullscreen","minimal-ui","window-controls-overlay"].some(function(m){return matchMedia("(display-mode: "+m+")").matches});if(c?c==="bottom":a)document.documentElement.classList.add("nav-bottom")}catch(e){}`;
+// the same cases. The separate iOS Home Screen marker adds space for the system gesture, not a navigation choice.
+// This script stores nothing (Sidebar stores an explicit ?nav= choice).
+export const NAV_SCRIPT = `try{var q=new URLSearchParams(location.search).get("nav"),s=null;try{s=localStorage.getItem("${NAV_PROTO_KEY}")}catch(e){}var c=q==="bottom"||q==="menu"?q:s==="1"?"bottom":s==="0"?"menu":null;var i=navigator.standalone===true;if(i)document.documentElement.classList.add("nav-ios-home");var a=i||["standalone","fullscreen","minimal-ui","window-controls-overlay"].some(function(m){return matchMedia("(display-mode: "+m+")").matches});if(c?c==="bottom":a)document.documentElement.classList.add("nav-bottom")}catch(e){}`;

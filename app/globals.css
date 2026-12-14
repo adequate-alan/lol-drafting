@@ -3381,10 +3381,16 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
    the top bar, the pinned draft strip and the champion field are where they were. Bars only: no blur, no pill. */
 .botnav { display: none; }
 @media (max-width: 960px) {
-  html.nav-bottom { --botnav-h: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  html.nav-bottom {
+    --botnav-safe: env(safe-area-inset-bottom, 0px);
+    --botnav-h: calc(56px + var(--botnav-safe));
+  }
+  /* Installed iOS apps can report a zero inset without viewport-fit=cover. Keep an untappable strip even then.
+     The existing height token moves More and the page's bottom clearance together with the tab targets. */
+  html.nav-bottom.nav-ios-home { --botnav-safe: max(24px, calc(env(safe-area-inset-bottom, 0px) + 8px)); }
   html.nav-bottom .botnav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-    height: var(--botnav-h); padding-bottom: env(safe-area-inset-bottom, 0px);
+    height: var(--botnav-h); padding-bottom: var(--botnav-safe);
     background: var(--side-bg); border-top: 1px solid var(--side-border);
   }
   .botnav-item {

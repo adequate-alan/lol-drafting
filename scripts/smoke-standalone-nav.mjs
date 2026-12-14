@@ -58,6 +58,13 @@ for (const [label, opts] of [["fresh install (display-mode)", { mode: "standalon
   ok(`${label}: nothing stored for the default`, (await navKey(p)) === null);
   ok(`${label}: no install banner`, (await p.locator(".install-banner").count()) === 0);
   const bar = await p.locator(".botnav").boundingBox(); const vp = p.viewportSize();
+  const targets = await p.locator(".botnav-item").evaluateAll((items) => items.map((item) => {
+    const r = item.getBoundingClientRect();
+    return { height: r.height, clearance: window.innerHeight - r.bottom };
+  }));
+  ok(`${label}: tabs retain at least 44px of target height`, targets.length === 5 && targets.every((t) => t.height >= 44), JSON.stringify(targets));
+  ok(`${label}: only iOS Home Screen has the extra gesture space`,
+    opts.ios ? targets.every((t) => t.clearance >= 24) : targets.every((t) => t.clearance < 24), JSON.stringify(targets));
   ok(`${label}: bar sits on the bottom edge, full width`, Math.abs(bar.y + bar.height - vp.height) < 1 && bar.width === vp.width, JSON.stringify(bar));
   if (label.includes("display-mode")) {
     SHOTS && await p.screenshot({ path: `${SHOTS}/standalone-draft-room.png` });
