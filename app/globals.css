@@ -882,6 +882,9 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .drawer-head { display: flex; align-items: center; gap: var(--s4); padding: var(--pad-card); border-bottom: 1px solid var(--border); }
 .drawer-title { display: grid; gap: 2px; min-width: 0; }
 .drawer-title h2 { font-size: var(--fs-xl); }
+@media (pointer: coarse), (max-width: 760px) {
+  .drawer-head .icon-btn[aria-label="Close"] { flex: 0 0 44px; width: 44px; height: 44px; }
+}
 .drawer-roles { display: inline-flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
 .role-switch { all: unset; cursor: pointer; font-family: var(--font-display); font-size: var(--fs-2xs); color: var(--text-faint); letter-spacing: .04em; }
 .role-switch:hover { color: var(--accent-text); }
@@ -1048,6 +1051,8 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .player-picker .select-trigger:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-subtle); }
 .player-menu { width: max-content; max-width: min(280px, calc(100vw - 16px)); }
 .player-menu .select-option { justify-content: space-between; }
+.player-menu .player-option-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.player-menu .select-option .pin-btn { flex: none; }
 .player-menu .select-option.last-pinned { border-bottom: 1px solid var(--border); border-radius: 0; }
 .player-menu .select-option.empty { color: var(--text-faint); cursor: default; }
 .pin-btn { all: unset; display: inline-flex; padding: 2px; border-radius: var(--r-sm); cursor: pointer; }
