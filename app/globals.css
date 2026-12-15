@@ -2764,6 +2764,8 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .team-mark { flex: none; display: inline-grid; place-items: center; width: 28px; height: 24px; }
 .team-mark.none { visibility: hidden; }
 .team-mark img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; user-select: none; }
+/* Give the denser Gen.G shield breathing room without changing its alignment box. */
+.team-mark[data-team="Gen.G"] img { transform: scale(.84); }
 .team-mark .mk-dark { display: none; }
 :root[data-theme="dark"] .team-mark .mk-light { display: none; }
 :root[data-theme="dark"] .team-mark .mk-dark { display: block; }
