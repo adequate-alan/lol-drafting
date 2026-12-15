@@ -1641,6 +1641,28 @@ check("GenRang loads in the sidebar under the base path", await mascotOk(), "");
   const one = await page.$$eval(".drafts-table tbody.game-rows", (gs) => gs.map((g) => ({ rows: g.querySelectorAll("tr").length, side: g.querySelector("tr")?.dataset.side, vs: g.querySelector(".team-vs")?.textContent.trim() ?? "", game: !!g.querySelector(".game-cell") })));
   check("pro drafts: a one-sided view keeps each game's cell, names the opponent and keeps each row's side", one.length > 0 && one.every((g) => g.rows === 1 && g.game && /^vs /.test(g.vs)) && one.some((g) => g.side === "blue") && one.some((g) => g.side === "red"), `${team}: ${one.map((g) => g.side).join(",")}`);
 }
+// The pinned filter uses a content-width menu, not the regular Select's explicit width.
+{
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await open("/pro-drafts/");
+    const field = page.locator(".drafts-tools .select-field", { hasText: "Team" }).locator("[role=combobox]");
+    if (width < 600) await page.locator(".filters-toggle").click();
+    await field.click();
+    const layout = await page.locator(".player-menu:not(.leaving)").evaluate(menu => {
+      const r = menu.getBoundingClientRect();
+      return { left: r.left, right: r.right, viewport: innerWidth,
+        pins: [...menu.querySelectorAll(".pin-btn")].every(pin => {
+          const p = pin.getBoundingClientRect();
+          return p.left >= r.left && p.right <= r.right;
+        }) };
+    });
+    check(`pro drafts Team menu at ${width}px keeps pin buttons inside the popup and viewport`,
+      layout.left >= 0 && layout.right <= layout.viewport && layout.pins, JSON.stringify(layout));
+    await field.press("Escape");
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
 // Pro Drafts pins (alan, 2026-10-13): teams, champions, tournaments and series can be pinned in their menus; a pin is
 // listed first, shows as a one-click filter under the menus, and a pinned team is starred in the table.
 {
