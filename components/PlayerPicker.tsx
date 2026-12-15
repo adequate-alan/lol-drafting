@@ -195,7 +195,7 @@ export function PinPicker({ kind, value, options: entries, onChange, placeholder
       {at && createPortal(
         <div ref={exit.leaving ? undefined : menu} className={`select-menu player-menu ${at.bottom != null ? "above" : ""} ${exit.leaving ? "leaving" : ""}`.replace(/ +/g, " ").trim()}
           aria-hidden={exit.leaving || undefined} inert={exit.leaving || undefined} onAnimationEnd={exit.end}
-          style={{ left: at.left, minWidth: at.width, top: at.top, bottom: at.bottom, maxHeight: at.maxHeight }}>
+          style={{ left: at.left, minWidth: at.width, maxWidth: `min(280px, calc(100vw - ${at.left + 8}px))`, top: at.top, bottom: at.bottom, maxHeight: at.maxHeight }}>
         <button type="button" className={`pinned-only ${pinnedOnly ? "on" : ""}`} aria-pressed={pinnedOnly}
           onMouseDown={(e) => e.preventDefault()} onClick={() => { setPinnedOnly((x) => !x); setActive(0); }}>
           <PinIcon on={pinnedOnly} /> Pinned only
@@ -205,7 +205,7 @@ export function PinPicker({ kind, value, options: entries, onChange, placeholder
             <li key={p || "all"} id={`${id}-${i}`} role="option" aria-selected={p === value} data-value={p}
               className={`select-option ${i === active ? "is-active" : ""} ${p && first(p) && !first(rows[i + 1] ?? "") && rows[i + 1] ? "last-pinned" : ""}`.trim()}
               onMouseDown={(e) => e.preventDefault()} onMouseMove={() => i !== active && setActive(i)} onClick={() => pick(p)}>
-              <span className="select-label player-chip">{teamMarks && kind === "team" && p ? <TeamMark team={p} reserve /> : avatar(p)}{label(p)}</span>
+              <span className="select-label player-chip">{teamMarks && kind === "team" && p ? <TeamMark team={p} reserve /> : avatar(p)}<span className="player-option-name" title={label(p)}>{label(p)}</span></span>
               {p && (
                 <button type="button" className="pin-btn" aria-pressed={isPinned(p)} aria-label={`${isPinned(p) ? "Unpin" : "Pin"} ${label(p)}`}
                   title={isPinned(p) ? "Pinned: listed first, saved in this browser" : `Pin this ${pinNoun}`}
