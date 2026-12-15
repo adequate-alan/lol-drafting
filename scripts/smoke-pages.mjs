@@ -1647,7 +1647,7 @@ check("GenRang loads in the sidebar under the base path", await mascotOk(), "");
     await page.setViewportSize({ width, height: 844 });
     await open("/pro-drafts/");
     const field = page.locator(".drafts-tools .select-field", { hasText: "Team" }).locator("[role=combobox]");
-    if (!(await field.isVisible())) await page.locator(".filters-toggle").click();
+    if (width < 600) await page.locator(".filters-toggle").click();
     await field.click();
     const layout = await page.locator(".player-menu:not(.leaving)").evaluate(menu => {
       const r = menu.getBoundingClientRect();
