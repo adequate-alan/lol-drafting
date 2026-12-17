@@ -93,7 +93,8 @@ Change these only when alan explicitly says so, then update the test in the same
 - Ziggs → Nautilus / Leona preferred; Camille and Alistar are saved alternatives (alan, 2026-10-10). No Bard, no Karma.
   Pyke is a pro pairing only; Camille's LCK game stays Pro Evidence beside her saved alternative.
   General Draft Logic: "Ziggs needs reliable engage or catch somewhere else in the composition if support is not providing it."
-- Xayah → Rakan. Kalista → Renata. Zeri → Yuumi.
+- Xayah → Rakan; alternatives Renata, Milio, Lulu, and Alistar + Nautilus as engage options (alan, 2026-12-17).
+  Kalista → Renata. Zeri → Yuumi.
 - Viktor also plays BOT (alan, 2026-10-10): Leona + Nautilus joint preferred, Camille an alternative; his MID record is separate.
 - Mel → Alistar / Pyke / Leona (preferred), alternatives Karma, Bard, Neeko, Nautilus (alan, 2026-10-10).
 - Kai'Sa → Nautilus + Rakan joint preferred, Alistar an alternative; Aphelios → Thresh + Lulu joint preferred, Milio an

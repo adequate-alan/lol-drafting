@@ -70,6 +70,13 @@ describe("bot lane Clash defaults", () => {
     expect(bot("zeri").clashDefault).toEqual(["yuumi"]);
   });
 
+  it("Xayah: Alistar and Nautilus are saved engage alternatives beside Renata, Milio and Lulu (alan, 2026-12-17)", () => {
+    expect(bot("xayah").clashDefault).toEqual(["rakan"]);
+    expect(handAlts("xayah")).toEqual(["renata-glasc", "milio", "lulu", "alistar", "nautilus"]);
+    // Saved by alan, not pro evidence: Xayah's pro pairings stay Rakan only.
+    expect(bot("xayah").observedProPairings.map((p) => p.champion)).toEqual(["rakan"]);
+  });
+
   it("Kai'Sa → Nautilus + Rakan (Alistar an alternative) and Aphelios → Thresh + Lulu, joint preferred (alan, 2026-10-10)", () => {
     expect(bot("kaisa").clashDefault).toEqual(["nautilus", "rakan"]);
     expect(bot("kaisa").alternatives).toEqual(["alistar"]);
