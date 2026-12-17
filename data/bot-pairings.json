@@ -797,9 +797,14 @@
     "alternatives": [
       "renata-glasc",
       "milio",
-      "lulu"
+      "lulu",
+      "alistar",
+      "nautilus"
     ],
-    "alternativeNotes": {},
+    "alternativeNotes": {
+      "alistar": "Engage option.",
+      "nautilus": "Engage option."
+    },
     "observedProPairings": [
       {
         "champion": "rakan",
