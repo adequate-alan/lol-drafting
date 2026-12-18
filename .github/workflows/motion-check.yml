@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        with: { ref: 29c9403cf545d1aaa2f37f754a7e2a3027b4b0d1, path: pr, fetch-depth: 50 }
+        with: { ref: 278ad6445b8049403affc9a96b819ea665f0a25b, path: pr, fetch-depth: 50 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: cd pr && npm ci && npm run build
@@ -20,7 +20,9 @@ jobs:
           (cd /tmp/srv && python3 -m http.server 4173 --bind 127.0.0.1 &) ; sleep 2
       - env: { PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs, PR_DIR: "${{ github.workspace }}/pr" }
         run: |
-          node tools/motion-check/probe.mjs webkit > /tmp/probe.txt 2>&1 || true
-          node tools/motion-check/probe.mjs chromium >> /tmp/probe.txt 2>&1 || true
-          echo "::notice title=probe::$(grep -v tick /tmp/probe.txt | tr '\n' ' ' | cut -c1-4000)"
-          echo "::notice title=ticks-webkit::$(awk '/== webkit mouse/,/== webkit keyboard/' /tmp/probe.txt | grep tick | cut -c1-170 | tr '\n' ' ' | cut -c1-4000)"
+          for e in webkit chromium; do node tools/motion-check/patterns-run.mjs $e > /tmp/$e.txt 2>&1 || true; done
+          for e in webkit chromium; do
+            echo "::notice title=$e total::$(tail -1 /tmp/$e.txt)"
+            grep -v '^PASS' /tmp/$e.txt | head -8 | while read -r l; do echo "::warning title=$e::$(echo "$l" | cut -c1-600)"; done
+            echo "::notice title=$e passes::$(grep '^PASS' /tmp/$e.txt | cut -c1-110 | tr '\n' ';' | cut -c1-4000)"
+          done
