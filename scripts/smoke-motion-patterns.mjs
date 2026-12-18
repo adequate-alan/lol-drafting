@@ -28,7 +28,12 @@ export async function motionPatternChecks(browser, base, check, engine = "chromi
     const mid = await page.evaluate(() => document.documentElement.dataset.theme);
     await page.waitForTimeout(80);
     await page.mouse.click(cx, cy);
-    const rev = await page.evaluate(() => [document.documentElement.dataset.theme, document.getAnimations().filter((a) => a.effect?.pseudoElement === "::view-transition-new(root)").map((a) => a.playbackRate)]);
+    // WebKit applies reverse() as a pending rate: read it once the animation is ready again.
+    const rev = await page.evaluate(async () => {
+      const wipes = document.getAnimations().filter((a) => a.effect?.pseudoElement === "::view-transition-new(root)");
+      await Promise.all(wipes.map((a) => a.ready.catch(() => {})));
+      return [document.documentElement.dataset.theme, wipes.map((a) => a.playbackRate)];
+    });
     await page.waitForTimeout(700);
     const end = await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("theme"), ["theme-wipe", "theme-vt", "theme-switching"].some((c) => document.documentElement.classList.contains(c))]);
     check(`motion 1 ${engine}: the theme wipes open from the toggle, flips at once, and a second press reverses it`,

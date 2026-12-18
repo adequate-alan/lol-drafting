@@ -9,6 +9,7 @@ export function DecodeText({ text, run, keep = [] }: { text: string; run: number
   const [frame, setFrame] = useState<string>();
   const seen = useRef(run);
   const raf = useRef(0);
+  const stop = useRef<ReturnType<typeof setTimeout>>(undefined);
   // The run always draws the current words: a headline that settles a frame after the lock is the one that resolves.
   const latest = useRef({ text, keep });
   latest.current = { text, keep };
@@ -16,6 +17,7 @@ export function DecodeText({ text, run, keep = [] }: { text: string; run: number
     if (run === seen.current) return;
     seen.current = run;
     cancelAnimationFrame(raf.current);
+    clearTimeout(stop.current);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setFrame(undefined); return; }
     const dur = tokenMs("--dur-decode", 360), t0 = performance.now(), seed = (run * 97) % 1000 + 3;
     const draw = (p: number) => { const { text: t, keep: k } = latest.current; return decodeFrame(t, p, protectedMask(t, k), seed); };
@@ -26,8 +28,10 @@ export function DecodeText({ text, run, keep = [] }: { text: string; run: number
     };
     setFrame(draw(0));
     raf.current = requestAnimationFrame(tick);
+    // Frames can stall (a hidden tab, a busy or headless engine): the real words return on time regardless.
+    stop.current = setTimeout(() => { cancelAnimationFrame(raf.current); setFrame(undefined); }, dur + 60);
   }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
-  useLayoutEffect(() => () => cancelAnimationFrame(raf.current), []);
+  useLayoutEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(stop.current); }, []);
   return (
     <span className={frame === undefined ? "decode" : "decode running"}>
       <span className="decode-text">{text}</span>

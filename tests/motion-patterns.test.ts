@@ -139,6 +139,10 @@ describe("4. drag lift and 7. swipe actions", () => {
     expect(traySettles(250, 300, 0)).toBe("closed");
     expect(traySettles(250, 300, -0.5)).toBe("open");
     expect(traySettles(50, 300, 0.5)).toBe("closed");
+    // A fast nudge with little travel is not a flick: 30px of a 358px row snaps back, 90px opens.
+    expect(traySettles(328, 358, -0.7)).toBe("closed");
+    expect(traySettles(268, 358, -0.7)).toBe("open");
+    expect(traySettles(20, 358, 0.7)).toBe("open");
   });
   it("never removes by a swipe: Remove is a button in the tray", () => {
     const g = read("components/useSlotGestures.ts");

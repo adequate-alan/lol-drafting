@@ -53,7 +53,8 @@ export function trayOffset(dx: number, width: number, wasOpen: boolean): number 
 
 /** Where the tray settles on release: open past 40% of its width or on a quick flick inward, else closed. */
 export function traySettles(offset: number, width: number, velocity: number): "open" | "closed" {
-  if (velocity < -0.35) return "open";
-  if (velocity > 0.35) return "closed";
+  // A flick counts only after real travel (15% of the row), so a quick nudge of a few pixels snaps back at any speed.
+  if (velocity < -0.35 && offset < width * 0.85) return "open";
+  if (velocity > 0.35 && offset > width * 0.15) return "closed";
   return offset < width * 0.6 ? "open" : "closed";
 }
