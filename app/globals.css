@@ -3321,8 +3321,10 @@ html.slot-dragging .hovercard { display: none; } /* no champion card opens under
 .fan.open .fan-pick { transform: translateX(calc(var(--i) * (var(--icon-xs) + 3px))); transition: transform var(--dur-select) var(--ease-out); }
 .fan:focus-visible { box-shadow: var(--focus-ring); }
 .shell-line .row { align-items: center; }
-/* 6. Toast stack: fixed at the bottom, clear of the phone's bottom bar and home indicator; only the toasts take taps. */
-.toasts { position: fixed; right: var(--s5); bottom: var(--s5); z-index: 45; width: min(340px, calc(100vw - 2 * var(--s5))); pointer-events: none; }
+/* 6. Toast stack: fixed at the bottom, clear of the phone's bottom bar and home indicator; only the toasts take taps.
+   Like the Add to Home Screen banner it sits under the menu scrim, the open phone navigation, the drawer and every
+   popover (z-index 34), so it never covers the theme switch at the foot of the menu. */
+.toasts { position: fixed; right: var(--s5); bottom: var(--s5); z-index: 34; width: min(340px, calc(100vw - 2 * var(--s5))); pointer-events: none; }
 .toasts[hidden] { display: none; }
 .toast { position: absolute; left: 0; right: 0; bottom: 0; transform-origin: 50% 100%; pointer-events: auto;
   transition: transform var(--dur-select) var(--ease-move), opacity var(--dur-select) var(--ease-move); }
@@ -3581,5 +3583,6 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
 .install-close { flex: none; width: 44px; height: 44px; font-size: 20px; }
 html.install-on .main-col { padding-bottom: calc(var(--botnav-h, env(safe-area-inset-bottom, 0px)) + 84px); }
 html:has(input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus) .install-banner,
-html:has(.update-notice) .install-banner { visibility: hidden; }
+html:has(.update-notice) .install-banner,
+html:has(.toasts:not([hidden]) .toast) .install-banner { visibility: hidden; }
 
