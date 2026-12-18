@@ -1,0 +1,199 @@
+// The ten motion patterns of alan's motion brief (Dec 18, 2026; DESIGN.md "Motion patterns"), rendered. Run by
+// scripts/smoke-pages.mjs in contexts of its own (desktop with a mouse, a 390px touch phone, reduced motion). Each check
+// reads state as well as motion: the board, URL, focus and labels must be right whatever the animation does.
+export async function motionPatternChecks(browser, base, check, engine = "chromium") {
+  const origin = new URL(base).origin;
+  const room = "/?top=aatrox&jungle=vi&mid=ahri&bot=ezreal&vs=jungle:zed,mid:syndra";
+
+  // ---------- Desktop, mouse ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin }).catch(() => {});
+    await ctx.addInitScript(() => { try { localStorage.setItem("theme", "light"); localStorage.removeItem("draft-room:board"); } catch {} });
+    const page = await ctx.newPage();
+    await page.goto(base + room, { waitUntil: "networkidle" });
+    await page.locator(".draft-count").waitFor({ timeout: 10000 });
+    await page.waitForTimeout(300);
+
+    // 1. Theme wipe from the toggle; a second press mid-wipe reverses it and the theme returns.
+    const box = await page.locator(".theme-toggle").first().boundingBox();
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    await page.mouse.click(cx, cy);
+    const wiping = await page.waitForFunction(() => document.getAnimations().some((a) => a.effect?.pseudoElement === "::view-transition-new(root)"), null, { timeout: 2000 }).then(() => true, () => false);
+    const mid = await page.evaluate(() => document.documentElement.dataset.theme);
+    await page.waitForTimeout(80);
+    await page.mouse.click(cx, cy);
+    const rev = await page.evaluate(() => [document.documentElement.dataset.theme, document.getAnimations().filter((a) => a.effect?.pseudoElement === "::view-transition-new(root)").map((a) => a.playbackRate)]);
+    await page.waitForTimeout(700);
+    const end = await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("theme"), ["theme-wipe", "theme-vt", "theme-switching"].some((c) => document.documentElement.classList.contains(c))]);
+    check(`motion 1 ${engine}: the theme wipes open from the toggle, flips at once, and a second press reverses it`,
+      wiping && mid === "dark" && rev[0] === "light" && rev[1].includes(-1) && end[0] === "light" && end[1] === "light" && !end[2], JSON.stringify({ wiping, mid, rev, end }));
+
+    // 2 + 3. The lock that completes my team rolls the count and resolves the plan headline once; the words stay real.
+    await page.locator(".board .team-row.ally .draft-slot.role-SUPPORT input").fill("Karma");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(30);
+    const d = await page.evaluate(() => {
+      const dec = document.querySelector(".cc-headline .decode");
+      return { run: dec?.classList.contains("running"), real: dec?.querySelector(".decode-text")?.textContent, mask: dec?.querySelector(".decode-mask")?.getAttribute("aria-hidden"),
+        roll: [...document.querySelectorAll(".draft-count .odo-strip")].some((s) => s.getAnimations().length), sr: document.querySelector(".draft-count .sr-only")?.textContent };
+    });
+    await page.waitForTimeout(500);
+    const d2 = await page.evaluate(() => [document.querySelector(".cc-headline .decode")?.className, document.querySelector(".cc-headline")?.textContent]);
+    check(`motion 2+3 ${engine}: the fifth lock rolls "n/5 locked" and resolves the plan headline once, real text throughout`,
+      d.run && d.mask === "true" && d.roll && d.sr === "5" && d.real === d2[1] && d2[0] === "decode", JSON.stringify({ d, d2 }));
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForTimeout(300);
+    const reload = await page.evaluate(() => document.querySelector(".cc-headline .decode")?.classList.contains("running"));
+    check(`motion 3 ${engine}: a full board that loads never decodes`, reload === false, String(reload));
+
+    // 8 + 6. A copy the clipboard accepts draws the check and toasts; a refused one never shows a check and its error stays.
+    await page.locator(".copy-link").click();
+    await page.waitForTimeout(60);
+    const ok = await page.evaluate(() => [!!document.querySelector(".copy-link .check-draw"), [...document.querySelectorAll(".toast")].map((t) => t.dataset.key + ":" + t.classList.contains("success") + ":" + !!t.querySelector(".check-draw"))]);
+    await page.waitForTimeout(1700);
+    await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("denied")); });
+    await page.locator(".copy-link").click();
+    await page.waitForTimeout(60);
+    const bad = await page.evaluate(() => [document.querySelector(".copy-link")?.textContent, !!document.querySelector(".copy-link .check-draw"), [...document.querySelectorAll(".toast")].map((t) => t.dataset.key + ":" + t.className)]);
+    await page.waitForTimeout(3200);
+    const stays = await page.evaluate(() => !!document.querySelector('.toast.error[data-key="copy"]') && !document.querySelector(".toast .check-draw"));
+    check(`motion 8+6 ${engine}: the check draws only after a real copy; a refused copy says so and its error toast stays`,
+      ok[0] && ok[1].includes("copy:true:true") && /Copy failed/.test(bad[0] ?? "") && !bad[1] && bad[2].some((x) => /copy:toast error/.test(x)) && stays, JSON.stringify({ ok, bad, stays }));
+    await page.locator('.toast[data-key="copy"] .toast-x').click();
+
+    // 6. A removal toasts with Undo; reading the stack spreads it; its Undo puts the same pick back.
+    await page.locator(".board .team-row.ally .draft-slot.role-MID .slot-remove").click();
+    await page.waitForTimeout(80);
+    await page.locator('.toast[data-key="undo"]').hover();
+    await page.waitForTimeout(200);
+    const spread = await page.evaluate(() => document.querySelector(".toasts")?.classList.contains("spread"));
+    await page.waitForTimeout(8500); // longer than the undo window: reading pauses it
+    const still = await page.locator('.toast[data-key="undo"] .toast-act').count();
+    if (still) await page.locator('.toast[data-key="undo"] .toast-act').click();
+    await page.waitForTimeout(100);
+    const back = await page.evaluate(() => [new URLSearchParams(location.search).get("mid"), [...document.querySelectorAll(".toast")].map((t) => t.dataset.key)]);
+    check(`motion 6 ${engine}: a removal toasts Undo, reading the stack pauses it past the undo window, and Undo restores the pick`,
+      spread && still === 1 && back[0] === "ahri" && back[1].includes("undone") && !back[1].includes("undo"), JSON.stringify({ spread, still, back }));
+    await page.mouse.move(700, 200);
+
+    // 4. Drag an enemy champion onto another enemy slot: the role menu's confirm; Escape cancels; a click stays a click.
+    const src = await page.locator('.board .team-row.enemy .draft-slot[data-role="JUNGLE"] .slot-body').boundingBox();
+    const dst = await page.locator('.board .team-row.enemy .draft-slot[data-role="MID"]').boundingBox();
+    await page.mouse.move(src.x + 40, src.y + 20);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i++) { await page.mouse.move(src.x + 40 + ((dst.x - src.x) * i) / 8, src.y + 22); await page.waitForTimeout(16); }
+    const lifted = await page.evaluate(() => [!!document.querySelector(".drag-ghost"), document.querySelector(".drag-source")?.dataset.role, document.querySelector(".drop-target")?.dataset.role]);
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    const swapped = await page.evaluate(() => [new URLSearchParams(location.search).get("vs"), !!document.querySelector(".drag-ghost, .drag-source, .drop-target"), !!document.querySelector("[role=dialog]")]);
+    const s2 = await page.locator('.board .team-row.enemy .draft-slot[data-role="MID"] .slot-body').boundingBox();
+    await page.mouse.move(s2.x + 40, s2.y + 20); await page.mouse.down();
+    for (let i = 1; i <= 5; i++) { await page.mouse.move(s2.x + 40 + i * 40, s2.y + 20); await page.waitForTimeout(16); }
+    await page.keyboard.press("Escape"); await page.mouse.up(); await page.waitForTimeout(300);
+    const kept = await page.evaluate(() => new URLSearchParams(location.search).get("vs"));
+    check(`motion 4 ${engine}: an enemy champion dragged onto another enemy slot swaps roles; Escape cancels; no drawer opens`,
+      lifted[0] && lifted[1] === "JUNGLE" && lifted[2] === "MID" && swapped[0] === "mid:zed,jungle:syndra" && !swapped[1] && !swapped[2] && kept === swapped[0], JSON.stringify({ lifted, swapped, kept }));
+
+    // 5. The similar-comp lineup fans out without moving its row.
+    const sc = page.locator('summary:has-text("Similar comps")');
+    if (await sc.count()) { await sc.click(); await page.waitForTimeout(150); }
+    const fan = page.locator(".fan").first();
+    if (await fan.count()) {
+      await fan.scrollIntoViewIfNeeded();
+      const w0 = await fan.evaluate((f) => [f.getBoundingClientRect().width, f.previousElementSibling.getBoundingClientRect().x]);
+      await fan.hover(); await page.waitForTimeout(250);
+      const w1 = await fan.evaluate((f) => [f.getBoundingClientRect().width, f.previousElementSibling.getBoundingClientRect().x, f.getAttribute("aria-expanded"),
+        Math.round(f.querySelectorAll(".fan-pick")[4].getBoundingClientRect().x - f.getBoundingClientRect().x)]);
+      check(`motion 5 ${engine}: a similar comp's lineup fans out on hover inside its reserved width`, w0[0] === w1[0] && w0[1] === w1[1] && w1[2] === "true" && w1[3] >= 88, JSON.stringify({ w0, w1 }));
+    } else check(`motion 5 ${engine}: a similar comp's lineup fans out on hover inside its reserved width`, false, "no Similar comps on this board");
+
+    // 10. A ban removed by its × fades and closes up; focus moves on; Undo puts the same ban back in the same place.
+    await page.evaluate(() => scrollTo(0, 0));
+    for (const n of ["Yasuo", "Lee Sin", "Thresh"]) { await page.locator(".ban-add input").fill(n); await page.keyboard.press("Enter"); await page.waitForTimeout(40); }
+    await page.locator('.ban-chip[data-ban="lee-sin"] button').click();
+    await page.waitForTimeout(16);
+    const col = await page.evaluate(() => [!!document.querySelector(".collapse-ghost"), document.querySelector('.ban-chip[data-ban="thresh"]')?.getAnimations().some((a) => a.id === "collapse"), document.activeElement?.getAttribute("aria-label")]);
+    await page.waitForTimeout(300);
+    await page.locator(".ban-undo").click();
+    await page.waitForTimeout(100);
+    const bans = await page.evaluate(() => [!!document.querySelector(".collapse-ghost"), [...document.querySelectorAll(".ban-chip")].map((c) => c.dataset.ban).join(",")]);
+    check(`motion 10 ${engine}: a removed ban fades while the rest close up, focus moves on, Undo restores it in place`,
+      col[0] && col[1] && col[2] === "Remove ban: Thresh" && !bans[0] && bans[1] === "yasuo,lee-sin,thresh", JSON.stringify({ col, bans }));
+
+    // 9. The open game's series: a card brings that game forward, the row stays on screen, focus stays on it.
+    await page.goto(base + "/pro-drafts/", { waitUntil: "networkidle" });
+    let found = false;
+    for (let i = 0; i < 6 && !found; i++) {
+      await page.locator("tbody.game-rows .cell-link").nth(i).click();
+      await page.waitForTimeout(300);
+      found = (await page.locator(".game-panel .series-depth .depth-card").count()) > 2;
+    }
+    if (found) {
+      const top0 = await page.evaluate(() => document.querySelector(".series-depth").getBoundingClientRect().top);
+      const target = await page.locator(".series-depth .depth-card:not([aria-current])").last();
+      const label = await target.getAttribute("aria-label");
+      await target.click();
+      await page.waitForTimeout(400);
+      const after = await page.evaluate(() => [document.querySelector(".series-depth").getBoundingClientRect().top, document.activeElement?.getAttribute("aria-current"), document.querySelector(".depth-card[aria-current]")?.getAttribute("aria-label"), getComputedStyle(document.querySelector(".depth-card:not([aria-current])")).transform]);
+      check(`motion 9 ${engine}: a series card opens that game forward, the row holds its place and keeps focus, the rest recede`,
+        Math.abs(after[0] - top0) <= 2 || top0 < 0 ? after[1] === "true" && after[2]?.startsWith(label.replace(/ \(open\)$/, "")) && after[3] !== "none" : false, JSON.stringify({ top0, after, label }));
+    } else check(`motion 9 ${engine}: a series card opens that game forward`, false, "no multi-game series among the first games");
+    await ctx.close();
+  }
+
+  // ---------- Reduced motion ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin }).catch(() => {});
+    const page = await ctx.newPage();
+    await page.goto(base + room, { waitUntil: "networkidle" });
+    await page.waitForTimeout(300);
+    await page.locator(".board .team-row.ally .draft-slot.role-SUPPORT input").fill("Karma");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(30);
+    await page.locator(".copy-link").click();
+    await page.waitForTimeout(60);
+    const r = await page.evaluate(() => [document.querySelector(".cc-headline .decode")?.classList.contains("running"), [...document.querySelectorAll(".odo-strip")].some((s) => s.getAnimations().length),
+      getComputedStyle(document.querySelector(".copy-link .cd-ring")).animationName, document.querySelector(".draft-count .sr-only")?.textContent]);
+    const tb = await page.locator(".theme-toggle").first().boundingBox();
+    await page.mouse.click(tb.x + 10, tb.y + 10);
+    const wipe = await page.evaluate(() => document.getAnimations().some((a) => a.effect?.pseudoElement));
+    check(`motion reduced ${engine}: final states directly (no decode, roll, check stroke or wipe), values unchanged`, r[0] === false && r[1] === false && r[2] === "none" && r[3] === "5" && !wipe, JSON.stringify({ r, wipe }));
+    await ctx.close();
+  }
+
+  // ---------- Phone, touch ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    await page.goto(base + "/?top=aatrox&jungle=vi&mid=ahri&bot=ezreal&support=karma&vs=zed", { waitUntil: "networkidle" });
+    await page.waitForTimeout(300);
+    const cdp = await ctx.newCDPSession(page);
+    const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    const swipe = async (sel, dx, dy, steps = 6) => {
+      const t = await page.locator(sel).boundingBox();
+      const x = t.x + t.width / 2, y = t.y + t.height / 2;
+      await touch("touchStart", x, y);
+      for (let i = 1; i <= steps; i++) { await touch("touchMove", x + (dx * i) / steps, y + (dy * i) / steps); await page.waitForTimeout(16); }
+      await touch("touchEnd");
+      await page.waitForTimeout(300);
+    };
+    await swipe(".board .team-row.ally .draft-slot.role-MID", -90, 4);
+    const open = await page.evaluate(() => { const t = document.querySelector(".slot-tray"); return t && [t.dataset.state, t.getAttribute("aria-label"), [...t.querySelectorAll("button")].map((b) => Math.round(b.getBoundingClientRect().height)), location.search.includes("mid=ahri")]; });
+    await page.locator(".slot-tray .tray-remove").tap();
+    await page.waitForTimeout(200);
+    const removed = await page.evaluate(() => [location.search.includes("mid="), document.activeElement?.className, !!document.querySelector(".slot-tray"), !!document.querySelector('.toast[data-key="undo"]')]);
+    check(`motion 7 ${engine} 390: a sideways swipe pulls in the pick's actions (44px), nothing is removed until Remove is tapped, then focus is on Undo`,
+      open?.[0] === "open" && /Ahri/.test(open[1]) && open[2].every((h) => h >= 44) && open[3] && removed[0] === false && removed[1] === "slot-undo" && !removed[2] && removed[3], JSON.stringify({ open, removed }));
+    await swipe(".board .team-row.ally .draft-slot.role-BOT", 4, -90);
+    const vertical = await page.evaluate(() => !!document.querySelector(".slot-tray"));
+    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(100);
+    await swipe(".board .team-row.ally .draft-slot.role-BOT", -30, 0, 3);
+    const short = await page.evaluate(() => !!document.querySelector(".slot-tray"));
+    check(`motion 7 ${engine} 390: a vertical move scrolls and a short swipe snaps closed`, !vertical && !short, JSON.stringify({ vertical, short }));
+    const tb = await page.evaluate(() => { const r = document.querySelector(".toast:last-child .toast-card")?.getBoundingClientRect(); return r && [r.left >= 0, r.right <= innerWidth, r.bottom <= innerHeight]; });
+    check(`motion 6 ${engine} 390: the toast stack fits the phone above its bottom edge`, !!tb && tb.every(Boolean), JSON.stringify(tb));
+    await ctx.close();
+  }
+}

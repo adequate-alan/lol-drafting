@@ -70,6 +70,9 @@
   --dur-confirm: 600ms;  /* a confirmed action's one-time ring: held, then faded out (a fresh lock) */
   --dur-slide: 180ms;    /* a tab or segment highlight sliding to the new option (components/SlideSelection.tsx) */
   --dur-swap: 160ms;     /* the section a tab switches, and a new page, fading in (opacity only) */
+  --dur-wipe: 380ms;     /* a manual theme switch revealed from the toggle (lib/theme-wipe.ts); rare, so longer than a panel */
+  --dur-draw: 420ms;     /* a success check: the ring draws, then the tick (components/CheckDraw.tsx) */
+  --dur-decode: 360ms;   /* a completed draft's plan headline resolving once (components/DecodeText.tsx) */
   --dur-release: 160ms;  /* a pressed button (scale .97) returning to rest; the press itself uses --dur-hover */
   --ease-move: cubic-bezier(.4, 0, .2, 1); /* crossfades and on-screen moves */
   --t-fast: var(--dur-hover) ease-out;
@@ -672,7 +675,18 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .sw-run > .sw-hold { border-bottom-color: transparent !important; }
 .seg.sw-run > .sw-hold { background: transparent !important; box-shadow: none !important; }
 .sw-in { animation: fade-in var(--dur-swap) var(--ease-out); }
-.tick { display: inline-block; } /* a count that marks its change (components/Tick.tsx): transform needs a box */
+/* Odometer (pattern 2, components/Odometer.tsx): each digit is a clipped column of 0-9 drawn by CSS content, placed by
+   data-d at once; the roll is a Web Animation from what is on screen. Tabular digits keep every column one width. */
+.odo-cols { display: inline-flex; vertical-align: top; font-variant-numeric: tabular-nums; }
+.odo-col { display: inline-block; height: 1.4em; height: 1lh; overflow: hidden; }
+.odo-strip { display: block; }
+.odo-strip > span { display: block; height: 1.4em; height: 1lh; }
+.odo-strip > span::before { content: attr(data-n); }
+.odo-strip[data-d="1"] { transform: translateY(-10%); } .odo-strip[data-d="2"] { transform: translateY(-20%); }
+.odo-strip[data-d="3"] { transform: translateY(-30%); } .odo-strip[data-d="4"] { transform: translateY(-40%); }
+.odo-strip[data-d="5"] { transform: translateY(-50%); } .odo-strip[data-d="6"] { transform: translateY(-60%); }
+.odo-strip[data-d="7"] { transform: translateY(-70%); } .odo-strip[data-d="8"] { transform: translateY(-80%); }
+.odo-strip[data-d="9"] { transform: translateY(-90%); }
 .tabs[data-fade], .drawer-tabs[data-fade] {
   -webkit-mask-image: var(--fade), linear-gradient(#000, #000); mask-image: var(--fade), linear-gradient(#000, #000);
   -webkit-mask-size: 100% calc(100% - 1px), 100% 1px; mask-size: 100% calc(100% - 1px), 100% 1px;
@@ -3283,9 +3297,93 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .theme-vt::view-transition { pointer-events: none; }
 .theme-vt::view-transition-group(root) { animation: none; }
 .theme-vt::view-transition-old(root), .theme-vt::view-transition-new(root) { animation-duration: var(--dur-theme); animation-timing-function: var(--ease-move); }
+/* Theme wipe (pattern 1): the new snapshot is masked open from the toggle by ThemeToggle's Web Animation; the old one
+   stays still underneath. Without the mask animation the crossfade above runs instead (the class is removed). */
+.theme-wipe::view-transition-old(root) { animation: none; }
+.theme-wipe::view-transition-new(root) { animation: none; mask-image: var(--wipe-mask); mask-repeat: no-repeat; mask-size: 0 0; }
+/* ---------- Motion patterns (alan's motion brief, Dec 18, 2026; DESIGN.md "Motion patterns") ---------- */
+/* 3. Text decode: the real headline stays in the page, transparent while an aria-hidden copy resolves over it. */
+.decode { position: relative; display: block; }
+.decode.running .decode-text { color: transparent; }
+.decode-mask { position: absolute; left: 0; top: 0; right: 0; overflow: hidden; color: var(--text); pointer-events: none; }
+/* 4. Drag lift (enemy slots, mouse or pen): the slot stays as a shaded placeholder, a lifted copy follows the pointer. */
+.drag-ghost { position: fixed; z-index: 60; margin: 0; pointer-events: none; background: var(--surface-pop); box-shadow: var(--shadow-pop); border-color: var(--border-strong); }
+.draft-slot.drag-source { background: var(--surface-sunken); }
+.draft-slot.drag-source > * { opacity: 0; }
+.draft-slot.drop-target { border-color: var(--enemy-line); }
+html.slot-dragging, html.slot-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+html.slot-dragging .hovercard { display: none; } /* no champion card opens under a dragged tile */
+@media (hover: hover) and (pointer: fine) { .team-row.enemy .draft-slot.locked .slot-body { cursor: grab; } }
+/* 5. Composition fan-out: the button is as wide as the fanned lineup; portraits move by transform only. */
+.fan { position: relative; flex: none; width: calc(5 * var(--icon-xs) + 4 * 3px); height: var(--icon-xs); margin-left: auto; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r-sm); }
+.fan-pick { position: absolute; left: 0; top: 0; display: block; transform: translateX(calc(var(--i) * 9px)); transition: transform var(--dur-pop-out) var(--ease-in); }
+.fan-pick .champ { box-shadow: 0 0 0 1.5px var(--bg); }
+.fan.open .fan-pick { transform: translateX(calc(var(--i) * (var(--icon-xs) + 3px))); transition: transform var(--dur-select) var(--ease-out); }
+.fan:focus-visible { box-shadow: var(--focus-ring); }
+.shell-line .row { align-items: center; }
+/* 6. Toast stack: fixed at the bottom, clear of the phone's bottom bar and home indicator; only the toasts take taps. */
+.toasts { position: fixed; right: var(--s5); bottom: var(--s5); z-index: 45; width: min(340px, calc(100vw - 2 * var(--s5))); pointer-events: none; }
+.toasts[hidden] { display: none; }
+.toast { position: absolute; left: 0; right: 0; bottom: 0; transform-origin: 50% 100%; pointer-events: auto;
+  transition: transform var(--dur-select) var(--ease-move), opacity var(--dur-select) var(--ease-move); }
+.toast[aria-hidden="true"] { pointer-events: none; }
+.toast-card { display: flex; align-items: center; gap: var(--s3); min-height: 40px; padding: var(--s2) var(--s2) var(--s2) var(--s4);
+  background: var(--surface-pop); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-menu);
+  font-size: var(--fs-sm); color: var(--text); animation: toast-in var(--dur-pop) var(--ease-out); }
+.toast-text { flex: 1; min-width: 0; }
+.toast.success .toast-mark { color: var(--success); display: inline-flex; }
+.toast.error .toast-card { border-color: var(--danger-line); }
+.toast.error .toast-mark { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: var(--danger); color: var(--bg); font-size: 10px; font-weight: var(--w-title); }
+.toast-x { display: grid; place-items: center; flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-faint); cursor: pointer; }
+.toast-x:hover { color: var(--text); background: var(--surface-sunken); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } }
+@media (max-width: 760px) {
+  .toasts { left: var(--s4); right: var(--s4); width: auto; bottom: calc(var(--botnav-h, env(safe-area-inset-bottom, 0px)) + var(--s4)); }
+  .toast-x { width: 32px; height: 32px; }
+}
+/* 7. Phone swipe tray: a locked tile's actions over its row; tiles of a row that fits leave sideways moves to it. */
+.draft-slots { position: relative; }
+.slot-tray { display: none; }
+@media (max-width: 760px) {
+  .draft-slots.fits .draft-slot.locked { touch-action: pan-y; }
+  .slot-tray { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s2) 0 var(--s3);
+    background: var(--surface-pop); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-menu); transform: translateX(100%); touch-action: pan-y; }
+  .tray-who { display: inline-flex; align-items: center; gap: var(--s2); flex: 1; min-width: 0; font-family: var(--font-display); font-weight: var(--w-strong); }
+  .tray-act { min-height: 44px; }
+  .tray-remove { color: var(--danger); border-color: var(--danger-line); }
+  .tray-x { width: 44px; height: 44px; }
+}
+/* 8. Check draw: ring, then tick (components/CheckDraw.tsx). */
+.check-draw { flex: none; display: inline-block; vertical-align: -2px; margin-right: 4px; }
+.cd-ring, .cd-tick { stroke-dasharray: 1; }
+.cd-ring { animation: cd-ring var(--dur-draw) var(--ease-move) both; }
+.cd-tick { animation: cd-tick var(--dur-draw) var(--ease-out) both; }
+@keyframes cd-ring { from { stroke-dashoffset: 1; } 55%, to { stroke-dashoffset: 0; } }
+@keyframes cd-tick { from, 50% { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.toast-mark .check-draw { margin-right: 0; }
+/* 9. Series depth: the open game's card forward, the others receded (smaller, quieter surface, full-contrast text). */
+.series-depth { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.depth-track { display: flex; flex: 0 1 auto; min-width: 0; gap: var(--s2); margin: 0; padding: 4px 2px; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.depth-step { flex: none; }
+.depth-card { display: grid; gap: 1px; min-width: 96px; max-width: 150px; padding: var(--s2) var(--s3); text-align: left; cursor: pointer;
+  background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--r-lg); color: var(--text-muted); font-size: var(--fs-xs);
+  transform: translateY(2px) scale(.95); transition: transform var(--dur-slide) var(--ease-out), background-color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-ring); }
+.depth-card b { font-family: var(--font-display); font-size: var(--fs-sm); color: var(--text); }
+.depth-card[aria-current] { transform: none; background: var(--surface-pop); border-color: var(--accent); color: var(--text); box-shadow: var(--shadow-menu); }
+.depth-card:hover { border-color: var(--border-strong); }
+.depth-card:focus-visible { box-shadow: var(--focus-ring); }
+.depth-step[aria-disabled="true"] { opacity: .45; cursor: default; }
+@media (max-width: 760px) { .depth-step { width: 44px; height: 44px; } .depth-card { min-width: 72px; max-width: 120px; min-height: 44px; } }
+/* 10. Delete collapse: the removed ban's stand-in fades where it was while the rest glide into its space. */
+.ban-strip { position: relative; }
+.collapse-ghost { position: absolute; margin: 0; pointer-events: none; }
 /* Reduced motion: nothing slides, scales or travels; surfaces still fade so the change of state stays legible. */
 @media (prefers-reduced-motion: reduce) {
   .nav-marker.moving { transition: none; }   /* the sidebar marker moves without sliding */
+  /* Motion patterns (Dec 18, 2026): the final state, drawn directly. */
+  .cd-ring, .cd-tick { animation: none; }
+  .fan-pick, .fan.open .fan-pick, .toast, .depth-card { transition: none; }
+  @keyframes toast-in { from { opacity: 0; } }
   :root { --dur-panel: 140ms; --dur-panel-out: 100ms; --dur-pop: 100ms; }
   @keyframes pop-in { from { opacity: 0; } }
   @keyframes pop-out { to { opacity: 0; } }

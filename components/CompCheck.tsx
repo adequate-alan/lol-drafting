@@ -14,6 +14,7 @@ import { analyzePlan, type PlanFinding, type PlanRead } from "@/lib/model-v2/pla
 import { previewEffect, type PreviewEffect } from "@/lib/candidate-preview";
 import type { BotPairing, Champion, Role } from "@/lib/schema";
 import { SourceBadge } from "./ui";
+import { DecodeText } from "./DecodeText";
 import { compSummary, summaryText } from "@/lib/comp-summary";
 import { scrollBehavior } from "@/lib/motion";
 import { FINDING_LESSONS, lessonHref } from "@/lib/draft-insights";
@@ -135,7 +136,7 @@ export function CompStatus({ read: p }: { read: PlanRead }) {
  *  condition needs? Plan jobs, critical gaps, weaknesses, accepted tradeoffs, what the open role should bring, and
  *  enemy-exposure tags. Explanatory only: it never feeds a score. Best fix / Best overall come from the
  *  recommendation ranking and say so. `legacy` (?legacy=1, a debugging switch) adds the previous rule list. */
-export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions, botPairings, active, bestOverall, bestFixId, proIds = [], names, grid, preview, lead = false, children }: {
+export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions, botPairings, active, bestOverall, bestFixId, proIds = [], names, grid, preview, lead = false, reveal = 0, children }: {
   read: PlanRead;
   preview?: ReactNode; // a previewed candidate's read (components/CandidateCompare.tsx), under the real read's head, never mixed into it
   legacy?: boolean; draft: Draft; enemyIds: string[]; champions: Champion[]; botPairings: BotPairing[]; active?: Role; bestOverall?: string;
@@ -144,6 +145,8 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
   names: Record<string, string>; grid?: (siege: SiegeCell, disengage: SiegeCell) => ReactNode; children?: ReactNode;
   // Comp Check leads the page (all five roles locked, audit H1): same sections, laid out in two columns on wide screens.
   lead?: boolean;
+  /** Counts deliberate completions of the draft (the fifth ally lock): each new value resolves the plan headline once. */
+  reveal?: number;
 }) {
   const kits = useMemo(() => convertKits(champions), [champions]);
   // The enemy list is rebuilt on every Draft Room render; key the reads on its contents.
@@ -166,6 +169,7 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
   const disengage: SiegeCell = !r.facts.n ? { value: "—", title: "No picks yet" }
     : { value: `${Math.round(r.facts.disengage)} total`, title: `Team total disengage from kits · counter-engage ${Math.round(r.facts.counterEngage)}` };
   const identities = r.identity.all.filter((i) => i.score > 0).sort((a, b) => b.score - a.score);
+  const champNames = useMemo(() => Object.values(names), [names]);
 
   return (
     <aside className={lead ? "comp-check lead" : "comp-check"} id="comp-check" aria-label="Comp Check" tabIndex={-1}>
@@ -183,7 +187,7 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
         <div className="cc-col cc-col-read">
           <div className="cc-section cc-identity">
             <div className="cc-label">Plan</div>
-            <p className="cc-headline">{p.plan ? p.lead : p.headline}</p>
+            <p className="cc-headline"><DecodeText text={p.plan ? p.lead : p.headline} run={reveal} keep={champNames} /></p>
             {/* A dive's fight line ("Go in together: X starts; Y follows") says what its win condition says, with roles. */}
             {p.winCondition && !(p.plan?.identity === "dive" && p.play.fight) && <p className="cc-win">{p.winCondition}</p>}
             {(p.play.fight || p.play.timing) && (
