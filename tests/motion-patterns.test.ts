@@ -37,9 +37,14 @@ describe("1. theme wipe", () => {
     expect(canWipe(undefined)).toBe(false);
     expect(canWipe({ documentElement: {} } as unknown as Document)).toBe(false);
   });
-  it("flips the theme at once, reverses a running wipe and never animates first load", () => {
+  it("applies the newest choice at once mid-switch: reverses a moving wipe, otherwise cancels and settles", () => {
     const t = read("components/ThemeToggle.tsx");
-    expect(t).toMatch(/running\.playState === "running"\) \{\s*owner\.current = mine;\s*apply\(\);\s*running\.reverse\(\);/);
+    // the newest press is applied before anything else happens to the transition in flight
+    expect(t).toMatch(/if \(vtNow\) \{\s*owner\.current = mine;\s*apply\(\);/);
+    expect(t).toMatch(/Number\(running\.currentTime \?\? 0\) > 0\) \{\s*running\.reverse\(\);/);
+    expect(t).toMatch(/\} else \{\s*vtNow\.skipTransition\?\.\(\);/);
+    // a cancelled transition's late update writes the newest choice, never its own stale target
+    expect(t).toMatch(/const t = want\.current \?\? target;\s*root\.classList\.add\("theme-switching"\);\s*root\.dataset\.theme = t;/);
     expect(t).toMatch(/pseudoElement: "::view-transition-new\(root\)"/);
     expect(t).toMatch(/tokenMs\("--dur-wipe"/);
     expect(t).toMatch(/prefers-reduced-motion/);

@@ -20,24 +20,51 @@ export async function motionPatternChecks(browser, base, check, engine = "chromi
     await page.locator(".draft-count").waitFor({ timeout: 10000 });
     await page.waitForTimeout(300);
 
-    // 1. Theme wipe from the toggle; a second press mid-wipe reverses it and the theme returns.
+    // 1. Theme wipe from the toggle. The newest press always applies at once: in Chromium a press while the wipe moves
+    // reverses it; in any engine a press while the switch is in flight (snapshots up) lands immediately, never queued.
     const box = await page.locator(".theme-toggle").first().boundingBox();
     const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    const state = () => page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("theme"), ["theme-wipe", "theme-vt", "theme-switching"].some((c) => document.documentElement.classList.contains(c))]);
     await page.mouse.click(cx, cy);
     const wiping = await page.waitForFunction(() => document.getAnimations().some((a) => a.effect?.pseudoElement === "::view-transition-new(root)"), null, { timeout: 2000 }).then(() => true, () => false);
     const mid = await page.evaluate(() => document.documentElement.dataset.theme);
-    await page.waitForTimeout(80);
-    await page.mouse.click(cx, cy);
-    // WebKit applies reverse() as a pending rate: read it once the animation is ready again.
-    const rev = await page.evaluate(async () => {
-      const wipes = document.getAnimations().filter((a) => a.effect?.pseudoElement === "::view-transition-new(root)");
-      await Promise.all(wipes.map((a) => a.ready.catch(() => {})));
-      return [document.documentElement.dataset.theme, wipes.map((a) => a.playbackRate)];
-    });
-    await page.waitForTimeout(700);
-    const end = await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("theme"), ["theme-wipe", "theme-vt", "theme-switching"].some((c) => document.documentElement.classList.contains(c))]);
-    check(`motion 1 ${engine}: the theme wipes open from the toggle, flips at once, and a second press reverses it`,
-      wiping && mid === "dark" && rev[0] === "light" && rev[1].includes(-1) && end[0] === "light" && end[1] === "light" && !end[2], JSON.stringify({ wiping, mid, rev, end }));
+    let rev = ["light", [-1]];
+    if (engine === "chromium") {
+      // Headless WebKit holds pointer input until its snapshots are gone, so the mouse reversal is checked in Chromium.
+      await page.waitForTimeout(80);
+      await page.mouse.click(cx, cy);
+      rev = await page.evaluate(async () => {
+        const wipes = document.getAnimations().filter((a) => a.effect?.pseudoElement === "::view-transition-new(root)");
+        await Promise.all(wipes.map((a) => a.ready.catch(() => {})));
+        return [document.documentElement.dataset.theme, wipes.map((a) => a.playbackRate)];
+      });
+    }
+    await page.waitForTimeout(1200);
+    const end1 = await state();
+    check(`motion 1 ${engine}: the theme wipes open from the toggle, flips at once${engine === "chromium" ? ", and a second press reverses it" : ""}`,
+      wiping && mid === "dark" && rev[0] === "light" && rev[1].includes(-1) && end1[0] === (engine === "chromium" ? "light" : "dark") && end1[1] === end1[0] && !end1[2], JSON.stringify({ wiping, mid, rev, end1 }));
+
+    // Rapid presses from the keyboard: each lands the moment it is pressed, even with a switch in flight; nothing lingers.
+    const start = end1[0], other = start === "dark" ? "light" : "dark";
+    await page.locator(".theme-toggle").first().focus();
+    await page.keyboard.press("Enter");
+    const inFlight = await page.waitForFunction(() => document.documentElement.classList.contains("theme-vt"), null, { timeout: 1000 }).then(() => true, () => false);
+    await page.keyboard.press("Enter");
+    const second = await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("theme")]);
+    // The third press may start a fresh switch (the second settled it): its page flips with the switch's first frame,
+    // well before a wipe could finish, so allow a few frames but never the wipe's length.
+    const t3 = Date.now();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction((o) => document.documentElement.dataset.theme === o, other, { timeout: 250 }).catch(() => {});
+    const third = await page.evaluate(() => [document.documentElement.dataset.theme, localStorage.getItem("theme")]);
+    third.push(Date.now() - t3);
+    await page.waitForTimeout(1200);
+    const end2 = await state();
+    check(`motion 1 ${engine}: rapid presses apply the newest choice at once, mid-switch included, and settle clean`,
+      inFlight && second[0] === start && second[1] === start && third[0] === other && third[1] === other && end2[0] === other && end2[1] === other && !end2[2],
+      JSON.stringify({ start, inFlight, second, third, end2 }));
+    // leave the page light for the checks below
+    if (end2[0] !== "light") { await page.keyboard.press("Enter"); await page.waitForTimeout(1200); }
 
     // 2 + 3. The lock that completes my team rolls the count and resolves the plan headline once; the words stay real.
     await page.locator(".board .team-row.ally .draft-slot.role-SUPPORT input").fill("Karma");
