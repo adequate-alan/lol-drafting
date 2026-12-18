@@ -52,7 +52,11 @@ import type { BlindLine } from "@/lib/top-blind";
 import { undoable, undoHere, undoKey, UNDO_MS, type Board, type Removal, type RemovedAt } from "@/lib/local-undo";
 import { applyRole, counterClaim, enemyPicksParam, placeInSlot, readEnemy, type EnemyPick, type EnemyRead, type Placement, type RoleAction } from "@/lib/enemy-roles";
 import { Bans } from "./Bans";
-import { Tick } from "./Tick";
+import { Odometer } from "./Odometer";
+import { Toasts } from "./Toasts";
+import { FanStack } from "./FanStack";
+import { useEnemyDrag, useSwipeTray, type TrayAt } from "./useSlotGestures";
+import { HOLD_MS, dropToast, pushToast, type Toast } from "@/lib/toast-stack";
 import { groupChips } from "@/lib/chip-groups";
 import { RecordLine } from "./RecordLine";
 import { BANNED, addBan, banRefusal, bansParam, removeBan, takenText, unbanned, unbannedByRole } from "@/lib/bans";
@@ -155,11 +159,19 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const setCompare = (next: CompareState) => { setCompareState(next); writeCompare(tabStore(), next); };
   // Clear draft keeps the last board for a few seconds so one misclick in champion select is recoverable.
   const [cleared, setCleared] = useState<{ draft: Draft; enemy: EnemyPick[]; compare: CompareState; bans: string[] }>();
+  // Copy and undo feedback also rises into a toast stack (pattern 6, components/Toasts.tsx). While the visitor reads
+  // the stack (hover, focus, tap) the undo windows below pause with it, so an Undo on screen always still works.
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const toastSeq = useRef(0);
+  const toast = useCallback((t: Omit<Toast, "id">) => setToasts((l) => pushToast(l, { ...t, id: ++toastSeq.current })), []);
+  const dropT = useCallback((key: string) => setToasts((l) => dropToast(l, key)), []);
+  const heldAt = useRef<number | undefined>(undefined);
+  const [held, setHeld] = useState(false);
   useEffect(() => {
-    if (!cleared) return;
+    if (!cleared || held) return;
     const t = setTimeout(() => setCleared(undefined), 8000);
     return () => clearTimeout(t);
-  }, [cleared]);
+  }, [cleared, held]);
   // The draft a link replaced (alan, 2026-12-08): kept for this tab until it is restored or dismissed, so a refresh
   // still offers it. Clear draft has its own undo and drops it.
   const [prior, setPrior] = useState<StoredBoard | undefined>(replaced);
@@ -172,6 +184,9 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // The notice leaves with its buttons, so keyboard focus goes to the page title, not to the top of the document.
   const dropPrior = (refocus = false) => { setPrior(undefined); writeReplaced(tabBoardStore(), undefined); if (refocus) title.current?.focus({ preventScroll: true }); };
   const board = useRef<HTMLDivElement>(null);
+  const enemySlots = useRef<HTMLDivElement>(null);
+  // Phone swipe tray (pattern 7, lib/slot-gestures.ts): which locked tile's actions are pulled in, if any.
+  const [tray, setTray] = useState<TrayAt>();
   // Undo clear puts the picks and bans back with a short fade where they reappear (alan's motion brief 2026-12-11,
   // pattern 13), and says so. Clearing never animates. The board is restored before the first frame; the fade only
   // marks what came back, and a later undo starts a fresh one. Reduced motion keeps the fade (no movement).
@@ -192,12 +207,22 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // row offers Undo for a few seconds; it puts that board back only while nothing else changed. The champion that returns
   // fades in where it was and takes focus, so the keyboard carries on from it.
   const [removal, setRemoval] = useState<Removal>();
+  const [reveal, setReveal] = useState(0);
   const [returned, setReturned] = useState<{ at: RemovedAt; id: string; n: number }>();
   useEffect(() => {
-    if (!removal) return;
+    if (!removal || held) return;
     const t = setTimeout(() => setRemoval(undefined), Math.max(0, UNDO_MS - (Date.now() - removal.when)));
     return () => clearTimeout(t);
-  }, [removal]);
+  }, [removal, held]);
+  // Reading the stack pauses the undo clock; leaving it moves the removal's start on by the time spent reading.
+  const holdUndo = useCallback((h: boolean) => {
+    if (h) { heldAt.current ??= Date.now(); setHeld(true); return; }
+    if (heldAt.current === undefined) return;
+    const d = Date.now() - heldAt.current;
+    heldAt.current = undefined;
+    setRemoval((r) => r && { ...r, when: r.when + d });
+    setHeld(false);
+  }, []);
   useLayoutEffect(() => {
     if (!returned) return;
     const { at, id } = returned;
@@ -253,7 +278,12 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     markOwnQuery(q.toString());
     window.history.replaceState(null, "", `${window.location.pathname}${q.size ? `?${q.toString().replace(/%2C/g, ",").replace(/%7C/g, "|").replace(/%3A/g, ":")}` : ""}`);
   };
-  const noteRemoval = (at: RemovedAt, id: string, after: Board) => setRemoval({ at, id, before: { draft, foes, bans }, after, when: Date.now() });
+  const noteRemoval = (at: RemovedAt, id: string, after: Board) => {
+    setRemoval({ at, id, before: { draft, foes, bans }, after, when: Date.now() });
+    const who = names[id] ?? id;
+    toast({ key: "undo", tone: "info", action: "Undo", ttl: null,
+      text: at.kind === "ban" ? `${who} unbanned` : `${who} removed from ${at.kind === "enemy" ? "enemy " : ""}${ROLE_LABEL[at.role]}` });
+  };
   const lock = (role: Role, id: string | undefined) => {
     clearTimeout(previewTimer.current);
     setHover(undefined);
@@ -263,6 +293,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     // Locking the role being picked hands the room to the next open role (lib/role-handoff.ts). Asked before the commit,
     // while the locked tab is still the active one, so the underline can slide from it; the effect below decides.
     if (!id && draft[role]) noteRemoval({ kind: "ally", role }, draft[role]!, { draft: next, foes, bans });
+    // The lock that completes my team resolves Comp Check's plan headline once (pattern 3, components/DecodeText.tsx).
+    if (id && !draft[role] && ROLES.every((r) => r === role || draft[r])) setReveal((n) => n + 1);
     if (id && role === active) { handoff.current = { from: role, at: Date.now() }; slideFromActive(roleTabs.current); }
     update(next);
     // Only a confirmed lock of my own role opens Pro Builds, and only with the preference on (alan, 2026-10-12).
@@ -291,6 +323,36 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     update(draft, next);
   };
 
+  // Pattern 4: dragging an enemy champion onto another enemy slot is the role menu's "confirm this role".
+  useEnemyDrag(enemySlots, (from, to) => {
+    const id = enemy[ROLES.indexOf(from)];
+    if (id) setEnemyRole(id, { kind: "confirm", role: to });
+  });
+  useSwipeTray(board, tray, setTray);
+  // A tile swipes only while its row fits the screen: a row that scrolls sideways keeps its own scroll.
+  useLayoutEffect(() => {
+    board.current?.querySelectorAll<HTMLElement>(".draft-slots").forEach((r) => r.classList.toggle("fits", r.scrollWidth <= r.clientWidth + 1));
+  });
+  useEffect(() => {
+    if (!tray) return;
+    const off = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest(".slot-tray, .draft-slot.locked")) setTray(undefined); };
+    document.addEventListener("pointerdown", off);
+    return () => document.removeEventListener("pointerdown", off);
+  }, [tray]);
+  const trayFor = (side: "ally" | "enemy") => {
+    if (!tray || tray.side !== side) return null;
+    const i = ROLES.indexOf(tray.role), id = side === "ally" ? draft[tray.role] : enemy[i];
+    if (!id) return null;
+    const slotSel = `.board .team-row.${side} .draft-slot[data-role="${tray.role}"]`;
+    return <SlotTray key={`${side}-${tray.role}`} id={id} name={names[id] ?? id} side={side} role={tray.role} onClose={() => setTray(undefined)}
+      onChange={() => { setTray(undefined); requestAnimationFrame(() => document.querySelector<HTMLElement>(`${slotSel} .slot-change`)?.click()); }}
+      onRemove={() => {
+        setTray(undefined);
+        if (side === "ally") lock(tray.role, undefined); else lockEnemy(i, undefined);
+        requestAnimationFrame(() => document.querySelector<HTMLElement>(`${slotSel} .slot-undo`)?.focus({ preventScroll: true }));
+      }} />;
+  };
+
   // Everything read from the board is derived once per board change. Hovering a row, opening a card, switching the
   // filter or the role tab re-renders the room without re-ranking the roster (they were 70-160ms long tasks).
   // A lock shows at once (alan, 2026-10-16, interaction polish): the board, slots and tabs follow `draft` / `enemy`
@@ -315,11 +377,16 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     noteRemoval({ kind: "ban" }, id, { draft, foes, bans: next });
     update(draft, foes, chosenPatch, next);
   };
-  const live = undoable(removal, { draft, foes, bans }, Date.now()) ? removal : undefined;
+  const live = undoable(removal, { draft, foes, bans }, heldAt.current ?? Date.now()) ? removal : undefined;
+  // An undo message lives exactly as long as its undo; Clear's as long as Undo clear.
+  useEffect(() => { if (!live) dropT("undo"); }, [live, dropT]);
+  useEffect(() => { if (!cleared) dropT("clear"); }, [cleared, dropT]);
   const undoRemoval = () => {
     if (!live) return;
     const { before, at, id } = live;
     setRemoval(undefined);
+    dropT("undo");
+    toast({ key: "undone", tone: "success", text: `${names[id] ?? id} put back`, ttl: HOLD_MS });
     update(before.draft, before.foes, chosenPatch, before.bans);
     setReturned((r) => ({ at, id, n: (r?.n ?? 0) + 1 }));
   };
@@ -558,20 +625,30 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     onHover: hoverCard.hover, onUnhover: hoverCard.unhover };
 
   const nothingToClear = !started && !Object.keys(compare).length && !bans.length;
+  const undoClear = () => {
+    if (!cleared) return;
+    update(cleared.draft, cleared.enemy, chosenPatch, cleared.bans); setCompare(cleared.compare); setCleared(undefined); setUndone((n) => n + 1);
+    dropT("clear");
+    toast({ key: "undone", tone: "success", text: "Draft restored", ttl: HOLD_MS });
+  };
+  const onToastAction = (key: string) => { if (key === "undo") undoRemoval(); else if (key === "clear") undoClear(); };
+  const copied = useCallback((ok: boolean) => toast(ok
+    ? { key: "copy", tone: "success", text: "Draft link copied", ttl: HOLD_MS, check: true }
+    : { key: "copy", tone: "error", text: "The draft link could not be copied: the browser refused clipboard access.", ttl: null }), [toast]);
   return (
     <div className="draft-room">
       <header className="page-header draft-head">
         <div className="titles"><h1 ref={title} tabIndex={-1}>Draft Room</h1></div>
         <div className="actions">
-          <span className="draft-count xs muted tnum"><span><Tick value={lockedCount} />/5 locked</span>{enemyIds.length > 0 && <><span className="sep"> · </span><span><Tick value={enemyIds.length} /> enemy</span></>}</span>
+          <span className="draft-count xs muted tnum"><span><Odometer value={lockedCount} />/5 locked</span>{enemyIds.length > 0 && <><span className="sep"> · </span><span><Odometer value={enemyIds.length} /> enemy</span></>}</span>
           {/* On a phone the header is two fixed rows (globals.css ".draft-head" phone block): title + comp status, then counter + buttons. */}
           <StatusStrip>{lockedCount >= 2 && <CompStatus read={planRead} />}</StatusStrip>
           <span className="draft-btns">
-            <CopyLink title="Copy a link that opens this draft" disabledReason={started ? undefined : "Lock a pick to share this draft"}
+            <CopyLink onResult={copied} title="Copy a link that opens this draft" disabledReason={started ? undefined : "Lock a pick to share this draft"}
               href={() => { const q = draftQuery({ draft, vs: enemyPicksParam(foes), bans }); return `${window.location.origin}${window.location.pathname}${q ? `?${q}` : ""}`; }} />
             {cleared
-              ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={() => { update(cleared.draft, cleared.enemy, chosenPatch, cleared.bans); setCompare(cleared.compare); setCleared(undefined); setUndone((n) => n + 1); }}><span className="sw-in">Undo clear</span></button>
-              : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : bans.length ? "Unlock every pick on both teams and lift the bans" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { dropPrior(); setCleared({ draft, enemy: foes, compare, bans }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, [], chosenPatch, []); })}><span>Clear draft</span></button>}
+              ? <button className="btn sm hold-w" data-hold-a="Clear draft" title="Put the cleared draft back" onClick={undoClear}><span className="sw-in">Undo clear</span></button>
+              : <button className="btn sm hold-w" data-hold-a="Undo clear" title={nothingToClear ? "Nothing to clear yet" : bans.length ? "Unlock every pick on both teams and lift the bans" : "Unlock every pick on both teams"} {...whyOff(nothingToClear, () => { dropPrior(); setCleared({ draft, enemy: foes, compare, bans }); setFocus(undefined); setPreviewed(undefined); setCompare({}); update({}, [], chosenPatch, []); toast({ key: "clear", tone: "info", text: "Draft cleared", action: "Undo", ttl: 8000 }); })}><span>Clear draft</span></button>}
           </span>
           <span className="sr-only" role="status">{cleared ? "Draft cleared. Undo clear is available." : undone ? "Draft restored." : ""}{!cleared && !undone && (live ? `${names[live.id] ?? live.id} removed. Undo is available.` : returned ? `${names[returned.id] ?? returned.id} put back.` : "")}</span>
         </div>
@@ -616,6 +693,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
         <div className="team-row ally">
           <div className="team-label">My team</div>
           <div className="draft-slots">
+            {trayFor("ally")}
             {ROLES.map((role) => (
               <DraftSlot key={role} side="ally" role={role} value={draft[role]} fresh={fresh === `ally:${role}`} active={role === active} mine={role === myRole} builds={role === myRole ? myHref : undefined} preview={role === active ? hover ?? previewId : undefined}
                 onActivate={() => setFocus(role)} onLock={(id) => lock(role, id)} suggested={recs[role]} undo={undoAt({ kind: "ally", role })} {...slotProps} />
@@ -631,7 +709,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
               {!foes.length && <span className="enemy-add-hint">Unsure of their role? Add a champion and we&rsquo;ll place them automatically.</span>}
             </div>
           </div>
-          <div className="draft-slots">
+          <div className="draft-slots" ref={enemySlots}>
+            {trayFor("enemy")}
             {ROLES.map((role, i) => {
               const p = placementAt(role);
               return (
@@ -751,7 +830,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
 
         </div>
 
-        <CompCheck lead={!open.length} preview={previewId && active ? <PreviewBlock name={names[previewId] ?? previewId} effect={effects[previewId]} busy={simBusy}
+        <CompCheck lead={!open.length} reveal={reveal} preview={previewId && active ? <PreviewBlock name={names[previewId] ?? previewId} effect={effects[previewId]} busy={simBusy}
             compared={compared.includes(previewId)} full={compared.length >= COMPARE_MAX} onLock={() => lockCandidate(previewId)} onCompare={() => toggleCompareOf(previewId)} /> : undefined}
           read={planRead} legacy={legacyCheck} draft={dDraft} enemyIds={enemyIds} champions={data.champions} botPairings={data.botPairings} active={active}
           bestOverall={activeRows.find((c) => !c.theoretical)?.champion} bestFixId={active ? fits[active]?.find((r) => r.bestFix)?.champion : undefined} proIds={proIds} names={names} grid={(siege, disengage) => <Indicators prof={prof} flags={planFlags(planRead)} picks={picks.length} siege={siege} disengage={disengage} />}>
@@ -813,6 +892,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                   <Link href={`/comps#${shell.id}`}><b>{shell.name}</b></Link>
                   <span className="xs faint">{shell.kind === "observed" ? "pro" : "template"}</span>
                   <span className="xs muted tnum">{exact} exact · {swap} swap</span>
+                  <FanStack picks={ROLES.map((r) => ({ id: shell.slots[r].champion, role: r }))} names={names} label={`${shell.name} lineup`} />
                 </div>
                 <p className="xs muted">{ROLES.map((r) => names[shell.slots[r].champion]).join(" · ")} · {shell.winCondition}</p>
               </div>
@@ -827,6 +907,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       )}
       {drawer && <ChampionDrawer target={drawer} opened={drawer} data={drawerData} index={drawerIndex} onClose={() => setDrawer(undefined)} onSelect={setDrawer}
         context={{ page: "draft", locked: [...Object.values(draft), ...enemy].filter((x): x is string => !!x), from: draftQuery({ draft, vs: enemyPicksParam(foes), bans, focus, filter }) }} />}
+      <Toasts toasts={toasts} onDismiss={dropT} onAction={onToastAction} onHold={holdUndo} />
     </div>
   );
 }
@@ -1423,5 +1504,25 @@ function ScopeLine({ priority, patch, events }: { priority: PriorityData; patch:
     <span className="tnum" title={scope.tableGames ? "Tournament table only: picks and bans, no pick order or game records" : `${scope.orderGames} of ${scope.recorded} recorded games have both teams' pick order`}>
       {scope.games} games{names ? ` · ${names}` : ""}{scope.tableGames ? " · no pick order" : ""}
     </span>
+  );
+}
+
+/**
+ * A phone's swipe tray (pattern 7): the locked pick's own actions over its row. Change opens the slot's existing
+ * picker (or an enemy's role menu); Remove is the slot's existing removal and needs this tap. Escape or × closes it.
+ */
+function SlotTray({ id, name, side, role, onChange, onRemove, onClose }: {
+  id: string; name: string; side: "ally" | "enemy"; role: Role; onChange: () => void; onRemove: () => void; onClose: () => void;
+}) {
+  return (
+    <div className="slot-tray" role="group" aria-label={`${name}, ${side === "enemy" ? "enemy " : ""}${ROLE_LABEL[role]}: actions`}
+      onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}>
+      <span className="tray-who"><ChampIcon id={id} name={name} size="sm" /><span className="truncate">{name}</span></span>
+      <button type="button" className="btn sm tray-act" onClick={onChange}>{side === "enemy" ? "Role" : "Change"}</button>
+      <button type="button" className="btn sm tray-act tray-remove" onClick={onRemove}>Remove</button>
+      <button type="button" className="icon-btn tray-x" aria-label="Close actions" onClick={onClose}>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8" /></svg>
+      </button>
+    </div>
   );
 }

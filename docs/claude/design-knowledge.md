@@ -18,7 +18,7 @@ Status words: **Standard** = written into `DESIGN.md` or merged code. **Pending*
 
 ## Feedback patterns
 
-- **Standard.** Committing actions confirm in place; frequent actions stay instant; removal never animates (`DESIGN.md`).
+- **Standard.** Committing actions confirm in place; frequent actions stay instant; removal never animates (`DESIGN.md`), except a list that closes up (the bans row, motion pattern 10, Dec 18, 2026).
 - **Standard (2026-12-08).** Semantic colour for outcomes: `--success` for success, `--danger` for failure, never confused with the gold accent or enemy oxblood. Temporary labels ("Copied") change at once, may use a short fade, hold about 1.5s and change back.
 - **Standard.** A disabled control says why, and the reason is reachable by tap and keyboard (`aria-disabled` plus a tip, not `disabled`). Undo after the fact is preferred to a confirmation dialog.
 - **Standard.** A failed action leaves a message that stays and is announced; a shake (±4px, 2 cycles, 240ms, once, never while typing) is extra, never the only signal.
@@ -40,13 +40,38 @@ Status words: **Standard** = written into `DESIGN.md` or merged code. **Pending*
 | Champion drawer tab in the URL | Shipped 2026-12-08 (`lib/drawer-url.ts`) |
 | Champion icon alpha ring; dark popover one surface step lighter | Shipped 2026-12-08 (`--champ-ring`, `--surface-pop`) |
 | Theme icon crossfade | Shipped 2026-12-08 (opacity and a slight scale; no blur) |
-| Swipe to close sheets | Pending, optional; conflicts with inner scrolling on iOS |
+| Swipe to close sheets | Pending, optional; conflicts with inner scrolling on iOS (the Dec 18 swipe tray is a different gesture, on locked tiles only) |
 | Keyboard focus rings appear at once (they faded in over 100ms wherever `box-shadow` was also transitioned) | Shipped 2026-12-08 (`--t-ring`, `tests/interaction.test.ts`) |
 | Draft Room header shifts when a label changes (Clear draft, Copy link) | Shipped 2026-12-08 (`.btn.hold-w`; "Undo clear", "Copy failed"). The phone header is two fixed rows with the buttons pinned right (alan approved 2026-12-08) |
 | Tooltip or hover card opening when the candidate list re-ranks under a still pointer | Reproduced 2026-12-08 (38 of 168 still-pointer samples opened a tip on the row that arrived) and fixed (`lib/hover-intent.ts`) |
 | Table states and chart accents against the two standards above | Not yet audited |
 
 Update this table in the PR that ships or drops an item.
+
+## Motion patterns reference (alan's motion brief, Dec 18, 2026)
+
+**Status: Standard** (`DESIGN.md`, "Motion patterns": where each lives, triggers, reuse, guardrails, evidence checklist).
+
+- **Private reference:** `transitions.mp4` (a 46-second creator clip, ten transitions, 512×910, 30fps), its frame sheet `Frames.jpg` and alan's brief `Start-here.md`. They stay in alan's private project files: never commit, publish or link the footage, frames or the private Library link. alan's brief is his confirmed implementation brief for this project; the same brief covers his other site, which stays visually distinct.
+- **What was seen** (Dec 18, 2026): the session could not play video or hear audio. It read the frame sheet (four stills per pattern) and sampled 16 more stills per transition window from the MP4 with ffmpeg (160 in all, from 1.5s to 46s). What follows describes those stills, not playback.
+- **Cues** (seconds into the clip; match the movement, tune speed for repeated use): 1 wipe 0:02 (irregular expanding edge with droplets around 3.25s), 2 odometer 0:05, 3 decode 0:08, 4 drag lift 0:13, 5 fan-out 0:18, 6 toast stack 0:22, 7 swipe actions 0:28, 8 checkmark draw 0:32, 9 carousel depth 0:36, 10 delete collapse 0:40.
+- **alan's constraints in the brief:** immediate state updates, subtle cancellable presentation, static final states under reduced motion, real-success-only feedback, no autoplay, no accidental destructive swipes, no new dependencies, no zoom on champion entry, no dashed outlines, no interference with iOS Home Screen gestures; preserve data logic, labels, rankings, focus, scroll position and phone behavior.
+
+| # | Decision for this site | Why |
+| --- | --- | --- |
+| 1 | Wipe from the theme button; crossfade kept as fallback | Brief: replace the single crossfade for manual changes where supported. Amends the shared crossfade rule for this site only. |
+| 2 | Odometer replaces the Dec 11 tick on the three board counts | Same counts, clearer direction; tables, scores and win rates never roll. |
+| 3 | Decode on Comp Check's plan headline, only on the fifth ally lock | The one deliberate "completed draft" moment; load, links, Undo and Restore never decode. |
+| 4 | Drag only for enemy slots (mouse, pen) | The enemy role menu already moves a champion between roles safely; my team has no role-move action and rankings must never reorder, so neither drags. Touch keeps the menu. |
+| 5 | Fan-out on "Similar comps" lineups | The site had no overlapping portraits; a similar comp was names only. The stack adds its lineup in the row's spare width, reserved, so nothing moves. |
+| 6 | Toast stack in the Draft Room for copy, removal, Clear and undo | Extra to the in-place confirmations, which stay; undo toasts live exactly as long as their undo. |
+| 7 | Phone swipe tray on locked tiles of a row that fits | Tiles are 56px, so the actions come in as a tray over the row; at 320px a full row scrolls sideways and keeps its scroll, so the swipe does not apply there. |
+| 8 | Check draw on "Copied" and the copy toast | Real success only; a refused clipboard shows "Copy failed" and an error toast that stays. |
+| 9 | Depth row of the open game's series in Pro Drafts | Manual sibling navigation; the table stays the full list. |
+| 10 | Collapse for the bans row | Bans are the Draft Room's one removable list; role slots are fixed and never collapse. Amends "removing never animates" for this case. |
+
+- **Verified** (local static build, Chromium, Dec 18, 2026): `scripts/smoke-motion-patterns.mjs` 13/13 (desktop mouse, 390px touch through CDP touch events, reduced motion); both themes at 320, 390 and 1440. **Not verified:** a real iPhone or Safari, WebKit emulation, VoiceOver. Say so until someone runs them.
+- **Open:** swipe at 320px (full rows scroll); touch drag for enemy slots (not built: it would fight the swipe and the row's scroll); swipe to close sheets stays pending.
 
 ## Checks before a UI PR
 

@@ -30,6 +30,8 @@ import { groupGames, SIDE_LABEL, type GameGroup } from "@/lib/draft-side";
 import { patchLabel } from "@/lib/patch";
 import { resultsToTop } from "@/lib/motion";
 import { shortDate } from "@/lib/evidence";
+import { depthOf, gameNo, lastDepth, seriesGames, seriesKey } from "@/lib/series-depth";
+import { tokenMs } from "@/lib/panel-motion";
 import { gameKey } from "@/lib/draft-side";
 import { buildsHref, type BuildRow } from "@/lib/pro-builds";
 import { banPhases, bansOf, buildFor, buildParam, carryBuild, draftOrder, gameIdOf, gameView, latestBatch, newSince, parseBuildParam, pickedFirst, playerOf, SEEN_KEY, VISIT_KEY, type GameFactBook, type GameView } from "@/lib/pro-drafts-game";
@@ -272,6 +274,36 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
     anchor.current = el ? { key, top: el.getBoundingClientRect().top } : undefined;
     go(d.id === cur.id ? { ...cur, id: undefined, build: undefined } : { ...cur, id: d.id, build: carryBuild(cur.build, d) }, true);
   }, []);
+  // A game picked in the series row keeps that row where it was on screen (pattern 9).
+  const stripAnchor = useRef<number>(undefined);
+  const goSeries = (d: ProDraft) => {
+    const el = document.querySelector(".game-panel .series-depth");
+    const pop = el?.closest(".game-expand-inner");
+    const ty = pop && getComputedStyle(pop).transform !== "none" ? new DOMMatrixReadOnly(getComputedStyle(pop).transform).m42 : 0;
+    stripAnchor.current = el ? el.getBoundingClientRect().top - ty : undefined;
+    const cur = latest.current;
+    if (d.id !== cur.id) go({ ...cur, id: d.id, build: carryBuild(cur.build, d) }, true);
+  };
+  useLayoutEffect(() => {
+    const top = stripAnchor.current;
+    stripAnchor.current = undefined;
+    if (top === undefined || !document.querySelector(".game-panel .series-depth")) return;
+    // Measured again a frame later: rows that size themselves lazily (content-visibility) settle after the commit.
+    const hold = () => {
+      const el = document.querySelector<HTMLElement>(".game-panel .series-depth");
+      // The panel's own 3px entrance (pop-in) is not a place to hold: measure where the row settles.
+      const pop = el?.closest(".game-expand-inner");
+      const ty = pop ? new DOMMatrixReadOnly(getComputedStyle(pop).transform === "none" ? undefined : getComputedStyle(pop).transform).m42 : 0;
+      const delta = el ? el.getBoundingClientRect().top - ty - top : 0;
+      if (Math.abs(delta) < 1) return;
+      const box = document.querySelector<HTMLElement>(".drafts-table");
+      if (box && box.scrollHeight > box.clientHeight + 1 && getComputedStyle(box).overflowY !== "visible") box.scrollTop += delta;
+      else window.scrollBy(0, delta);
+    };
+    hold();
+    requestAnimationFrame(hold);
+    document.querySelector<HTMLElement>(".game-panel .series-depth .depth-card[aria-current]")?.focus({ preventScroll: true });
+  }, [f.id]);
   useLayoutEffect(() => {
     const a = anchor.current;
     anchor.current = undefined;
@@ -338,6 +370,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
 
   // The open game and its open build. Choosing a champion changes only the build target, in place.
   const view = selected ? gameView(selected, all) : undefined;
+  const series = useMemo(() => (selected ? seriesGames(all, selected) : []), [all, selected]);
   const hasBuilds = !!view && buildGames.includes(view.gameId);
   const target = view ? parseBuildParam(f.build, view) : undefined;
   const orderView = f.view === "order";
@@ -377,6 +410,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
             </div>
           </div>
           <div className="panel-body">
+            <SeriesDepth games={series} current={selected} onGo={goSeries} />
             <div className="seg game-view-seg" role="group" aria-label="Game view">
               <button type="button" className={orderView ? "" : "active"} aria-pressed={!orderView} onClick={() => go({ ...f, view: undefined })}>Composition</button>
               <button type="button" className={orderView ? "active" : ""} aria-pressed={orderView} onClick={() => go({ ...f, view: "order" })}>Draft order</button>
@@ -529,5 +563,54 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
       </div>
       </>}
     </ChampionProvider>
+  );
+}
+
+/** The open game's series as a row of cards, the open game forward (lib/series-depth.ts, pattern 9). */
+function SeriesDepth({ games, current, onGo }: { games: ProDraft[]; current: ProDraft; onGo: (d: ProDraft) => void }) {
+  const track = useRef<HTMLOListElement>(null);
+  const i = games.findIndex((g) => gameNo(g) === gameNo(current));
+  const key = games.length ? seriesKey(current) : undefined;
+  // The panel is rebuilt under the new game's rows, so the glide starts from the depth the last row showed.
+  useLayoutEffect(() => {
+    if (!key) return;
+    // The open card is in view inside its row (the row scrolls sideways on a phone; the page never moves for it).
+    const t = track.current, cur = t?.querySelector<HTMLElement>(".depth-card[aria-current]");
+    if (t && cur && t.scrollWidth > t.clientWidth) t.scrollLeft = Math.max(0, t.scrollLeft + cur.getBoundingClientRect().left - t.getBoundingClientRect().left - (t.clientWidth - cur.offsetWidth) / 2);
+    const was = lastDepth.series === key ? lastDepth.index : undefined;
+    lastDepth.series = key; lastDepth.index = i;
+    if (was === undefined || was === i || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    track.current?.querySelectorAll<HTMLElement>(".depth-card").forEach((el, k) => {
+      if (typeof el.animate !== "function") return;
+      el.animate([depthOf(k - was), depthOf(k - i)], { duration: tokenMs("--dur-slide", 180), easing: "cubic-bezier(.16, 1, .3, 1)" });
+    });
+  }, [key, i]);
+  if (games.length < 2 || i < 0) return null;
+  const winner = (g: ProDraft) => (g.won == null ? undefined : g.won ? g.team : g.opponent);
+  const keys = (e: React.KeyboardEvent) => {
+    const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? games.length - 1 : -1;
+    if (to < 0 || to >= games.length || to === i) return;
+    e.preventDefault();
+    onGo(games[to]);
+  };
+  return (
+    <div className="series-depth" role="group" aria-label={`Games in this series (${games.length})`} onKeyDown={keys}>
+      <button type="button" className="icon-btn depth-step" aria-label="Previous game in the series" {...(i === 0 ? { "aria-disabled": true } : {})} onClick={() => i > 0 && onGo(games[i - 1])}>‹</button>
+      <ol className="depth-track" ref={track}>
+        {games.map((g, k) => {
+          const w = winner(g);
+          return (
+            <li key={g.id}>
+              <button type="button" className="depth-card" aria-current={k === i ? "true" : undefined} data-off={Math.sign(k - i)} onClick={() => onGo(g)}
+                aria-label={`Game ${gameNo(g)}${w ? `, ${w} won` : ""}${g.date ? `, ${shortDate(g.date)}` : ""}${k === i ? " (open)" : ""}`}>
+                <b className="tnum">G{gameNo(g)}</b>
+                <span className="depth-win truncate">{w ? `${w} won` : "Result not recorded"}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <button type="button" className="icon-btn depth-step" aria-label="Next game in the series" {...(i === games.length - 1 ? { "aria-disabled": true } : {})} onClick={() => i < games.length - 1 && onGo(games[i + 1])}>›</button>
+    </div>
   );
 }

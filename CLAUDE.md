@@ -80,6 +80,7 @@ These sections moved word for word into `docs/claude/` on Dec 7, 2026 (alan) so 
 | Weekly Comp Library discovery | `docs/claude/comp-library-discovery.md` | changing the Comp Library or its discovery job |
 | UI rules and page-by-page decisions | `docs/claude/ui.md` | any UI change, together with `DESIGN.md` (tokens, motion, design workflow) |
 | Design knowledge (alan's design preferences, feedback patterns, open and rejected items; added Dec 8, 2026) | `docs/claude/design-knowledge.md` | proposing or reviewing an interaction, motion or feedback change |
+| Motion patterns (alan's ten reusable transitions, guardrails, triggers, evidence checklist; private reference `transitions.mp4`, never committed; added Dec 18, 2026) | `DESIGN.md` "Motion patterns", `docs/claude/design-knowledge.md` "Motion patterns reference", `/motion-pattern` skill (`.claude/skills/motion-pattern`) | adding or changing any animation, transition, gesture or feedback toast |
 
 ## Locked saved pairings (enforced by `tests/locked-conclusions.test.ts`)
 

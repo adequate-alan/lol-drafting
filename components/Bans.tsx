@@ -3,12 +3,13 @@
 // Enter to ban; the field keeps focus so the next name can be typed at once. Each ban is a small muted portrait with
 // its own remove button. A ban takes a champion out of the candidate lists and the pickers and does nothing else.
 import { useKeyboardRoom } from "./useKeyboardRoom";
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { collapse, snapshot, type Snapshot } from "@/lib/collapse";
 import { BANNED, MAX_BANS, takenText } from "@/lib/bans";
 import { shakeOnce, takenExact } from "@/lib/motion";
 import type { Champion } from "@/lib/schema";
 import { ChampIcon } from "./ui";
-import { Tick } from "./Tick";
+import { Odometer } from "./Odometer";
 
 export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, onRemove, undo }: {
   bans: string[]; champions: Champion[]; locked: string[]; // champions on the board: they cannot be banned
@@ -24,6 +25,17 @@ export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, o
   const listRef = useRef<HTMLUListElement>(null);
   const room = useKeyboardRoom(input, listRef, open, text);
   const strip = useRef<HTMLDivElement>(null);
+  // A ban lifted here fades where it was while the bans after it close the gap (lib/collapse.ts, pattern 10). Only a
+  // removal made in this row: Clear, Undo and a shared link change the row without motion.
+  const leaving = useRef<Snapshot>(undefined);
+  const noteLeaving = (id: string) => {
+    leaving.current = snapshot(strip.current, ":scope > .ban-chip, :scope > .ban-undo, :scope > .ban-add", strip.current?.querySelector<HTMLElement>(`.ban-chip[data-ban="${CSS.escape(id)}"]`) ?? null);
+  };
+  useLayoutEffect(() => {
+    const s = leaving.current;
+    leaving.current = undefined;
+    collapse(strip.current, s);
+  }, [bans]);
   const full = bans.length >= MAX_BANS;
   const q = text.trim().toLowerCase();
   const off = useMemo(() => [...locked, ...bans], [locked, bans]);
@@ -56,11 +68,12 @@ export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, o
     }
     else if (e.key === "Escape") { if (open || text) { e.preventDefault(); e.stopPropagation(); setOpen(false); setText(""); } else input.current?.blur(); }
     // Backspace in the empty field takes the last ban back, the way a tag field does.
-    else if (e.key === "Backspace" && !text && bans.length) { e.preventDefault(); onRemove(bans[bans.length - 1]); }
+    else if (e.key === "Backspace" && !text && bans.length) { e.preventDefault(); noteLeaving(bans[bans.length - 1]); onRemove(bans[bans.length - 1]); }
   };
   // Removing a ban by its button keeps focus in the row: the next ban's button, else the field.
   const remove = (id: string) => {
     const i = bans.indexOf(id);
+    noteLeaving(id);
     onRemove(id);
     requestAnimationFrame(() => {
       const next = strip.current?.querySelectorAll<HTMLElement>(".ban-chip button")[Math.min(i, bans.length - 2)];
@@ -110,7 +123,7 @@ export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, o
             </ul>
           )}
         </span>
-        {bans.length > 0 && <span className="ban-count xs faint tnum" aria-hidden="true"><Tick value={bans.length} />/{MAX_BANS}</span>}
+        {bans.length > 0 && <span className="ban-count xs faint tnum" aria-hidden="true"><Odometer value={bans.length} />/{MAX_BANS}</span>}
       </div>
       <span className="sr-only" role="status">{bans.length ? `${bans.length} of ${MAX_BANS} bans: ${bans.map((id) => names[id] ?? id).join(", ")}` : ""}</span>
     </div>
