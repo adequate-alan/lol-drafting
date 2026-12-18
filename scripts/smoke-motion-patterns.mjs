@@ -125,7 +125,9 @@ export async function motionPatternChecks(browser, base, check, engine = "chromi
     for (const n of ["Yasuo", "Lee Sin", "Thresh"]) { await page.locator(".ban-add input").fill(n); await page.keyboard.press("Enter"); await page.waitForTimeout(40); }
     await page.locator('.ban-chip[data-ban="lee-sin"] button').click();
     await page.waitForTimeout(16);
-    const col = await page.evaluate(() => [!!document.querySelector(".collapse-ghost"), document.querySelector('.ban-chip[data-ban="thresh"]')?.getAnimations().some((a) => a.id === "collapse"), document.activeElement?.getAttribute("aria-label")]);
+    const col = await page.evaluate(() => [!!document.querySelector(".collapse-ghost"), document.querySelector('.ban-chip[data-ban="thresh"]')?.getAnimations().some((a) => a.id === "collapse")]);
+    // Focus moves on the next frame (Bans.tsx); headless WebKit's frames can lag, so wait for it rather than a fixed time.
+    col.push(await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Remove ban: Thresh", null, { timeout: 1500 }).then(() => "Remove ban: Thresh", () => page.evaluate(() => document.activeElement?.getAttribute("aria-label"))));
     await page.waitForTimeout(300);
     await page.locator(".ban-undo").click();
     await page.waitForTimeout(100);
