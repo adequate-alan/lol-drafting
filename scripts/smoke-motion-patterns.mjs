@@ -1,6 +1,11 @@
 // The ten motion patterns of alan's motion brief (Dec 18, 2026; DESIGN.md "Motion patterns"), rendered. Run by
 // scripts/smoke-pages.mjs in contexts of its own (desktop with a mouse, a 390px touch phone, reduced motion). Each check
 // reads state as well as motion: the board, URL, focus and labels must be right whatever the animation does.
+// Only Chromium knows the clipboard permissions; WebKit rejects the names when the next page opens.
+async function grantClipboard(ctx, origin, engine) {
+  if (engine === "chromium") await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin }).catch(() => {});
+}
+
 export async function motionPatternChecks(browser, base, check, engine = "chromium") {
   const origin = new URL(base).origin;
   const room = "/?top=aatrox&jungle=vi&mid=ahri&bot=ezreal&vs=jungle:zed,mid:syndra";
@@ -8,7 +13,7 @@ export async function motionPatternChecks(browser, base, check, engine = "chromi
   // ---------- Desktop, mouse ----------
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin }).catch(() => {});
+    await grantClipboard(ctx, origin, engine);
     await ctx.addInitScript(() => { try { localStorage.setItem("theme", "light"); localStorage.removeItem("draft-room:board"); } catch {} });
     const page = await ctx.newPage();
     await page.goto(base + room, { waitUntil: "networkidle" });
@@ -48,6 +53,8 @@ export async function motionPatternChecks(browser, base, check, engine = "chromi
     check(`motion 3 ${engine}: a full board that loads never decodes`, reload === false, String(reload));
 
     // 8 + 6. A copy the clipboard accepts draws the check and toasts; a refused one never shows a check and its error stays.
+    // WebKit and Firefox have no clipboard permission to grant: stand in an accepting clipboard so the success path runs.
+    if (engine !== "chromium") await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.resolve(); });
     await page.locator(".copy-link").click();
     await page.waitForTimeout(60);
     const ok = await page.evaluate(() => [!!document.querySelector(".copy-link .check-draw"), [...document.querySelectorAll(".toast")].map((t) => t.dataset.key + ":" + t.classList.contains("success") + ":" + !!t.querySelector(".check-draw"))]);
@@ -145,7 +152,7 @@ export async function motionPatternChecks(browser, base, check, engine = "chromi
   // ---------- Reduced motion ----------
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
-    await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin }).catch(() => {});
+    await grantClipboard(ctx, origin, engine);
     const page = await ctx.newPage();
     await page.goto(base + room, { waitUntil: "networkidle" });
     await page.waitForTimeout(300);
@@ -169,14 +176,25 @@ export async function motionPatternChecks(browser, base, check, engine = "chromi
     const page = await ctx.newPage();
     await page.goto(base + "/?top=aatrox&jungle=vi&mid=ahri&bot=ezreal&support=karma&vs=zed", { waitUntil: "networkidle" });
     await page.waitForTimeout(300);
-    const cdp = await ctx.newCDPSession(page);
+    // Chromium drives real touches through CDP; other engines get touch pointer events dispatched on the tile.
+    const cdp = engine === "chromium" ? await ctx.newCDPSession(page) : null;
     const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
     const swipe = async (sel, dx, dy, steps = 6) => {
       const t = await page.locator(sel).boundingBox();
       const x = t.x + t.width / 2, y = t.y + t.height / 2;
-      await touch("touchStart", x, y);
-      for (let i = 1; i <= steps; i++) { await touch("touchMove", x + (dx * i) / steps, y + (dy * i) / steps); await page.waitForTimeout(16); }
-      await touch("touchEnd");
+      if (cdp) {
+        await touch("touchStart", x, y);
+        for (let i = 1; i <= steps; i++) { await touch("touchMove", x + (dx * i) / steps, y + (dy * i) / steps); await page.waitForTimeout(16); }
+        await touch("touchEnd");
+      } else {
+        await page.evaluate(async ([x, y, dx, dy, steps]) => {
+          const el = document.elementFromPoint(x, y);
+          const ev = (type, cx, cy) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX: cx, clientY: cy, buttons: type === "pointerup" ? 0 : 1 }));
+          ev("pointerdown", x, y);
+          for (let i = 1; i <= steps; i++) { await new Promise((f) => setTimeout(f, 16)); ev("pointermove", x + (dx * i) / steps, y + (dy * i) / steps); }
+          ev("pointerup", x + dx, y + dy);
+        }, [x, y, dx, dy, steps]);
+      }
       await page.waitForTimeout(300);
     };
     await swipe(".board .team-row.ally .draft-slot.role-MID", -90, 4);
