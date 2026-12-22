@@ -27,6 +27,9 @@ describe("sliding selection on true tabs", () => {
     expect(s).toMatch(/cancelAnimationFrame\(waiting\);\n\s+\/\/ React commits/);
     expect(s).not.toMatch(/frames < \d+/);
   });
+  it("a Pro Drafts tab tap is compared with the URL, not with a tab still rendering (alan, 2026-12-22)", () => {
+    expect(read("components/views/ProDraftsView.tsx")).toMatch(/if \(tabInUrl\(\) !== t\) go\(/);
+  });
   it("the rendered checks run in the smoke script at desktop and phone width", () => {
     expect(read("scripts/smoke-pages.mjs")).toMatch(/for \(const w of \[1440, 390\]\) await tabSlideChecks\(page, base, check, "chromium", w\)/);
   });

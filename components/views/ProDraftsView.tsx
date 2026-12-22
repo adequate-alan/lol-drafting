@@ -262,6 +262,9 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
     const url = `${window.location.pathname}${q.size ? `?${q}` : ""}`;
     if (push) window.history.pushState(null, "", url); else window.history.replaceState(null, "", url);
   };
+  // The tab last asked for. The URL has it at once, while `f` still holds the old one until a long list has rendered, so a
+  // second tap made in between counts (alan, 2026-12-22).
+  const tabInUrl = () => new URLSearchParams(window.location.search).get("tab") || undefined;
   // A plain click on a link to this page becomes a history write; modified clicks (new tab) keep the browser's behaviour.
   const plain = (e: React.MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
   // The rows read the latest filters through a ref, so the handler stays the same and only changed games re-render.
@@ -502,7 +505,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
       <div className="tabs drafts-tabs" role="group" aria-label="Pro Drafts view">
         {([[undefined, "Games"], ["order", "Pick order"]] as const).map(([t, label]) => (
           <button key={label} type="button" className={f.tab === t ? "active" : ""} aria-pressed={f.tab === t}
-            onClick={() => { if (f.tab !== t) go({ team: f.team, champion: f.champion, role: f.role, tournament: f.tournament, tab: t }, true); }}>{label}</button>
+            onClick={() => { if (tabInUrl() !== t) go({ team: f.team, champion: f.champion, role: f.role, tournament: f.tournament, tab: t }, true); }}>{label}</button>
         ))}
       </div>
 
