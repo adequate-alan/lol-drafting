@@ -9,7 +9,7 @@ await Promise.all(engines.map(async (E) => {
     const c = await br.newContext({ viewport: { width: w, height: w < 700 ? 700 : 900 }, colorScheme: theme, hasTouch: phone, ...(E !== "firefox" ? { isMobile: phone } : {}) });
     await c.addInitScript(([t]) => { try { localStorage.setItem("theme", t); localStorage.setItem("da_install_banner_dismissed", "dismissed"); } catch {} }, [theme]);
     if (kb) await c.addInitScript(() => { let on = false; const d = Object.getOwnPropertyDescriptor(VisualViewport.prototype, "height"); Object.defineProperty(visualViewport, "height", { get() { return on ? 360 : d.get.call(visualViewport); } }); window.__kb = () => { on = true; visualViewport.dispatchEvent(new Event("resize")); }; });
-    c.setDefaultTimeout(12000); const p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => { if (!/due to access control checks/.test(e.message)) p.errs.push(e.message); }); // WebKit reports a prefetch cut off by the next navigation this way return p;
+    c.setDefaultTimeout(12000); const p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => { if (!/due to access control checks/.test(e.message)) p.errs.push(e.message); }); return p;
   };
   const go = async (p, u) => { await p.goto(base + u, { waitUntil: "load" }); await p.waitForTimeout(900); };
   const PAGES = ["/", "/synergies/bot/?champ=ezreal", "/comps/", "/pool/", "/insights/", "/insights/?view=lessons", "/pro-drafts/", "/pro-drafts/?tab=order", "/pro-builds/", "/pro-builds/pinned/", "/geng/", "/meta/", "/patch-notes/", "/about/", "/404.html"];
