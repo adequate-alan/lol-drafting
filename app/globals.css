@@ -2659,6 +2659,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
     .drafts-table tr { gap: 0 var(--s1); }
     .drafts-table .team-line { gap: var(--s2); }
     .drafts-table .team-line .team-mark { width: 20px; height: 17px; }
+    .drafts-table .team-line .team-name { -webkit-line-clamp: 3; } /* "Team Secret Whales" takes one word a line at 375px */
   }
   .drafts-table .pick-cell { padding: var(--s1) 0; }
   /* The narrowest phones (360px and below; alan, 2026-12-22, UI audit F1): beside five portraits the name has no room and
@@ -3528,7 +3529,7 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
 :is(.tabs a, .seg a, .seg button, .role-tab, .select-trigger, .select-option, .picker-list li, .pick-rail li a, .pick-rail li button,
   .dw-row, .dw-stat-line, .dw-duo-half, .build-line, .build-pick, .home-player, .home-chip, .top-games > li > button, .pair-list > li > button,
   .lu-champ, .swap-item, .pinned-filters .chip, .pinned-only, .ins-row, .ins-topics button, .px-slot, .px-pick, .px-quick-pair, .tm-chip, .lab-pick, .depth-card,
-  .cc-summary, .game-panel .pick-btn, .drafts-table tbody.game-rows):active:not(:disabled, [aria-disabled="true"], :has(:is(.btn, .icon-btn, .champ-btn, .pin-btn, .fit-icon):active)) {
+  .cc-summary, .slot-body, .slot-change, .slot-remove, .fit-toggle, a.player-chip, .game-panel .pick-btn, .drafts-table tbody.game-rows):active:not(:disabled, [aria-disabled="true"], :has(:is(.btn, .icon-btn, .champ-btn, .pin-btn, .fit-icon):active)) {
   background: var(--surface-press);
 }
 .fit-row:active:not(:has(:is(.btn, .icon-btn, .fit-icon, .fit-toggle, .pop-trigger):active)) { background: var(--surface-press); }
@@ -3536,6 +3537,7 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
 .drafts-table tbody.game-rows:active:not(:has(.champ-btn:active)) td { background: var(--surface-press); }
 .disclosure > summary:active { color: var(--text); background: var(--surface-press); box-shadow: 0 0 0 4px var(--surface-press); border-radius: 1px; }
 .src-toggle:active, th button.sort:active { color: var(--accent-text); }
+th:has(> button.sort:active) { background: var(--surface-press); }
 :is(.nav-item, .botnav-item):active { background: var(--side-border); }
 
 /* ---------- Bottom navigation prototype (alan, 2026-12-09; components/Sidebar.tsx) ----------
