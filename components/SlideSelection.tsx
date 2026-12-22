@@ -24,6 +24,8 @@ let handoffImpl: ((strip: HTMLElement) => void) | null = null;
 export function slideFromActive(strip: HTMLElement | null | undefined) { if (strip) handoffImpl?.(strip); }
 type Run = { ind: HTMLElement; strip: HTMLElement; hold: HTMLElement; anim: Animation };
 
+// How long a switch may wait for its new selection to render before it is given up (the tab then changes without a slide).
+const RENDER_WAIT_MS = 2000;
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const token = (name: string, fallback: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 // the build's CSS minifier writes 180ms as .18s
@@ -55,6 +57,8 @@ function fadeIn(el: Element) {
 export function SlideSelection() {
   useEffect(() => {
     let run: Run | null = null;
+    // the switch still waiting for its new selection to render; a newer switch replaces it, so only the latest one slides
+    let waiting = 0;
     const stop = () => {
       if (!run) return;
       const r = run; run = null;
@@ -78,23 +82,30 @@ export function SlideSelection() {
       if (!s0) return;
       const old = single(s0);
       if (!old || (old === it && !keyboard)) return;
-      follow(s0, old);
+      follow(s0, old, keyboard ? undefined : it);
     }
     // waits for the strip's selection to leave `old`, then slides the copy from `old` (or the running copy) to it
-    function follow(s0: HTMLElement, old: HTMLElement) {
+    function follow(s0: HTMLElement, old: HTMLElement, target?: HTMLElement) {
       const k = kind(s0), sr = s0.getBoundingClientRect(), key = keyOf(s0);
-      // a slide still running starts from where its copy is now
-      const from: Box = run && run.strip === s0 ? (({ left, top, width, height }) => ({ x: left, y: top, w: width, h: height }))(run.ind.getBoundingClientRect()) : box(old, k);
-      const rel = { x: from.x - sr.left, y: from.y - sr.top, w: from.w, h: from.h };
-      let frames = 0;
-      // React commits the new selection a frame or two later (deferred values, route changes): wait up to ~20 frames
+      const at = (r: Box, o: DOMRect): Box => ({ x: r.x - o.left, y: r.y - o.top, w: r.w, h: r.h });
+      const drawn = (r: Run): Box => { const c = r.ind.getBoundingClientRect(); return { x: c.left, y: c.top, w: c.width, h: c.height }; };
+      const rest = at(box(old, k), sr), prev = run && run.strip === s0 ? run : null, caught = prev && at(drawn(prev), sr);
+      const place = target && [...s0.children].indexOf(target), text = target?.textContent;
+      // the clicked option, also when its strip was mounted again; an option passed on the way there is not the destination
+      const arrived = (s: HTMLElement, now: HTMLElement) => !target || now === target || now.textContent === text || [...s.children].indexOf(now) === place;
+      const until = performance.now() + RENDER_WAIT_MS;
+      cancelAnimationFrame(waiting);
+      // React commits the new selection when its section has rendered, which a long list can take many frames to do
+      // (alan, 2026-12-22: a 20-frame limit dropped the slide on phone Pro Drafts). Wait for that, not for a frame count.
       const tick = () => {
         const s = find(s0, key, sr);
         const now = s && single(s);
-        if (!s || !now || (now === old && s === s0)) { if (++frames < 20) requestAnimationFrame(tick); return; }
-        land(s, now, k, rel);
+        if (!s || !now || (now === old && s === s0) || !arrived(s, now)) { if (performance.now() < until) waiting = requestAnimationFrame(tick); return; }
+        // a slide still running starts from where its copy is now; one that ended while waiting left the highlight on `old`
+        const from = !prev || prev !== run ? rest : prev.ind.isConnected ? at(drawn(prev), s.getBoundingClientRect()) : caught!;
+        land(s, now, k, from);
       };
-      requestAnimationFrame(tick);
+      waiting = requestAnimationFrame(tick);
     }
     function land(s: HTMLElement, it: HTMLElement, k: string, rel: Box) {
       const sr = s.getBoundingClientRect();
@@ -129,7 +140,7 @@ export function SlideSelection() {
     document.addEventListener("click", onClick, true);
     document.addEventListener("keydown", onKey, true);
     handoffImpl = (strip) => { if (strip.matches(STRIP)) { const old = single(strip); if (old) follow(strip, old); } };
-    return () => { handoffImpl = null; stop(); document.removeEventListener("click", onClick, true); document.removeEventListener("keydown", onKey, true); };
+    return () => { handoffImpl = null; cancelAnimationFrame(waiting); stop(); document.removeEventListener("click", onClick, true); document.removeEventListener("keydown", onKey, true); };
   }, []);
   return null;
 }
