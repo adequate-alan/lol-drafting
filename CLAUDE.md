@@ -33,7 +33,8 @@ Every recommendation, card and suggestion keeps these apart, in separate fields 
 - Never delete valid pro evidence because it is not one of alan's saved picks. Pairings the workbook cites without a
   recorded draft stay, flagged `backedByGame: false`.
 - Evidence sets are events in `meta.json` `events` (LCK 2026 playoffs on 16.16, archive; Demacia Cup 2026 on 16.18 and
-  Worlds 2026 once listed, refreshed daily, see below).
+  Worlds 2026, both fully imported; Demacia stands at 70 of 71 games because Gol.gg game 83620 cannot be imported, a
+  known exception, never filled in by hand). The twice-daily refresh is in `docs/claude/pro-data-refresh.md`.
   Pro evidence shows event, patch and date, newest patch first (`lib/evidence.ts`). A current-meta event never edits saved
   pairings and stays out of the Gen.G page's LCK patterns (`tests/demacia-cup.test.ts`); Gen.G's recorded Worlds 2026
   games show in their own "Worlds 2026" view apart from the labelled LCK archive, records only (alan, 2026-11-05; the Finals hub below since 2026-11-14).
@@ -128,10 +129,11 @@ Impeccable (github.com/pbakaus/impeccable) is the design-review method for front
 inconsistent, critique finds what is ineffective, polish improves what already works.
 
 - **Check availability first.** Only invoke an Impeccable command after verifying it is available in the current
-  environment. If it is not, say so plainly; never substitute a generic review and call it Impeccable. Claude's cloud
-  environments can't reach the npm registry, so `npx impeccable install` and the plugin route fail there; clone the
-  GitHub repo and run its bundled launcher (`plugin/skills/impeccable/scripts/impeccable context|detect`) and reference
-  files instead, and state that route in the report. Nothing from Impeccable is committed to this repo except `PRODUCT.md` at the root (product facts from `/impeccable init`, alan 2026-10-11: audience, purpose, constraints, WCAG 2.2 AA target; no visual rules), which the launcher loads for every audit, critique and polish.
+  environment. If it is not, say so plainly; never substitute a generic review and call it Impeccable. What a
+  cloud session can reach varies, so try it in that session instead of assuming: if `npx impeccable install` or the
+  plugin route fails, clone the GitHub repo and run its bundled launcher
+  (`plugin/skills/impeccable/scripts/impeccable context|detect`) and reference files instead. State the route used in the
+  report, and never bypass a network block. Nothing from Impeccable is committed to this repo except `PRODUCT.md` at the root (product facts from `/impeccable init`, alan 2026-10-11: audience, purpose, constraints, WCAG 2.2 AA target; no visual rules), which the launcher loads for every audit, critique and polish.
 - **`/impeccable audit`** (technical assessment): use when evaluating an existing page, introducing major UI changes or
   hunting inconsistencies across components. Covers spacing, typography, alignment, responsiveness, accessibility and
   design-system consistency. Run before significant redesigns and after substantial frontend changes to catch
