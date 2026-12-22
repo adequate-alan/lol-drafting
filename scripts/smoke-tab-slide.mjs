@@ -17,6 +17,13 @@ const HELPERS = `
     && s.querySelectorAll(${JSON.stringify(ITEM)}).length > 1 && s.querySelectorAll(":scope > .active").length === 1);
   window.__items = (s) => [...s.querySelectorAll(${JSON.stringify(ITEM)})].filter((x) => !x.disabled && x.getAttribute("aria-disabled") !== "true" && x.getBoundingClientRect().width > 0);
   window.__frames = (n) => new Promise((r) => { const f = (i) => (i ? requestAnimationFrame(() => f(i - 1)) : r()); f(n); });
+  // Waits until the strip labelled like s shows this option (by place) as selected (a long list renders over many frames), then
+  // the copy must be there within 3 frames of it. Returns the copy, or null if it never came.
+  window.__arrive = async (s, opt) => { const at = [...s.children].indexOf(opt); const l = s.getAttribute("aria-label") ?? ""; const until = performance.now() + 2000;
+    const on = () => ((l && document.querySelector('[aria-label="' + CSS.escape(l) + '"]')) || s).children[at]?.classList.contains("active");
+    while (!on() && performance.now() < until) await window.__frames(1);
+    for (let k = 0; k < 3; k++) { const c = document.querySelector(".sw-ind"); if (c) return c; await window.__frames(1); }
+    return document.querySelector(".sw-ind"); };
   window.__box = (it) => { const r = it.getBoundingClientRect(); const pill = it.parentElement.matches(".seg");
     const h = pill ? r.height : (parseFloat(getComputedStyle(it).borderBottomWidth) || 2); return { x: r.left, y: pill ? r.top : r.bottom - h, w: r.width }; };
 `;
@@ -40,7 +47,7 @@ async function oneStrip(page, i, reduced) {
     const href = target.getAttribute("href");
     const leaves = target.tagName === "A" && href && !href.startsWith("#") && !href.startsWith("?") && new URL(href, location.href).pathname !== location.pathname;
     target.click();
-    let copy = null, landed = null;
+    let copy = !reduced && !leaves && (await window.__arrive(s, target)) ? true : null, landed = null;
     for (let k = 0; k < 30; k++) {
       await window.__frames(1);
       const ind = document.querySelector(".sw-ind");
@@ -57,16 +64,15 @@ async function oneStrip(page, i, reduced) {
     // Mid-slide reversal: start a slide back to the first option, hold it, then go to the target again.
     const items2 = window.__items(strip);
     items2[first]?.click();
-    let ind = null;
-    for (let k = 0; k < 20 && !ind; k++) { await window.__frames(1); ind = document.querySelector(".sw-ind"); }
+    const ind = await window.__arrive(strip, items2[first]);
     if (!ind) return { ...out, reversal: "no copy for the second slide" };
     const a = ind.getAnimations()[0];
-    a.currentTime = 30; a.playbackRate = 0.02;
+    a.currentTime = 30; a.playbackRate = 0;
     await window.__frames(1);
     const drawn = ind.getBoundingClientRect().left;
     window.__items(strip)[items2.indexOf(items2.find((x) => x.textContent === target.textContent))]?.click();
     let start = null;
-    for (let k = 0; k < 20 && start === null; k++) {
+    for (const until = performance.now() + 2000; performance.now() < until && start === null;) {
       await window.__frames(1);
       const j = document.querySelector(".sw-ind");
       const b = j?.getAnimations()[0];

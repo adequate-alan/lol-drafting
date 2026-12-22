@@ -9,6 +9,7 @@ import { Section, type DrawerEnv } from "@/components/drawer/parts";
 import { patchNotesHref } from "@/lib/drawer";
 import { comparePatch } from "@/lib/patch";
 import { CATEGORY_LABEL, patchHref, type Change } from "@/lib/patch-changes";
+import { Chevron } from "@/components/icons";
 
 export function PatchTab({ env }: { env: DrawerEnv }) {
   const { id, name, changes, data } = env;
@@ -51,7 +52,7 @@ export function PatchTab({ env }: { env: DrawerEnv }) {
                       </span>
                     )}
                   </span>
-                  <span className="dw-chevron" aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
+                  <span className="dw-chevron" aria-hidden="true"><Chevron dir={isOpen ? "down" : "right"} /></span>
                 </button>
                 {isOpen && (
                   <div className="dw-detail">

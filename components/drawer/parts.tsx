@@ -15,6 +15,8 @@ import type { HistoryPoint } from "@/lib/pro-priority";
 import type { ProposedLink } from "@/lib/proposed";
 import type { Change } from "@/lib/patch-changes";
 import { ROLES, type Attr, type Champion, type Role } from "@/lib/schema";
+import { teamName } from "@/lib/team-name";
+import { Chevron } from "@/components/icons";
 
 export const TIER_LABEL = Object.fromEntries(TIERS) as Record<Tier, string>;
 export interface Partner { id: string; role: Role }
@@ -69,7 +71,7 @@ export function PartnerRow({ env, id, role, note, tag, kind }: { env: DrawerEnv;
         {desc && <span className="dw-row-sub">{desc}</span>}
       </span>
       <span className="dw-row-end xs muted tnum">{games ? `${games} game${games > 1 ? "s" : ""}` : ""}</span>
-      <span className="dw-chevron" aria-hidden="true">›</span>
+      <span className="dw-chevron" aria-hidden="true"><Chevron dir="right" /></span>
     </button>
   );
 }
@@ -107,15 +109,15 @@ function GameRow({ env, g, open, onToggle, partner }: { env: DrawerEnv; g: ProGa
           <span className="dw-row-name">{g.label}{d.won != null && <span className={`res ${d.won ? "win" : "loss"}`}>{d.won ? "W" : "L"}</span>}{g.pending && <span className="badge plain"> pending refresh</span>}</span>
           <span className="dw-row-sub tnum">{when}{p && <> · with {env.name(p)}</>}{shared > 0 && <span className="faint"> · +{shared} from this comp</span>}</span>
         </span>
-        <span className="dw-chevron" aria-hidden="true">{open ? "▾" : "▸"}</span>
+        <span className="dw-chevron" aria-hidden="true"><Chevron dir={open ? "down" : "right"} /></span>
       </button>
       {open && (
         <div className="dw-detail">
           {d.draft ? (
             <>
-              <MiniDraft env={env} picks={d.draft.picks} label={d.draft.team} side={d.side} won={d.won} mark={p ? [p] : []} />
-              {d.other ? <MiniDraft env={env} picks={d.other.picks} label={d.other.team} side={d.other.side} won={d.other.won} />
-                : <p className="xs muted">Opponent {d.draft.opponent}: draft not recorded.</p>}
+              <MiniDraft env={env} picks={d.draft.picks} label={teamName(d.draft.team)} side={d.side} won={d.won} mark={p ? [p] : []} />
+              {d.other ? <MiniDraft env={env} picks={d.other.picks} label={teamName(d.other.team)} side={d.other.side} won={d.other.won} />
+                : <p className="xs muted">Opponent {teamName(d.draft.opponent)}: draft not recorded.</p>}
               <dl className="dw-kv">
                 {d.side && <><dt>Side</dt><dd>{d.side === "blue" ? "Blue" : "Red"} side{d.won != null && <>, {d.won ? "won" : "lost"}</>}</dd></>}
                 {d.draft.bans?.length ? <><dt>Bans</dt><dd>{d.draft.bans.map(env.name).join(", ")}</dd></> : null}

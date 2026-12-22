@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { BASE_PATH } from "@/lib/site";
+import { CloseMark } from "@/components/icons";
 import {
   ENGAGED_MS, INSTALL_DISMISSED_KEY, INSTALL_SECTIONS_KEY, type InstallSurface,
   isIOSSafari, isMeaningfulVisit, isStandalone, sectionOf,
@@ -105,7 +106,7 @@ export function InstallBanner() {
         )}
       </div>
       {surface === "native" && <button className="btn sm primary" onClick={install} disabled={leaving}>Install</button>}
-      <button className="icon-btn install-close" aria-label="Dismiss" onClick={dismiss} disabled={leaving}>×</button>
+      <button className="icon-btn install-close" aria-label="Dismiss" onClick={dismiss} disabled={leaving}><CloseMark /></button>
     </aside>
   );
 }

@@ -13,6 +13,9 @@ import { ChampIcon } from "@/components/ui";
 import { TournamentMark } from "@/components/TournamentMark";
 import { isLegacyPin, migratePins, togglePin } from "@/lib/pinned-players";
 import type { BuildRow } from "@/lib/pro-builds";
+import { teamName } from "@/lib/team-name";
+import { useKeyboardRoom } from "@/components/useKeyboardRoom";
+import { Chevron } from "@/components/icons";
 
 // Players are pinned by Gol.gg player id (names kept beside them for display); teams by name, tournaments by event id.
 // Pro Drafts (alan, 2026-10-13) shares the team and tournament pins and adds champions (by id) and series (by name).
@@ -110,7 +113,8 @@ export function PinPicker({ kind, value, options: entries, onChange, placeholder
   const [noun, plural] = nouns ?? NOUN[kind];
   const pinNoun = NOUN[kind][0].toLowerCase();
   const labelOf = new Map(entries);
-  const label = (v: string) => (v ? labelOf.get(v) ?? v : `All ${plural}`);
+  const teamLabel = (l: string) => (kind === "team" ? teamName(l) : l);
+  const label = (v: string) => (v ? teamLabel(labelOf.get(v) ?? v) : `All ${plural}`); // a pin and a value stay the stored name
   const players = entries.map(([v]) => v);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -122,30 +126,35 @@ export function PinPicker({ kind, value, options: entries, onChange, placeholder
   const menu = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<MenuPos | null>(null);
 
-  const q = query.trim().toLowerCase();
+  const q = query.trim().toLowerCase().replace(/’/g, "'"); // phones type a curly apostrophe
   // Pinned first, in the order they had when the menu opened: pinning a row never moves it out from under the pointer.
   const [orderPins, setOrderPins] = useState<string[]>();
   useEffect(() => { setOrderPins(open ? players.filter(isPinned) : undefined); }, [open]);
   const first = (p: string) => (orderPins ? orderPins.includes(p) : isPinned(p));
   const sorted = [...players].filter((p) => !pinnedOnly || isPinned(p) || p === value).sort((a, b) => Number(first(b)) - Number(first(a)) || label(a).localeCompare(label(b)));
-  const shown = q ? sorted.filter((p) => label(p).toLowerCase().includes(q)) : sorted;
+  const shown = q ? sorted.filter((p) => label(p).toLowerCase().includes(q) || (kind === "team" && p.toLowerCase().includes(q))) : sorted;
   const options = q ? shown : ["", ...shown]; // "" = all
 
   // The menu is the shared dropdown's: portalled, fixed, placed by menuPlace (flips above when below is short), so a
   // toolbar or table never clips it. The side is chosen when it opens and kept while typing narrows the list.
   const side = useRef<"below" | "above">(undefined);
+  // Phones: with the on-screen keyboard up the menu always hangs below the field, in the room above the keyboard
+  // (UI audit F11). Measured from the field, because the menu may have opened above it.
+  const fromField = useRef<HTMLElement>(null);
+  const keyboardRoom = useKeyboardRoom(box, fromField, open, query);
   const placeMenu = useCallback(() => {
     const r = box.current?.querySelector(".select-trigger")?.getBoundingClientRect();
     if (!r) return;
     // Tournament rows carry a mark and a pin, so their menu starts wider and is placed to fit on a phone.
     const next = menuPlace(r, Math.max(options.length, 6) + 1, kind === "event" ? 230 : 150, 280);
+    if (keyboardRoom != null) return setPos({ ...next, top: r.bottom + 4, bottom: undefined, maxHeight: Math.min(300, keyboardRoom) });
     const now = next.top != null ? "below" : "above";
     side.current ??= now;
     if (side.current === now) return setPos(next);
     const room = side.current === "below" ? window.innerHeight - r.bottom - 12 : r.top - 12;
     setPos(side.current === "below" ? { ...next, top: r.bottom + 4, bottom: undefined, maxHeight: Math.min(300, room) }
       : { ...next, top: undefined, bottom: window.innerHeight - r.top + 4, maxHeight: Math.min(300, room) });
-  }, [options.length, kind]);
+  }, [options.length, kind, keyboardRoom]);
   useLayoutEffect(() => { if (open) placeMenu(); else { setPos(null); side.current = undefined; } }, [open, placeMenu]);
   useEffect(() => {
     if (!open) return;
@@ -190,7 +199,7 @@ export function PinPicker({ kind, value, options: entries, onChange, placeholder
           onFocus={() => setActive(Math.max(0, options.indexOf(value)))}
           onChange={(e) => { setQuery(e.target.value); setOpen(true); setActive(0); }} onKeyDown={onKey} />
         {/* The chevron opens and closes the menu, like the shared dropdown's trigger; the text field keeps it open for typing. */}
-        <svg className="select-chevron" viewBox="0 0 10 10" aria-hidden="true" onMouseDown={(e) => { e.preventDefault(); }} onClick={(e) => { if (open) { e.stopPropagation(); close(); } }}><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <Chevron className="select-chevron" onMouseDown={(e) => { e.preventDefault(); }} onClick={(e) => { if (open) { e.stopPropagation(); close(); } }} />
       </div>
       {at && createPortal(
         <div ref={exit.leaving ? undefined : menu} className={`select-menu player-menu ${at.bottom != null ? "above" : ""} ${exit.leaving ? "leaving" : ""}`.replace(/ +/g, " ").trim()}

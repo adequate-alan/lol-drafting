@@ -1056,7 +1056,7 @@ await page.locator(".theme-toggle").click();
   await open("/meta/");
   await page.locator(".priority-table .champ-link").first().click();
   const drawer = await page.locator(".drawer").textContent().catch(() => "");
-  check("meta: champion drawer opens on Overview with Synergy, Pro evidence, Pro builds, Patch and Logic apart", /Synergy/.test(drawer) && /Pro evidence/i.test(drawer) && /Pro builds/.test(drawer) && /Patch/.test(drawer) && /Logic/.test(drawer) && /Use in Draft Room/.test(drawer), drawer.slice(0, 80));
+  check("meta: champion drawer opens on Overview with Synergy, Pro evidence, Pro builds, Patch and Logic apart", /Synergy/.test(drawer) && /Pro evidence/i.test(drawer) && /Pro builds/.test(drawer) && /Patch/.test(drawer) && /Logic/.test(drawer) && /Open in Draft Room/.test(drawer), drawer.slice(0, 80));
   check("meta: the drawer has five tabs with counts", (await page.locator(".drawer-tab").allTextContents()).join("|").replace(/\d+/g, "").trim() === "Overview|Synergies|Pro|Builds|Patch", (await page.locator(".drawer-tab").allTextContents()).join("|"));
   await page.keyboard.press("Escape");
   // Pinned players in the drawer (alan, 2026-10-13): Ruler (Gol.gg id 685) has archived LCK Ashe bot games.
@@ -1170,10 +1170,10 @@ await page.locator(".theme-toggle").click();
   await page.waitForTimeout(400);
   check("comps: Back closes the drawer without leaving the page", (await drawer.count()) === 0 && page.url().endsWith("/comps/?kind=all"), page.url());
   await naut.click();
-  await drawer.locator("a", { hasText: "Use in Draft Room" }).click();
+  await drawer.locator("a", { hasText: "Open in Draft Room" }).click();
   await page.waitForURL(/\?support=nautilus/, { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(500);
-  check("comps: Use in Draft Room loads the champion in its role", /\/lol-drafting\/\?support=nautilus$/.test(page.url()) && /Nautilus/.test(await page.locator(".draft-slots").first().textContent()), page.url());
+  check("comps: Open in Draft Room loads the champion in its role", /\/lol-drafting\/\?support=nautilus$/.test(page.url()) && /Nautilus/.test(await page.locator(".draft-slots").first().textContent()), page.url());
   await open("/comps/?kind=all");
   await page.locator("#mage-bot-siege .lu-champ", { hasText: "Nautilus" }).click();
   await page.locator(".drawer a", { hasText: "View in Champion Pool" }).click();
@@ -1217,7 +1217,7 @@ await page.locator(".theme-toggle").click();
   await yp.locator(".lu-top .lu-swaps").click();
   await yp.locator(".swap-menu .swap-item", { hasText: "Ambessa" }).click();
   await page.waitForTimeout(200);
-  const variation = await yp.locator("a", { hasText: "Use variation in Draft Room" }).getAttribute("href").catch(() => "");
+  const variation = await yp.locator("a.btn", { hasText: "Open in Draft Room" }).getAttribute("href").catch(() => "");
   check("comps: picking a swap previews it with its own Draft Room link",
     (await yp.locator(".lu-top .lu-name").textContent()) === "Ambessa" && (await yp.locator(".shell-preview").count()) === 1 && /top=ambessa&jungle=pantheon/.test(variation ?? ""), variation ?? "");
   await yp.locator(".shell-preview button", { hasText: "Reset" }).click();
@@ -2396,7 +2396,7 @@ if (shots) {
   await opener.click();
   await page.locator(".drawer").waitFor();
   const roomActions = await page.locator(".drawer-foot a").allTextContents();
-  check("drawer: inside the Draft Room the actions never offer Use in Draft Room", roomActions.length > 0 && !roomActions.includes("Use in Draft Room"), roomActions.join("|"));
+  check("drawer: inside the Draft Room the actions never offer Open in Draft Room", roomActions.length > 0 && !roomActions.includes("Open in Draft Room"), roomActions.join("|"));
   await page.keyboard.press("Escape");
   await page.locator(".drawer").waitFor({ state: "detached", timeout: 1000 }).catch(() => {});
   // Motion tokens: one system, reduced motion drops movement but keeps the fade

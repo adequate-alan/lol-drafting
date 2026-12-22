@@ -13,13 +13,14 @@ import { describePro, laneOpponent, type Counter } from "@/lib/counters";
 import { matchupRead, NO_READ_TEXT, READ_DISCLAIMER, UNREAD_TEXT, type MatchupBook } from "@/lib/matchup-read";
 import { COUNTER_NO_READ_LESSON, lessonHref } from "@/lib/draft-insights";
 import type { CounterFreshness } from "@/lib/counter-freshness";
-import { shortDate } from "@/lib/evidence";
+import { shortDate, fullDate } from "@/lib/evidence";
 import { evidenceGames, type EvidenceGame, type Picks } from "@/lib/pro-evidence";
 import { ROLES, type ProDraft, type Role, type Source } from "@/lib/schema";
 import type { ProSuggestion } from "@/lib/suggest";
 import { ChampIcon } from "./ChampIcon";
 import { Popover } from "./Popover";
 import { patchLabel } from "@/lib/patch";
+import { teamName } from "@/lib/team-name";
 
 const ROLE_SHORT: Record<Role, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" };
 const HOVER_GAMES = 3; // games shown before "View all"
@@ -97,7 +98,7 @@ function GameItem({ g, champion, role, n }: { g: EvidenceGame; champion: string;
   return (
     <li className="pe-game">
       <div className="pe-game-head">
-        <span className="pe-teams">{g.team ? <><b>{g.team}</b>{g.opponent && <span className="muted"> vs {g.opponent}</span>}</> : <b>{g.seriesGame}</b>}</span>
+        <span className="pe-teams">{g.team ? <><b>{teamName(g.team)}</b>{g.opponent && <span className="muted"> vs {teamName(g.opponent)}</span>}</> : <b>{g.seriesGame}</b>}</span>
         {g.won === true ? <span className="pe-res win">Win</span> : g.won === false ? <span className="pe-res loss">Loss</span>
           : <span className="pe-res none">{g.pending ? "Pending" : "Result not recorded"}</span>}
       </div>
@@ -108,7 +109,7 @@ function GameItem({ g, champion, role, n }: { g: EvidenceGame; champion: string;
       {g.picks && <MiniDraft team={g.team} opponent={g.opponent} ours={g.picks} theirs={g.enemyPicks} hl={[champion, ...g.with.map((w) => w.id)]} vs={g.facing.map((f) => f.id)} n={n} />}
       <p className="pe-why">
         {g.pending ? <>Supplied game link with {list(g.with.map((w) => n(w.id)))}; the full draft isn&apos;t recorded.</>
-          : <>Teammate pairing: {n(champion)} ({ROLE_SHORT[role]}) with {list(g.with.map((w) => `${n(w.id)} (${ROLE_SHORT[w.role!]})`))}{g.team ? ` on ${g.team}` : ""}.</>}
+          : <>Teammate pairing: {n(champion)} ({ROLE_SHORT[role]}) with {list(g.with.map((w) => `${n(w.id)} (${ROLE_SHORT[w.role!]})`))}{g.team ? ` on ${teamName(g.team)}` : ""}.</>}
       </p>
       {g.facing.length > 0 && (
         <p className="pe-why vs">Against {list(g.facing.map((f) => `${n(f.id)} (${ROLE_SHORT[f.role!]})`))}, as in your enemy draft: an observed matchup, not proof of a counter.</p>
@@ -131,7 +132,7 @@ function MiniDraft({ team, opponent, ours, theirs, hl, vs, n }: {
     </div>
   );
   return (
-    <div className="mini-draft" aria-label={`${team ?? "Team"}: ${ROLES.map((r) => n(ours[r])).join(", ")}${theirs ? `. ${opponent ?? "Opponent"}: ${ROLES.map((r) => n(theirs[r])).join(", ")}` : ""}`} role="img">
+    <div className="mini-draft" aria-label={`${teamName(team) ?? "Team"}: ${ROLES.map((r) => n(ours[r])).join(", ")}${theirs ? `. ${teamName(opponent) ?? "Opponent"}: ${ROLES.map((r) => n(theirs[r])).join(", ")}` : ""}`} role="img">
       {row(team, ours, (id) => (hl.includes(id) ? "hl" : ""))}
       {theirs ? row(opponent, theirs, (id) => (vs.includes(id) ? "vs" : ""))
         : <div className="md-row none"><span className="md-team">{opponent ?? ""}</span><span className="faint">Opponent draft not recorded</span></div>}
@@ -156,7 +157,7 @@ export function CounterTrigger({ c, names, fresh, book, claim }: { c: Counter; n
           <p className="pop-sub">{n(c.champion)} into {list(e.vs.map(n))}{e.with ? ` with ${n(e.with)}` : ""}: a statistically favourable {e.scope === "duo" ? "duo" : "lane"} matchup.</p>
           {unsure && <p className="pop-sub">{claim!.detail}: the enemy role is not confirmed, so this matchup may not happen. The DPM evidence below is unchanged.</p>}
           <dl className="pop-kv">
-            <dt>Matchup</dt><dd><a href={e.url} target="_blank" rel="noopener noreferrer" title={`DPM.LOL, updated ${e.updated}`}>DPM.LOL</a> <span className="mono">{(e.winRate * 100).toFixed(1)}%</span> over <span className="mono">{e.games.toLocaleString("en-US")}</span> games · <span className="mono">{patchLabel(e.patch)}</span>{e.rank ? ` · ${e.rank}` : ""}</dd>
+            <dt>Matchup</dt><dd><a href={e.url} target="_blank" rel="noopener noreferrer" title={`DPM.LOL, updated ${fullDate(e.updated)}`}>DPM.LOL</a> <span className="mono">{(e.winRate * 100).toFixed(1)}%</span> over <span className="mono">{e.games.toLocaleString("en-US")}</span> games · <span className="mono">{patchLabel(e.patch)}</span>{e.rank ? ` · ${e.rank}` : ""}</dd>
             {e.delta !== undefined && <><dt>DPM shows</dt><dd><span className="mono">{e.delta > 0 ? "+" : ""}{e.delta.toFixed(1)}</span> beside this row in its list: DPM&apos;s own relative figure, kept apart from the win rate above and never read as one.</dd></>}
             {e.stale && <><dt>Older patch</dt><dd>Collected on patch <span className="mono">{patchLabel(e.patch)}</span>{fresh?.newest ? <> (current <span className="mono">{patchLabel(fresh.newest)}</span>)</> : ""}: a historical matchup that may no longer reflect current balance. Strength is unchanged.<StaleChanges ids={[c.champion, ...e.vs, ...(e.with ? [e.with] : [])]} fresh={fresh} n={n} /></dd></>}
             {e.note && <><dt>Held back</dt><dd>{e.note}</dd></>}
@@ -274,7 +275,7 @@ function MetaGame({ g, s, n }: { g: StartGame; s: StartingPick; n: (id: string) 
   return (
     <li className="pe-game">
       <div className="pe-game-head">
-        <span className="pe-teams"><b>{g.team}</b><span className="muted"> vs {g.opponent}</span></span>
+        <span className="pe-teams"><b>{teamName(g.team)}</b><span className="muted"> vs {teamName(g.opponent)}</span></span>
         <span className={`pe-res ${g.won ? "win" : "loss"}`}>{g.won ? "Win" : "Loss"}</span>
       </div>
       <div className="pe-meta">

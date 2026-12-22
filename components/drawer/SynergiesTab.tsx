@@ -9,6 +9,7 @@ import { PartnerRow, Section, roleName, type DrawerEnv } from "@/components/draw
 import { compsHref, savedBotShapes, synergiesHref } from "@/lib/drawer";
 import { CONFIDENCE_LABEL } from "@/lib/proposed";
 import { ROLES } from "@/lib/schema";
+import { Chevron } from "@/components/icons";
 
 export function SynergiesTab({ env }: { env: DrawerEnv }) {
   const { id, role, name, data, index, comp, saved, proposed } = env;
@@ -86,7 +87,7 @@ export function SynergiesTab({ env }: { env: DrawerEnv }) {
                   <span className="dw-row-name">{s.name}<span className="xs faint"> · {s.kind === "observed" ? "pro" : "template"}</span></span>
                   <span className="dw-shell-picks">{ROLES.map((r) => <ChampIcon key={r} id={s.slots[r]} name={name(s.slots[r])} role={r} size="xs" />)}</span>
                 </span>
-                <span className="dw-chevron" aria-hidden="true">›</span>
+                <span className="dw-chevron" aria-hidden="true"><Chevron dir="right" /></span>
               </Link>
             ))}
           </div>

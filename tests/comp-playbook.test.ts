@@ -124,7 +124,7 @@ describe("Similar pro drafts: team marks", () => {
   });
   it("the row's own team, left of its full name; never the opponent; decorative with a text-only fallback", () => {
     const room = read("components/DraftRoom.tsx");
-    expect(room).toMatch(/<span className="team-name-cell"><TeamMark team=\{d\.team\} reserve=\{[^}]+\}\s*\/>\{d\.team\}<\/span>/);
+    expect(room).toMatch(/<span className="team-name-cell"><TeamMark team=\{d\.team\} reserve=\{[^}]+\}\s*\/>\{teamName\(d\.team\)\}<\/span>/);
     expect(room).not.toMatch(/TeamMark team=\{d\.opponent\}/);
     const logo = read("components/TeamLogo.tsx");
     expect(logo).toMatch(/alt="" draggable=\{false\}/);

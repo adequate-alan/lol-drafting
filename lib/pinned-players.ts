@@ -6,6 +6,7 @@
 import { comparePatch, samePatch } from "./patch";
 import { buildsHref, type BuildRow } from "./pro-builds";
 import { ROLES, type Role } from "./schema";
+import { teamName } from "./team-name";
 
 export type PlayerId = string; // Gol.gg player id as a string (URL and localStorage friendly)
 export const playerKey = (r: BuildRow): PlayerId => String(r.build.playerId);
@@ -68,7 +69,7 @@ export function playerDirectory(rows: BuildRow[]): { id: PlayerId; name: string;
   const list = [...seen.values()];
   const count = new Map<string, number>();
   for (const p of list) count.set(p.name.toLowerCase(), (count.get(p.name.toLowerCase()) ?? 0) + 1);
-  return list.map((p) => ({ ...p, label: (count.get(p.name.toLowerCase()) ?? 0) > 1 ? `${p.name} (${p.team})` : p.name }))
+  return list.map((p) => ({ ...p, label: (count.get(p.name.toLowerCase()) ?? 0) > 1 ? `${p.name} (${teamName(p.team)})` : p.name }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 

@@ -21,6 +21,12 @@ describe("sliding selection on true tabs", () => {
     expect(s).toMatch(/a slide still running starts from where its copy is now/);
     expect(s).toMatch(/if \(reduced\(\)\) return;/);
   });
+  it("the copy waits for the clicked option to render, not for a frame count, and only the latest switch slides (alan, 2026-12-22)", () => {
+    const s = read("components/SlideSelection.tsx");
+    expect(s).toMatch(/!arrived\(s, now\)\) \{ if \(performance\.now\(\) < until\) waiting = requestAnimationFrame\(tick\); return; \}/);
+    expect(s).toMatch(/cancelAnimationFrame\(waiting\);\n\s+\/\/ React commits/);
+    expect(s).not.toMatch(/frames < \d+/);
+  });
   it("the rendered checks run in the smoke script at desktop and phone width", () => {
     expect(read("scripts/smoke-pages.mjs")).toMatch(/for \(const w of \[1440, 390\]\) await tabSlideChecks\(page, base, check, "chromium", w\)/);
   });

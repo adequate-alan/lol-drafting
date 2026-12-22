@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { BASE_PATH } from "@/lib/site";
+import { CloseMark } from "@/components/icons";
 
 const CURRENT = process.env.NEXT_PUBLIC_BUILD_ID;
 const EVERY_MS = 60_000;
@@ -33,7 +34,7 @@ export function UpdateNotice() {
     <div className="update-notice" role="status">
       <span>Site updated</span>
       <button className="btn sm primary" onClick={() => window.location.reload()}>Refresh</button>
-      <button className="icon-btn" aria-label="Dismiss" onClick={() => setDismissed(latest)}>×</button>
+      <button className="icon-btn" aria-label="Dismiss" onClick={() => setDismissed(latest)}><CloseMark /></button>
     </div>
   );
 }

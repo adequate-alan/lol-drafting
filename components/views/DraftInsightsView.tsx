@@ -17,6 +17,7 @@ import { BASIS_LABEL, BASIS_TITLE, championsOf, clock, filterInsights, insightCh
 import { shortDate } from "@/lib/evidence";
 import { explorerHref, LANE_KEYS, LANES, type LaneKey } from "@/lib/pairings";
 import type { Champion, DraftInsight, DraftInsights } from "@/lib/schema";
+import { Chevron } from "@/components/icons";
 
 const ROLE_WORD: Record<string, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "ADC", SUPPORT: "Support" };
 
@@ -271,7 +272,7 @@ function Lesson({ i, data, names, byId, explore, open, topic }: { i: DraftInsigh
             {champs.length > 6 && <span className="faint xs tnum">+{champs.length - 6}</span>}
           </span>
         )}
-        <span className="ins-chev" aria-hidden="true">{expanded ? "−" : "+"}</span>
+        <span className="ins-chev" aria-hidden="true"><Chevron dir={expanded ? "up" : "down"} /></span>
       </button>
 
       {expanded && <div className="ins-body" id={`lesson-body-${i.id}`}>

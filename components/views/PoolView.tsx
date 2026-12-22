@@ -29,6 +29,11 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
 }) {
   const { get, update } = useUrlParams();
   const set = (k: string, v: string | undefined) => { update({ [k]: v }); resultsToTop(".pool-table"); };
+  // An empty result offers the way back (alan, 2026-12-22, UI audit F5); focus moves to the search, which stays put.
+  const clearFilters = () => {
+    update({ q: undefined, role: undefined, tier: undefined, event: undefined, patch: undefined });
+    document.querySelector<HTMLInputElement>('.toolbar input[type="search"]')?.focus({ preventScroll: true });
+  };
   const role = get("role") as Role | undefined;
   const tier = get("tier") as Tier | undefined;
   const event = get("event");
@@ -80,7 +85,7 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
         <Select label="Patch" value={patch ?? ""} onChange={(v) => set("patch", v ? patchLabel(v) : undefined)}
           options={[{ value: "", label: "All patches" }, ...patches.map((p) => ({ value: p, label: patchLabel(p) }))]} />
         <input autoComplete="off" spellCheck={false} type="search" placeholder="Search champions…" aria-label="Search champions" value={get("q") ?? ""} onChange={(e) => set("q", e.target.value || undefined)} />
-        <span className="count">{rows.length} champions</span>
+        <span className="count">{rows.length} champion{rows.length === 1 ? "" : "s"}</span>
       </div>
       <div className="table-wrap tall pool-table" ref={tableBox}>
         <table>
@@ -121,6 +126,11 @@ export function PoolView({ names, data, bot, midJungle, top, proposed, freshness
                 </Fragment>
               );
             })}
+            {!rows.length && (
+              <tr className="table-empty"><td colSpan={12}>
+                <span className="small muted">No champions match{q ? <> “{get("q")}”</> : ""}.</span> <button type="button" className="btn sm ghost" onClick={clearFilters}>Clear filters</button>
+              </td></tr>
+            )}
           </tbody>
         </table>
       </div>

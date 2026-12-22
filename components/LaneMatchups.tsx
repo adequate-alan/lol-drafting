@@ -10,6 +10,7 @@ import Link from "next/link";
 import { explorerHref } from "@/lib/pairings";
 import { topMatchupsHref } from "@/lib/top-matchups";
 import { Popover } from "./Popover";
+import { fullDate } from "@/lib/evidence";
 
 const ROLE_SHORT = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" } as const;
 /** The board column each lane sits under. */
@@ -57,7 +58,7 @@ export function LaneMatchups({ reads, names, fresh, unconfirmed = {}, top }: {
               <dl className="pop-kv">
                 {m.verdict === "no-data" ? <><dt>Matchup</dt><dd>No DPM.LOL row for this pair yet. A gap in our data, not a read on the lane.</dd></> : <>
                   <dt>Matchup</dt>
-                  <dd><a href={m.url} target="_blank" rel="noopener noreferrer" title={`DPM.LOL, collected ${m.updated}`}>DPM.LOL</a> {n(m.mine)} <span className="mono">{pct(m.winRate!)}</span> over <span className="mono">{m.games!.toLocaleString("en-US")}</span> games · <span className="mono">{patchLabel(m.patch!)}</span>{m.rank ? ` · ${m.rank}` : ""}</dd>
+                  <dd><a href={m.url} target="_blank" rel="noopener noreferrer" title={`DPM.LOL, collected ${m.updated && fullDate(m.updated)}`}>DPM.LOL</a> {n(m.mine)} <span className="mono">{pct(m.winRate!)}</span> over <span className="mono">{m.games!.toLocaleString("en-US")}</span> games · <span className="mono">{patchLabel(m.patch!)}</span>{m.rank ? ` · ${m.rank}` : ""}</dd>
                   {m.verdict === "insufficient" && <><dt>Sample</dt><dd>Under {DPM_MIN_GAMES} games: preliminary, not a verdict.</dd></>}
                   {m.inverted && <><dt>Read from</dt><dd>{n(m.theirs)}&apos;s page, turned round: the same games, not a second source.</dd></>}
                   {m.stale && <><dt>Older patch</dt><dd>Collected on <span className="mono">{patchLabel(m.patch!)}</span>{fresh?.newest ? <> (current <span className="mono">{patchLabel(fresh.newest)}</span>)</> : ""}: may no longer reflect current balance.</dd></>}

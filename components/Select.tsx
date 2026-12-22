@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLeave } from "./useLeave";
+import { Chevron } from "@/components/icons";
 
 /** `icon` (optional) sits before the label in the trigger and the menu, e.g. a tournament mark; typeahead reads `label`. */
 export type SelectOption = { value: string; label: string; icon?: ReactNode };
@@ -145,7 +146,7 @@ export function Select({ label, value, options, onChange, showLabel = false, cla
       {...(showLabel ? { "aria-labelledby": labelId } : { "aria-label": label })}
       data-value={value} onClick={() => (open ? close() : openMenu())} onKeyDown={onKeyDown}>
       <span className="select-value">{current?.icon}{current?.label ?? ""}</span>
-      <svg className="select-chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <Chevron className="select-chevron" />
     </button>
   );
 

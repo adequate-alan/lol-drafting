@@ -1,6 +1,8 @@
 import type { Role, Source } from "@/lib/schema";
 import { ChampIcon } from "./ChampIcon";
 import { InteractiveChampion } from "./InteractiveChampion";
+import { teamName } from "@/lib/team-name";
+import { fullDate } from "@/lib/evidence";
 
 // Shared building blocks. Every page composes these instead of styling its own markup.
 
@@ -146,8 +148,8 @@ export function SourceLinks({ ids, sources }: { ids: string[]; sources: Record<s
     <span className="source-links">
       {list.map((s) => (
         <a key={s.id} href={s.url} className={s.refreshStatus === "verified" ? "" : "unverified"} target="_blank" rel="noopener noreferrer"
-          title={`${s.tournament ?? ""} ${s.seriesGame ?? ""} ${s.team ? `${s.team} vs ${s.opponent}` : ""}\n${s.lastChecked ? `Last checked ${s.lastChecked}` : "Not refreshed since the workbook import"}${s.pendingClaim ? `\nExternally provided${s.pendingClaim.providedBy ? ` by ${s.pendingClaim.providedBy}` : ""} ${s.pendingClaim.providedOn}, pending refresh: ${s.pendingClaim.claim}` : ""}`}>
-          Gol.gg {TYPE_LABEL[s.type]}{s.seriesGame ? ` ${s.seriesGame}` : s.team ? ` ${s.team} vs ${s.opponent}` : ""}
+          title={`${s.tournament ?? ""} ${s.seriesGame ?? ""} ${s.team ? `${teamName(s.team)} vs ${teamName(s.opponent)}` : ""}\n${s.lastChecked ? `Last checked ${fullDate(s.lastChecked)}` : "Not refreshed since the workbook import"}${s.pendingClaim ? `\nExternally provided${s.pendingClaim.providedBy ? ` by ${s.pendingClaim.providedBy}` : ""} ${fullDate(s.pendingClaim.providedOn)}, pending refresh: ${s.pendingClaim.claim}` : ""}`}>
+          Gol.gg {TYPE_LABEL[s.type]}{s.seriesGame ? ` ${s.seriesGame}` : s.team ? ` ${teamName(s.team)} vs ${teamName(s.opponent)}` : ""}
           {/* Status lives in the tooltip; only a pending external claim is marked inline. */}
           {s.pendingClaim && <span className="state"> · pending</span>}
         </a>

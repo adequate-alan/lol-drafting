@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { stackLayout, type Toast } from "@/lib/toast-stack";
 import { CheckDraw } from "./CheckDraw";
+import { CloseMark } from "@/components/icons";
 
 export function Toasts({ toasts, onDismiss, onAction, onHold }: {
   toasts: Toast[];
@@ -62,7 +63,7 @@ export function Toasts({ toasts, onDismiss, onAction, onHold }: {
               <span className="toast-text">{t.text}</span>
               {t.action && <button type="button" className="btn sm toast-act" onClick={() => onAction(t.key)}>{t.action}</button>}
               <button type="button" className="toast-x" aria-label={`Dismiss: ${t.text}`} onClick={() => onDismiss(t.key)}>
-                <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8" /></svg>
+                <CloseMark />
               </button>
             </div>
           </div>

@@ -136,7 +136,7 @@ export function SynergiesView({ tab, names, sources, events, stats, draftLabels,
       <PageHeader title="Champion Synergies"
         actions={draftHref && <>
           {buildsLink && <Link className="btn sm" href={buildsLink}>Pro builds →</Link>}
-          <Link className="btn primary sm" href={draftHref}>Open in Draft Room →</Link>
+          <Link className="btn primary sm" href={draftHref}>Open in Draft Room</Link>
         </>} />
       <ProFreshness items={freshness} />
       <nav className="tabs" aria-label="Roles">

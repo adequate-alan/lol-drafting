@@ -2,7 +2,7 @@
 // tests/champion-drawer.test.ts can check them without a browser.
 //
 //   buildDrawerIndex(data)                 names, champions, events, pro games and event stats, built once per page
-//   drawerActions(context, pick)           the footer's context-aware links (never "Use in Draft Room" inside the room)
+//   drawerActions(context, pick)           the footer's context-aware links (never "Open in Draft Room" inside the room)
 //   pairingDetail(me, partner, data, idx)  one pairing, layer by layer: saved status, proposed reason, draft logic,
 //                                          what the partner gives, tradeoffs, recorded games, cited pairings
 //   gameDetail(game, data)                 one recorded game: both drafts when recorded, side, result, bans, builds, source
@@ -92,7 +92,7 @@ export function drawerActions(ctx: DrawerContext, pick: { id: string; role: Role
   const builds = pick.builds ? { label: "View Pro Builds", href: buildsLink(id, role, undefined, ctx.from) } : undefined;
   const pool = pick.inPool ? { label: "View in Champion Pool", href: poolHref(id, role) } : undefined;
   const syn = { label: "View Synergies", href: synergiesHref(id, role) };
-  const draft = { label: "Use in Draft Room", href: addHref({ [role]: id }) };
+  const draft = { label: "Open in Draft Room", href: addHref({ [role]: id }) };
   // Pro Drafts: the open game's build for this champion, in the page's own build panel when the team row is known
   // (gameDraft), else on Pro Builds with that exact game.
   const game = ctx.game && pick.gameHasBuilds ? { label: "Inspect this game's build", href: pick.gameDraft ? proDraftHref(pick.gameDraft, role) : buildsHref(id, role, ctx.game) } : undefined;

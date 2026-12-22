@@ -10,6 +10,7 @@ import { getDrawerData, getFinals, getGenG, getMeta, getProDrafts, getTeamPlayer
 import { profileHref } from "@/lib/pinned-players";
 import { nameMap, sourceMap } from "@/lib/lookup";
 import { ROLES, type GenGPattern, type Role } from "@/lib/schema";
+import { teamName } from "@/lib/team-name";
 
 const ROLE_NAME: Record<Role, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" };
 
@@ -95,7 +96,7 @@ export default function GenG() {
             {drafts.map((d) => (
               <tr key={d.id}>
                 <td><Link className="cell-link nowrap" href={`/pro-drafts?team=Gen.G&id=${d.id}`}>{d.seriesGame}</Link></td>
-                <td className="muted nowrap">{d.opponent}</td>
+                <td className="muted nowrap">{teamName(d.opponent)}</td>
                 {ROLES.map((r) => <td key={r}><ChampionRow id={d.picks[r]} name={names[d.picks[r]] ?? d.picks[r]} role={r} /></td>)}
                 <td className="xs wrap">{d.read}{d.note ? <div className="muted">{d.note}</div> : null}</td>
                 <td><SourceLinks ids={d.sources} sources={sources} /></td>

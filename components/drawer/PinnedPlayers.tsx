@@ -15,6 +15,8 @@ import { patchLabel } from "@/lib/patch";
 import { championBuildsHref, gameHref, pinnedOnChampion, profileHref, type PinnedOnChampion } from "@/lib/pinned-players";
 import type { BuildRow } from "@/lib/pro-builds";
 import { TournamentMark } from "@/components/TournamentMark";
+import { teamName } from "@/lib/team-name";
+import { Chevron } from "@/components/icons";
 
 let loaded: Promise<BuildRow[]> | undefined;
 const load = () => (loaded ??= import("@/lib/pro-builds-bundle").then((m) => m.rows));
@@ -82,10 +84,10 @@ function PinnedRow({ p, champ, env, from, open, onToggle }: {
           <span className="dw-row-main">
             <span className="dw-row-name">{p.name}</span>
             <span className="dw-row-sub tnum">
-              {[p.team, p.roles.map(roleName).join(" / "), `${n} recorded ${champ} game${n > 1 ? "s" : ""}`, `latest ${patchLabel(p.latestPatch)}`].filter(Boolean).join(" · ")}
+              {[teamName(p.team), p.roles.map(roleName).join(" / "), `${n} recorded ${champ} game${n > 1 ? "s" : ""}`, `latest ${patchLabel(p.latestPatch)}`].filter(Boolean).join(" · ")}
             </span>
           </span>
-          <span className="dw-chevron" aria-hidden="true">{open ? "▾" : "▸"}</span>
+          <span className="dw-chevron" aria-hidden="true"><Chevron dir={open ? "down" : "right"} /></span>
         </button>
         <Link className="dw-pin-link xs" href={builds} data-to={builds} aria-label={`View ${p.name}'s ${champ} builds`}>Builds →</Link>
       </div>
@@ -97,12 +99,12 @@ function PinnedRow({ p, champ, env, from, open, onToggle }: {
               return (
                 <Link key={r.key} className="dw-row dw-build" href={href} data-to={href}>
                   <span className="dw-row-main">
-                    <span className="dw-row-name">vs {r.opponentTeam}<span className={`res ${r.won ? "win" : "loss"}`}>{r.won ? "W" : "L"}</span></span>
+                    <span className="dw-row-name">vs {teamName(r.opponentTeam)}<span className={`res ${r.won ? "win" : "loss"}`}>{r.won ? "W" : "L"}</span></span>
                     <span className="dw-row-sub tnum">
-                      <TournamentMark event={r.game.event} />{[event(r), patchLabel(r.game.patch), shortDate(r.game.date), roleName(r.build.role), r.team !== p.team ? `with ${r.team}` : undefined].filter(Boolean).join(" · ")}
+                      <TournamentMark event={r.game.event} />{[event(r), patchLabel(r.game.patch), shortDate(r.game.date), roleName(r.build.role), r.team !== p.team ? `with ${teamName(r.team)}` : undefined].filter(Boolean).join(" · ")}
                     </span>
                   </span>
-                  <span className="dw-chevron" aria-hidden="true">›</span>
+                  <span className="dw-chevron" aria-hidden="true"><Chevron dir="right" /></span>
                 </Link>
               );
             })}

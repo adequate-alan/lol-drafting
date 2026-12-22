@@ -10,6 +10,7 @@ import { shakeOnce, takenExact } from "@/lib/motion";
 import type { Champion } from "@/lib/schema";
 import { ChampIcon } from "./ui";
 import { Odometer } from "./Odometer";
+import { CloseMark } from "@/components/icons";
 
 export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, onRemove, undo }: {
   bans: string[]; champions: Champion[]; locked: string[]; // champions on the board: they cannot be banned
@@ -91,7 +92,7 @@ export function Bans({ bans, champions, locked, byName, names, whereOf, onAdd, o
               <ChampIcon id={id} name={name} size="sm" />
               <span className="ban-name truncate">{name}</span>
               <button type="button" aria-label={`Remove ban: ${name}`} onClick={() => remove(id)}>
-                <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8" /></svg>
+                <CloseMark />
               </button>
             </span>
           );

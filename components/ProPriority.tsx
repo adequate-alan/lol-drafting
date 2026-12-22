@@ -19,6 +19,7 @@ import {
 import { ROLES, type Role, type Source } from "@/lib/schema";
 import { inTournament, resolveScope, scopeLabel } from "@/lib/tournament-scope";
 import { TournamentMark } from "@/components/TournamentMark";
+import { teamName } from "@/lib/team-name";
 
 const DASH = <span className="faint">—</span>;
 const pp = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : "±"}${Math.abs(Math.round(x * 100))} pp`;
@@ -268,7 +269,7 @@ function PriorityDetail({ r, b, data, patchIndex, tournaments, names, sources }:
     <div className="hub-detail-grid">
       <LayerBlock layer="pro" title={`${names[r.id] ?? r.id} · ${b.patch ? patchLabel(b.patch) : "all patches"}`}>
         <p className="small tnum">{r.picks} pick{r.picks === 1 ? "" : "s"} + {r.bans} ban{r.bans === 1 ? "" : "s"} = {r.present} of {b.banGames} games · presence {r.presence != null ? pct(r.presence) : "—"}{r.winRate != null && <> · {r.wins}W {r.picks - r.wins}L</>}</p>
-        {teams.length > 0 && <p className="xs muted">Picked by {teams.slice(0, 6).map((t) => `${t.team} ${t.picks}`).join(", ")}{teams.length > 6 ? ` +${teams.length - 6}` : ""}</p>}
+        {teams.length > 0 && <p className="xs muted">Picked by {teams.slice(0, 6).map((t) => `${teamName(t.team)} ${t.picks}`).join(", ")}{teams.length > 6 ? ` +${teams.length - 6}` : ""}</p>}
         {r.order.known > 0 && (
           <p className="xs muted tnum">Pick order: {orderText(r.order)} · first pick {r.order.firstPick} · second rotation {r.order.phase2} · last pick {r.order.lastPick}</p>
         )}
@@ -279,7 +280,7 @@ function PriorityDetail({ r, b, data, patchIndex, tournaments, names, sources }:
       <LayerBlock layer="pro" title={`Recorded games · ${games.length}`}>
         {games.length ? games.slice(0, 12).map(({ game: g, side, role, banned }) => (
           <div key={g.id} className="obs-row">
-            <span className="small nowrap">{g.blue.team} <span className="faint">vs</span> {g.red.team}</span>
+            <span className="small nowrap">{teamName(g.blue.team)} <span className="faint">vs</span> {teamName(g.red.team)}</span>
             <span className="ctx">{[shortDate(g.date), patchLabel(g.patch), `G${g.game}`].join(" · ")}</span>
             {banned ? <span className="xs muted">banned</span>
               : <span className="xs nowrap">{side === "blue" ? "Blue" : "Red"} <span className={`role-tag role-${role}`}>{role}</span><span className={`res ${g.winner === side ? "win" : "loss"}`} title={g.winner === side ? "Won" : "Lost"}>{g.winner === side ? "W" : "L"}</span></span>}

@@ -1,6 +1,6 @@
 // Pairing Explorer (alan, 2026-11-13): the shared pairing layer in lib/pairings.ts. Recorded games are counted from the
 // games themselves; alan's saved Synergy, observed pro pairings and kit-based proposals stay in separate groups; a pro
-// pairing never becomes saved; nothing that scores or orders reads the explorer; "Use in Draft Room" keeps the board.
+// pairing never becomes saved; nothing that scores or orders reads the explorer; "Open in Draft Room" keeps the board.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -255,7 +255,7 @@ describe("separation and the board", () => {
       expect(src(f), f).not.toMatch(/pairings"|pairing-notes|PairingExplorer/);
   });
 
-  it("Use in Draft Room adds the pair and keeps every other pick", () => {
+  it("Open in Draft Room adds the pair and keeps every other pick", () => {
     const board = { ally: { TOP: "aatrox", SUPPORT: "nautilus" }, enemy: { BOT: "ezreal", MID: "ahri" } };
     const out = withPair(board as never, { BOT: "ezreal", SUPPORT: "karma" });
     expect(out.ally).toMatchObject({ TOP: "aatrox", BOT: "ezreal", SUPPORT: "karma" });
