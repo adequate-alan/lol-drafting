@@ -30,6 +30,10 @@ export function comparePatchDesc(a?: string, b?: string): number {
 export const fresher = (a: { patch?: string; date?: string }, b: { patch?: string; date?: string }) =>
   comparePatchDesc(a.patch, b.patch) || (b.date ?? "").localeCompare(a.date ?? "");
 
+/** "2026-09-13" as "Sep 13, 2026", for a date shown on its own; tables use shortDate. Anything else is shown as it is. */
+export const fullDate = (day: string): string => (/^\d{4}-\d{2}-\d{2}$/.test(day)
+  ? new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : day);
+
 /** "Oct 3" from "2026-10-03". */
 export function shortDate(day?: string): string | undefined {
   if (!day) return undefined;

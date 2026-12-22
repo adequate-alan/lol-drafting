@@ -8,6 +8,7 @@ import { LEGACY_MID_JUNGLE, TAB_ROLE, TABS, type Tab } from "@/components/views/
 import type { LaneRole } from "@/lib/top-draft";
 import { getBotPairings, getCompShells, getDrawerData, getMeta, getMidJungle, getPool, getProDrafts, getLaneDraft, getPairingData, getProFreshness, getTopPicks, jungleOnlyIds } from "@/lib/data";
 import { eventMap, nameMap, sourceMap } from "@/lib/lookup";
+import { gameLabel } from "@/lib/team-name";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -24,7 +25,7 @@ export default async function Synergies({ params }: { params: Promise<{ tab: str
   if (tab === LEGACY_MID_JUNGLE) return <LegacyMidJungle jungleOnly={jungleOnlyIds()} />;
   if (!(tab in TABS)) notFound();
   const stats = Object.fromEntries(getMeta().stats.filter((s) => s.winRate != null).map((s) => [s.champion, { ...s, winRate: s.winRate! }]));
-  const draftLabels = Object.fromEntries(getProDrafts().map((d) => [d.id, `${d.team} ${d.seriesGame}`]));
+  const draftLabels = Object.fromEntries(getProDrafts().map((d) => [d.id, gameLabel(d)]));
   return (
     <Suspense fallback={<PageLoading title="Champion Synergies" />}>
       <SynergiesView tab={tab as Tab} names={nameMap()} sources={sourceMap()} events={eventMap()} stats={stats} draftLabels={draftLabels}

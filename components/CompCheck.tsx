@@ -19,6 +19,7 @@ import { compSummary, summaryText } from "@/lib/comp-summary";
 import { scrollBehavior } from "@/lib/motion";
 import { FINDING_LESSONS, lessonHref } from "@/lib/draft-insights";
 import { PLAY_AROUND } from "@/lib/model-v2/playbook";
+import { Chevron } from "@/components/icons";
 
 const SEVERITY = { major: "Major", moderate: "Moderate", minor: "Minor" } as const;
 
@@ -336,7 +337,7 @@ export function CompSummaryLine({ read: p, active, className = "", preview }: { 
       <span className="cc-sum-k">Comp Check</span>
       <span className="cc-sum-tag preview-tag">Preview</span>
       <span className="cc-sum-t truncate"><b>{preview.name}</b>: {preview.text}</span>
-      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 6.5 5 3.5 8" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+      <Chevron dir="right" />
     </button>
   );
   return (
@@ -352,7 +353,7 @@ export function CompSummaryLine({ read: p, active, className = "", preview }: { 
           {s.weak && <span className={`cc-sum-weak ${s.weak.severity}`}>{s.weak.label}</span>}
         </>}
       </span>
-      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 2 6.5 5 3.5 8" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+      <Chevron dir="right" />
     </button>
   );
 }

@@ -16,6 +16,7 @@ import { buildsHref, matchupHref, type BuildRow } from "@/lib/pro-builds";
 import { readViewed, recentBuilds, RECENT_KEY, type HomeFilter, type Viewed } from "@/lib/pro-builds-home";
 import type { Role } from "@/lib/schema";
 import { TournamentName } from "@/components/TournamentMark";
+import { teamName } from "@/lib/team-name";
 
 const ROLE_NAME: Record<Role, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" };
 const PAGE = 25;
@@ -48,7 +49,7 @@ export function BuildsHome({ rows, failed, filter, notFound, name, evName, onCle
             {players.map((p) => (
               <li key={p.id}><Link className="home-player" href={profileHref(p.id)}>
                 <PlayerAvatar id={p.id} name={p.name} size="md" />
-                <span className="home-player-text"><b>{p.label}</b><span className="muted">{p.team}</span></span>
+                <span className="home-player-text"><b>{p.label}</b><span className="muted">{teamName(p.team)}</span></span>
               </Link></li>
             ))}
           </ul>
@@ -62,7 +63,7 @@ export function BuildsHome({ rows, failed, filter, notFound, name, evName, onCle
             {pinned.map((p) => (
               <li key={p.id}><Link className="home-player" href={profileHref(p.id)} title={`${p.name}'s recorded games, champions and builds`}>
                 <PlayerAvatar id={p.id} name={p.name} size="md" />
-                <span className="home-player-text"><b><PinIcon on />{p.name}</b><span className="muted">{[p.team, p.role && ROLE_NAME[p.role]].filter(Boolean).join(" · ") || "No recorded games yet"}</span></span>
+                <span className="home-player-text"><b><PinIcon on />{p.name}</b><span className="muted">{[teamName(p.team), p.role && ROLE_NAME[p.role]].filter(Boolean).join(" · ") || "No recorded games yet"}</span></span>
               </Link></li>
             ))}
           </ul>
@@ -89,7 +90,7 @@ export function BuildsHome({ rows, failed, filter, notFound, name, evName, onCle
           <span className="xs muted tnum">{rows ? `${recent.length} build${recent.length === 1 ? "" : "s"} · ` : ""}{filter.patch ? patchLabel(filter.patch) : "all patches"}{filter.role ? ` · ${ROLE_NAME[filter.role]}` : ""} · newest first</span>
           {filter.game && <button type="button" className="btn sm ghost push" onClick={onClearGame}>Show all recent builds</button>}
         </div>
-        {failed ? <p className="small muted">Build data could not be loaded.</p>
+        {failed ? <p className="small caution-text">The build data could not be loaded. Reload the page to try again.</p>
           : !rows ? <p className="small faint" aria-busy="true">Loading builds…</p>
           : !recent.length ? <p className="small muted">No recorded builds match{q ? ` “${filter.q}”` : ""} in this scope.</p>
           : <>
@@ -104,7 +105,7 @@ export function BuildsHome({ rows, failed, filter, notFound, name, evName, onCle
                     const href = gameHref(r);
                     return (
                       <tr key={r.key} className="click-row" onClick={() => router.push(href)}>
-                        <td><span className="player-chip"><PlayerAvatar id={r.build.playerId} name={r.build.player} size="sm" /><span className="home-player-text"><b>{r.build.player}</b><span className="muted">{r.team}</span></span></span></td>
+                        <td><span className="player-chip"><PlayerAvatar id={r.build.playerId} name={r.build.player} size="sm" /><span className="home-player-text"><b>{r.build.player}</b><span className="muted">{teamName(r.team)}</span></span></span></td>
                         <td><Link className="cell-link champ-cell" href={href} onClick={(e) => e.stopPropagation()} title={`${r.build.player}'s exact ${name(r.build.champion)} build in this game`}>
                           <ChampIcon id={r.build.champion} name={name(r.build.champion)} role={r.build.role} size="sm" /><span className="champ-name">{name(r.build.champion)}</span></Link></td>
                         <td className="hide-phone">{ROLE_NAME[r.build.role]}</td>
@@ -112,11 +113,11 @@ export function BuildsHome({ rows, failed, filter, notFound, name, evName, onCle
                             opens this champion's builds against that opponent. */}
                         <td>{r.opponent ? (
                           <Link className="cell-link champ-cell opp-cell" href={matchupHref(r, filter.patch && patchLabel(filter.patch))!} onClick={(e) => e.stopPropagation()}
-                            title={`${name(r.build.champion)} builds against ${name(r.opponent.champion)}`} aria-label={`${name(r.build.champion)} builds against ${name(r.opponent.champion)}${r.opponent.player ? `, ${r.opponent.player}` : ""}, ${r.opponentTeam}`}>
+                            title={`${name(r.build.champion)} builds against ${name(r.opponent.champion)}`} aria-label={`${name(r.build.champion)} builds against ${name(r.opponent.champion)}${r.opponent.player ? `, ${r.opponent.player}` : ""}, ${teamName(r.opponentTeam)}`}>
                             <ChampIcon id={r.opponent.champion} name={name(r.opponent.champion)} role={r.build.role} size="sm" />
-                            <span className="home-player-text opp-text"><b>{name(r.opponent.champion)}</b><span className="muted">{[r.opponent.player, r.opponentTeam].filter(Boolean).join(" · ")}</span></span>
+                            <span className="home-player-text opp-text"><b>{name(r.opponent.champion)}</b><span className="muted">{[r.opponent.player, teamName(r.opponentTeam)].filter(Boolean).join(" · ")}</span></span>
                           </Link>
-                        ) : <span className="home-player-text opp-text" title={r.opponentUnknown}><span className="muted">Not verified</span><span className="muted">{r.opponentTeam}</span></span>}</td>
+                        ) : <span className="home-player-text opp-text" title={r.opponentUnknown}><span className="muted">Not verified</span><span className="muted">{teamName(r.opponentTeam)}</span></span>}</td>
                         <td className="hide-phone nowrap"><TournamentName event={r.game.event}>{evName(r)}</TournamentName></td>
                         <td className="tnum nowrap">{patchLabel(r.game.patch)}</td>
                         <td className="tnum nowrap hide-phone">{shortDate(r.game.date) ?? "—"}</td>

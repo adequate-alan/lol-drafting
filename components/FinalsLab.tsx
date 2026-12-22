@@ -64,7 +64,7 @@ export function FinalsLab({ geng, blg, gengGames, blgGames }: { geng: Pool; blg:
         <Side team="Bilibili Gaming" games={blgGames} pool={blg} board={enemy} taken={new Set([...allyIds, ...enemyIds])} onPick={toggle(setEnemy)} />
       </div>
       <p className="lab-actions">
-        <Link className="btn primary" href={labHref(ally, enemy)}>{count ? `Open this board in the Draft Room (${count})` : "Open the Draft Room"}</Link>
+        <Link className="btn primary" href={labHref(ally, enemy)}>{count ? `Open in Draft Room (${count})` : "Open in Draft Room"}</Link>
         {count > 0 && <button type="button" className="btn ghost sm" onClick={() => { setAlly({}); setEnemy({}); }}>Clear</button>}
         {count > 0 && <span className="xs muted">Replaces the board the Draft Room is holding.</span>}
       </p>

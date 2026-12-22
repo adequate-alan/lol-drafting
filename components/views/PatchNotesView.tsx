@@ -16,13 +16,14 @@ import { InteractiveChampion } from "@/components/InteractiveChampion";
 import { Select } from "@/components/Select";
 import { ChampIcon, PageHeader, SectionHeader } from "@/components/ui";
 import type { DrawerData } from "@/lib/data";
-import { shortDate } from "@/lib/evidence";
+import { shortDate, fullDate } from "@/lib/evidence";
 import { comparePatch, parsePatch, patchKey } from "@/lib/patch";
 import { CATEGORY_LABEL } from "@/lib/patch-changes";
 import type { Implications } from "@/lib/patch-implications";
 import type { KitReviewItem } from "@/lib/kit-review";
 import type { PatchEntry, PatchNote, PatchNotes } from "@/lib/schema";
 import { fadeInOnce } from "@/lib/icon-fade";
+import { Chevron } from "@/components/icons";
 
 type Kind = PatchEntry["kind"];
 const KINDS: [Kind, string][] = [["champion", "Champions"], ["item", "Items"], ["rune", "Runes"], ["system", "Systems"]];
@@ -80,10 +81,10 @@ export function PatchNotesView({ notes, names, implications, kitReview = {}, dra
       <div className="toolbar pn-tools">
         {view === "patch" && !champion && <>
           <span className="pn-step">
-            <button className="icon-btn" aria-label="Previous patch" title={older ? `Patch ${older.patch}` : "No earlier patch"} {...whyOff(!older, () => { if (older) { slide(-1); set("patch", older.patch); } })}>‹</button>
+            <button className="icon-btn" aria-label="Previous patch" title={older ? `Patch ${older.patch}` : "No earlier patch"} {...whyOff(!older, () => { if (older) { slide(-1); set("patch", older.patch); } })}><Chevron dir="left" /></button>
             <Select label="Patch" value={current.patch} onChange={(v) => set("patch", v === latest.patch ? undefined : v)}
               options={patches.map((p, n) => ({ value: p.patch, label: `${p.patch}${n === 0 ? " (latest)" : ""}` }))} />
-            <button className="icon-btn" aria-label="Next patch" title={newer ? `Patch ${newer.patch}` : "Latest patch"} {...whyOff(!newer, () => { if (newer) { slide(1); set("patch", newer.patch === latest.patch ? undefined : newer.patch); } })}>›</button>
+            <button className="icon-btn" aria-label="Next patch" title={newer ? `Patch ${newer.patch}` : "Latest patch"} {...whyOff(!newer, () => { if (newer) { slide(1); set("patch", newer.patch === latest.patch ? undefined : newer.patch); } })}><Chevron dir="right" /></button>
           </span>
           <nav className="seg" aria-label="Change type">
             <button className={!kind ? "active" : undefined} onClick={() => set("kind", undefined)}>All</button>
@@ -144,8 +145,6 @@ function PatchLine({ p }: { p: PatchNote }) {
   );
 }
 
-const fullDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-
 /** Champions grouped Buffs / Nerfs / Adjustments / Reworks; runes and systems by category; items in Riot's order. */
 function Grouped({ kind, entries, render }: { kind: Kind; entries: PatchEntry[]; render: (e: PatchEntry) => React.ReactNode }) {
   const order = kind === "champion" ? [...CHAMP_ORDER] : kind === "system" ? SYSTEM_ORDER : kind === "rune" ? RUNE_ORDER : undefined;
@@ -196,7 +195,7 @@ function EntryRow({ e, patch, names, imp, kit, showPatch }: { e: PatchEntry; pat
         <span className="pn-name">{e.kind === "champion" && e.ref ? names[e.ref] ?? e.subject : titleCase(e.subject)}</span>
         <Verdict e={e} />
         {showPatch && <Link className="pn-patch tnum" href={`/patch-notes/?patch=${patch.patch}#${e.id}`}>{patch.patch}</Link>}
-        {e.midPatch && <span className="badge caution" title={e.midPatch.date ? `Mid-patch update, ${e.midPatch.date}` : "Mid-patch update"}>Mid-patch</span>}
+        {e.midPatch && <span className="badge caution" title={e.midPatch.date ? `Mid-patch update, ${fullDate(e.midPatch.date)}` : "Mid-patch update"}>Mid-patch</span>}
         {e.corrected && <span className="badge outline" title="Riot edited this entry after it was first published">Corrected</span>}
         <a className="pn-src" href={`${patch.url}${e.anchor ? `#${e.anchor}` : ""}`} target="_blank" rel="noopener noreferrer" title={`Riot's patch ${patch.patch} notes`}>Riot</a>
       </header>

@@ -62,6 +62,8 @@ import { RecordLine } from "./RecordLine";
 import { BANNED, addBan, banRefusal, bansParam, removeBan, takenText, unbanned, unbannedByRole } from "@/lib/bans";
 import { TeamMark, teamMarkKey } from "./TeamLogo";
 import { EnemyAdd, EnemyRoleMenu, UnplacedEnemies, roleTagNote, laneFoeNote } from "./EnemyRoles";
+import { gameLabel, teamName } from "@/lib/team-name";
+import { Chevron, CloseMark } from "@/components/icons";
 
 const ROLE_LABEL: Record<Role, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" };
 // Lane partner: with Bot locked, Support is the natural next pick (and the other way round).
@@ -246,7 +248,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     return m;
   }, [data.champions]);
   const eventMap = useMemo(() => Object.fromEntries((data.events ?? []).map((e) => [e.id, e])), [data.events]);
-  const draftLabels = useMemo(() => Object.fromEntries(data.proDrafts.map((d) => [d.id, `${d.team} ${d.seriesGame}`])), [data.proDrafts]);
+  const draftLabels = useMemo(() => Object.fromEntries(data.proDrafts.map((d) => [d.id, gameLabel(d)])), [data.proDrafts]);
 
   // The condensed draft bar appears once the full board scrolls out of view.
   useEffect(() => {
@@ -876,7 +878,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                     <td><Link className="cell-link nowrap" href={`/pro-drafts?id=${d.id}`}>{d.seriesGame}</Link></td>
                     {/* This team's own mark only, never the opponent's (components/TeamLogo.tsx). The line under the name is
                         why the row matched, from the same counts that ordered it (lib/suggest.ts similarProDrafts). */}
-                    <td className="muted nowrap"><span className="team-name-cell"><TeamMark team={d.team} reserve={similar.some((x) => teamMarkKey(x.draft.team))} />{d.team}</span>
+                    <td className="muted nowrap"><span className="team-name-cell"><TeamMark team={d.team} reserve={similar.some((x) => teamMarkKey(x.draft.team))} />{teamName(d.team)}</span>
                       <span className="sim-why">{matchWhy(sameRole, anyRole, of)}</span></td>
                     {ROLES.map((r) => <td key={r}><ChampionRow id={d.picks[r]} name={names[d.picks[r]] ?? d.picks[r]} role={r} hit={draft[r] === d.picks[r]} /></td>)}
                   </tr>))}</tbody>
@@ -1120,7 +1122,7 @@ function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareA
       <div className="fit-head">
         <span className="fit-line">
           <button type="button" className="name fit-lock" onClick={onPreview} onKeyDown={onNameKey} onFocus={() => onHover(true)} onBlur={() => onHover(false)}
-            aria-pressed={previewed} aria-keyshortcuts="Shift+Enter C" aria-label={`Preview ${name} at ${ROLE_LABEL[c.role]}`}>{name}</button>
+            aria-pressed={previewed} aria-keyshortcuts="Shift+Enter C" aria-label={`Preview ${name} at ${ROLE_LABEL[c.role]}`}><span className="name-text">{name}</span></button>
           {compareAt > 0 && <span className="cmp-n" aria-label={`Compared, column ${compareAt}`}>{compareAt}</span>}
           {decide.length > 0 && <span className="sig-line decide">{decide.map(chip)}</span>}
         </span>
@@ -1132,7 +1134,7 @@ function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareA
           : <span className="fit-score" title="No champion attributes yet, so no comp fit">—</span>}
       <button type="button" className="btn sm primary fit-lock-btn" onClick={() => onPick()} tabIndex={previewed ? 0 : -1} aria-label={`Lock ${name} at ${ROLE_LABEL[c.role]}`}>Lock</button>
       <button className="fit-toggle" aria-expanded={open} aria-label={`Why ${name}`} title={`${rec.parts.length} reasons`} onClick={() => setOpen((o) => !o)}>
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+        <Chevron />
       </button>
       {previewed && (
         <div className="fit-preview">
@@ -1378,7 +1380,7 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
         {/* Remove in one step (audit M1): the same removal as the picker's "Remove" row; focus lands in the emptied slot.
             Enemy slots keep Remove in their role menu: their corner shares a line with the role tag. */}
         {!menu && <button type="button" className="slot-remove" onClick={() => { refocus.current = true; remove(); }} aria-label={`Remove ${name} from ${label}`} title={`Remove ${name}`}>
-          <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8" /></svg>
+          <CloseMark />
         </button>}
         {builds && <Link className="slot-builds" href={builds} title={`${name}'s recorded pro builds in this role`}>Pro Builds →</Link>}
       </div>
@@ -1413,7 +1415,7 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
                 )}
                 {current && (
                   <li className="remove" role="presentation" onMouseDown={(e) => { e.preventDefault(); remove(); }}>
-                    <span className="x" aria-hidden="true">×</span><span className="name">Remove {current}</span><span className="roles">Delete</span>
+                    <span className="x" aria-hidden="true"><CloseMark /></span><span className="name">Remove {current}</span><span className="roles">Delete</span>
                   </li>
                 )}
                 {matches.map((c, i) => (
@@ -1521,7 +1523,7 @@ function SlotTray({ id, name, side, role, onChange, onRemove, onClose }: {
       <button type="button" className="btn sm tray-act" onClick={onChange}>{side === "enemy" ? "Role" : "Change"}</button>
       <button type="button" className="btn sm tray-act tray-remove" onClick={onRemove}>Remove</button>
       <button type="button" className="icon-btn tray-x" aria-label="Close actions" onClick={onClose}>
-        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8" /></svg>
+        <CloseMark />
       </button>
     </div>
   );

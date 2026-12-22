@@ -4,6 +4,7 @@
 import { scopeKey } from "./tournament-scope";
 import { draftStamp, newestGamesFirst, type GameStamp } from "./chronology";
 import { fresher } from "./evidence";
+import { gameLabel } from "./team-name";
 import type { BotPairing, Meta, MetaEvent, MetaStat, PoolEntry, ProDraft, Role, Source } from "./schema";
 
 export type Tier = "core" | "depth" | "flex";
@@ -64,7 +65,7 @@ export function proGames({ meta, proDrafts, botPairings, sources }: Omit<PoolInp
   const out: ProGame[] = proDrafts.map((d) => {
     const ev = eventByName(meta.events, d.tournament);
     const game = d.sources.map((id) => sources[id]).find((s) => s?.type === "golgg-game");
-    const row: ProGame = { key: d.id, event: ev, eventName: ev?.short ?? d.tournament, scope: ev && scopeKey(ev.id, d.stage), label: `${d.team} ${d.seriesGame}`, team: d.team, opponent: d.opponent, gameSource: game?.id,
+    const row: ProGame = { key: d.id, event: ev, eventName: ev?.short ?? d.tournament, scope: ev && scopeKey(ev.id, d.stage), label: gameLabel(d), team: d.team, opponent: d.opponent, gameSource: game?.id,
       patch: d.patch ?? ev?.patch, date: d.date ?? game?.date, picks: d.picks, draftId: d.id, pending: false, sources: d.sources };
     stamps.set(row, draftStamp({ ...d, date: row.date, patch: row.patch }, gameId(game?.id)));
     return row;

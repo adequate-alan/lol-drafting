@@ -123,6 +123,15 @@ Change these only when alan explicitly says so, then update the test in the same
   comments, internal data notes and docs only. Follow-up alan floated: shorten the "Proposed · kit-based" badge to
   "Proposed", with the tooltip carrying the distinction.
 
+## UI checklist
+
+Check every UI change against `/ui-checklist` at 320, 390 and 1440 in both themes. `DESIGN.md` wins where they differ.
+Settled exceptions: section rhythm is 24px above and 8px below; dense tables keep one-line numbers and full-width row
+lines; rows, tabs and chips tint on press and never scale; "Open in Draft Room" is the one label for loading a draft.
+`/ui-lint` and `/browser-check` stay manual: follow their steps directly and say what was run. Report skipped and
+untested checks separately, and never count them as passes. Emulated phones and a simulated keyboard are not an iPhone:
+only a check on a real one counts as an iPhone pass.
+
 ## Design review with Impeccable (alan, 2026-10-11)
 
 Impeccable (github.com/pbakaus/impeccable) is the design-review method for frontend work. Audit finds what is

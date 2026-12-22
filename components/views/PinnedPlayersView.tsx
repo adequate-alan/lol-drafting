@@ -31,6 +31,8 @@ import {
 import { rovingIndex, rovingKeys } from "@/components/roving";
 import { fullRunes, overview, skillSummary, maxRanks, spellIcon, type BuildRow } from "@/lib/pro-builds";
 import type { Role } from "@/lib/schema";
+import { teamName } from "@/lib/team-name";
+import { Chevron } from "@/components/icons";
 
 const ROLE_NAME: Record<Role, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" };
 const pct = (w: number, n: number) => (n ? `${Math.round((w / n) * 100)}%` : "—");
@@ -100,7 +102,7 @@ export function PinnedPlayersView({ names, events, drawerData }: { names: Record
                   <button type="button" className={on ? "active" : undefined} aria-current={on ? "true" : undefined} onClick={() => open(p.id)}>
                     <PlayerAvatar id={p.id} name={p.name} size="md" />
                     <span className="rail-text"><span className="rail-name">{p.name}</span>
-                      <span className="rail-sub">{[p.team, p.role && ROLE_NAME[p.role]].filter(Boolean).join(" · ") || "No recorded games"}</span></span>
+                      <span className="rail-sub">{[teamName(p.team), p.role && ROLE_NAME[p.role]].filter(Boolean).join(" · ") || "No recorded games"}</span></span>
                   </button>
                   <PinButton on={isPinned(p.id)} name={p.name} onClick={() => toggle(p.id, p.name)} />
                 </li>
@@ -117,7 +119,7 @@ export function PinnedPlayersView({ names, events, drawerData }: { names: Record
               onChange={(v) => update({ patch: v || undefined })} />
             {filtered && <button type="button" className="btn sm ghost" onClick={() => update({ event: undefined, patch: undefined })}>Clear filters</button>}
           </div>
-          {failed ? <p className="small muted">Build data could not be loaded.</p>
+          {failed ? <p className="small caution-text">The build data could not be loaded. Reload the page to try again.</p>
             : !all ? <p className="small faint" aria-busy="true">Loading recorded games…</p>
             : player ? <Profile rows={all} id={player} fallbackName={pinNames[player]} filter={filter} champion={get("champion")} result={get("result") as PlayerFilter["result"]}
                 game={get("game")} view={get("view")} pinned={isPinned(player)} onPin={(p) => toggle(p.id, p.name)} name={name} evName={evName} update={update} />
@@ -157,7 +159,7 @@ function Overview({ profiles, filtered, name, onOpen, onUnpin }: {
   if (!profiles.length) return (
     <div className="pinned-empty">
       <p><b>No pinned players yet.</b></p>
-      <p className="small muted">Find a player in the box on the left, or in any player filter on Pro Builds, and press the star. Their recorded games, champions and builds collect here, including new games as they are recorded.</p>
+      <p className="small muted">Find a player, then press the star. Their recorded games, champions and builds collect here, including new games as they are recorded.</p>
     </div>
   );
   return (
@@ -172,7 +174,7 @@ function Overview({ profiles, filtered, name, onOpen, onUnpin }: {
             <tr key={p.id} className="click-row" onClick={() => onOpen(p.id)}>
               <td onClick={(e) => e.stopPropagation()}><PinButton on name={p.name} onClick={() => onUnpin(p)} /></td>
               <td><a className="cell-link player-chip" href={profileHref(p.id)} onClick={(e) => { e.preventDefault(); onOpen(p.id); }}><PlayerAvatar id={p.id} name={p.name} size="lg" />{p.name}</a></td>
-              <td className="nowrap">{p.team ?? "—"}{p.teams.length > 1 && <span className="xs faint" title={`Recorded teams: ${p.teams.join(", ")}`}> +{p.teams.length - 1}</span>}</td>
+              <td className="nowrap">{teamName(p.team) ?? "—"}{p.teams.length > 1 && <span className="xs faint" title={`Recorded teams: ${p.teams.map(teamName).join(", ")}`}> +{p.teams.length - 1}</span>}</td>
               <td>{p.role ? ROLE_NAME[p.role] : "—"}</td>
               {p.games ? <>
                 <td className="num tnum">{p.games}</td>
@@ -236,9 +238,9 @@ function Profile({ rows, id, fallbackName, filter, champion, result, game, view:
         <PlayerAvatar id={p.id} name={p.name} size="hero" />
         <div className="player-head-text">
           <h2 className="player-name">{p.name} <PinButton on={pinned} name={p.name} onClick={() => onPin(p)} /></h2>
-          <p className="player-line">{p.team ?? "Team not recorded"}{p.role && <> <span className="faint">·</span> {ROLE_NAME[p.role]}</>}</p>
+          <p className="player-line">{teamName(p.team) ?? "Team not recorded"}{p.role && <> <span className="faint">·</span> {ROLE_NAME[p.role]}</>}</p>
           {(p.teams.length > 1 || p.names.length > 1) && <p className="xs muted player-also">
-            {p.teams.length > 1 && <span>Also recorded for {p.teams.filter((t) => t !== p.team).join(", ")}</span>}
+            {p.teams.length > 1 && <span>Also recorded for {p.teams.filter((t) => t !== p.team).map(teamName).join(", ")}</span>}
             {p.names.length > 1 && <span>Also listed as {p.names.filter((n) => n !== p.name).join(", ")}</span>}
           </p>}
           <dl className="player-facts" aria-label="Recorded totals">
@@ -246,7 +248,7 @@ function Profile({ rows, id, fallbackName, filter, champion, result, game, view:
             <div><dd className="tnum">{p.games ? `${p.wins}–${p.losses}` : "—"}</dd><dt>W–L</dt></div>
             <div><dd className="tnum">{p.games >= 3 ? pct(p.wins, p.games) : "—"}</dd><dt>Win rate{p.games > 0 && p.games < 5 ? " · small sample" : ""}</dt></div>
             <div><dd className="tnum">{p.champions.length}</dd><dt>Champion{p.champions.length === 1 ? "" : "s"} played</dt></div>
-            <div><dd>{p.last ? <Link href={gameHref(p.last)} title={`${name(p.last.build.champion)} vs ${p.last.opponentTeam}`}><span className="tnum">{shortDate(p.last.game.date)}</span></Link> : "—"}</dd><dt>Latest appearance</dt></div>
+            <div><dd>{p.last ? <Link href={gameHref(p.last)} title={`${name(p.last.build.champion)} vs ${teamName(p.last.opponentTeam)}`}><span className="tnum">{shortDate(p.last.game.date)}</span></Link> : "—"}</dd><dt>Latest appearance</dt></div>
           </dl>
         </div>
       </header>
@@ -357,14 +359,14 @@ function MatchTable({ history, expanded, toggle, player, name, evName, oneTeam, 
                 <tr className={`click-row match-row ${on ? "open" : ""}`} onClick={() => toggle(r)} tabIndex={0} aria-expanded={on} aria-controls={on ? detailId : undefined}
                   onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(r); } }}
                   title={on ? "Collapse this game" : `${player}'s exact ${name(r.build.champion)} build in this game`}>
-                  <td className="row-chevron" aria-hidden="true">▸</td>
+                  <td className="row-chevron" aria-hidden="true"><Chevron dir="right" /></td>
                   <td className="tnum nowrap">{shortDate(r.game.date)}</td>
                   <td className="hide-phone nowrap">{evName(r)}</td>
                   <td className="num tnum">{patchLabel(r.game.patch)}</td>
                   <td><span className="cell-champ"><ChampIcon id={r.build.champion} name={name(r.build.champion)} size="sm" />{name(r.build.champion)}</span></td>
                   {!oneRole && <td className="hide-phone">{ROLE_NAME[r.build.role]}</td>}
-                  {!oneTeam && <td className="hide-phone nowrap">{r.team}</td>}
-                  <td className="match-opp">{r.opponentTeam}{r.opponent && <span className="muted nowrap"> · {name(r.opponent.champion)}</span>}</td>
+                  {!oneTeam && <td className="hide-phone nowrap">{teamName(r.team)}</td>}
+                  <td className="match-opp">{teamName(r.opponentTeam)}{r.opponent && <span className="muted nowrap"> · {name(r.opponent.champion)}</span>}</td>
                   <td className={`hide-phone side-${r.side}`}><span className="side-tag">{r.side === "blue" ? "Blue" : "Red"}</span></td>
                   <td><span className={r.won ? "win" : "loss"}>{r.won ? "Win" : "Loss"}</span></td>
                   <td className="num tnum hide-phone">G{r.game.game}</td>

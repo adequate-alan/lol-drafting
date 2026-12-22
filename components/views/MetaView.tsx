@@ -17,6 +17,7 @@ import { inTournament, resolveScope, scopeLabel as scopeName } from "@/lib/tourn
 import { ROLES, type Role, type Rule, type Source } from "@/lib/schema";
 import { ProPrioritySection } from "@/components/ProPriority";
 import { TournamentMark } from "@/components/TournamentMark";
+import { teamName } from "@/lib/team-name";
 
 const DASH = <span className="faint">—</span>;
 
@@ -134,13 +135,13 @@ export function MetaView({ names, sources, input, rules, drawerData, freshness }
                 <Fragment key={g.key}>
                   <tr className={`click-row ${open ? "open" : ""}`} onClick={() => toggle(k)} tabIndex={0} aria-expanded={open}
                     onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(k); } }}>
-                    <td className="nowrap">{g.sides[0].team && g.sides[0].opponent ? <>{g.sides[0].team} <span className="faint">vs</span> {g.sides[0].opponent}</> : g.sides[0].label}</td>
+                    <td className="nowrap">{g.sides[0].team && g.sides[0].opponent ? <>{teamName(g.sides[0].team)} <span className="faint">vs</span> {teamName(g.sides[0].opponent)}</> : g.sides[0].label}</td>
                     <td className="hide-sm nowrap">{shortDate(g.date) ?? DASH}</td>
                     <td className="nowrap">{g.eventName}{g.event?.status === "ongoing" && <span className="badge pro ongoing">Ongoing</span>}</td>
                     <td className="num hide-sm">{g.patch ? patchLabel(g.patch) : DASH}</td>
                     <td>
                       {g.sides.map((s) => (
-                        <span key={s.key} className="draft-icons" title={s.team}>
+                        <span key={s.key} className="draft-icons" title={teamName(s.team)}>
                           {ROLES.filter((r) => s.picks[r]).map((r) => <ChampIcon key={r} id={s.picks[r]} name={names[s.picks[r]!] ?? s.picks[r]!} role={r} size="xs" />)}
                         </span>
                       ))}
@@ -151,7 +152,7 @@ export function MetaView({ names, sources, input, rules, drawerData, freshness }
                     <tr className="hub-detail"><td colSpan={5}>
                       {g.sides.map((s) => (
                         <div key={s.key} className="obs-row">
-                          <span className="small nowrap"><b>{s.team ?? s.label}</b></span>
+                          <span className="small nowrap"><b>{teamName(s.team) ?? s.label}</b></span>
                           {ROLES.filter((r) => s.picks[r]).map((r) => <span key={r} className="xs nowrap"><span className={`role-tag role-${r}`}>{r}</span> <Champ id={s.picks[r]!} r={r} size="xs" /></span>)}
                           {s.pending && <span className="badge plain">pending refresh</span>}
                         </div>

@@ -18,6 +18,7 @@ import { explorerHref, type LessonBook } from "@/lib/pairings";
 import { patchLabel } from "@/lib/patch";
 import { blindFacts, curveLine, jungleAngles, LANE_GROUP_LABEL, laneGroups, laneReads, type LaneData, type LaneGroup, type LaneRead } from "@/lib/top-matchups";
 import type { TopRow } from "@/lib/top-draft";
+import { fullDate } from "@/lib/evidence";
 
 type Names = Record<string, string>;
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
@@ -61,7 +62,7 @@ export function TopMatchups({ id, data, names, row, grade, lessons, vs, setVs, s
   );
   return (
     <section className="scout-sec tm" aria-label="Lane matchups">
-      <h3 className="scout-title tm-title"><span className="ldot" />Lane matchups<span className="end" title={`DPM.LOL ranked solo queue, all regions, collected ${data.updated}. A separate signal from pro play.`}>DPM.LOL · {source}{stale ? " · older patch" : ""}</span></h3>
+      <h3 className="scout-title tm-title"><span className="ldot" />Lane matchups<span className="end" title={`DPM.LOL ranked solo queue, all regions, collected ${fullDate(data.updated)}. A separate signal from pro play.`}>DPM.LOL · {source}{stale ? " · older patch" : ""}</span></h3>
       <p className="xs muted tm-blind">
         <b>Picked blind:</b> of {facts.qualified} lane{facts.qualified === 1 ? "" : "s"} with {DPM_MIN_GAMES}+ games, {facts.favourable} favourable, {facts.even} relatively even, {facts.difficult} difficult{facts.strongDifficult ? ` (${facts.strongDifficult} strongly)` : ""}.
         {facts.hardest.length > 0 && <> Hardest: {facts.hardest.map((r) => `${n(r.enemy)} ${pct(r.winRate)}`).join(", ")}.</>}
@@ -117,7 +118,7 @@ function Detail({ id, r, data, names, row, lessons, stale, scopeLabel, onClose }
       <section className="layer counter">
         <div className="layer-label"><span className="ldot" />Ranked statistic<span className="push xs faint">DPM.LOL · solo queue, not pro play</span></div>
         <p className="small">{me} won <b className="mono">{pct(r.winRate)}</b> of <span className="mono">{r.games.toLocaleString("en-US")}</span> games at top against {them} ({data.rank}, all regions, patch {patchLabel(data.patch)}).{" "}
-          <a className="xs" href={data.urls[r.page]} target="_blank" rel="noopener noreferrer" title={`Collected ${data.updated}`}>DPM.LOL</a></p>
+          <a className="xs" href={data.urls[r.page]} target="_blank" rel="noopener noreferrer" title={`Collected ${fullDate(data.updated)}`}>DPM.LOL</a></p>
         {r.group === "thin" && <p className="xs caution-text">Under {DPM_MIN_GAMES} games: preliminary, not a verdict either way.</p>}
         {r.turned && <p className="xs muted">Read from {them}&apos;s page and turned round: the same games, not a second source.</p>}
         {stale && <p className="xs muted">Collected on {patchLabel(data.patch)}{data.newest ? ` (current ${patchLabel(data.newest)})` : ""}: balance may have changed since.</p>}

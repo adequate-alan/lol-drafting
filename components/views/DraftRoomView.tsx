@@ -42,7 +42,7 @@ export function DraftRoomView({ data, sources, drawerData, metaPicks }: {
   const initialFocus = focus && !initial[focus] ? focus : undefined;
   const initialFilter = FILTERS.find((f) => f === (stored ? stored.filter : q.get("filter")));
   const patch = (stored ? stored.patch : q.get("patch")) ?? undefined;
-  // A new board from outside (a link, Back to Draft Room, Use in Draft Room) starts a fresh room. The room's own URL
+  // A new board from outside (a link, Back to Draft Room, Open in Draft Room) starts a fresh room. The room's own URL
   // writes (every lock replaces the query so the draft can be shared) must not: Next.js echoes them through
   // useSearchParams, and re-keying there rebuilt the room on every lock, dropping the tab, filter, open rows, focus
   // and the Clear draft undo.

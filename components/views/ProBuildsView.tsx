@@ -42,6 +42,7 @@ import { cleanFrom, draftHref as backHref } from "@/lib/my-role";
 import { rovingIndex, rovingKeys } from "@/components/roving";
 import { BuildsHome } from "@/components/BuildsHome";
 import { browse, buildPatches, defaultGame, latestPatch, parseRole, readViewed, recordFor, selectionOf, addViewed, RECENT_KEY } from "@/lib/pro-builds-home";
+import { teamName } from "@/lib/team-name";
 
 type Mode = "games" | "common" | "compare";
 const MODES: [Mode, string][] = [["games", "Games"], ["common", "Common build"], ["compare", "Compare"]];
@@ -152,11 +153,11 @@ export function ProBuildsView({ index, names, events, drawerData }: {
   const filters = [
     { k: "event" as const, label: "Tournament", all: "All tournaments", opts: uniq(mine.map((r) => [r.game.event, evName(r)])) },
     { k: "patch" as const, label: "Patch", all: "All patches", opts: uniq(mine.map((r) => [patchKey(r.game.patch), patchLabel(r.game.patch)])).sort((a, b) => comparePatch(b[0], a[0])) },
-    { k: "team" as const, label: "Team", all: "All teams", opts: uniq(mine.map((r) => [r.team, r.team])).sort((a, b) => a[1].localeCompare(b[1])) },
+    { k: "team" as const, label: "Team", all: "All teams", opts: uniq(mine.map((r) => [r.team, teamName(r.team)])).sort((a, b) => a[1].localeCompare(b[1])) },
     { k: "player" as const, label: "Player", all: "All players", opts: playerDirectory(mine).map((p): [string, string] => [p.id, p.label]) },
   ];
   const active = FILTERS.filter((k) => get(k));
-  const gameLabel = (r: BuildRow) => `${r.build.player} (${r.team})${r.opponent ? ` vs ${name(r.opponent.champion)}` : ""} · ${patchLabel(r.game.patch)} · ${shortDate(r.game.date)} · ${r.won ? "W" : "L"}`;
+  const gameLabel = (r: BuildRow) => `${r.build.player} (${teamName(r.team)})${r.opponent ? ` vs ${name(r.opponent.champion)}` : ""} · ${patchLabel(r.game.patch)} · ${shortDate(r.game.date)} · ${r.won ? "W" : "L"}`;
 
   const draftHref = champion && role ? addHref({ [role]: champion }) : undefined;
   // Arriving from Draft Room: the way back restores that draft (picks, enemy row, role being picked, filter).
@@ -166,7 +167,7 @@ export function ProBuildsView({ index, names, events, drawerData }: {
     <ChampionProvider data={drawerData} context={PRO_BUILDS}>
       <PageHeader title="Pro Builds" badges={<BuildsTabs current="champions" />}
         desc={home ? "Explore professional champion builds: items, runes, skill order and summoner spells from recorded games." : "Items, runes, skill order and summoner spells from recorded professional games."}
-        actions={back ?? (draftHref && <Link className="btn sm" href={draftHref}>Open in Draft Room →</Link>)} />
+        actions={back ?? (draftHref && <Link className="btn sm" href={draftHref}>Open in Draft Room</Link>)} />
       {home && (
         // The overview's controls drive the champion browser and the recent builds below.
         <div className="builds-home-tools">
@@ -239,7 +240,7 @@ export function ProBuildsView({ index, names, events, drawerData }: {
                 // One player chosen: their portrait and a link to their profile, in every mode (Games, Common, Compare).
                 const r = get("player") && rows[0];
                 return r ? <Link className="builds-player player-chip small" href={profileHref(String(r.build.playerId))} title={`${r.build.player}'s recorded games, champions and builds`}>
-                  <PlayerAvatar id={r.build.playerId} name={r.build.player} size="lg" /><span className="builds-player-text"><b>{r.build.player}</b><span className="muted">{r.team}</span></span></Link> : null;
+                  <PlayerAvatar id={r.build.playerId} name={r.build.player} size="lg" /><span className="builds-player-text"><b>{r.build.player}</b><span className="muted">{teamName(r.team)}</span></span></Link> : null;
               })()}
               {roles.length > 1 && (
                 <div className="seg" role="group" aria-label="Role">
@@ -268,7 +269,7 @@ export function ProBuildsView({ index, names, events, drawerData }: {
               </div>
             </div>
 
-            {failed ? <p className="small muted">Build data could not be loaded.</p>
+            {failed ? <p className="small caution-text">The build data could not be loaded. Reload the page to try again.</p>
               : !all ? <p className="small faint" aria-busy="true">Loading builds…</p>
               : !rows.length ? <p className="small muted">No recorded games match these filters.{get("patch") && <> <button type="button" className="btn sm ghost" onClick={() => update({ patch: undefined, game: undefined, a: undefined, b: undefined })}>Show every patch</button></>}{vs && <> <button type="button" className="btn sm ghost" onClick={() => update({ vs: undefined, game: undefined, a: undefined, b: undefined })}>Show every matchup</button></>}</p>
               : mode === "common" ? <CommonView c={common(rows)} rows={rows} champion={champion} evName={evName} />
@@ -308,8 +309,8 @@ function GamesView({ rows, current, player, vs, name, evName, onPick, onMatchup 
       <div className="build-picks" ref={strip} role="listbox" aria-label="Recorded games" onKeyDown={(e) => rovingKeys(e, "[role='option']")}>
         {rows.map((x, i) => (
           <button key={x.key} type="button" role="option" aria-selected={x === r} tabIndex={rovingIndex(x === r)} className={`build-pick side-${x.side} ${x === r ? "active" : ""}`} onClick={() => { if (i !== at) slide(i > at ? 1 : -1); onPick(x.game.id); }}
-            title={`${x.build.player} (${x.team}) vs ${x.opponent ? `${x.opponent.player ?? "?"} · ${name(x.opponent.champion)} (${x.opponentTeam})` : `${x.opponentTeam}, lane opponent not verified`}\n${evName(x)} · ${patchLabel(x.game.patch)} · ${shortDate(x.game.date)} · ${x.side} side · ${x.won ? "win" : "loss"}`}>
-            <span className="small nowrap"><PlayerAvatar id={x.build.playerId} name={x.build.player} size="xs" /> {isPinned(String(x.build.playerId)) && <PinIcon on />}<b>{x.build.player}</b> <span className="muted">{team.isPinned(x.team) && <PinIcon on />}{x.team}</span></span>
+            title={`${x.build.player} (${teamName(x.team)}) vs ${x.opponent ? `${x.opponent.player ?? "?"} · ${name(x.opponent.champion)} (${teamName(x.opponentTeam)})` : `${teamName(x.opponentTeam)}, lane opponent not verified`}\n${evName(x)} · ${patchLabel(x.game.patch)} · ${shortDate(x.game.date)} · ${x.side} side · ${x.won ? "win" : "loss"}`}>
+            <span className="small nowrap"><PlayerAvatar id={x.build.playerId} name={x.build.player} size="xs" /> {isPinned(String(x.build.playerId)) && <PinIcon on />}<b>{x.build.player}</b> <span className="muted">{team.isPinned(x.team) && <PinIcon on />}{teamName(x.team)}</span></span>
             <span className="xs muted nowrap">{x.opponent ? <>vs <span className="build-pick-vs">{name(x.opponent.champion)}</span> · </> : <>vs ? · </>}{shortDate(x.game.date)} <span className={x.won ? "win" : "loss"}>{x.won ? "W" : "L"}</span></span>
           </button>
         ))}

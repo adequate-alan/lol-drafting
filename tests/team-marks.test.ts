@@ -89,7 +89,7 @@ describe("team logos in Pro Drafts Games rows (alan, 2026-12-14)", () => {
   const view = read("components/views/ProDraftsView.tsx");
   const css = read("app/globals.css");
   it("each row's own team logo sits immediately left of its full name, with an aligned empty box when there is none", () => {
-    expect(view).toMatch(/<TeamMark team=\{d\.team\} reserve \/><span className="team-name truncate">\{d\.team\}<\/span>/);
+    expect(view).toMatch(/<TeamMark team=\{d\.team\} reserve \/><span className="team-name truncate">\{teamName\(d\.team\)\}<\/span>/);
     expect(view.match(/<TeamMark /g)).toHaveLength(1);
   });
   it("Games only: Pick order shows no team logos", () => {

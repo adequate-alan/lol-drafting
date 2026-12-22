@@ -98,6 +98,9 @@ Explicitly rejected: generic SaaS dashboards, eyebrow labels, hero-metric strips
 ## Components
 
 - Every page that shows champions wraps them in `ChampionProvider`, so the hover card, drawer and mobile sheet match.
+- **One chevron, one close mark** (Dec 22, 2026): `components/icons.tsx`, 10px, 1.5 stroke; a `Disclosure` draws the same chevron from `--chevron-mask`. No typed arrows, plus signs or × for a control.
+- **Long names** take up to two lines, then an ellipsis, breaking between words; the control beside them stays put, and opening the row, champion or slot always shows the full name, so it never depends on hover.
+- **A toolbar closes itself** unless a table sits directly under it.
 - One shared champion drawer for every page; one hover-card system; `Disclosure` for secondary detail, always showing its count when collapsed.
 
 ## Motion and interaction standard
@@ -144,6 +147,7 @@ Reduced motion keeps fades only (Adequate removes those too, see its block).
 - **Locks:** a small lock glyph sits beside the role tag. On a fresh lock the shackle drops shut over `--dur-slide` (180ms, ease-in) and the slot rings once (held for the first 30%, then fading linearly over `--dur-confirm`). Enemy slots ring in `--enemy-line`, and the mini board cell rings with the slot. Reduced motion: the lock shows closed with no shackle drop, and the ring still appears and fades in place (Dec 8, 2026).
 - **Pin:** the icon scales in over `--dur-slide`; unpinning is instant.
 - **Press for every input** (alan's motion brief, Dec 11, 2026): Enter and Space press `.btn` and `.icon-btn` like a pointer (`components/PressFeedback.tsx`, `.kb-press`), and a passive touchstart listener lets iOS Safari show `:active`. A champion portrait that opens details dips to .96 inside its own box (`.champ-btn`, `.fit-icon`, `.cmp-champ`); the row, chip and name never scale.
+- **Rows, tabs, options and list cards tint while held** (Dec 22, 2026): `--surface-press`, one step past hover, within `--dur-hover`. Colour only, never a scale, so it stays under reduced motion. A button or portrait inside a row answers its own press and leaves the row alone.
 - **Menu ↔ ×:** the phone menu's three bars fold into the close mark over `--dur-slide`; the label and `aria-expanded` change at once. Reduced motion: the icon swaps.
 - **Role handoff** (alan, Dec 11, 2026): when Lock In commits the role being picked and the room moves on to another open role by itself, the lock, role tab, list, focus and validation change in the same commit; only the incoming recommendation panel arrives (12px from its side of the draft order, opacity .35 to 1, `--dur-slide` on `--ease-out`) while the role tabs' gold underline slides from the locked tab (`lib/role-handoff.ts`, `SlideSelection` `slideFromActive`). A second lock or a tab mid-handoff continues from the frame on screen. No motion for a lock in another role, a tab, Undo or Restore, or the last pick; reduced motion is instant.
 - **Undo a removal** (alan's motion brief, Dec 11, 2026, pattern 13; `lib/local-undo.ts`): removing a pick (either team) or a ban leaves a small gold "Undo" where it left, in the emptied slot's corner (across the folded tile on phones) or after the bans, for 8 seconds. It puts back the board from before that removal, only while nothing else changed (any other lock, removal, ban or Clear ends it); the returning champion fades in over `--dur-swap` and takes focus, and the removal and the return are announced. The button arrives with pop-in; nothing else moves. No browser shortcut.

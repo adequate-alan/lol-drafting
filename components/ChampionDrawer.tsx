@@ -6,7 +6,7 @@
 //   header   portrait, name, role, pool tier, role switches; sticky while the body scrolls
 //   tabs     Overview | Synergies | Pro | Builds | Patch (components/drawer/*), last tab remembered for the next open
 //   nested   a saved, pro-derived or proposed partner opens the pairing inside the drawer (PairingView), with Back
-//   footer   context-aware links (lib/drawer.ts drawerActions): never "Use in Draft Room" inside the Draft Room
+//   footer   context-aware links (lib/drawer.ts drawerActions): never "Open in Draft Room" inside the Draft Room
 //
 // History: opening pushes one same-URL entry, so Back closes the drawer; opening a pairing pushes a second, so Back
 // returns to the champion. Links inside the drawer drop those entries first, then navigate (a[data-to]). Elements marked
@@ -35,6 +35,7 @@ import { gameIdOf } from "@/lib/pro-drafts-game";
 import { championHistory } from "@/lib/pro-priority";
 import { shownPartners } from "@/lib/proposed";
 import { ROLES, type Role } from "@/lib/schema";
+import { Chevron, CloseMark } from "@/components/icons";
 
 export type { DrawerContext, DrawerIndex } from "@/lib/drawer";
 export interface DrawerTarget { id: string; role?: Role } // no role: the role the champion was played in most
@@ -319,15 +320,15 @@ export function ChampionDrawer({ target, comp, data, index, context = OTHER, onC
         </div>
         <div className="drawer-nav">
           {comp && onSelect && <>
-            <button className="icon-btn" aria-label="Previous champion" title="Previous" onClick={() => step(-1)}>‹</button>
-            <button className="icon-btn" aria-label="Next champion" title="Next" onClick={() => step(1)}>›</button>
+            <button className="icon-btn" aria-label="Previous champion" title="Previous" onClick={() => step(-1)}><Chevron dir="left" /></button>
+            <button className="icon-btn" aria-label="Next champion" title="Next" onClick={() => step(1)}><Chevron dir="right" /></button>
           </>}
           <button className="icon-btn dw-expand" aria-pressed={wide} aria-label={wide ? "Narrow the drawer" : "Widen the drawer"} title={wide ? "Narrow" : "Widen for research"} onClick={toggleWide}>
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
               {wide ? <path d="M4.5 1.5v3h-3M7.5 10.5v-3h3M1.5 4.5l3-3M10.5 7.5l-3 3" /> : <path d="M7 1.5h3.5V5M5 10.5H1.5V7M10.5 1.5 7 5M1.5 10.5 5 7" />}
             </svg>
           </button>
-          <button className="icon-btn" aria-label="Close" title="Close (Esc)" onClick={dismiss}>×</button>
+          <button className="icon-btn" aria-label="Close" title="Close (Esc)" onClick={dismiss}><CloseMark /></button>
         </div>
       </header>
 

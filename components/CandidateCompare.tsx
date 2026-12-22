@@ -11,6 +11,7 @@ import { rotationLabel } from "@/lib/starting-picks";
 import { ChampIcon } from "./ChampIcon";
 import { whyOff } from "./whyOff";
 import { CounterTrigger, MetaEvidenceTrigger, ProEvidenceTrigger, type ProCtx } from "./EvidenceCards";
+import { CloseMark } from "@/components/icons";
 
 const STATUS = { default: "Preferred", alt: "Alt", fits: "Fits" } as const;
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -126,7 +127,7 @@ export function ComparePanel({ entries, names, proCtx, busy, collapsed, onCollap
               <button type="button" className="cmp-champ" onClick={() => onOpen(x.c.champion)} data-drawer-trigger aria-haspopup="dialog" title={`${n(x.c.champion)}: details`}>
                 <ChampIcon id={x.c.champion} name={n(x.c.champion)} role={x.c.role} size="sm" /><span className="truncate">{n(x.c.champion)}</span>
               </button>
-              <button type="button" className="cmp-x" aria-label={`Remove ${n(x.c.champion)} from the comparison`} onClick={() => onRemove(x.c.champion)}>×</button>
+              <button type="button" className="cmp-x" aria-label={`Remove ${n(x.c.champion)} from the comparison`} onClick={() => onRemove(x.c.champion)}><CloseMark /></button>
             </span>
           </th>
         ))}</tr></thead>

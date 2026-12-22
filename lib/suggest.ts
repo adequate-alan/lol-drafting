@@ -3,6 +3,7 @@
 // here feeds that score.
 import type { Draft } from "./evaluate";
 import { fresher } from "./evidence";
+import { gameLabel } from "./team-name";
 import { ROLES, type BotPairing, type Champion, type CompShell, type MetaEvent, type MidJunglePairing, type PoolEntry, type ProDraft, type Role, type Source, type TopPick } from "./schema";
 
 export interface SuggestData {
@@ -59,7 +60,7 @@ export function proSuggestions(draft: Draft, proDrafts: ProDraft[], extra: {
     const ev = eventOf(d.tournament);
     const game = d.sources.map((id) => sources[id]).find((s) => s?.type === "golgg-game");
     for (const role of openRoles(draft)) add(role, d.picks[role], {
-      label: `${d.team} ${d.seriesGame}`, event: ev?.short ?? d.tournament, patch: d.patch ?? ev?.patch, date: game?.date, pending: false,
+      label: gameLabel(d), event: ev?.short ?? d.tournament, patch: d.patch ?? ev?.patch, date: game?.date, pending: false,
       draft: d.id, source: game?.id, with: allies,
     }, allies);
   }

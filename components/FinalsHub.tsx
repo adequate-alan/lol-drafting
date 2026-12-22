@@ -12,6 +12,7 @@ import type { FinalsData } from "@/lib/data";
 import { BLG, FINAL_INFO, GENG, onlyPicked, pickedAndBanned, type Count, type GameLine, type Matchup, type PlayerLine, type SeriesLine, type Tendencies } from "@/lib/finals";
 import { profileHref } from "@/lib/pinned-players";
 import { ROLES, type Role } from "@/lib/schema";
+import { fullDate } from "@/lib/evidence";
 
 const ROLE_NAME: Record<Role, string> = { TOP: "Top", JUNGLE: "Jungle", MID: "Mid", BOT: "Bot", SUPPORT: "Support" };
 const SHORT: Record<string, string> = { [GENG]: "Gen.G", [BLG]: "BLG" };
@@ -81,7 +82,7 @@ function Header({ data }: { data: FinalsData }) {
         {!done && <a className="btn sm" href={FINAL_INFO.watch.url} target="_blank" rel="noopener noreferrer">{FINAL_INFO.watch.label}</a>}
         <a href="#road">Road to the Finals</a><a href="#preview">{final.games.length ? "Pre-final draft preview" : "Draft preview"}</a><a href="#lab">Draft Lab</a>
       </p>
-      <p className="xs faint finals-supplied">Schedule, venue and the watch link were supplied on {FINAL_INFO.providedOn} and are not from Gol.gg records. Results, lineups and every count on this page come from recorded games.</p>
+      <p className="xs faint finals-supplied">Schedule, venue and the watch link were supplied on {fullDate(FINAL_INFO.providedOn)} and are not from Gol.gg records. Results, lineups and every count on this page come from recorded games.</p>
     </header>
   );
 }

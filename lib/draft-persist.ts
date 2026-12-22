@@ -110,7 +110,7 @@ export function openingBoard(q: Pick<URLSearchParams, "has" | "get">, stored: St
 export const localStore = (): Store | undefined => safe(() => window.localStorage);
 
 /**
- * The stored board with a pair placed on the allied side (Pairing Explorer's "Use in Draft Room", alan 2026-11-13): each
+ * The stored board with a pair placed on the allied side (Pairing Explorer's "Open in Draft Room", alan 2026-11-13): each
  * champion goes to its role, replacing only that slot; the same champion anywhere else on the board leaves it (a champion
  * appears once); every other pick, the enemy team and the room's settings stay as they were. The open tab moves to the
  * first role still empty, if any.

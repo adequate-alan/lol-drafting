@@ -29,13 +29,15 @@ import { ROLES, type ProDraft, type Role, type Source } from "@/lib/schema";
 import { groupGames, SIDE_LABEL, type GameGroup } from "@/lib/draft-side";
 import { patchLabel } from "@/lib/patch";
 import { resultsToTop } from "@/lib/motion";
-import { shortDate } from "@/lib/evidence";
+import { shortDate, fullDate } from "@/lib/evidence";
 import { depthOf, gameNo, lastDepth, seriesGames, seriesKey } from "@/lib/series-depth";
 import { tokenMs } from "@/lib/panel-motion";
 import { gameKey } from "@/lib/draft-side";
 import { buildsHref, type BuildRow } from "@/lib/pro-builds";
 import { banPhases, bansOf, buildFor, buildParam, carryBuild, draftOrder, gameIdOf, gameView, latestBatch, newSince, parseBuildParam, pickedFirst, playerOf, SEEN_KEY, VISIT_KEY, type GameFactBook, type GameView } from "@/lib/pro-drafts-game";
 import { TournamentMark } from "@/components/TournamentMark";
+import { teamName } from "@/lib/team-name";
+import { Chevron, CloseMark } from "@/components/icons";
 
 // view: the open game's layout, Composition (default, by role) or Draft order (`view=order`, by pick). Kept while
 // browsing games, so a study of pick order carries from one game to the next.
@@ -138,7 +140,7 @@ function DraftOrderView({ view, facts, names, hasBuilds, target, onPick }: {
     <div className="draft-order">
       <div className="order-heads" aria-hidden="true">
         {(["blue", "red"] as const).map((side) => (
-          <span key={side} className={`order-head side-${side}`}><span className="truncate">{team(side)?.team ?? (side === "blue" ? "Blue side" : "Red side")}</span>
+          <span key={side} className={`order-head side-${side}`}><span className="truncate">{teamName(team(side)?.team) ?? (side === "blue" ? "Blue side" : "Red side")}</span>
             {order.firstPick === side && <FirstPick on />}</span>
         ))}
       </div>
@@ -156,7 +158,7 @@ function DraftOrderView({ view, facts, names, hasBuilds, target, onPick }: {
                   <b>{s.label}</b>
                   <span className="xs muted">{s.turns[0] === 1 ? "First pick" : s.turns[0] === 10 ? "Last pick" : s.turns.length > 1 ? `Picks ${s.turns.join("–")}` : `Pick ${s.turns[0]}`}</span>
                 </span>
-                <span className="sr-only">{s.side === "blue" ? "Blue side" : "Red side"}{d ? ` ${d.team}` : ""}: </span>
+                <span className="sr-only">{s.side === "blue" ? "Blue side" : "Red side"}{d ? ` ${teamName(d.team)}` : ""}: </span>
                 {s.picks.map((p) => {
                   const champ = names[p.champion] ?? p.champion;
                   const on = !!d && !!p.role && target?.d.id === d.id && target.role === p.role;
@@ -190,13 +192,13 @@ const GameRows = memo(function GameRows({ g, meta, metaEvent, href, isOpen, open
   const first = g.rows[0].d;
   const n = /G\d+$/i.exec(first.seriesGame)?.[0];
   return (
-    <tbody role="rowgroup" className={`game-rows ${isOpen ? "selected" : ""}`.trim()} data-game={g.key} aria-label={`${first.team} vs ${first.opponent}, ${first.seriesGame}`}>
+    <tbody role="rowgroup" className={`game-rows ${isOpen ? "selected" : ""}`.trim()} data-game={g.key} aria-label={`${teamName(first.team)} vs ${teamName(first.opponent)}, ${first.seriesGame}`}>
       {g.rows.map(({ d, pair, side }, i) => (
         <tr role="row" key={d.id} className={`clickable side-${side} ${pair} ${d.id === openId ? "selected" : ""}`.replace(/\s+/g, " ").trim()} data-side={side} aria-selected={d.id === openId}
           onClick={(e) => { if ((e.target as HTMLElement).closest("a, button")) return; onOpen(d); }}>
           {i === 0 && (
             <td role="cell" className="game-cell" rowSpan={g.rows.length}>
-              <Link className="cell-link" href={href} prefetch={false} aria-expanded={isOpen} title={`${d.team} vs ${d.opponent} · ${d.seriesGame}`} onClick={(e) => onOpen(d, e)}>
+              <Link className="cell-link" href={href} prefetch={false} aria-expanded={isOpen} title={`${teamName(d.team)} vs ${teamName(d.opponent)} · ${d.seriesGame}`} onClick={(e) => onOpen(d, e)}>
                 <span className="game-name truncate">{n && d.stage ? `${d.stage} ${n}` : d.seriesGame}{fresh && <span className="new-tag">New</span>}</span>
                 <span className="game-meta-line xs muted"><TournamentMark event={metaEvent} />{meta}</span>
               </Link>
@@ -209,7 +211,7 @@ const GameRows = memo(function GameRows({ g, meta, metaEvent, href, isOpen, open
               {/* The team's own logo immediately left of its full name (alan, 2026-12-14), the same local marks and unboxed
                   styling as Similar pro drafts (components/TeamLogo.tsx). A team without a verified mark keeps an empty box
                   of the same size so names line up; the mark is decorative, the name stays the label. */}
-              {pinned.has(d.team) && <PinIcon on />}<TeamMark team={d.team} reserve /><span className="team-name truncate">{d.team}</span>
+              {pinned.has(d.team) && <PinIcon on />}<TeamMark team={d.team} reserve /><span className="team-name truncate">{teamName(d.team)}</span>
               {/* Game facts in fixed slots at the right (alan, 2026-11-07): W / L lines up down the table, "1st pick"
                   after it only when Gol.gg marks it; the empty slot keeps the result in place on the other team. */}
               <span className="team-marks">
@@ -217,8 +219,8 @@ const GameRows = memo(function GameRows({ g, meta, metaEvent, href, isOpen, open
                 <span className="team-mark-first"><FirstPick on={pickedFirst(d, facts)} /></span>
               </span>
             </span>
-            <Bans ids={bansOf(d, facts)} names={names} team={d.team} />
-            {!g.paired && <span className="team-vs xs muted truncate">vs {d.opponent}</span>}
+            <Bans ids={bansOf(d, facts)} names={names} team={teamName(d.team)} />
+            {!g.paired && <span className="team-vs xs muted truncate">vs {teamName(d.opponent)}</span>}
           </td>
           {ROLES.map((r) => <td role="cell" key={r} className="pick-cell"><ChampionRow id={d.picks[r]} name={names[d.picks[r]] ?? d.picks[r]} role={r} hit={d.picks[r] === champion} sub={playerOf(d, r, facts)?.name} /></td>)}
         </tr>
@@ -348,7 +350,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
   const champPins = usePins("champion"), eventPins = usePins("event"), seriesPins = usePins("series");
   const teamSet = new Set(all.map((d) => d.team)), champSet = new Set(champions), seriesSet = new Set(all.map(seriesOf));
   const quick: { key: keyof Filters; value: string; label: React.ReactNode; title: string }[] = [
-    ...teamPins.pins.filter((t) => teamSet.has(t)).map((t) => ({ key: "team" as const, value: t, label: t, title: `Team: ${t}` })),
+    ...teamPins.pins.filter((t) => teamSet.has(t)).map((t) => ({ key: "team" as const, value: t, label: teamName(t), title: `Team: ${teamName(t)}` })),
     ...champPins.pins.filter((c) => champSet.has(c)).map((c) => ({ key: "champion" as const, value: c, label: <><ChampIcon id={c} name={names[c] ?? c} size="xs" />{names[c] ?? c}</>, title: `Champion: ${names[c] ?? c}` })),
     ...eventPins.pins.map(tournamentName).filter((t) => t in eventIds && all.some((d) => d.tournament === t)).map((t) => ({ key: "tournament" as const, value: t, label: <><TournamentMark event={eventIds[t]} />{shortNames[t] ?? t}</>, title: `Tournament: ${t}` })),
     ...seriesPins.pins.filter((x) => seriesSet.has(x)).map((x) => ({ key: "series" as const, value: x, label: x, title: `Series: ${x}` })),
@@ -390,7 +392,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
   const name = (id: string) => names[id] ?? id;
   const evName = (r: BuildRow) => events[r.game.event] ?? r.game.tournament;
 
-  const meta = (d: ProDraft) => [d.tournament, !d.seriesGame.startsWith(d.stage) && d.stage, d.patch && `patch ${patchLabel(d.patch)}`, d.date].filter(Boolean).join(" · ");
+  const meta = (d: ProDraft) => [d.tournament, !d.seriesGame.startsWith(d.stage) && d.stage, d.patch && `patch ${patchLabel(d.patch)}`, d.date && fullDate(d.date)].filter(Boolean).join(" · ");
   // The game cell: stage and game number ("Finals G1", "Round 2 G3", in GameRows), then tournament, patch and date, each once per game.
   const gameMeta = (d: ProDraft) => [shortNames[d.tournament] ?? d.tournament, d.patch && patchLabel(d.patch), d.date && shortDate(d.date)].filter(Boolean).join(" · ");
 
@@ -398,15 +400,15 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
   // the table keeps its scroll; a game the filters hide opens above the table instead.
   const inTable = !!selected && games.some((g) => g.rows.some((r) => r.d.id === f.id));
   const panel = selected && view ? (
-        <section ref={panelRef} className="panel game-panel" tabIndex={-1} onKeyDown={(e) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); close(); } }} aria-label={`${selected.team} vs ${selected.opponent}, ${selected.seriesGame}`}>
+        <section ref={panelRef} className="panel game-panel" tabIndex={-1} onKeyDown={(e) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); close(); } }} aria-label={`${teamName(selected.team)} vs ${teamName(selected.opponent)}, ${selected.seriesGame}`}>
           <div className="panel-head game-panel-head">
             <div className="game-id">
-              <h2>{selected.team} <span className="faint">vs</span> {selected.opponent}</h2>
+              <h2>{teamName(selected.team)} <span className="faint">vs</span> {teamName(selected.opponent)}</h2>
               <span className="small muted game-panel-meta">{selected.seriesGame} · <TournamentMark event={eventIds[selected.tournament]} />{meta(selected)} <SourceLinks ids={[...new Set(view.teams.flatMap((t) => t.d.sources))]} sources={sources} /></span>
             </div>
             <div className="end">
               <Link className="btn sm primary" href={`/?${new URLSearchParams(Object.fromEntries(ROLES.map((r) => [r.toLowerCase(), selected.picks[r]])))}`}>Open in Draft Room</Link>
-              <Link className="btn sm ghost" href={closeHref} aria-label="Close game" onClick={(e) => { if (plain(e)) { e.preventDefault(); close(); } }}>×</Link>
+              <Link className="btn sm ghost" href={closeHref} aria-label="Close game" onClick={(e) => { if (plain(e)) { e.preventDefault(); close(); } }}><CloseMark /></Link>
             </div>
           </div>
           <div className="panel-body">
@@ -421,12 +423,12 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
               <div key={d.id} className={`game-team side-${side} ${target?.d.id === d.id ? "inspecting" : ""}`.trim()}>
                 <div className="game-team-head">
                   <span className="side-tag label">{side === "none" ? "Side not recorded" : side === "blue" ? "Blue side" : "Red side"}</span>
-                  <b className="game-team-name">{d.team}</b>
+                  <b className="game-team-name">{teamName(d.team)}</b>
                   {d.won != null && <span className={`xs ${d.won ? "win" : "loss"}`}>{d.won ? "Win" : "Loss"}</span>}
                   <FirstPick on={pickedFirst(d, facts)} />
-                  <Bans ids={bansOf(d, facts)} names={names} team={d.team} />
+                  <Bans ids={bansOf(d, facts)} names={names} team={teamName(d.team)} />
                 </div>
-                <div className="draft-slots" role="group" aria-label={`${d.team} picks`}>
+                <div className="draft-slots" role="group" aria-label={`${teamName(d.team)} picks`}>
                   {ROLES.map((r) => {
                     const on = target?.d.id === d.id && target.role === r;
                     const champ = names[d.picks[r]] ?? d.picks[r];
@@ -459,7 +461,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
                   ) : failed ? (
                     <p className="small caution-text">The build data could not be loaded. Reload the page to try again.</p>
                   ) : builds ? (
-                    <p className="small muted">No build recorded for {names[target.d.picks[target.role]] ?? target.d.picks[target.role]} ({target.d.team}) in this game.</p>
+                    <p className="small muted">No build recorded for {names[target.d.picks[target.role]] ?? target.d.picks[target.role]} ({teamName(target.d.team)}) in this game.</p>
                   ) : (
                     <p className="small muted">Loading the recorded build…</p>
                   )}
@@ -595,7 +597,7 @@ function SeriesDepth({ games, current, onGo }: { games: ProDraft[]; current: Pro
   };
   return (
     <div className="series-depth" role="group" aria-label={`Games in this series (${games.length})`} onKeyDown={keys}>
-      <button type="button" className="icon-btn depth-step" aria-label="Previous game in the series" {...(i === 0 ? { "aria-disabled": true } : {})} onClick={() => i > 0 && onGo(games[i - 1])}>‹</button>
+      <button type="button" className="icon-btn depth-step" aria-label="Previous game in the series" {...(i === 0 ? { "aria-disabled": true } : {})} onClick={() => i > 0 && onGo(games[i - 1])}><Chevron dir="left" /></button>
       <ol className="depth-track" ref={track}>
         {games.map((g, k) => {
           const w = winner(g);
@@ -610,7 +612,7 @@ function SeriesDepth({ games, current, onGo }: { games: ProDraft[]; current: Pro
           );
         })}
       </ol>
-      <button type="button" className="icon-btn depth-step" aria-label="Next game in the series" {...(i === games.length - 1 ? { "aria-disabled": true } : {})} onClick={() => i < games.length - 1 && onGo(games[i + 1])}>›</button>
+      <button type="button" className="icon-btn depth-step" aria-label="Next game in the series" {...(i === games.length - 1 ? { "aria-disabled": true } : {})} onClick={() => i < games.length - 1 && onGo(games[i + 1])}><Chevron dir="right" /></button>
     </div>
   );
 }

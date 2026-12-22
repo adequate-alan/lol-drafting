@@ -40,9 +40,11 @@ import { IDENTITY_LABEL } from "@/lib/comp-discovery";
 import { resultsToTop } from "@/lib/motion";
 import { draftHref, shellDraft, variationDiff } from "@/lib/comp-preview";
 import type { DrawerData } from "@/lib/data";
-import { shortDate } from "@/lib/evidence";
+import { shortDate, fullDate } from "@/lib/evidence";
 import { ROLES, type CompShell, type ProDraft, type Role, type Source } from "@/lib/schema";
 import { patchLabel } from "@/lib/patch";
+import { teamName } from "@/lib/team-name";
+import { Chevron } from "@/components/icons";
 
 type Slot = { shell: string; role: Role };
 type Swaps = Partial<Record<Role, string>>;
@@ -277,7 +279,7 @@ export function CompsView({ names, sources, drafts, allShells, extras, evidence,
                   </span>
                 </div>
                 <span className="shell-tags xs muted">
-                  {s.kind === "observed" && <span className="shell-by">{(read || s.proDraftId?.startsWith("golgg-")) && d ? `${d.team} vs ${d.opponent} · ${d.patch ? patchLabel(d.patch) : ""}` : `${s.observedBy}${d ? ` · ${d.seriesGame} vs ${d.opponent}` : ""}`}</span>}
+                  {s.kind === "observed" && <span className="shell-by">{(read || s.proDraftId?.startsWith("golgg-")) && d ? `${teamName(d.team)} vs ${teamName(d.opponent)} · ${d.patch ? patchLabel(d.patch) : ""}` : `${teamName(s.observedBy)}${d ? ` · ${d.seriesGame} vs ${teamName(d.opponent)}` : ""}`}</span>}
                   {arch && <span className="shell-tag">Archetype · {plural(arch.members.length, "named variation")}</span>}
                   {s.identities.map((i) => <span key={i} className="shell-tag">{tag(i)}</span>)}
                   {Object.entries(hist).map(([p, roles]) => (
@@ -317,21 +319,21 @@ export function CompsView({ names, sources, drafts, allShells, extras, evidence,
                   <span className="row shell-toggles">
                     {hasDetails && (
                       <button type="button" className="src-toggle" aria-expanded={showSrc} onClick={() => setShownSources((x) => ({ ...x, [s.id]: !showSrc }))}>
-                        Details{srcs.length > 0 && <span className="faint"> · {srcs.length} source{srcs.length > 1 ? "s" : ""}</span>} <span aria-hidden="true">{showSrc ? "▴" : "▾"}</span>
+                        Details{srcs.length > 0 && <span className="faint"> · {srcs.length} source{srcs.length > 1 ? "s" : ""}</span>} <span aria-hidden="true"><Chevron dir={showSrc ? "up" : "down"} /></span>
                       </button>
                     )}
                     {(nPro > 0 || nVar > 0 || nGames > 0) && (() => {
                       const parts = [nPro > 0 && plural(nPro, "pro swap"), nVar > 0 && plural(nVar, "observed variation"), nGames > 0 && plural(nGames, "more game")].filter(Boolean) as string[];
                       return (
                         <button type="button" className="src-toggle var-toggle" aria-expanded={showVar} onClick={() => setShownVariations((v) => ({ ...v, [s.id]: !showVar }))}>
-                          {parts[0]}{parts.length > 1 && <span className="faint"> · {parts.slice(1).join(" · ")}</span>} <span aria-hidden="true">{showVar ? "▴" : "▾"}</span>
+                          {parts[0]}{parts.length > 1 && <span className="faint"> · {parts.slice(1).join(" · ")}</span>} <span aria-hidden="true"><Chevron dir={showVar ? "up" : "down"} /></span>
                         </button>
                       );
                     })()}
                   </span>
                   {swapped.length
-                    ? <Link className="btn sm primary" href={draftHref(shellDraft(s, swaps))}>Use variation in Draft Room →</Link>
-                    : <Link className="btn sm" href={`/?shell=${s.id}`}>Use in Draft Room →</Link>}
+                    ? <Link className="btn sm primary" href={draftHref(shellDraft(s, swaps))} aria-label="Open in Draft Room with the previewed swaps" title="Loads this lineup with the previewed swaps">Open in Draft Room</Link>
+                    : <Link className="btn sm" href={`/?shell=${s.id}`}>Open in Draft Room</Link>}
                 </div>
                 {showVar && x && <Variations shell={s} extra={x} names={names} />}
                 {showSrc && (
@@ -511,7 +513,7 @@ function ReadDetails({ read }: { read: NonNullable<LibraryExtra["discovered"]> }
 function GameLink({ g }: { g: ObservedGame }) {
   return (
     <span className="var-game">
-      <a href={g.url} target="_blank" rel="noopener noreferrer" title={g.tournament}>{g.team} vs {g.opponent}</a>
+      <a href={g.url} target="_blank" rel="noopener noreferrer" title={g.tournament}>{teamName(g.team)} vs {teamName(g.opponent)}</a>
       <span className={g.won ? "var-w" : "var-l"}>{g.won ? "W" : "L"}</span>
       <span className="faint">{shortDate(g.date)} · {patchLabel(g.patch)}</span>
     </span>
@@ -549,7 +551,7 @@ function Variations({ shell: s, extra, names }: { shell: CompShell; extra: Libra
             <span className="var-what">{changed.map((r) => `${names[v.picks[r]]} for ${names[s.slots[r].champion]}`).join(", ")}</span>
             <span className="var-games">
               {v.games.map((g) => <GameLink key={`${g.game}-${g.side}`} g={g} />)}
-              <Link className="var-draft" href={draftHref(v.picks)}>Draft Room →</Link>
+              <Link className="var-draft" href={draftHref(v.picks)}>Open in Draft Room</Link>
             </span>
           </li>
         );
@@ -568,7 +570,7 @@ function NamedRow({ shell: s, v, n, names }: { shell: CompShell; v: ObservedLine
       <span className="var-what"><b>{n.name}</b> <span className="faint">· {changed.map((r) => `${names[v.picks[r]]} for ${names[s.slots[r].champion]}`).join(", ")}</span></span>
       <span className="var-games">
         {v.games.map((x) => <GameLink key={`${x.game}-${x.side}`} g={x} />)}
-        <Link className="var-draft" href={draftHref(v.picks)}>Draft Room →</Link>
+        <Link className="var-draft" href={draftHref(v.picks)}>Open in Draft Room</Link>
       </span>
       <div className="var-note">
         <p>{n.note}</p>
@@ -717,7 +719,7 @@ function ArchetypeItem({ row: r, arch, names, open, onToggle, active, onOpen, on
       )}
       {r.why && <p className="arch-why">{r.why}</p>}
       <button type="button" className="src-toggle" aria-expanded={open} aria-controls={detail} onClick={onToggle}>
-        Details <span className="faint">· jobs, notes and {r.games.length === 1 ? "game" : "games"}</span> <span aria-hidden="true">{open ? "▴" : "▾"}</span>
+        Details <span className="faint">· jobs, notes and {r.games.length === 1 ? "game" : "games"}</span> <span aria-hidden="true"><Chevron dir={open ? "up" : "down"} /></span>
       </button>
       {open && (
         <div id={detail} className="arch-detail">
@@ -725,7 +727,7 @@ function ArchetypeItem({ row: r, arch, names, open, onToggle, active, onOpen, on
           <p className="arch-note">{r.note}</p>
           <span className="var-games">
             {r.games.map((g) => <GameLink key={`${g.game}-${g.side}`} g={g} />)}
-            <Link className="var-draft" href={r.kind === "comp" || r.kind === "core" ? `/?shell=${r.id}` : draftHref(r.picks)}>Draft Room →</Link>
+            <Link className="var-draft" href={r.kind === "comp" || r.kind === "core" ? `/?shell=${r.id}` : draftHref(r.picks)}>Open in Draft Room</Link>
           </span>
           {r.read && (
             <p className="faint">Comp check read: {r.read.identity}. {r.read.timing}{r.read.weaknesses.length ? ` Weak points: ${r.read.weaknesses.map((w) => `${w.label} (${w.severity})`).join(", ")}.` : " No weak points."}</p>
@@ -758,9 +760,9 @@ function SourceList({ list }: { list: Source[] }) {
       {list.map((s) => (
         <li key={s.id}>
           <a href={s.url} target="_blank" rel="noopener noreferrer">Gol.gg {TYPE_LABEL[s.type]}{s.seriesGame ? ` ${s.seriesGame}` : ""}</a>
-          <span className="muted">{[s.tournament, s.team && s.opponent ? `${s.team} vs ${s.opponent}` : s.team, s.patch && `patch ${patchLabel(s.patch)}`, s.date && shortDate(s.date)].filter(Boolean).join(" · ")}</span>
-          <span className="faint">{s.pendingClaim ? `externally provided ${s.pendingClaim.providedOn}, pending refresh`
-            : s.refreshStatus === "verified" && s.lastChecked ? `verified ${s.lastChecked}` : "not refreshed"}</span>
+          <span className="muted">{[s.tournament, s.team && s.opponent ? `${teamName(s.team)} vs ${teamName(s.opponent)}` : teamName(s.team), s.patch && `patch ${patchLabel(s.patch)}`, s.date && shortDate(s.date)].filter(Boolean).join(" · ")}</span>
+          <span className="faint">{s.pendingClaim ? `externally provided ${fullDate(s.pendingClaim.providedOn)}, pending refresh`
+            : s.refreshStatus === "verified" && s.lastChecked ? `verified ${fullDate(s.lastChecked)}` : "not refreshed"}</span>
         </li>
       ))}
     </ul>

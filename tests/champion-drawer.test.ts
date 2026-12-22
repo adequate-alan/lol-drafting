@@ -48,15 +48,15 @@ const builds = data.builds.find((b) => b.champion === "caitlyn" && b.role === "B
 
 describe("context-aware actions", () => {
   const pick = { ...caitlyn, inPool: true, builds };
-  it("never offers Use in Draft Room inside the Draft Room, and carries the draft to Pro Builds", () => {
+  it("never offers Open in Draft Room inside the Draft Room, and carries the draft to Pro Builds", () => {
     const a = drawerActions({ page: "draft", locked: ["caitlyn"], from: "bot=caitlyn&support=lulu" }, pick);
     expect(a.map((x) => x.label)).toEqual(["View Pro Builds", "View Synergies", "View in Champion Pool"]);
     expect(a[0].primary).toBe(true);
     expect(a[0].href).toBe("/pro-builds/?champion=caitlyn&role=BOT&from=bot%3Dcaitlyn%26support%3Dlulu");
   });
-  it("leads with Use in Draft Room from the Champion Pool and Synergies, without a link to the page it is on", () => {
-    expect(drawerActions({ page: "pool" }, pick).map((x) => x.label)).toEqual(["Use in Draft Room", "View Synergies", "View Pro Builds"]);
-    expect(drawerActions({ page: "synergies" }, pick).map((x) => x.label)).toEqual(["Use in Draft Room", "View in Champion Pool", "View Pro Builds"]);
+  it("leads with Open in Draft Room from the Champion Pool and Synergies, without a link to the page it is on", () => {
+    expect(drawerActions({ page: "pool" }, pick).map((x) => x.label)).toEqual(["Open in Draft Room", "View Synergies", "View Pro Builds"]);
+    expect(drawerActions({ page: "synergies" }, pick).map((x) => x.label)).toEqual(["Open in Draft Room", "View in Champion Pool", "View Pro Builds"]);
     expect(drawerActions({ page: "pool" }, pick)[0].href).toBe("/?add=bot:caitlyn");
   });
   it("leads with this game's build in Pro Drafts when the open game recorded builds, in the page's own panel", () => {

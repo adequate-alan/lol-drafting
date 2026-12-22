@@ -10,6 +10,8 @@ import { buildsLink, proDraftHref } from "@/lib/drawer";
 import { shortDate } from "@/lib/evidence";
 import { patchLabel } from "@/lib/patch";
 import { gameIdOf } from "@/lib/pro-drafts-game";
+import { teamName } from "@/lib/team-name";
+import { Chevron } from "@/components/icons";
 
 export function BuildsTab({ env }: { env: DrawerEnv }) {
   const { id, role, name, builds, context, data } = env;
@@ -53,10 +55,10 @@ export function BuildsTab({ env }: { env: DrawerEnv }) {
               <Link key={`${g.game}-${g.playerId}`} className="dw-row dw-build" href={href} data-to={href}>
                 <PlayerAvatar id={g.playerId} name={g.player} size="sm" />
                 <span className="dw-row-main">
-                  <span className="dw-row-name">{isPinned(String(g.playerId)) && <PinIcon on />}{g.player}{g.team && <span className="muted xs"> {g.team}</span>}{g.won != null && <span className={`res ${g.won ? "win" : "loss"}`}>{g.won ? "W" : "L"}</span>}</span>
+                  <span className="dw-row-name">{isPinned(String(g.playerId)) && <PinIcon on />}{g.player}{g.team && <span className="muted xs"> {teamName(g.team)}</span>}{g.won != null && <span className={`res ${g.won ? "win" : "loss"}`}>{g.won ? "W" : "L"}</span>}</span>
                   <span className="dw-row-sub tnum">{patchLabel(g.patch)} · {shortDate(g.date)} · game {g.game}</span>
                 </span>
-                <span className="dw-chevron" aria-hidden="true">›</span>
+                <span className="dw-chevron" aria-hidden="true"><Chevron dir="right" /></span>
               </Link>
             );
           })}

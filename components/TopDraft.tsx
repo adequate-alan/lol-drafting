@@ -20,6 +20,7 @@ import type { LessonBook } from "@/lib/pairings";
 import type { Role } from "@/lib/schema";
 import type { BlindLine } from "@/lib/top-blind";
 import { TournamentMark } from "@/components/TournamentMark";
+import { teamName } from "@/lib/team-name";
 import {
   BOT_DETAIL_LABEL, draftSequence, sameTurn, dpmCounter, DUO_SHAPE_LABEL, duoResponses, duoRows, LOW_SAMPLE, MIN_CLASSIFIED, PAIR_LABEL, topPatches, topRows, USAGE_LABEL,
   type BotRead, type DuoResponse, type DuoSelection, type Side, type DuoShape, type GameBrief, type LaneRole, type Pair, type PriorityBrief, type Seen, type TopDraftBundle, type TopRow, type TopScope, type TopSelection,
@@ -91,7 +92,7 @@ function TopGameDetail({ game, focus, names, bundle, pair }: { game: GameBrief; 
   const seq = draftSequence(game);
   const role = focus.role as LaneRole;
   const lane = new Set((isBot(role) ? (["BOT", "SUPPORT"] as const) : [role]).flatMap((r) => [game.blue.picks[r], game.red.picks[r]]));
-  const first = game.firstPick ? game[game.firstPick].team : undefined;
+  const first = game.firstPick ? teamName(game[game.firstPick].team) : undefined;
   const event = /^worlds-/.test(game.event) ? scopeLabel(scopeKey(game.event, game.stage), bundle.events) : bundle.events.find((e) => e.id === game.event)?.short ?? game.tournament;
   const draftId = (side: "blue" | "red") => bundle.drafts[`${game.id}:${side}`];
   const anyDraft = draftId(focus.side) ?? draftId(focus.side === "blue" ? "red" : "blue");
@@ -99,7 +100,7 @@ function TopGameDetail({ game, focus, names, bundle, pair }: { game: GameBrief; 
     <div className="top-game">
       <p className="xs muted tnum">
         <TournamentMark event={game.event} />{event} · {patchLabel(game.patch)} · {shortDate(game.date) ?? game.date} · {game.series} G{game.gameNo}
-        {" · "}{game[game.winner].team} won
+        {" · "}{teamName(game[game.winner].team)} won
       </p>
       <p className="small">
         {first ? <><b>{first}</b> ({SIDE[game.firstPick!].toLowerCase()} side) picked first. </> : "First pick not marked on the game page. "}
@@ -108,10 +109,10 @@ function TopGameDetail({ game, focus, names, bundle, pair }: { game: GameBrief; 
       {seq && (
         <ol className="draft-seq" aria-label="Picks in draft order">
           {seq.map((p) => (
-            <li key={p.turn} className={`seq-${p.side}${lane.has(p.champion) ? " lane" : ""}`} title={`${p.turn}. ${game[p.side].team}: ${nm(names, p.champion)}${p.role ? ` (${p.role.toLowerCase()})` : ""}`}>
+            <li key={p.turn} className={`seq-${p.side}${lane.has(p.champion) ? " lane" : ""}`} title={`${p.turn}. ${teamName(game[p.side].team)}: ${nm(names, p.champion)}${p.role ? ` (${p.role.toLowerCase()})` : ""}`}>
               <span className="seq-n tnum">{p.turn}</span>
               <ChampIcon id={p.champion} name={nm(names, p.champion)} size="sm" />
-              <span className="sr-only">{game[p.side].team} {nm(names, p.champion)}</span>
+              <span className="sr-only">{teamName(game[p.side].team)} {nm(names, p.champion)}</span>
             </li>
           ))}
         </ol>
@@ -170,7 +171,7 @@ function BotLaneSequence({ game, bundle, names }: { game: GameBrief; bundle: Top
           return (
             <li key={`${st.side}${st.turn}`} className={`seq-${st.side}`}>
               <span className="tnum faint">{turns}</span>
-              <span><b>{game[st.side].team}</b> {st.picks.map((p) => `${nm(names, p.id)} (${p.slot})`).join(" + ")}</span>
+              <span><b>{teamName(game[st.side].team)}</b> {st.picks.map((p) => `${nm(names, p.id)} (${p.slot})`).join(" + ")}</span>
               <span className="faint">{KNOWN_TEXT(st.picks[0].read)}</span>
               {last(st.side) === st && <span className={`usage-tag ${d.shape === "uncertain" ? "uncertain" : d.shape}`}>{DUO_SHAPE_LABEL[d.shape]}</span>}
             </li>
@@ -194,7 +195,7 @@ export function GameRows({ list, names, bundle, open, setOpen, pair, opponent = 
           <li key={k} className={isOpen ? "open" : undefined}>
             <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? undefined : k)}>
               <span className="tg-date tnum faint">{shortDate(s.date) ?? s.date}</span>
-              <span className="tg-team">{s.team}{player ? <span className="faint"> · {player}</span> : null}{s.bot ? <span className="faint"> · with {nm(names, s.bot.partner)}</span> : null}</span>
+              <span className="tg-team">{teamName(s.team)}{player ? <span className="faint"> · {player}</span> : null}{s.bot ? <span className="faint"> · with {nm(names, s.bot.partner)}</span> : null}</span>
               {opponent && <span className="tg-vs"><span className="faint">vs</span> <ChampIcon id={s.laneOpponent} name={nm(names, s.laneOpponent)} size="xs" /> {nm(names, s.laneOpponent)}</span>}
               <span className="tg-turn tnum faint" title="Pick number in the draft">{s.turn ? `${s.turn}/10` : "—"}</span>
               <UsageTag s={s} />
@@ -544,7 +545,7 @@ function DuoGames({ list, names, bundle }: { list: DuoSelection[]; names: Names;
           <li key={k} className={isOpen ? "open" : undefined}>
             <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? undefined : k)}>
               <span className="tg-date tnum faint">{shortDate(d.date) ?? d.date}</span>
-              <span className="tg-team">{d.team} <span className="faint">· {patchLabel(d.patch)} · {turnText(d)}</span></span>
+              <span className="tg-team">{teamName(d.team)} <span className="faint">· {patchLabel(d.patch)} · {turnText(d)}</span></span>
               <span className="tg-vs"><span className="faint">vs</span> <Duo adc={d.enemyAdc} support={d.enemySupport} names={names} /></span>
               <span className="tg-turn tnum faint" title="Enemy bot laners known at the duo's first → last pick">{knownText(d)}</span>
               <span className={`usage-tag ${d.shape === "uncertain" ? "uncertain" : d.shape}`}>{DUO_SHAPE_LABEL[d.shape]}</span>

@@ -3,7 +3,7 @@
 // never merged (alan's saved Synergy, observed pro pairings that are not saved, kit-based proposals), open one pair into
 // its lane plan, interactions, strengths, weaknesses, power curve, recorded games and creator lessons, and compare two
 // partners side by side. One component for Draft Insights and Synergies, reading the shared layer in lib/pairings.ts.
-// Nothing here scores, orders by a score, locks a champion or changes a saved record; "Use in Draft Room" is the one
+// Nothing here scores, orders by a score, locks a champion or changes a saved record; "Open in Draft Room" is the one
 // deliberate way into the room, and it keeps every other pick on the board.
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -26,11 +26,15 @@ import { topMatchupsHref } from "@/lib/top-matchups";
 import { CONFIDENCE_LABEL, proposedLink } from "@/lib/proposed";
 import type { BotPairing, Champion, MidJunglePairing, PairingNote, ProposedRecord, TopPick } from "@/lib/schema";
 import type { PairingData } from "@/lib/data";
+import { teamName } from "@/lib/team-name";
+import { CloseMark } from "@/components/icons";
+import { useKeyboardRoom } from "@/components/useKeyboardRoom";
 
 type Names = Record<string, string>;
 const ROLE_WORD: Record<DuoRole, string> = { BOT: "ADC", SUPPORT: "Support", MID: "Mid", JUNGLE: "Jungler", TOP: "Top" };
 const ROLE_PLURAL: Record<DuoRole, string> = { BOT: "ADCs", SUPPORT: "supports", MID: "mids", JUNGLE: "junglers", TOP: "tops" };
 const ROLE_ONE: Record<DuoRole, string> = { BOT: "an ADC", SUPPORT: "a support", MID: "a mid", JUNGLE: "a jungler", TOP: "a top laner" };
+const ROLE_PICK: Record<DuoRole, string> = { BOT: "ADC", SUPPORT: "support", MID: "mid", JUNGLE: "jungler", TOP: "top" }; // the empty slot's two-word label
 const ROLE_AT: Record<DuoRole, string> = { BOT: "at bot", SUPPORT: "at support", MID: "at mid", JUNGLE: "in the jungle", TOP: "at top" };
 const LANE_LABEL: Record<LaneKey, string> = { bot: "Bot lane pair", "mid-jungle": "Mid and jungle pair", "top-jungle": "Top and jungle pair" };
 const FIT_TITLE = {
@@ -114,14 +118,14 @@ export function PairingExplorer({ data, champions, botPairings, midJungle, topPi
             {i === 1 && <span className="px-plus" aria-hidden="true">+</span>}
             <button type="button" className={`px-slot${picking === r ? " active" : ""}${from === r && id ? " anchor" : ""}`} disabled={locked}
               aria-expanded={locked ? undefined : picking === r} onClick={() => setPicking(picking === r ? undefined : r)}
-              title={locked ? `${nm(id!)} is chosen in the list on the left` : id ? `Change the ${ROLE_WORD[r].toLowerCase()}` : `Choose ${ROLE_ONE[r]}`}>
+              title={locked ? `${nm(id!)} is chosen in the list on the left` : id ? `Change the ${ROLE_WORD[r].toLowerCase()}` : `Pick ${ROLE_PICK[r]}`}>
               {id ? <ChampIcon id={id} name={nm(id)} role={r} size="lg" /> : <span className="px-empty" aria-hidden="true" />}
               <span className="px-slot-text">
                 <span className="px-role">{ROLE_WORD[r]}</span>
-                <span className="px-name">{id ? nm(id) : `Choose ${ROLE_ONE[r]}`}</span>
+                <span className="px-name">{id ? nm(id) : `Pick ${ROLE_PICK[r]}`}</span>
               </span>
             </button>
-            {id && !locked && <button type="button" className="px-clear" aria-label={`Clear ${ROLE_WORD[r]}`} title="Clear" onClick={() => onChange({ ...state, [key(r)]: undefined, from: r === from ? partnerRoleOf(r, lane) : from, compare: r === from ? [] : state.compare })}>×</button>}
+            {id && !locked && <button type="button" className="px-clear" aria-label={`Clear ${ROLE_WORD[r]}`} title="Clear" onClick={() => onChange({ ...state, [key(r)]: undefined, from: r === from ? partnerRoleOf(r, lane) : from, compare: r === from ? [] : state.compare })}><CloseMark /></button>}
           </div>
         );
       })}
@@ -299,6 +303,9 @@ function Picker({ role, lane, champions, saved: records, data, names, current, t
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => { input.current?.focus({ preventScroll: true }); }, [role]);
+  // Phones: the results stay between the field and the on-screen keyboard, as in the Draft Room (UI audit F11).
+  const results = useRef<HTMLDivElement>(null);
+  const room = useKeyboardRoom(input, results, true, q);
   const { common, rest } = useMemo(() => {
     const played = new Map<string, number>();
     for (const r of data.rows) { const id = r.picks[role]; if (id) played.set(id, (played.get(id) ?? 0) + 1); }
@@ -326,17 +333,20 @@ function Picker({ role, lane, champions, saved: records, data, names, current, t
     </div>
   );
   return (
-    <div className="px-picker" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}>
+    // The page keeps a screen of height under the field while the keyboard is up, so the scroll that lifts the field holds.
+    <div className="px-picker" style={room ? { minHeight: "calc(100vh - 124px)", alignContent: "start" } : undefined} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}>
       <div className="px-picker-head">
         <input autoComplete="off" spellCheck={false} ref={input} type="search" value={q} placeholder={`Search ${ROLE_PLURAL[role]}…`} aria-label={`Search ${ROLE_PLURAL[role]}`} onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && shown[0] && shown[0].id !== taken) onPick(shown[0].id); }} />
         <button type="button" className="btn sm ghost" onClick={onClose}>Close</button>
       </div>
+      <div ref={results} className="px-results" style={room ? { maxHeight: room, overflowY: "auto" } : undefined}>
       {needle ? (shown.length ? grid(shown) : <p className="muted xs">No champion matches.</p>) : <>
         <p className="label">Saved or played in pro games</p>
         {grid(common)}
         <Disclosure summary={`Every other ${ROLE_WORD[role].toLowerCase()}`} meta={rest.length} lazy>{grid(rest)}</Disclosure>
       </>}
+      </div>
     </div>
   );
 }
@@ -383,7 +393,7 @@ function PartnerCard({ o, names, from, lane, read, open, comparing, onOpen, onCo
           <span className="px-card-name">{name}</span>
           <span className="px-tags">
             {o.saved && <span className="px-tag clash" title={o.saved.note}>{SAVED_LABEL[o.saved.kind]}{o.saved.sides && !o.saved.sides[LANES[lane].a === from ? "a" : "b"] ? ` · ${name}'s record` : ""}</span>}
-            {o.evidence && <span className="px-tag pro tnum" title={`Recorded pro games with both on one team: ${o.evidence.wins}–${o.evidence.losses}, ${o.evidence.teams.join(", ")}`}>Pro · {evidenceText(o.evidence)}</span>}
+            {o.evidence && <span className="px-tag pro tnum" title={`Recorded pro games with both on one team: ${o.evidence.wins}–${o.evidence.losses}, ${o.evidence.teams.map(teamName).join(", ")}`}>Pro · {evidenceText(o.evidence)}</span>}
             {o.proposed && !o.saved && <span className="px-tag proposed" title={o.proposed.reason}>Proposed · {CONFIDENCE_LABEL[o.proposed.confidence].toLowerCase()}</span>}
           </span>
           {read && <span className={`px-plan ${read.plan.fit}`} title={read.plan.text}>{read.plan.label}</span>}
@@ -399,7 +409,7 @@ function PartnerCard({ o, names, from, lane, read, open, comparing, onOpen, onCo
 // ---------- one pair ----------
 
 function useUsePair() {
-  // "Use in Draft Room": the pair joins the stored board (its two slots only), then the bare room opens and restores it.
+  // "Open in Draft Room": the pair joins the stored board (its two slots only), then the bare room opens and restores it.
   return (picks: Partial<Record<DuoRole, string>>) => {
     const store = localStore();
     const current = readBoard(store, new Set([...(Object.values(picks) as string[]), ...allBoardIds(store)]), ["all", "synergy", "pro", "fit", "counter", "rotation", "blind", "priority"]);
@@ -455,7 +465,7 @@ function PairDetail({ a, b, lane, names, data, saved: records, proposed, read, n
           {read && <p className="px-plan-line"><span className={`px-plan ${read.plan.fit}`} title={FIT_TITLE[read.plan.fit]}>{read.plan.label}</span></p>}
         </div>
         <span className="px-actions">
-          <Link className="btn sm primary" href="/" onClick={() => usePair({ [RA]: a, [RB]: b })} title={`Puts ${nm(a)} ${ROLE_AT[RA]} and ${nm(b)} ${ROLE_AT[RB]} on your current draft; every other pick stays. Nothing is locked until you open the room.`}>Use in Draft Room</Link>
+          <Link className="btn sm primary" href="/" onClick={() => usePair({ [RA]: a, [RB]: b })} title={`Puts ${nm(a)} ${ROLE_AT[RA]} and ${nm(b)} ${ROLE_AT[RB]} on your current draft; every other pick stays. Nothing is locked until you open the room.`}>Open in Draft Room</Link>
           {lane === "top-jungle" && <Link className="btn sm" href={topMatchupsHref(a)} title={`${nm(a)}'s lane opponents: ranked matchup data, kit read and what a jungler changes`}>Lane matchups</Link>}
           {context !== "synergies" && <Link className="btn sm" href={synergiesHref(a, RA) + `&view=partners&partner=${b}`}>Open in Synergies</Link>}
         </span>
@@ -529,13 +539,13 @@ function ProEvidence({ ev, data }: { ev: PairEvidence; data: PairingData }) {
         {few && <span className="caution-text"> · small sample ({ev.teams.length} team{ev.teams.length === 1 ? "" : "s"})</span>}
         {ev.archiveOnly && <span className="faint"> · LCK archive only</span>}
       </p>
-      <p className="xs muted">Teams: {ev.teams.join(", ")}. Results are game results, not lane results; one team's repeated games are one team&apos;s choice.</p>
+      <p className="xs muted">Teams: {ev.teams.map(teamName).join(", ")}. Results are game results, not lane results; one team's repeated games are one team&apos;s choice.</p>
       <Disclosure summary="Games" meta={ev.games.length} lazy>
         <ul className="px-games">
           {ev.games.map((g) => (
             <li key={`${g.game}:${g.team}`}>
               <span className="tnum faint">{shortDate(g.date) ?? "—"}</span>
-              <span><b>{g.team}</b> <span className="faint">vs</span> {g.opponent}</span>
+              <span><b>{teamName(g.team)}</b> <span className="faint">vs</span> {teamName(g.opponent)}</span>
               <span className="faint">{data.events[g.event]?.short ?? g.event}{g.stage ? ` · ${stageLabel(g.stage)}` : ""} · {patchLabel(g.patch)}</span>
               {g.won != null && <span className={`res ${g.won ? "win" : "loss"}`}>{g.won ? "W" : "L"}</span>}
               <span className="px-game-links">
