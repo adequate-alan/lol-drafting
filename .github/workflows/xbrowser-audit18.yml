@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job: [engines, smoke]
+        job: [chromium, webkit, smoke]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,7 +38,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site" && cp -r out "$RUNNER_TEMP/site/lol-drafting"
           (cd "$RUNNER_TEMP/site" && python3 "$RUNNER_TEMP/serve.py" &)
           sleep 2
-          if [ "${{ matrix.job }}" = engines ]; then node scripts/xbrowser-audit18.mjs http://127.0.0.1:4173/lol-drafting chromium,webkit
-          else node scripts/smoke-pages.mjs http://127.0.0.1:4173/lol-drafting/ > smoke.log 2>&1 && s=0 || s=$?
-            tail -5 smoke.log; grep -E "FAIL|✗|not ok|problem" smoke.log | head -30 | while read -r l; do echo "::error title=smoke::$l"; done
+          if [ "${{ matrix.job }}" != smoke ]; then timeout 600 node scripts/xbrowser-audit18.mjs http://127.0.0.1:4173/lol-drafting ${{ matrix.job }}
+          else sed -i 's/^const check = .*/const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(ok ? "PASS" : "FAIL", name, ok ? "" : detail); };/' scripts/smoke-pages.mjs; node scripts/smoke-pages.mjs http://127.0.0.1:4173/lol-drafting/ > smoke.log 2>&1 && s=0 || s=$?
+            tail -40 smoke.log; grep -E "^FAIL|Error|waiting|smoke-.*mjs:" smoke.log | head -30 | while read -r l; do echo "::error title=smoke::$l"; done
             echo "::notice title=smoke::exit $s $(tail -1 smoke.log)"; exit $s; fi

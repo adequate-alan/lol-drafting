@@ -4,12 +4,12 @@ const base = process.argv[2]; const engines = (process.argv[3] ?? "chromium").sp
 let fails = 0;
 await Promise.all(engines.map(async (E) => {
   const br = await pw[E].launch(); const res = [];
-  const ck = (n, ok, d = "") => { res.push([n, !!ok, String(d).slice(0, 200)]); };
+  const ck = (n, ok, d = "") => { res.push([n, !!ok, String(d).slice(0, 200)]); console.log(E, ok ? "ok  " : "FAIL", n, ok ? "" : d); };
   const mk = async (w, theme, phone, kb) => {
     const c = await br.newContext({ viewport: { width: w, height: w < 700 ? 700 : 900 }, colorScheme: theme, hasTouch: phone, ...(E !== "firefox" ? { isMobile: phone } : {}) });
     await c.addInitScript(([t]) => { try { localStorage.setItem("theme", t); localStorage.setItem("da_install_banner_dismissed", "dismissed"); } catch {} }, [theme]);
     if (kb) await c.addInitScript(() => { let on = false; const d = Object.getOwnPropertyDescriptor(VisualViewport.prototype, "height"); Object.defineProperty(visualViewport, "height", { get() { return on ? 360 : d.get.call(visualViewport); } }); window.__kb = () => { on = true; visualViewport.dispatchEvent(new Event("resize")); }; });
-    const p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message)); return p;
+    c.setDefaultTimeout(12000); const p = await c.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message)); return p;
   };
   const go = async (p, u) => { await p.goto(base + u, { waitUntil: "load" }); await p.waitForTimeout(900); };
   const PAGES = ["/", "/synergies/bot/?champ=ezreal", "/comps/", "/pool/", "/insights/", "/insights/?view=lessons", "/pro-drafts/", "/pro-drafts/?tab=order", "/pro-builds/", "/pro-builds/pinned/", "/geng/", "/meta/", "/patch-notes/", "/about/", "/404.html"];
@@ -32,13 +32,13 @@ await Promise.all(engines.map(async (E) => {
     await go(p, "/pool/?q=zzzz"); await p.getByRole("button", { name: "Clear filters" }).click(); await p.waitForTimeout(300);
     ck("F5: Clear restores the pool and keeps focus on search", await p.locator(".pool-row").count() > 50 && await p.evaluate(() => document.activeElement?.type === "search"));
     for (const [u, q] of [["/pool/", "tr.pool-row"], ["/pool/", ".seg button:not(.active)"], ["/synergies/bot/?champ=ezreal", ".tabs a:not(.active)"], ["/insights/?view=lessons", ".ins-row"], ["/pro-drafts/", "tbody.game-rows"], ["/pool/", ".select-trigger"]]) {
-      await go(p, u); const l = p.locator(q).first(); await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); const x = b.x + Math.min(b.width - 4, 250), y = b.y + Math.min(b.height / 2, 14); await p.mouse.move(x, y); await p.mouse.move(x + 1, y); await p.waitForTimeout(250);
+      await go(p, u); const l = p.locator(q).first(); await l.scrollIntoViewIfNeeded(); const b = await l.boundingBox(); const x = b.x + (q.startsWith("tr.") ? 600 : Math.min(b.width - 4, 250)), y = b.y + Math.min(b.height / 2, 14); await p.mouse.move(x, y); await p.mouse.move(x + 1, y); await p.waitForTimeout(250);
       const f = () => l.evaluate((e) => [getComputedStyle(e).backgroundColor, ...[...e.querySelectorAll("td")].map((t) => getComputedStyle(t).backgroundColor), getComputedStyle(e).transform].join()); const a = await f(); await p.mouse.down(); await p.waitForTimeout(150); const d = await f(); await p.mouse.move(2, 2); await p.mouse.up();
       ck(`F6: ${q} tints when pressed, no scale`, a !== d && d.endsWith("none"), `${a.slice(0, 60)} -> ${d.slice(0, 60)}`); }
     await go(p, "/pool/"); const s = await p.locator(".disclosure > summary").first().evaluate((e) => { const c = getComputedStyle(e, "::before"); return [c.width, c.height, c.maskImage || c.webkitMaskImage].join(" "); }); ck("F7: the disclosure chevron is drawn", /^10px 10px url/.test(s), s.slice(0, 60));
     await go(p, "/meta/"); ck("F9: loose toolbars close", await p.evaluate(() => [...document.querySelectorAll(".toolbar")].every((t) => t.nextElementSibling?.classList.contains("table-wrap") || getComputedStyle(t).borderBottomWidth === "1px")));
     await go(p, "/pro-drafts/?team=" + encodeURIComponent("Anyone s Legend")); ck("F3: the old filter address works and reads Anyone's Legend", await p.locator(".team-name", { hasText: "Anyone's Legend" }).count() > 0 && !(await p.locator("main").innerText()).includes("Anyone s"), await p.locator(".drafts-tools .count").innerText());
-    await go(p, "/comps/"); await p.locator("a", { hasText: "Open in Draft Room" }).first().click(); await p.waitForTimeout(1200); ck("F13: Open in Draft Room loads five picks", await p.locator(".draft-slot.locked:not(.enemy)").count() === 5, p.url()); await p.context().close(); });
+    await go(p, "/comps/"); await p.locator("a", { hasText: "Open in Draft Room" }).first().click(); await p.waitForURL((u) => !u.pathname.includes("comps"), { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(900); ck("F13: Open in Draft Room loads five picks", await p.locator(".draft-slot.locked:not(.enemy)").count() === 5, p.url()); await p.context().close(); });
   jobs.push(async () => { for (const w of [320, 390]) { const p = await mk(w, "light", true, true);
     await go(p, "/pro-drafts/"); await p.getByRole("button", { name: /^Filters/ }).click(); await p.waitForTimeout(300); const fs = await p.evaluate(() => [...document.querySelectorAll(".drafts-tools .select-trigger, .drafts-tools input")].filter((e) => e.checkVisibility()).map((e) => getComputedStyle(e).fontSize)); const coarse = await p.evaluate(() => matchMedia("(pointer: coarse)").matches);
     ck(`F8 ${w}: filter text 16px`, !coarse || (fs.length > 4 && fs.every((x) => x === "16px")), `coarse ${coarse} ${[...new Set(fs)]}`);
@@ -51,7 +51,6 @@ await Promise.all(engines.map(async (E) => {
   const bad = res.filter((r) => !r[1]); fails += bad.length;
   console.log(`::notice title=${E}::${res.length - bad.length}/${res.length} passed`);
   for (const [n, , d] of bad) console.log(`::error title=${E}::${n} :: ${d}`);
-  for (const [n, ok, d] of res) console.log(E, ok ? "ok  " : "FAIL", n, d);
   await br.close();
 }));
 process.exitCode = fails ? 1 : 0;
