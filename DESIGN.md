@@ -238,7 +238,7 @@ Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read 
 2. **Visual reference.** When Alan sends a screenshot of something he likes, write down five things before coding: its **text**; its **type** (size and weight relationships, line height, tracking, display vs body contrast); its **spacing** (gaps, padding, gutters, rhythm between blocks); its **components** (size, radius, fill vs outline, borders, shadows, icons, hover and press); and its **colour logic** (background, surfaces, accent, text tiers, borders). Map each to an existing token, and name any new token it would need before adding one. This is the study step of [Image-to-Code](https://github.com/Leonxlnx/imagegen-skills) applied to a real screenshot; its generate-an-image-first pipeline is not used.
 3. **Standards.** This file for the look; `CLAUDE.md` for product rules that must not be undone.
 4. **Implement.** Use the tokens and the motion standard below. Preserve every feature, calculation, figure, data source and image.
-5. **Review.** Run `/ui-lint <changed files>` (the pinned Vercel Web Interface Guidelines, `.claude/skills/ui-lint`) and drop findings the exceptions below cover. When layout or hierarchy is in question, add Impeccable critique or polish as `CLAUDE.md` describes.
+5. **Review.** Follow the `/ui-lint` checklist on the changed files (the pinned Vercel Web Interface Guidelines; the skill is manual, so read `.claude/skills/ui-lint/SKILL.md` and work through it directly), report what was checked, and drop findings the exceptions below cover. When layout or hierarchy is in question, add Impeccable critique or polish as `CLAUDE.md` describes.
 6. **Verify.** Run the repo's browser checks, then capture the changed pages before and after at 1440, 1024, 768, 390 and 375 wide in both themes and attach the pairs to the PR. Check no sideways scroll at 375, names wrap between words, touch targets of at least 44px on coarse pointers, visible focus, and contrast. A change that adds or alters motion also gets the 4× CPU timing and reduced-motion check. Re-run only what failed while fixing, and reuse a result when no file changed.
 
    Before/after command (no new dependencies; uses the Playwright already installed):
@@ -252,7 +252,7 @@ Every UI change follows these six steps (Alan, Dec 7, 2026). Each piece is read 
 
    It prints which views changed and any sideways scroll at phone widths or console errors, and writes `visual-check/report.html` with before/after pairs. Keep `visual-check/` out of commits.
 
-   To click through a changed flow or read one state by hand, use `/browser-check` (Playwright CLI against a local build, `.claude/skills/browser-check`). It explores; the smoke test and the before/after pass above stay the record.
+   To click through a changed flow or read one state by hand, follow the `/browser-check` steps (Playwright CLI against a local build; also manual, so read `.claude/skills/browser-check/SKILL.md` directly) and report what was opened. It explores; the smoke test and the before/after pass above stay the record.
 
 ### Tools reviewed (Dec 7, 2026)
 

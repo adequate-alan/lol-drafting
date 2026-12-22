@@ -30,7 +30,7 @@ echo '{ "browser": { "browserName": "chromium", "launchOptions": { "executablePa
 
 ## Serve the build
 
-The site is a static export under the `/lol-drafting` base path, and the cloud environment cannot open the live site, so check a local build:
+The site is a static export under the `/lol-drafting` base path, and cloud sessions often cannot open the live site (network access varies by session, so check it instead of assuming; never bypass a block). Check a local build:
 
 ```bash
 npm run build                                        # in the repo; writes out/
@@ -58,7 +58,7 @@ Prefer `find`, `snapshot` and `eval` over screenshots: they read the page as tex
 
 ## Reading the results
 
-- Champion icons come from Riot's Data Dragon. In the cloud environment those requests fail (`ERR_TUNNEL_CONNECTION_FAILED` on `ddragon.leagueoflegends.com`), which is the sandbox's network, not a site error. `smoke-pages.mjs` ignores the same host.
+- Champion icons come from Riot's Data Dragon. In a cloud session those requests can fail (`ERR_TUNNEL_CONNECTION_FAILED` on `ddragon.leagueoflegends.com`), which is the sandbox's network, not a site error. `smoke-pages.mjs` ignores the same host.
 - The Draft Room keeps its board in `localStorage` (`draft-room:board`). Start a flow from an empty board with `pw localstorage-delete draft-room:board` and a reload.
-- Report what you opened, at which widths and themes, and what you saw. A check that did not run is reported as not run.
+- If the CLI or a browser is not available in this session, say so; don't present another check as this one. Report what you opened, at which widths and themes, and what you saw. A check that did not run is reported as not run.
 - A check worth repeating on every deploy belongs in `scripts/smoke-pages.mjs`, written as a normal Playwright step.
