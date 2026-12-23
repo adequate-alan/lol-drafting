@@ -125,7 +125,12 @@ export async function tabSlideChecks(page, base, check, engine = "chromium", wid
       const out = [];
       for (const last of [0, 1]) { // tap away and back, then away, back and away
         for (const k of last ? [1, 0, 1] : [1, 0]) { tabs()[k].click(); await wait(gap); }
-        await wait(1500);
+        // read it once the tab has stayed the same for 1.5s (an older tab can land first), at most 8s
+        const on = () => tabs().findIndex((t) => t.classList.contains("active"));
+        for (let t0 = performance.now(), since = t0, was = on(); performance.now() - since < 1500 && performance.now() - t0 < 8000;) {
+          await wait(30);
+          if (on() !== was) { was = on(); since = performance.now(); }
+        }
         out.push(tabs()[last].classList.contains("active") && !document.querySelector(".sw-ind, .sw-run, .sw-hold"));
       }
       return out;
