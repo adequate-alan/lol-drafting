@@ -10,7 +10,7 @@ Draft Assistant is a decision-support tool for League of Legends drafts. It reco
 - **Data:** 173 champions, 168 professional games from three tracked 2026 tournaments plus an LCK 2026 playoffs archive, and 6,792 matchup win-rate records by patch and rank, stored as schema-validated JSON (Zod).
 - **Data pipelines:** ETL scripts for Gol.gg (professional results and builds), DPM.LOL (matchups) and Riot Data Dragon (champions and items). Scheduled GitHub Actions jobs check for new professional data and patch notes daily and propose new compositions weekly for review.
 - **Workbook migration:** every decision made while importing the original workbook is recorded in [`docs/import-report.md`](docs/import-report.md), including claims the data did not support.
-- **Quality:** 1,200 test cases in 108 Vitest files. CI runs the tests, a TypeScript type check and a static build before every deploy.
+- **Quality:** About 1,200 test cases in Vitest. CI runs the tests, a TypeScript type check and a static build before every deploy.
 - **Stack:** TypeScript, React 19 and Next.js 16 (static export), Zod, Vitest, GitHub Actions, GitHub Pages.
 
 ## About the site
