@@ -115,6 +115,29 @@ export async function tabSlideChecks(page, base, check, engine = "chromium", wid
   const key = await page.evaluate(async () => { let c = false; for (let k = 0; k < 20; k++) { await new Promise((r) => requestAnimationFrame(r)); if (document.querySelector(".sw-ind")) c = true; } return { c, focus: document.activeElement?.getAttribute("role") }; });
   check(`${tag} tab slide: arrow keys on a tablist slide the copy and keep focus on the tabs`, key.c && key.focus === "tab", JSON.stringify(key));
 
+  // A second tap made before the first tab has rendered counts: the last one tapped is the one that shows.
+  const ends = [];
+  for (const gap of [0, 40, 120]) {
+    await page.goto(`${base}/pro-drafts/`, { waitUntil: "networkidle" });
+    ends.push(await page.evaluate(async (gap) => {
+      const tabs = () => [...document.querySelector('[aria-label="Pro Drafts view"]').querySelectorAll(":scope > button")];
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const out = [];
+      for (const last of [0, 1]) { // tap away and back, then away, back and away
+        for (const k of last ? [1, 0, 1] : [1, 0]) { tabs()[k].click(); await wait(gap); }
+        // read it once the tab has stayed the same for 1.5s (an older tab can land first), at most 8s
+        const on = () => tabs().findIndex((t) => t.classList.contains("active"));
+        for (let t0 = performance.now(), since = t0, was = on(); performance.now() - since < 1500 && performance.now() - t0 < 8000;) {
+          await wait(30);
+          if (on() !== was) { was = on(); since = performance.now(); }
+        }
+        out.push(tabs()[last].classList.contains("active") && !document.querySelector(".sw-ind, .sw-run, .sw-hold"));
+      }
+      return out;
+    }, gap));
+  }
+  check(`${tag} tab slide: tapping Pro Drafts tabs faster than they render ends on the last one tapped`, ends.flat().every(Boolean), JSON.stringify(ends));
+
   // Reduced motion: the selection still changes at once and no copy travels.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${base}/pool/`, { waitUntil: "networkidle" });

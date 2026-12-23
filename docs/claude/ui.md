@@ -360,6 +360,8 @@
   (no jump), arrow keys on a tablist, and reduced motion. The copy waits for the clicked option to render, however many
   frames its section takes (given up after 2s), and a newer switch replaces one still waiting (alan, 2026-12-22: a 20-frame
   limit dropped the slide on phone Pro Drafts); the check requires the copy within 3 frames of the option rendering.
+  On Pro Drafts' Games / Pick order the last tap wins, however fast (alan, 2026-12-22): `showTab` compares a tap with the
+  last tab tapped, not with the tab still on screen or the URL, which Next writes back as an older tab lands.
   `tests/tab-slide.test.ts` keeps every `role="tablist"` on a strip class.
   Row glide (alan's motion brief, 2026-12-11, pattern 10; approved as DESIGN.md's "Sort-only row glide", the one
   exception to instant tables; `components/useRowFlip.ts`, `data-row-key`): a sort click on

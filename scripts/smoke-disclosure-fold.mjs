@@ -5,7 +5,11 @@ export async function foldChecks(page, base, check, engine, w) {
   await page.addInitScript(() => { const o = Element.prototype.animate; window.__folds = [];
     Element.prototype.animate = function (k, opt) { if (Array.isArray(k) && k[0]?.height) window.__folds.push({ from: parseFloat(k[0].height), to: parseFloat(k[1].height), ms: opt?.duration });
       const a = o.call(this, k, opt);
-      if (Array.isArray(k) && k[0]?.height && window.__holdAt != null) { a.pause(); a.currentTime = window.__holdAt; window.__holdAt = null; }
+      if (Array.isArray(k) && k[0]?.height && window.__holdAt != null) { a.pause(); a.currentTime = window.__holdAt; window.__holdAt = null;
+        // hold the fold's own guard timer too (duration + 150ms, set right after animate returns), or it ends a held fold
+        // whenever the reversing click takes longer than that to arrive
+        const real = window.setTimeout, guard = opt.duration + 150;
+        window.setTimeout = (f, ms, ...r) => { window.setTimeout = real; return real(f, ms === guard ? 10000 : ms, ...r); }; }
       return a; }; });
   await page.goto(base + "/meta/");
   await page.locator("details.disclosure:not([open])").first().waitFor({ timeout: 8000 });

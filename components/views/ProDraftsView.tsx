@@ -262,6 +262,21 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
     const url = `${window.location.pathname}${q.size ? `?${q}` : ""}`;
     if (push) window.history.pushState(null, "", url); else window.history.replaceState(null, "", url);
   };
+  // The tab last tapped. `f` holds the old tab while a long list renders, and Next writes that older URL back as it lands,
+  // so neither can tell whether a second tap made in between is a change (alan, 2026-12-22). Cleared once that tab has
+  // rendered, and by Back or Forward.
+  const asked = useRef<{ tab: Filters["tab"] } | null>(null);
+  const showTab = (tab: Filters["tab"]) => {
+    if ((asked.current ?? f).tab === tab) return;
+    asked.current = { tab };
+    go({ team: f.team, champion: f.champion, role: f.role, tournament: f.tournament, tab }, true);
+  };
+  useEffect(() => { if (asked.current?.tab === f.tab) asked.current = null; }, [f.tab]);
+  useEffect(() => {
+    const clear = () => { asked.current = null; };
+    window.addEventListener("popstate", clear);
+    return () => window.removeEventListener("popstate", clear);
+  }, []);
   // A plain click on a link to this page becomes a history write; modified clicks (new tab) keep the browser's behaviour.
   const plain = (e: React.MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
   // The rows read the latest filters through a ref, so the handler stays the same and only changed games re-render.
@@ -502,7 +517,7 @@ export function ProDraftsView({ names, sources, all, freshness, drawerData, buil
       <div className="tabs drafts-tabs" role="group" aria-label="Pro Drafts view">
         {([[undefined, "Games"], ["order", "Pick order"]] as const).map(([t, label]) => (
           <button key={label} type="button" className={f.tab === t ? "active" : ""} aria-pressed={f.tab === t}
-            onClick={() => { if (f.tab !== t) go({ team: f.team, champion: f.champion, role: f.role, tournament: f.tournament, tab: t }, true); }}>{label}</button>
+            onClick={() => showTab(t)}>{label}</button>
         ))}
       </div>
 
