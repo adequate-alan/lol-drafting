@@ -201,6 +201,24 @@ export function overview(b: ProBuild, a: PatchAssets | undefined): Overview {
   return { starting, boots, first: completed[0], core: completed.slice(0, 3), later: completed.slice(3), sold: new Set(log.filter(([, , e]) => e === "sell").map(([, id]) => id)), complete: log.length > 0 };
 }
 
+/** Same items counted once each, in the order first seen: two Health Potions are one entry with n = 2. */
+export const counted = (ids: number[]): { id: number; n: number }[] => [...new Set(ids)].map((id) => ({ id, n: ids.filter((x) => x === id).length }));
+
+export interface KeyItem { id: number; at: number; soldAt?: number }
+/** Every completed item and pair of boots bought, in purchase order. A sale closes the latest unsold purchase of that
+ *  item, so boots sold and bought again are two entries. Basic Boots count only when no upgrade was bought. */
+export function keyItems(b: ProBuild, a: PatchAssets | undefined): KeyItem[] {
+  const { boots } = overview(b, a);
+  const out: KeyItem[] = [];
+  for (const [at, id, e] of b.purchases ?? []) {
+    const it = a?.items[id];
+    if (it?.kind !== "completed" && !(it?.kind === "boots" && (it.gold > 300 || id === boots))) continue;
+    if (e === "buy") out.push({ id, at });
+    else { const open = out.findLast((k) => k.id === id && k.soldAt == null); if (open) open.soldAt = at; }
+  }
+  return out;
+}
+
 export type ItemKind = PatchAssets["items"][string]["kind"];
 export interface ShopVisit { at: number; steps: { item: number; sold: boolean; at: number; kind?: ItemKind }[] }
 

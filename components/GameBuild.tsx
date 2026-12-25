@@ -1,7 +1,7 @@
 "use client";
 // One recorded game's build, exactly as Gol.gg gave it: who played it and against whom, where and when, the summoner
 // spells, the full rune page, the skill order and the item progression. The same pieces render on the Pro Builds page
-// (Games and Compare) and inside an expanded Match History row on Pinned Players (alan, 2026-10-12: "the expanded match
+// (Games and Compare), in an open Pro Drafts game and inside an expanded Match History row on Pinned Players (alan, 2026-10-12: "the expanded match
 // row and standalone Pro Builds page display identical information"), so an improvement here reaches both.
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -22,22 +22,23 @@ export function GameHeader({ r, name, evName, compact, end, matchup }: {
   /** Pro Builds only: narrow the champion's builds to this lane matchup. */
   matchup?: (champion: string) => void;
 }) {
-  const b = r.build;
+  const b = r.build, role = b.role.charAt(0) + b.role.slice(1).toLowerCase();
   return (
     <div className={`game-head side-${r.side} ${compact ? "compact" : ""}`}>
       <div className="game-who">
-        <span className="game-player"><PlayerAvatar id={b.playerId} name={b.player} size={compact ? "sm" : "lg"} /><Link href={profileHref(String(b.playerId))} title={`${b.player}'s recorded games, champions and builds`}><b>{b.player}</b></Link> <span className="muted">{teamName(r.team)}</span></span>
-        {b.spells ? (
-          <span className="game-spells">{b.spells.map((s, i) => <Spell key={s} a={r.assets} id={s} casts={b.spellCasts?.[i]} size={compact ? "sm" : "md"} />)}</span>
-        ) : <span className="xs muted">Summoner spells not recorded</span>}
-        {r.opponent && (
-          <span className="small game-vs"><span className="faint">vs</span>
-            <InteractiveChampion id={r.opponent.champion} role={b.role}><ChampIcon id={r.opponent.champion} name={name(r.opponent.champion)} size="xs" /> {name(r.opponent.champion)}</InteractiveChampion>
-            {r.opponent.player && <span className="muted">{r.opponent.player}</span>}<span className="muted">{teamName(r.opponentTeam)}</span>
+        <div className="game-player"><PlayerAvatar id={b.playerId} name={b.player} size={compact ? "sm" : "lg"} />
+          <span className="game-id-text"><Link href={profileHref(String(b.playerId))} title={`${b.player}'s recorded games, champions and builds`}><b>{b.player}</b></Link>
+            <span className="small game-sub"><ChampIcon id={b.champion} name={name(b.champion)} size="xs" /> {name(b.champion)} <span className="muted">{role} · {teamName(r.team)}</span></span></span></div>
+        {r.opponent ? (
+          <div className="game-vs"><span className="small faint">vs</span>
+            <span className="game-id-text"><InteractiveChampion id={r.opponent.champion} role={b.role}><ChampIcon id={r.opponent.champion} name={name(r.opponent.champion)} size="xs" /> {name(r.opponent.champion)}</InteractiveChampion>
+              <span className="small muted">{[r.opponent.player, teamName(r.opponentTeam)].filter(Boolean).join(" · ")}</span></span>
             {matchup && <button type="button" className="btn sm ghost" onClick={() => matchup(r.opponent!.champion)}
-              title={`Only ${name(b.champion)} builds against ${name(r.opponent.champion)} in ${b.role.toLowerCase()}`}>Builds vs {name(r.opponent.champion)}</button>}</span>
-        )}
-        {!r.opponent && <span className="small game-vs"><span className="faint">vs</span><span className="muted" title={r.opponentUnknown}>{teamName(r.opponentTeam)} · lane opponent not verified</span></span>}
+              title={`Only ${name(b.champion)} builds against ${name(r.opponent.champion)} in ${b.role.toLowerCase()}`}>Builds vs {name(r.opponent.champion)}</button>}</div>
+        ) : <div className="small game-vs"><span className="faint">vs</span><span className="muted" title={r.opponentUnknown}>{teamName(r.opponentTeam)} · lane opponent not verified</span></div>}
+        {b.spells ? (
+          <div className="game-spells">{b.spells.map((s, i) => <Spell key={s} a={r.assets} id={s} casts={b.spellCasts?.[i]} size={compact ? "sm" : "md"} />)}</div>
+        ) : <span className="xs muted">Summoner spells not recorded</span>}
       </div>
       <div className="game-meta xs muted tnum">
         <span><TournamentName event={r.game.event}>{evName(r)}</TournamentName>{r.game.stage ? ` · ${r.game.stage.charAt(0) + r.game.stage.slice(1).toLowerCase().replace(/(\d)/, " $1")}` : ""}</span>
@@ -60,13 +61,12 @@ export function GameDetail({ r, name, evName, end, matchup }: { r: BuildRow; nam
     <ItemMarks.Provider value={r.itemCheck?.byId ?? {}}>
     <div className="game-detail">
       <GameHeader r={r} name={name} evName={evName} end={end} matchup={matchup} />
-      <div className="builds-cols">
-        <Panel title="Runes">{<RunePage r={r} />}</Panel>
+      <div className="game-cols">
+        <Panel title="Runes"><RunePage r={r} /></Panel>
         <Panel title="Skill order"><SkillSummaryLine r={r} /><SkillGrid r={r} /><SkillNotes r={r} /></Panel>
       </div>
       <Panel title="Item progression">
         <BuildOverview r={r} />
-        <h3 className="build-sub label">Purchase timeline</h3>
         <PurchaseTimeline r={r} />
       </Panel>
     </div>

@@ -1213,7 +1213,7 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .match-detail-body { width: 0; min-width: 100%; animation: pop-in var(--dur-select) var(--ease-out); }
 .match-detail .panel { background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
 .match-detail .panel-head { min-height: 0; padding: var(--s3) 0 var(--s2); border-bottom: 0; }
-.match-detail .panel-body { padding: 0 0 var(--s3); }
+.match-detail .panel-body { display: grid; gap: var(--s4); padding: 0 0 var(--s3); }
 @media (min-width: 761px) { .match-opp { white-space: nowrap; } }
 @media (max-width: 760px) { .match-history .cell-champ { white-space: normal; } } /* the row fits 390px, so the expanded build does too */
 .build-lines { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -1304,14 +1304,19 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .build-pick:focus-visible { box-shadow: var(--focus-ring); }
 
 /* One game: who, against whom, where, and the summoner spells */
-.game-detail { display: grid; gap: var(--s5); min-width: 0; }
-.game-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
-.game-who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); }
-.game-player { display: inline-flex; align-items: center; gap: var(--s3); font-family: var(--font-display); font-size: var(--fs-xl); }
-.game-player b { font-weight: var(--w-strong); }
-.game-vs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.game-detail { container: build / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); min-width: 0; }
+.game-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+.game-who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s8); }
+.game-player { display: flex; align-items: center; gap: var(--s4); min-width: 0; }
+.game-id-text { display: grid; gap: 1px; justify-items: start; min-width: 0; line-height: 1.25; }
+.game-player b { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: var(--w-strong); }
+.game-sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.game-vs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); min-width: 0; }
 .game-vs .champ-btn { display: inline-flex; align-items: center; gap: var(--s2); }
 .game-meta { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+/* Runes beside the skill matrix only when all 18 levels fit there; stacked otherwise, whatever the page around it. */
+.game-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); align-items: start; }
+@container build (min-width: 940px) { .game-cols { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s8); } }
 /* Spells sit with the player they belong to: one compact group, names and casts secondary */
 .game-spells { display: inline-flex; align-items: center; gap: var(--s4); }
 .game-spells .build-spell { gap: var(--s2); }
@@ -1341,46 +1346,73 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .bicon.struck::after { content: ""; position: absolute; left: -20%; right: -20%; top: calc(50% - 1px); height: 2px; background: var(--danger); transform: rotate(-45deg); }
 .bicon-fallback { margin: auto; font-size: var(--fs-xs); color: var(--text-faint); font-family: var(--font-mono); }
 
-/* Rune page: primary tree | secondary tree + shards, chosen bright, the rest subdued */
-.rune-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4) var(--s6); }
-.rune-tree, .rune-side { display: grid; gap: var(--s3); align-content: start; }
-.rune-tree-head { display: flex; align-items: center; gap: var(--s3); }
+/* Rune page: the runes taken, named, in three short columns; the options passed over open below */
+.rune-page { display: grid; gap: var(--s4); }
+.rune-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); }
+.rune-group:first-child { grid-row: span 2; } /* narrow: the shards sit under the shorter secondary tree */
+@container build (min-width: 440px) { .rune-groups { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, .9fr); } .rune-group:first-child { grid-row: auto; } }
+.rune-group { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
+.rune-group-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); min-height: 20px; }
+.rune-picks { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); line-height: 1.25; }
+.rune-picks li { display: flex; align-items: center; gap: var(--s3); min-width: 0; min-height: 26px; }
+.rune-picks li.keystone { font-weight: var(--w-strong); }
+.rune-picks li.keystone .bicon { border-color: var(--accent); }
+.rune-picks .bicon, .rune-row .bicon { border-radius: 50%; }
+.rune-options { display: flex; flex-wrap: wrap; gap: var(--s5) var(--s9); }
+.rune-tree { display: grid; gap: var(--s3); align-content: start; }
 .rune-row { display: flex; gap: var(--s3); }
-.rune-row.keystone { padding-bottom: var(--s2); }
 .rune-row.keystone .bicon.chosen { border-color: var(--accent); }
-.rune-row .bicon, .rune-shard .bicon { border-radius: 50%; }
-.rune-shards { display: grid; gap: var(--s2); margin-top: var(--s3); }
-.rune-shard { display: inline-flex; align-items: center; gap: var(--s3); }
-.rune-text { grid-column: 1 / -1; }
 .rune-partial { display: grid; gap: var(--s3); }
-.rune-keystone-line { display: inline-flex; align-items: center; gap: var(--s3); }
 .rune-setups { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
 .rune-setups li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--border); }
 .rune-setups li:last-child { border-bottom: 0; }
 .rune-setups .bicon { border-radius: 50%; }
 
-/* Level-up grid: levels 1–18 by Q / W / E / R; scrolls inside itself on narrow screens */
-.skill-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s5); }
-.skill-grid-wrap { overflow-x: auto; scrollbar-width: thin; }
-.skill-grid { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); }
-.skill-grid th, .skill-grid td { min-width: 19px; height: 26px; padding: 0; text-align: center; border: 1px solid var(--border); }
-.skill-grid thead th { height: 18px; color: var(--text-faint); font-weight: var(--w-control); border-top: 0; }
-.skill-grid th[scope="row"] { width: 1%; white-space: nowrap; padding-right: var(--s3); border-left: 0; text-align: left; }
-.skill-key { display: inline-flex; align-items: center; gap: var(--s2); font-family: var(--font-display); font-weight: var(--w-strong); font-size: var(--fs-xs); }
-.skill-grid td.up { background: var(--pro-subtle); color: var(--pro); font-weight: var(--w-strong); box-shadow: inset 0 0 0 1px var(--pro-line); }
-.skill-grid .unreached { background: var(--surface-sunken); }
-.skill-grid thead th.unreached { background: transparent; color: var(--border-strong); }
+/* Skill matrix: Q / W / E / R by level. Plain grids with table roles, so no table around it can restyle it; every row has
+   the same columns. Only this box scrolls sideways, and the ability stays at its left edge. */
+.skill-summary { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); margin: 0; font-size: var(--fs-sm); }
+.skill-summary > div { display: flex; gap: var(--s3); }
+.skill-summary dt { color: var(--text-muted); }
+.skill-summary dd { margin: 0; font-weight: var(--w-strong); }
+.skill-casts { display: flex; gap: var(--s4); font-weight: var(--w-control); }
+.skill-scroll { position: relative; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; border: 1px solid var(--border); border-radius: var(--r); }
+.skill-scroll:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.skill-grid { min-width: max-content; font-size: var(--fs-xs); }
+.skill-row { display: grid; grid-template-columns: 52px repeat(var(--cols), minmax(20px, 1fr)); }
+@container build (max-width: 411px) { .skill-row { grid-template-columns: 52px repeat(var(--cols), 22px); } } /* phones: a level is cut mid-cell at the edge, so it reads as scrollable */
+.skill-row + .skill-row { border-top: 1px solid var(--border); }
+.skill-ability { position: sticky; left: 0; z-index: 1; display: flex; align-items: center; gap: var(--s2); padding-left: var(--s2); background: var(--surface); border-right: 1px solid var(--border-strong); font-family: var(--font-display); }
+.skill-cell { display: grid; place-items: center; min-height: 28px; }
+.skill-cell + .skill-cell { border-left: 1px solid var(--border); }
+.skill-row.head .skill-cell { min-height: 20px; color: var(--text-muted); }
+.skill-cell.up { background: color-mix(in srgb, var(--pro) 20%, var(--surface)); color: var(--text); font-weight: var(--w-strong); box-shadow: inset 0 0 0 1px var(--pro-line); }
+.skill-cell.unreached { background: var(--surface-sunken); }
+.skill-row.head .skill-cell.unreached { color: var(--text-faint); }
 
-/* Item progression: overview steps, then the purchase timeline (scrolls inside itself) */
-.build-flow { display: flex; flex-wrap: wrap; gap: var(--s4) var(--s6); }
-.flow-step { display: grid; gap: var(--s2); align-content: start; }
-.flow-step.final { flex-basis: 100%; padding-top: var(--s3); border-top: 1px solid var(--border); }
-.flow-item { display: inline-grid; justify-items: center; gap: 1px; }
-.bicon.trinket { align-self: center; }
-.build-timeline { display: flex; gap: var(--s3); margin: 0; padding: 0 0 var(--s2); list-style: none; overflow-x: auto; scrollbar-width: thin; }
-.build-timeline li { flex: none; display: grid; gap: var(--s1); align-content: start; padding: var(--s2) var(--s3); border-left: 1px solid var(--border); }
-.build-timeline li:first-child { border-left: 0; padding-left: 0; }
-.build-timeline .build-row-items { flex-wrap: nowrap; gap: 2px; }
+/* Items: three labelled rows on one set of columns, names written out; then the folded shop visits */
+.item-groups { display: grid; gap: var(--s5); }
+.item-group { display: grid; gap: var(--s3); }
+.item-group > .label { margin: 0; }
+.item-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: var(--s4) var(--s5); margin: 0; padding: 0; list-style: none; }
+.item-tile { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.item-tile-text { display: grid; min-width: 0; font-size: var(--fs-sm); line-height: 1.25; }
+@container build (min-width: 760px) {
+  .item-group { grid-template-columns: 104px minmax(0, 1fr); gap: var(--s5); align-items: start; }
+  .item-group > .label { padding-top: var(--s4); }
+  .item-tiles { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+}
+@container build (min-width: 1300px) { .item-tiles { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); } }
+/* What sits behind a fold in a build: every rune option, every shop visit */
+.build-fold { margin-top: 0; }
+@media (pointer: coarse) { .build-fold > summary { min-height: 44px; } }
+.build-fold > .disclosure-body { max-width: none; }
+.build-timeline { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: var(--s5); margin: 0; padding: 0; list-style: none; color: var(--text); }
+.build-timeline > li { display: grid; gap: var(--s2); align-content: start; padding-top: var(--s2); border-top: 1px solid var(--border-strong); }
+.build-timeline ul { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+.build-timeline ul > li { display: flex; align-items: center; gap: var(--s3); min-height: 22px; line-height: 1.25; }
+.build-timeline .key { font-weight: var(--w-strong); }
+.step-sold { color: var(--danger); font-weight: var(--w-strong); }
+.step-at { margin-left: auto; font-weight: 400; }
 
 /* Common build */
 .common-build { display: grid; gap: var(--s5); }
@@ -1395,15 +1427,14 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .compare { display: grid; gap: var(--s5); }
 .compare-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); }
 .compare-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); align-items: start; }
-.compare-col { display: grid; gap: var(--s4); min-width: 0; }
+.compare-col { container: build / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
 .diff-pair { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
 
 @media (max-width: 1180px) {
   .builds-cols, .compare-cols { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {
-  .rune-page, .compare-pick { grid-template-columns: minmax(0, 1fr); }
-  .game-spells { flex-basis: 100%; }
+  .compare-pick { grid-template-columns: minmax(0, 1fr); }
   .builds-tools .seg.push { margin-left: 0; }
 }
 
@@ -2532,7 +2563,10 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .drafts-table .team-line .team-mark { width: 24px; height: 21px; margin-block: -2px; }
 /* The Games Team filter: each team's logo left of its name in the open menu, the same size as in the rows. */
 .player-options .team-mark { width: 24px; height: 21px; }
-.drafts-table th, .drafts-table td { padding: var(--s2) var(--s4); }
+/* An open game holds whole other layouts inside one cell, so a rule for the list names the list's own rows (`>`, or
+   .game-rows): a bare `.drafts-table thead` or `td` also restyled every table inside the open game (alan, 2026-12-25;
+   tests/build-details.test.ts). */
+.drafts-table > table > * > tr > :is(th, td) { padding: var(--s2) var(--s4); }
 /* Game and team columns stay put while the five picks scroll on narrow screens. */
 .drafts-table .game-cell, .drafts-table .team-cell { position: sticky; z-index: 1; background: var(--surface); }
 .drafts-table .game-cell { left: 0; width: var(--drafts-game-col); min-width: var(--drafts-game-col); max-width: var(--drafts-game-col); vertical-align: middle; }
@@ -2608,16 +2642,16 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
    game stays in the page: browser find, filters, the open game and the scroll position work as before. Roles are set
    in the markup so the table still reads as a table. */
 @media (min-width: 761px) {
-  .drafts-table table { display: block; min-width: calc(var(--drafts-game-col) + var(--drafts-team-col) + 5 * 150px); }
-  .drafts-table thead, .drafts-table tbody.game-rows { display: grid; grid-template-columns: var(--drafts-game-col) var(--drafts-team-col) repeat(5, minmax(150px, 1fr)); }
-  .drafts-table thead { position: sticky; top: 0; z-index: 4; }
-  .drafts-table thead tr, .drafts-table tbody.game-rows tr { display: contents; }
-  .drafts-table thead th, .drafts-table tbody.game-rows td { display: flex; align-items: center; box-sizing: border-box; height: auto; min-height: var(--row-h); }
-  .drafts-table thead th { min-height: 30px; }
+  .drafts-table > table { display: block; min-width: calc(var(--drafts-game-col) + var(--drafts-team-col) + 5 * 150px); }
+  .drafts-table > table > thead, .drafts-table tbody.game-rows { display: grid; grid-template-columns: var(--drafts-game-col) var(--drafts-team-col) repeat(5, minmax(150px, 1fr)); }
+  .drafts-table > table > thead { position: sticky; top: 0; z-index: 4; }
+  .drafts-table > table > thead > tr, .drafts-table tbody.game-rows tr { display: contents; }
+  .drafts-table > table > thead > tr > th, .drafts-table tbody.game-rows td { display: flex; align-items: center; box-sizing: border-box; height: auto; min-height: var(--row-h); }
+  .drafts-table > table > thead > tr > th { min-height: 30px; }
   .drafts-table tbody.game-rows .team-cell { display: block; }
   .drafts-table tbody.game-rows .game-cell { grid-row: span 2; }
   .drafts-table tbody.game-rows:not(:has(tr + tr)) .game-cell { grid-row: auto; }
-  .drafts-table tbody.game-expand, .drafts-table tbody.game-expand tr, .drafts-table tbody.game-expand td { display: block; }
+  .drafts-table tbody.game-expand, .drafts-table tbody.game-expand > tr, .drafts-table tbody.game-expand > tr > td { display: block; }
   .drafts-table tbody.game-rows { content-visibility: auto; contain-intrinsic-size: auto 101px; }
 }
 /* Phones: a compact match view. The header row goes, each game is a block: game line, then each team as a line with
@@ -2634,17 +2668,17 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .drafts-tools .filters-count { color: var(--accent-text); }
   .game-panel-head { flex-wrap: wrap; gap: var(--s3); }
   .game-panel-head .end { margin-left: 0; }
-  .drafts-table table, .drafts-table tbody, .drafts-table tr, .drafts-table td { display: block; }
-  .drafts-table thead { display: none; }
+  .drafts-table > table, .drafts-table > table > tbody, .drafts-table > table > tbody > tr, .drafts-table > table > tbody > tr > td { display: block; }
+  .drafts-table > table > thead { display: none; }
   .drafts-table tbody.game-rows { padding: var(--s3) var(--s4) var(--s3); border-bottom: 1px solid var(--border-strong); }
   .drafts-table tbody.game-rows:last-of-type { border-bottom: 0; }
-  .drafts-table tr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(5, auto); align-items: center; gap: 0 var(--s2); }
-  .drafts-table td, .drafts-table th { height: auto; padding: 0; border: 0 !important; background: transparent !important; }
+  .drafts-table > table > tbody > tr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(5, auto); align-items: center; gap: 0 var(--s2); }
+  .drafts-table > table > tbody > tr > td { height: auto; padding: 0; border: 0 !important; background: transparent !important; }
   .drafts-table .game-cell, .drafts-table .team-cell, .drafts-table .pick-cell { position: static; width: auto; min-width: 0; max-width: none; }
   .drafts-table .game-cell { grid-column: 1 / -1; padding-bottom: var(--s2); }
   .drafts-table .game-cell .cell-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); }
   .drafts-table .pick-cell .cell-champ { gap: 0; }
-  .drafts-table tr { gap: 0 var(--s3); }
+  .drafts-table > table > tbody > tr { gap: 0 var(--s3); }
   .drafts-table .team-cell { padding: var(--s2) var(--s3); box-shadow: inset 3px 0 0 var(--border-strong); }
   /* Phones: the team name needs the width, so the first-pick slot is the short "1st" (the result still lines up). */
   .drafts-table .team-marks { grid-template-columns: 18px 22px; gap: var(--s2); }
@@ -2656,7 +2690,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .drafts-table .team-line .team-name { white-space: normal; overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.15; }
   /* Narrow phones (375px and below): a smaller logo and tighter pick gaps give the name back the room the logo took. */
   @media (max-width: 400px) {
-    .drafts-table tr { gap: 0 var(--s1); }
+    .drafts-table > table > tbody > tr { gap: 0 var(--s1); }
     .drafts-table .team-line { gap: var(--s2); }
     .drafts-table .team-line .team-mark { width: 20px; height: 17px; }
     .drafts-table .team-line .team-name { -webkit-line-clamp: 3; } /* "Team Secret Whales" takes one word a line at 375px */
@@ -2678,7 +2712,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .drafts-table .pick-cell .cell-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .drafts-table tbody.game-rows.selected { background: var(--accent-subtle); box-shadow: inset 1px 0 0 var(--accent); }
   @media (hover: hover) { .drafts-table tbody.game-rows:hover { background: var(--surface-hover); } }
-  .drafts-table tbody.game-expand td { padding: 0 !important; }
+  .drafts-table tbody.game-expand > tr > td { padding: 0 !important; }
   .game-expand-inner { position: static; width: auto; }
   .drafts-tools .select-field { flex: 1 1 45%; min-width: 0; }
   .drafts-tools .select-trigger, .drafts-tools .player-picker .select-trigger { min-width: 0; width: 100%; }
@@ -2711,7 +2745,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 /* The open game unfolds in place under its two rows (alan, 2026-10-16): one full-width cell, pinned to the visible width
    of the table so a horizontally scrolled table still shows it whole; it fades and settles in, and fades out on close. */
 .drafts-table { container-type: inline-size; }
-.drafts-table tbody.game-expand td { height: auto; padding: 0; border-bottom: 1px solid var(--border-strong); background: var(--surface); }
+.drafts-table tbody.game-expand > tr > td { height: auto; padding: 0; border-bottom: 1px solid var(--border-strong); background: var(--surface); }
 .game-expand-inner { position: sticky; left: 0; width: 100cqi; animation: pop-in var(--dur-panel) var(--ease-out); }
 .game-expand.closing .game-expand-inner { animation: fade-out var(--dur-panel-out) var(--ease-in) forwards; }
 .game-expand .game-panel { margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
@@ -2743,7 +2777,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .game-build { padding-top: var(--s4); border-top: 1px solid var(--border); animation: pop-in var(--dur-select) var(--ease-out); }
 .game-build .panel { background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
 .game-build .panel-head { min-height: 0; padding: var(--s3) 0 var(--s2); border-bottom: 0; }
-.game-build .panel-body { display: block; padding: 0 0 var(--s3); }
+.game-build .panel-body { display: grid; gap: var(--s4); padding: 0 0 var(--s3); }
 /* Draft order (alan, 2026-10-24): the open game's picks in time order, blue column left and red right, one line per turn
    (a paired turn's two picks share it), the ban phases where they fell. Same pick buttons as the Composition view. */
 .game-view-seg { justify-self: start; }

@@ -15,7 +15,7 @@ import { useUrlParams } from "@/components/useUrlParams";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  BuildOverview, Icon, Item, Rune, RunePage, SkillGrid, SkillSummaryLine, Tree, itemName, runeName, spellName, treeName,
+  BuildOverview, Icon, Item, Rune, RunePage, SkillGrid, SkillNotes, SkillSummaryLine, Tree, itemName, runeName, spellName, treeName,
 } from "@/components/BuildParts";
 import { ChampionProvider } from "@/components/ChampionInteraction";
 import type { DrawerContext } from "@/lib/drawer";
@@ -423,8 +423,8 @@ function CompareView({ rows, a: ka, b: kb, label, name, evName, onPick }: {
             <ItemMarks.Provider key={r.key} value={r.itemCheck?.byId ?? {}}>
             <div className="compare-col">
               <GameHeader r={r} name={name} evName={evName} compact />
-              <Panel title="Runes"><RunePage r={r} compact /></Panel>
-              <Panel title="Skill order"><SkillSummaryLine r={r} /><SkillGrid r={r} /></Panel>
+              <Panel title="Runes"><RunePage r={r} /></Panel>
+              <Panel title="Skill order"><SkillSummaryLine r={r} /><SkillGrid r={r} /><SkillNotes r={r} /></Panel>
               <Panel title="Item progression"><BuildOverview r={r} /></Panel>
             </div>
             </ItemMarks.Provider>
