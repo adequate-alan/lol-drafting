@@ -3,8 +3,8 @@
 - Items, runes, summoner spells and skill order from recorded games on their own page, `/pro-builds/` (sidebar "Pro
   Builds" under Pro evidence; `components/views/ProBuildsView.tsx`, pieces in `components/BuildParts.tsx`). Champion
   rail with search and role, filters for tournament, patch, team and player, and three modes: Games (one player's exact
-  setup: full rune page, levels 1–18 grid, overview Start / First item / Boots / Core / Situational / Final, purchase
-  timeline, spells with casts, side, result, Gol.gg source), Common build (counts per field against the games that
+  setup: runes, levels 1–18 matrix, starting items, completed items and boots, final inventory, shop visits, spells with
+  casts, side, result, Gol.gg source; layout under "Build details" below), Common build (counts per field against the games that
   recorded it; full rune pages only from complete pages) and Compare (two games side by side with their differences).
   Every selection is in the URL (`champion`, `role`, `game`, `mode`, `a`, `b`, filters); `buildsHref` builds links.
   The rail search also finds players; the tournament, team and player filters are typeable (`PinPicker` in
@@ -78,6 +78,20 @@
   faced within the other filters with build counts), combines with tournament, patch, team and player, shows "N of M
   builds", the title reads "Champion vs Opponent", the open game's header offers "Builds vs X", and Clear filters drops
   it. Observed Pro Evidence only: no build data, score or order changes.
+- **Build details** (alan, 2026-12-25, "a better way of displaying these stats"; `components/GameBuild.tsx`,
+  `components/BuildParts.tsx`, `keyItems` in `lib/pro-builds.ts`, `tests/build-details.test.ts`,
+  `scripts/smoke-build-details.mjs`): the one layout Pro Drafts, Pro Builds (Games, Compare) and Match history share. The
+  layout follows the build's own width (`container: build`), never the page's: runes sit beside the skill matrix from
+  940px and stack below that. Names are written beside every icon; hover adds stats, never the name.
+  Header: player, champion, role and team; lane opponent; spells; then the game line. Runes: the nine taken, by tree;
+  "All rune options" folds the full trees. Skill order: max order, first three, R levels and casts once above a
+  Q / W / E / R by level matrix; levels with no recorded point are shaded and a note says how many were recorded, without
+  claiming why. The matrix is grids with table roles, never a `<table>`: it opens inside other tables, and Pro Drafts' row
+  styles had collapsed it into one column of levels. It alone scrolls sideways, ability names pinned. Items: starting
+  items, completed items and boots in the order bought (time, and time sold; a pair sold and rebought is two entries, so
+  no separate First item / Core), final inventory as recorded (the seventh slot is called a trinket only when it is one).
+  "All shop visits" folds every buy and sale with its time. A rule for the Pro Drafts list names its own rows
+  (`.drafts-table > table > …` or `.game-rows`), never a bare `.drafts-table td`.
 - A rune page with only the keystone (`missing: ["full rune page"]`) shows the keystone and says the full page is
   unavailable; never fill in the rest.
 - **My Role** (alan, 2026-10-12; `lib/my-role.ts`, `tests/my-role.test.ts`): Draft Room's "I'm playing" selector is the
@@ -93,7 +107,7 @@
 - `data/build-assets.json`: names, icons, item stats and ability max ranks per game patch, from that patch's Data Dragon
   files (CommunityDragon for stat shard names), only for ids the builds use; ids a patch does not name are `unnamed`.
   Icons load from Data Dragon's CDN at the game's version, like champion icons; nothing is stored in the repo.
-- One game shows exactly that player's setup; Start / Boots / Core / Later are read in order from its purchase log and
+- One game shows exactly that player's setup; starting, completed and boots purchases are read in order from its purchase log and
   labelled as such; Final is the end-of-game inventory, never the purchase history. "Common" counts games in the chosen
   scope (keystones, items, boots, max orders, spell pairs) and names the scope; it is never one player's build and never
   "optimal". The skill grid shows only recorded levels; max order uses Data Dragon max ranks.

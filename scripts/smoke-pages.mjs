@@ -1837,9 +1837,11 @@ check("GenRang loads in the sidebar under the base path", await mascotOk(), "");
   // game), so the exact-setup checks run on the newest game whose purchase log is recorded, and a partial record
   // must say what the source did not give rather than show a filled-in build.
   let partialNote = null;
-  for (let i = 0; i < Math.min(games, 15) && (await page.locator(".build-timeline li").count()) < 3; i++) {
+  // The shop visits fold (alan, 2026-12-25): its presence says the log is recorded; opened below.
+  const visits = page.locator(".build-fold", { hasText: "All shop visits" });
+  for (let i = 0; i < Math.min(games, 15) && !(await visits.count()); i++) {
     if (i > 0) { await page.locator(".build-pick").nth(i).click(); await page.waitForTimeout(150); }
-    if ((await page.locator(".build-timeline li").count()) < 3) partialNote ??= await page.locator(".game-detail").innerText().catch(() => "");
+    if (!(await visits.count())) partialNote ??= await page.locator(".game-detail").innerText().catch(() => "");
   }
   if (partialNote != null) check("builds: a game whose timeline Gol.gg has not published says so, nothing filled in", /Partial record: .*not given by the source/.test(partialNote) && /Purchase log not recorded/.test(partialNote), partialNote.replace(/\s+/g, " ").slice(0, 120));
   const active = games ? await page.locator(".build-pick").evaluateAll((els) => els.findIndex((e) => e.classList.contains("active"))) : -1;
@@ -1848,15 +1850,18 @@ check("GenRang loads in the sidebar under the base path", await mascotOk(), "");
   const src = await page.locator(".game-head a[href*='gol.gg/game/stats/']").getAttribute("href").catch(() => null);
   check("builds: a game names player, opponent, tournament, patch, date, side, result and its Gol.gg source", games > 0 && /\bvs\b/.test(head) && /26\.\d+/.test(head) && /(Blue|Red) side/.test(head) && /Win|Loss/.test(head) && !!src, head.replace(/\s+/g, " ").slice(0, 160));
   check("builds: two summoner spells with names and casts", (await page.locator(".game-spells .build-spell").count()) === 2 && /casts/.test(await page.locator(".game-spells").innerText()), "");
-  const chosen = await page.locator(".rune-page .rune-row .bicon.chosen").count(), dim = await page.locator(".rune-page .rune-row .bicon.dim").count();
-  check("builds: full rune page, keystone + 3 + 2 chosen, the rest dimmed, 3 shards", chosen === 6 && dim > 8 && (await page.locator(".rune-page .rune-row.keystone .bicon.chosen").count()) === 1 && (await page.locator(".rune-shard").count()) === 3, `${chosen} chosen, ${dim} dimmed`);
-  const runeTips = await page.locator(".rune-page .rune-row .bicon").evaluateAll((els) => els.filter((e) => (e.getAttribute("title") ?? "").includes("\n")).length);
+  const picks = await page.$$eval(".rune-page .rune-picks li", (xs) => xs.map((x) => x.textContent?.trim() ?? ""));
+  await page.locator(".build-fold > summary", { hasText: "All rune options" }).click();
+  const chosen = await page.locator(".rune-options .bicon.chosen").count(), dim = await page.locator(".rune-options .bicon.dim").count();
+  check("builds: every rune taken is named (keystone + 3 + 2 + 3 shards); the fold holds every option, the rest dimmed", picks.length === 9 && picks.every(Boolean) && chosen === 6 && dim > 8 && (await page.locator(".rune-options .rune-row.keystone .bicon.chosen").count()) === 1, `${picks.join(", ")} · ${chosen} chosen, ${dim} dimmed`);
+  const runeTips = await page.locator(".rune-options .bicon").evaluateAll((els) => els.filter((e) => (e.getAttribute("title") ?? "").includes("\n")).length);
   check("builds: every rune has a name and description tip", runeTips === chosen + dim, `${runeTips} tips`);
-  const cols = await page.locator(".skill-grid thead th").count(), ups = await page.locator(".skill-grid td.up").count(), unreached = await page.locator(".skill-grid thead th.unreached").count();
-  check("builds: level grid shows 18 levels, one mark per recorded point, unreached levels empty", cols - 1 >= 18 && ups === cols - 1 - unreached, `${cols - 1} columns, ${ups} marks, ${unreached} not reached`);
-  const flow = await page.locator(".build-flow").innerText().catch(() => "");
-  check("builds: overview shows start, first item, boots, core, situational and final", ["Start", "First item", "Boots", "Core", "Situational", "Final"].every((l) => flow.includes(l)), flow.replace(/\s+/g, " ").slice(0, 120));
-  check("builds: purchase timeline lists shop visits in order", (await page.locator(".build-timeline li").count()) > 2, "");
+  const cols = await page.locator(".skill-row.head .skill-cell").count(), ups = await page.locator(".skill-cell.up").count(), unreached = await page.locator(".skill-row.head .skill-cell.unreached").count();
+  check("builds: level grid shows 18 levels, one mark per recorded point, unreached levels empty", cols >= 18 && ups === cols - unreached, `${cols} columns, ${ups} marks, ${unreached} not reached`);
+  const flow = await page.locator(".item-groups").innerText().catch(() => "");
+  check("builds: items read as starting items, completed items and boots, final inventory", ["Starting items", "Completed items and boots", "Final inventory"].every((l) => flow.includes(l)), flow.replace(/\s+/g, " ").slice(0, 120));
+  await visits.locator("> summary").click();
+  check("builds: purchase timeline lists shop visits in order", (await page.locator(".build-timeline > li").count()) > 2, "");
   await page.waitForTimeout(800);
   const loaded = await page.locator(".game-detail .bicon img").evaluateAll((els) => els.filter((e) => e.complete && e.naturalWidth > 0).length);
   check("builds: item, rune, spell and ability icons load from Data Dragon", loaded > 20, `${loaded} icons`);
@@ -2448,6 +2453,11 @@ if (shots) {
   {
     const { roleHandoffChecks } = await import("./smoke-role-handoff.mjs");
     await roleHandoffChecks(page, base, check);
+  }
+  // One game's build in every place it opens (alan, 2026-12-25): scripts/smoke-build-details.mjs
+  {
+    const { buildDetailChecks } = await import("./smoke-build-details.mjs");
+    await buildDetailChecks(page, base, check);
   }
   // Disclosure fold: closing folds, a toggle mid-motion turns around (alan's motion brief, Dec 11): scripts/smoke-disclosure-fold.mjs
   {

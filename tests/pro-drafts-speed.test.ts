@@ -15,7 +15,7 @@ describe("Pro Drafts table layout", () => {
   });
 
   it("gives the header and every game the same fixed columns", () => {
-    expect(block).toMatch(/\.drafts-table thead, \.drafts-table tbody\.game-rows \{ display: grid; grid-template-columns: var\(--drafts-game-col\) var\(--drafts-team-col\) repeat\(5, minmax\(150px, 1fr\)\); \}/);
+    expect(block).toMatch(/\.drafts-table > table > thead, \.drafts-table tbody\.game-rows \{ display: grid; grid-template-columns: var\(--drafts-game-col\) var\(--drafts-team-col\) repeat\(5, minmax\(150px, 1fr\)\); \}/);
   });
 
   it("never hides a game from the page: no windowing, paging or content-visibility: hidden", () => {
