@@ -82,6 +82,7 @@ These sections moved word for word into `docs/claude/` on Dec 7, 2026 (alan) so 
 | UI rules and page-by-page decisions | `docs/claude/ui.md` | any UI change, together with `DESIGN.md` (tokens, motion, design workflow) |
 | Design knowledge (alan's design preferences, feedback patterns, open and rejected items; added Dec 8, 2026) | `docs/claude/design-knowledge.md` | proposing or reviewing an interaction, motion or feedback change |
 | Motion patterns (alan's ten reusable transitions, guardrails, triggers, evidence checklist; private reference `transitions.mp4`, never committed; added Dec 18, 2026) | `DESIGN.md` "Motion patterns", `docs/claude/design-knowledge.md` "Motion patterns reference", `/motion-pattern` skill (`.claude/skills/motion-pattern`) | adding or changing any animation, transition, gesture or feedback toast |
+| UI quality checks (critique, copy, stress data, layout shift, interruption, mobile web, WCAG 2.2, acceptance evidence; from three pinned public skill projects; added Dec 26, 2026) | `/ui-quality` skill (`.claude/skills/ui-quality`), sources in its `references/sources.md` | planning, building or reviewing any UI change |
 
 ## Locked saved pairings (enforced by `tests/locked-conclusions.test.ts`)
 
@@ -142,7 +143,7 @@ inconsistent, critique finds what is ineffective, polish improves what already w
   cloud session can reach varies, so try it in that session instead of assuming: if `npx impeccable install` or the
   plugin route fails, clone the GitHub repo and run its bundled launcher
   (`plugin/skills/impeccable/scripts/impeccable context|detect`) and reference files instead. State the route used in the
-  report, and never bypass a network block. Nothing from Impeccable is committed to this repo except `PRODUCT.md` at the root (product facts from `/impeccable init`, alan 2026-10-11: audience, purpose, constraints, WCAG 2.2 AA target; no visual rules), which the launcher loads for every audit, critique and polish.
+  report, and never bypass a network block. Nothing from Impeccable is committed to this repo except `PRODUCT.md` at the root (product facts from `/impeccable init`, alan 2026-10-11: audience, purpose, constraints, WCAG 2.2 AA target; no visual rules), which the launcher loads for every audit, critique and polish. `/ui-quality` restates a few of its ideas in this site's words, pinned and credited (alan, 2026-12-26); following it is not an Impeccable run.
 - **`/impeccable audit`** (technical assessment): use when evaluating an existing page, introducing major UI changes or
   hunting inconsistencies across components. Covers spacing, typography, alignment, responsiveness, accessibility and
   design-system consistency. Run before significant redesigns and after substantial frontend changes to catch
