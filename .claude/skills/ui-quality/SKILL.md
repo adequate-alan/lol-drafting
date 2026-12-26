@@ -5,7 +5,7 @@ description: Plan or review a Draft Assistant UI change for what the other UI do
 
 # UI quality
 
-`CLAUDE.md`, `DESIGN.md` and `docs/claude/ui.md` win wherever this file differs. This adds questions and checks to the design workflow in `DESIGN.md`; it approves no redesign and repeats no rule those files already hold. Use only the sections the change touches. Pins, licenses and what was left out are in `references/sources.md`.
+`CLAUDE.md`, `DESIGN.md` and `docs/claude/ui.md` win wherever this file differs. This adds questions and checks to the design workflow in `DESIGN.md`; it approves no redesign and repeats no rule those files already hold. Use only the sections the change touches. This is a text-only review: it installs, downloads and runs no design tool, and it is not an Impeccable run (`CLAUDE.md`, "Design review with Impeccable"). Pins, licenses and what was left out are in `references/sources.md`.
 
 **Keep as it is unless alan asks:** champion data, saved pairings, recommendations, scoring and filtering; the ivory, gold and black identity; team logos; dense tables with aligned numbers; keyboard shortcuts; both themes; existing tests. The open game in Pro Drafts, Pro Builds and Compare is one shared build layout: all 18 skill levels, named runes, shop visits, and sideways scroll inside the grid when it is narrow (`docs/claude/pro-builds.md`, "Build details"). No new decorative motion.
 

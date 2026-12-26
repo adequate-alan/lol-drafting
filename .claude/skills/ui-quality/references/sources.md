@@ -34,9 +34,11 @@ Motion only for a purpose, `transform` and `opacity`, no `transition: all`, redu
 - **Generative or redesign tools:** Impeccable's bolder, delight, overdrive, new-design flow and live mode; emilkowalski's prototype, choreograph and animation-opportunity skills.
 - **Anything that runs:** installers, hooks, browser extension, launcher, harness scripts, sub-agent orchestration, saved report snapshots.
 
-## Impeccable's detector (optional, not enabled)
+## Running Impeccable (optional, not enabled)
 
-The detector is not part of this skill, and nothing here approves running it: alan's request for this skill kept it out unless he approves it separately, and `CLAUDE.md` "Design review with Impeccable" covers a requested Impeccable pass. At this pin the launcher downloads an engine binary from GitHub releases when it finds no local one, which is executable content to review first. For an approved pass: use the pinned revision outside this repo, only `detect --json` against a local build, with no hooks, live mode, install or saved reports. Each finding is a lead to confirm on the rendered page and against `DESIGN.md`; an empty result is not a pass. Without it, do sections 1 to 7 by hand and don't call that an Impeccable run.
+`CLAUDE.md` "Design review with Impeccable" holds the rule: use a reviewed version only if it is already available, otherwise do a text-only review and say it is not an Impeccable run. Any new install, binary download, hook, launcher run or detector run needs its own review and alan's approval before it executes. Neither this skill nor a request for an audit, critique or polish gives that approval.
+
+Why: at this pin the launcher downloads an engine binary from GitHub releases when it finds no local one, and a download is executable content to review first. For an approved detector run, use the reviewed version outside this repo, only `detect --json` against a local build, with no hooks, live mode or saved reports. Each finding is a lead to confirm on the rendered page and against `DESIGN.md`; an empty result is not a pass.
 
 ## Updating
 
