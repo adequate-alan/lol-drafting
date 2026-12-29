@@ -107,7 +107,7 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
         return { side: document.documentElement.scrollWidth > innerWidth || body.scrollWidth > body.clientWidth, out, small };
       }, { touch: w < 1000 });
       if (fit.side || fit.out.length || fit.small.length) bad.push([id, fit]);
-      const rates = await page.locator(".dw-counters .oc-rate").allInnerTexts();
+      const rates = await page.locator(".dw-counters .oc-rate").allTextContents(); // a closed "more" list has no inner text
       // A rare lane (Karma top) can have no rate to show; then the card has to say why.
       const bare = !rates.length && !/Too few ranked games|No ranked data|Not enough ranked games/.test(await page.locator(".dw-counters").innerText());
       if (bare || rates.some((t) => !/^\d\d\.\d%$/.test(t))) bad.push([id, "counters", rates]);
