@@ -3,7 +3,7 @@
 // reciprocal pairs are checked, and the stored data keeps one patch per collection. Fixture rows are test data.
 import { describe, expect, it } from "vitest";
 import { counterPicks, DPM_MIN_GAMES, DPM_MIN_WIN_RATE } from "@/lib/counters";
-import { championResolver, compareSnapshots, parseDelta, readExport, reciprocalPairs, validateExport } from "@/lib/dpm-export";
+import { championResolver, compareSnapshots, parseDelta, readExport, reciprocalPairs, thinSample, validateExport } from "@/lib/dpm-export";
 import { getCounters, getDraftData } from "@/lib/data";
 import { recommend } from "@/lib/recommend";
 import { DpmExport, type DpmMatchup } from "@/lib/schema";
@@ -98,7 +98,17 @@ describe("comparing two collections", () => {
   });
 });
 
-describe("the stored collection (2026-10-22)", () => {
+describe("a patch read too early never replaces a sampled one", () => {
+  const rows = (sampled: number, small: number) => [...Array(sampled + small)].map((_, i) =>
+    ({ role: "TOP" as const, champion: "jayce", enemy: `e${i}`, winRate: 0.5, games: i < sampled ? 300 : 299, patch: "16.20", url: "https://dpm.lol/", updated: "2026-10-22", origin: "dpm-ingest" as const }));
+  it("compares the 300+ game rows, not the row count", () => {
+    expect(thinSample(rows(10, 0), rows(7, 50))).toMatch(/7 rows with 300\+ games against 10 stored/);
+    expect(thinSample(rows(10, 0), rows(8, 0))).toBeUndefined();
+    expect(thinSample([], rows(0, 5))).toBeUndefined();
+  });
+});
+
+describe("the stored collection", () => {
   const stored = getCounters();
   it("is one patch, one bracket, one collection date, with DPM's delta kept apart from the win rate", () => {
     expect(new Set(stored.dpm.map((r) => r.patch)).size).toBe(1);

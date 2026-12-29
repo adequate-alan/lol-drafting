@@ -1,6 +1,7 @@
 // Merges the page objects extract-page.js returned (one JSON file each) into a DpmExport (lib/schema.ts) and names the
 // pool champion/roles that still have no page. Read-only apart from the --out file.
 //   node scripts/dpm-collect/merge.mjs <folder> --patch 16.20 --collected 2026-10-22 [--rank Emerald+] [--out file.json] [--note "…"]
+// --urls prints the Build page address of every page still missing instead (an empty folder lists the whole collection).
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -12,6 +13,9 @@ const patch = opt("--patch"), collectedOn = opt("--collected"), rank = opt("--ra
 if (!patch || !/^\d{4}-\d{2}-\d{2}$/.test(collectedOn ?? "")) { console.error("--patch and --collected YYYY-MM-DD are required"); process.exit(2); }
 const SLUG = { wukong: "MonkeyKing", chogath: "Chogath", "nunu-willump": "Nunu", "renata-glasc": "Renata", "dr-mundo": "DrMundo", ksante: "KSante", kaisa: "Kaisa", "twisted-fate": "TwistedFate", "xin-zhao": "XinZhao", "jarvan-iv": "JarvanIV", "lee-sin": "LeeSin", "miss-fortune": "MissFortune", "tahm-kench": "TahmKench", "master-yi": "MasterYi", "aurelion-sol": "AurelionSol", "kog-maw": "KogMaw", "rek-sai": "RekSai", belveth: "Belveth", velkoz: "Velkoz", khazix: "Khazix", leblanc: "Leblanc", fiddlesticks: "FiddleSticks" };
 const slugOf = (id) => SLUG[id] ?? id.split("-").map((s) => s[0].toUpperCase() + s.slice(1)).join("");
+
+const LANE = { TOP: "top", JUNGLE: "jungle", MID: "middle", BOT: "bottom", SUPPORT: "utility" };
+const urlOf = (role, slug) => `https://dpm.lol/champions/${slug}/build?timeframe=${patch}&lane=${LANE[role]}`;
 
 const pages = [];
 for (const f of readdirSync(folder).filter((f) => f.endsWith(".json")).sort()) {
@@ -27,6 +31,7 @@ if (dup.length) { console.error(`duplicate pages: ${[...new Set(dup)].join(", ")
 try {
   const pool = JSON.parse(readFileSync(join(process.cwd(), "data/pool.json"), "utf8"));
   const missing = pool.flatMap((p) => [...p.core, ...p.depth, ...p.flex].map((c) => `${p.role}|${slugOf(c)}`)).filter((k) => !have.has(k));
+  if (args.includes("--urls")) { for (const k of missing) { const [role, slug] = k.split("|"); console.log(`${role}_${slug}.json\t${urlOf(role, slug)}`); } process.exit(0); }
   console.log(`${pages.length} pages; pool pages still missing: ${missing.length ? missing.join(", ") : "none"}`);
 } catch { console.log(`${pages.length} pages (data/pool.json not found here, so no completeness check)`); }
 const note = opt("--note", `Browser-collected from each champion's Build page (its data request, after clicking Full List), ranked solo, ${rank}, all regions, patch ${patch}`);

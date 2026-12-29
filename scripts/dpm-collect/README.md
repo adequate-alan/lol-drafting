@@ -25,8 +25,18 @@ threshold) are marked `inFullList`, the list's row count is `fullListRows`, and 
 kept (`inFullList: false` for the rest), so nothing DPM lists is dropped. Nothing is computed or estimated: the win
 rate is DPM's fraction shown as a percentage with two decimals.
 
+## Which patch
+
+The newest patch whose sample can replace the stored one, not simply the newest. A patch in its first days lists every
+page with most rows under 300 games, so `ingest-dpm.ts` refuses a collection with less than 80% of the stored number of
+300+ game rows (`thinSample` in `lib/dpm-export.ts`). Before collecting, open two or three common pages (Rumble top,
+Ahri mid, Jinx bot) on the newest patch and count the opponents with 300+ games against the stored rows; if they are far
+below, open the previous patch the same way. About two weeks into a patch is usually enough. Never combine patches.
+
 ## Procedure
 
+0. `node scripts/dpm-collect/merge.mjs <folder> --patch 16.24 --collected YYYY-MM-DD --urls` lists every page still to
+   open, with the file name to save it under. An empty folder lists all of them; run it again to resume.
 1. Open the first page with `preview_start` / `navigate`, wait for it, and confirm in the network log that the page's
    own `/v1/builds/...` request carries `tier=emerald_plus&timeframe=<patch>&gameMode=ranked` and the lane.
 2. For each page: navigate, then take two or three tiny screenshots (`scale: 0.1`) a second apart. When the browser
@@ -35,7 +45,9 @@ rate is DPM's fraction shown as a percentage with two decimals.
 3. Run `extract-page.js` in the page (`javascript_tool`, under 45 s). It waits for "Full List", clicks it, reads the
    list, fetches the same data request from the browser cache and returns one page object:
    `{ champion, role, url, lane, dataRequest, fullListRows, matchups: [{ enemy, games, winRate, delta?, inFullList }] }`.
-   Save it as `<ROLE>_<Slug>.json` in a work folder. Check the network log again for the page's own request.
+   Save it as `<ROLE>_<Slug>.json` in a work folder. From a cloud thread linked to the Mac (`browser_repl`, 2026-12-29)
+   one script can loop over about 15 pages inside its 45 s limit, keeping the page objects in a variable; its printed
+   output is capped at 50,000 characters, so move the rows in parts with a length and checksum, never by retyping. Check the network log again for the page's own request.
 4. `node scripts/dpm-collect/merge.mjs <folder> --patch 16.20 --collected YYYY-MM-DD --out dpm-export/dpm-16.20-<date>.json`
    writes the export (`DpmExport` in `lib/schema.ts`) and names any pool page still missing. Save progress every ten
    pages or so; the merge can be re-run.

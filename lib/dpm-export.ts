@@ -160,6 +160,21 @@ export function validateExport(exp: DpmExport, champions: Champion[], pool: Pool
 
 // ---------- comparison of two collections ----------
 
+/** A new patch may hold this share of the stored collection's 300+ game rows and still replace it. */
+export const MIN_SAMPLED_SHARE = 0.8;
+
+/**
+ * Why a collection is too thin to replace the stored one, or undefined when it is not (alan, 2026-12-29: the newest
+ * patch with a high sample). A patch read in its first days lists every page and nearly every opponent, so page and row
+ * counts pass, but most rows sit under the counter bar. Collect the previous patch instead, or wait.
+ */
+export function thinSample(stored: DpmMatchup[], next: DpmMatchup[]): string | undefined {
+  const sampled = (rows: DpmMatchup[]) => rows.filter((r) => r.games >= DPM_MIN_GAMES).length;
+  const before = sampled(stored), after = sampled(next);
+  if (after >= before * MIN_SAMPLED_SHARE) return undefined;
+  return `${after} rows with ${DPM_MIN_GAMES}+ games against ${before} stored: this patch is not sampled well enough yet`;
+}
+
 export const qualifies = (r: DpmMatchup) => r.games >= DPM_MIN_GAMES && r.winRate >= DPM_MIN_WIN_RATE;
 const strong = (r: DpmMatchup) => r.games >= DPM_MIN_GAMES && r.winRate >= DPM_STRONG_WIN_RATE;
 const rowKey = (r: DpmMatchup) => `${r.role}|${r.champion}|${r.enemy}`;
