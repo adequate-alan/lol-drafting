@@ -44,12 +44,6 @@
   a missing one leaves the key in the same 48px box. Hwei's E names its three spells in text, since Riot has no icon for
   them. *Playing X* (bot role only) has the lane type (flexible, up to two; a type the video files opens its read), how it
   wins and the support *styles* that fit, with "When this changes" folded.
-  **Creator's picks** (alan, 2026-12-29, "add the counters from the videos"; `counters` in the data): "<creator>'s picks
-  into X" are portrait chips; a tap opens the reason (from the video), a condition (from the kit) and a link to the moment,
-  one at a time. For a bot laner the video files, the lane types ahead of it are chips too. They are the creator's
-  suggestions, labelled as not our measured counters: never in `counters.json`, the Counters views, a score or a saved
-  pairing, and no win rate is shown. Only champions the roster plays in that role are named; a name recovered from a garbled line
-  says so (`matched`), a champion with no named counter says that, and names left out are in `countersLeftOut`.
   Tiles and chips open in place (`components/Fold.tsx`): route, scroll, focus and board never change. Only "View X"
   switches the champion, with the drawer's usual trail back. Rendered checks: `scripts/smoke-lane-advice.mjs`. Styles never name partners: those stay in Synergy, and a test keeps the styles in line with the saved
   defaults. Video tips say "<creator>'s read · Watch at m:ss"; a champion no video covers says "Written from the ability
@@ -59,18 +53,58 @@
   Not an evidence layer (`.layer.guide`, neutral rule): never read by a score, a ranking, Counters or a saved pairing.
   Every line is read against Riot's current ability text (`checked` holds the patch; a creator's claim that text can't settle is named on the card as not in Riot's text)
   and gives an ability window, never seconds, win rates or a guaranteed result. New videos are paraphrased by hand from
-  captions when alan sends them; garbled lines are left out, captions are never committed. Not covered: Galio and Sylas
+  captions when alan sends them; garbled lines are left out, captions are never committed. Two later videos are recuts of
+  the bot lane ones: six bot tips now follow the clearer recut (scd2KLM2KA4), and is1BFqUWweQ backs one lane-type line. Not covered: Galio and Sylas
   as supports, Ezreal and Pantheon as mids, which the videos include but the roster does not list in those roles.
+  **Top lane** (alan, 2026-12-29, "same rule applies", then "add those champs"): all 61 top laners have a top tip. 52 follow
+  1King's "HOW TO COUNTER ALL TOPLANERS" (jRMg2TX5y18). Anivia, Aurora, Galio, Rengar, Smolder, Tahm Kench, Twisted Fate, Udyr
+  and Varus have no chapter: written from Riot's text, labelled so, with no creator and no picks. Kayle and Nasus say nobody is
+  named. Karma, Pantheon and Poppy were added to the roster as top laners that day, listed last so their main role stays
+  first: no saved record, pool tier, blind grade or proposed partner, and no other candidate's score moves
+  (`tests/top-roles.test.ts`). Ryze and the other off-role names stay names. Claims Riot's text doesn't hold are reworded or
+  dropped (Ambessa's slam favors the first enemy hit, not an "isolated" one). The creator mains Olaf, calls the Rumble picks
+  subjective, and doesn't name Ambessa into Rumble.
   Auto-captions misname champions: file a chapter under the champion whose abilities it describes, or leave it out.
-- **Counters on the Overview** (alan, 2026-12-29, "both Synergies and Counters directly in the Overview"; replaces the
-  earlier choice to keep them out of the drawer): `components/drawer/OverviewCounters.tsx` over `lib/overview-counters.ts`,
-  right under Synergy, `.layer.counter`. *Strong against* and *Weak against*, up to four opponents each, as portrait chips
-  with this champion's actual win rate into them (never DPM's delta). A chip opens in place: win rate, games, patch, rank,
-  collection date, the kit read (`lib/matchup-read.ts`) and what it gives the other side, then "View X" and the DPM.LOL
-  page. The bar is the Counters' own (300+ games, 52% either way), only opponents the roster plays in the role, and a
-  matchup held only on the opponent's page is marked as the same games from the other side. Under the bar it says so.
-  Patch and freshness come from the stored rows, so a data refresh needs no change here. A label only: nothing that scores
-  reads it (tested), and a creator's picks stay in Lane advice under their own name.
+- **Counters on the Overview** (alan, 2026-12-29, "both Synergies and Counters directly in the Overview"; later that day
+  "are these counters also reinforced by the video if not i want that reviewed and favor vid side"):
+  `components/drawer/OverviewCounters.tsx`, right under Synergy, `.layer.counter`, in two groups that never mix.
+  1. *<creator>'s read* leads (`lib/video-counters.ts`, `counters` and `laneTypes` in `data/champion-tips.json`). Strong
+     against and Weak against hold the champions a video names, each chip with this champion's ranked win rate and one
+     tag: Ranked agrees (52%+ the pick's way), about even, differs, Too few ranked games (under 300) or No ranked data.
+     The detail gives the reason, a condition, the ranked line and the moment. The pick leads even where the data
+     differs, and the card says both. A pick that only illustrates (`example`) or holds for part of the game (`phase`)
+     says so. A video lane type or support style is a chip of its own, never a named champion; one that goes `either way`
+     (early pressure and poke) is never read as an edge. No pick means the video's advice instead (`none`). A tip on how
+     to trade is never turned into a pick, and one pick read from both cards is the same claim, not two.
+  2. *Ranked data only* (`lib/overview-counters.ts`): up to four each way that no video names, at the Counters' own bar
+     (300+ games, 52% either way), with the kit read (`lib/matchup-read.ts`). A row a lane type or style speaks to says
+     whom the video favors, in a neutral tone: lane against whole games is not a contradiction. No named pick, style or lane type for the champion: this group stands alone and says exactly that, since a chapter may still exist and feed the chip reads.
+  Win rates are whole games, never a lane claim, and are shown as stored with games, patch, rank and date; a row held only
+  on the opponent's page is marked. Each list keeps its own open panel under all of its chips, so nothing above a pressed
+  chip ever closes and moves it. Not in `counters.json`, the Counters views, a score or a saved pairing (tested). Names
+  left out are in `countersLeftOut`; a champion named but not listed in the role here is `offRole`, shown by name under
+  Weak against, never as a pick. The group is headed by that role's own creator. Past six picks a side folds into "N more
+  named" under its own control (Vayne is named into twenty top laners), which says how many of those the ranked data differs on; a name recovered from a garbled line says so (`matched`). Count what the videos back
+  with `npx tsx scripts/audit-video-counters.ts [counters.json]`.
+- **Video-informed read inside a ranked chip** (alan, 2026-12-29, on Karma support into Twitch: "shld gave video insights
+  as to why"; `lib/video-matchup.ts`, `tests/video-matchup.test.ts`). Every ranked-only chip says why the matchup goes this
+  way and how to play it, from the two champions' own chapters: the favored side's `edge` (or `strength`), the opponent's
+  `weakness`, and what to watch for. It is headed "Video-informed matchup read", links both moments and says no video names
+  the pair. Named picks still lead and keep their own reason. A tip's `edge` only turns that chapter round: no new claim.
+  `alsoFor` marks chapters whose points are about the kit and hold in another role; the card names that guide ("bot lane
+  guide, kit points only"). No chapter: "Kit-based read" from the ability text, saying no video covers it (junglers always).
+  The win rate, games, patch and DPM.LOL link stay in their own lines, and `scripts/smoke-drawer-layers.mjs` fails if they mix.
+  The verdict beside a named pick is read from the number shown on that card.
+- **Duo plan** (alan, 2026-12-29, the duo guide "in Synergies"; `components/DuoPlan.tsx`, `lib/duo-types.ts`,
+  `data/duo-types.json`, `tests/duo-types.test.ts`, `scripts/smoke-duo-plan.mjs`): last block of the Overview on the Bot
+  and Support reports, `.layer.guide`. Two questions sort the open duo: can the support start a fight alone, and does the
+  ADC want to fight now (early pressure, poke, mage) or later (scaling, skirmisher). Kill pressure, Teamfight, Poke or
+  Scaling follow; an enchanter beside an early-pressure ADC is a Lane bully. The ADC side reads the lane types already
+  filed, the support side is `supports` (`video` = the video says so, otherwise from the kit). A support that depends
+  (Bard, Morgana) shows both plans, and an unfiled champion gets none: never a guess. Partner chips are alan's saved
+  pairings, read only; the enemy comparison waits for all four champions and keeps Lane and Game apart. No win rate, gold
+  or game count from the video is stored, `pairs` names the pairs that break their type, and nothing here scores or
+  changes a saved pairing. The captions garble Yunara, so pairs that can't be told apart are left out.
 - **Pro Drafts side strips** (alan, 2026-10-11): each row has a 3px strip on its far left, `--team-blue` / `--team-red`
   for the side recorded for that game (`ProDraft.side`, from the Gol.gg game page via `data/pro-games.json`; stored LCK
   drafts inherit it from their game source's `sides`, backfilled once on 2026-10-11 by `scripts/backfill-lck-sides.mjs`,

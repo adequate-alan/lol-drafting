@@ -61,6 +61,11 @@ below, open the previous patch the same way. About two weeks into a patch is usu
    `data/dpm-history/<patch>-<collected>.json.gz`, then writes `data/counters.json`. One patch and one bracket per
    collection; it refuses partial reads and older patches. Then `npm test`, `npm run typecheck`, `npm run build`.
 
+**Pages outside the pool (alan, 2026-12-29: every top laner).** `merge.mjs … --lane TOP --urls` lists the roster's top laners
+without a page in the stored patch; collect them the same way and the same day, merge with `--lane TOP --out`, then
+`ingest-dpm.ts <export> --extend`, which only adds pages and refuses another patch, bracket or day. A later full refresh has
+to collect them again, or the ingest refuses it for missing pages.
+
 Thresholds (300 games, 52% favourable, 54% strong) live in `lib/counters.ts` and are not part of the collection. Rows
 under 300 games stay "Preliminary" on the site, never a Counter label. The daily patch-notes workflow prints the data's
 patch, its collection date and the newest recognised patch in its run summary (`scripts/dpm-freshness.ts`). An older

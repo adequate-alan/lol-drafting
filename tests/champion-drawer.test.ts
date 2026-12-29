@@ -14,6 +14,7 @@ import { draftsFromGames, sourcesFromGames } from "@/lib/pro-games";
 import { newestGameFirst, withGameSides } from "@/lib/draft-side";
 import { matchupBook } from "@/lib/matchup-kits";
 import { overviewCounters } from "@/lib/overview-counters";
+import { videoCounters } from "@/lib/video-counters";
 import { withoutConfirmed } from "@/lib/proposed";
 import { Files, type Role } from "@/lib/schema";
 import type { DrawerData } from "@/lib/data";
@@ -39,6 +40,7 @@ function drawerData(): DrawerData {
     patches: buildPatchIndex(load("patch-notes.json")),
     tips: laneAdvice(load("champion-tips.json")),
     counters: overviewCounters(load("champions.json"), load("counters.json").dpm),
+    videoCounters: videoCounters(load("champion-tips.json"), { pairs: {} }),
     matchupBook: matchupBook(load("champions.json")),
     builds: championIndex(builds.builds, [...proGames.games, ...(builds.games ?? [])]),
     buildGames: [...new Set(builds.builds.map((b) => b.game))],

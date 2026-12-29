@@ -814,7 +814,10 @@ const ChampionTip = z.object({
   weakness: Line, // Window: when to fight
   trick: Line, // Trick: one positioning or trade tactic
   partners: Line.optional(), // how the two lane partners change it
-}).strict().refine((t) => (t.video == null) === (t.t == null), "a video tip names its moment; a kit tip names neither");
+  edge: Line.optional(), // the same chapter from the champion's own side: what it does well (lib/video-matchup.ts)
+  alsoFor: z.array(Role).nonempty().optional(), // other roles where this chapter's points hold because they are about the kit, not the lane
+}).strict().refine((t) => (t.video == null) === (t.t == null), "a video tip names its moment; a kit tip names neither")
+  .refine((t) => (t.video == null) === (t.edge == null) && (t.video != null || !t.alsoFor), "every video tip, and only those, has the champion's own side");
 const PlayingAdvice = z.object({
   champion: ChampionId,
   type: LaneType, also: LaneType.optional(), // flexible: a main type and, where it fits, a second
@@ -828,13 +831,19 @@ const PlayingAdvice = z.object({
 // condition from the kit; `matched` says a name was recovered from what the video describes. No named pick = `none`.
 const CreatorCounters = z.object({
   champion: ChampionId, role: Role, video: z.string(),
-  picks: z.array(z.object({ champion: ChampionId, t: z.number().int().nonnegative(), why: Line, when: Line, matched: Line.optional() }).strict()),
+  picks: z.array(z.object({ champion: ChampionId, t: z.number().int().nonnegative(), why: Line, when: Line, matched: Line.optional(),
+    example: z.literal(true).optional(), // the video uses the pair to illustrate, without recommending the pick
+    phase: z.string().max(16).optional(), // when the video's point holds, if not in the lane as a whole
+  }).strict()),
+  // A style the video names instead of a champion ("engage supports"); `examples` are the ones its videos call that.
+  style: z.object({ label: z.string(), t: z.number().int().nonnegative(), why: Line, examples: z.array(ChampionId).nonempty() }).strict().optional(),
   none: z.object({ t: z.number().int().nonnegative(), text: Line }).strict().optional(),
+  offRole: z.array(z.object({ name: z.string().max(40), t: z.number().int().nonnegative() }).strict()).nonempty().optional(), // also named, but not listed in this role here: a name on the card, never a pick
 }).strict().refine((c) => (c.picks.length > 0) !== !!c.none, "named picks, or the reason there are none");
 export const ChampionTips = z.object({
   note: z.string(),
   // The Riot ability text every line was read against, and the creator's claims that text does not settle (named on the card).
-  checked: z.object({ patch: z.string(), dataDragon: z.string(), on: Day, unconfirmed: z.array(z.object({ champion: ChampionId, claim: z.string().max(60), note: z.string() })) }),
+  checked: z.object({ patch: z.string(), dataDragon: z.string(), on: Day, unconfirmed: z.array(z.object({ champion: ChampionId, role: Role.optional(), claim: z.string().max(60), note: z.string() })) }),
   creators: z.record(z.string(), z.object({ name: z.string(), url: z.string().url() })),
   videos: z.record(z.string(), z.object({
     creator: z.string(), title: z.string(), url: z.string().url(), uploaded: Day.optional(), duration: z.number().int().positive(),
@@ -843,9 +852,10 @@ export const ChampionTips = z.object({
     stance: z.enum(["against", "types"]), // tips against each champion, or an overview of lane types
   })),
   laneTypes: z.object({ video: z.string(), grid: z.number().int().nonnegative(), // the moment of the lane-type matchup grid
+    wholeGame: z.number().int().nonnegative(), // where the video says why whole-game results differ from lane
     types: z.record(LaneType, z.object({
       label: z.string(), t: z.number().int().nonnegative(), read: Line, readAt: z.number().int().nonnegative(),
-      into: z.array(z.object({ type: LaneType, why: Line }).strict()), none: Line.optional(), // the types ahead of it in lane, by that grid
+      into: z.array(z.object({ type: LaneType, why: Line, depends: z.object({ video: z.string(), t: z.number().int().nonnegative() }).strict().optional() }).strict()), none: Line.optional(), // the types ahead of it in lane, by that grid; `depends`: goes both ways, with the moment that says so
     })) }),
   tips: z.array(ChampionTip),
   counters: z.array(CreatorCounters),
@@ -853,6 +863,27 @@ export const ChampionTips = z.object({
   playing: z.array(PlayingAdvice),
 });
 export type ChampionTips = z.infer<typeof ChampionTips>;
+
+// ---------- duo-types.json (alan, 2026-12-29: the creator's bot lane duo guide, for Synergies) ----------
+// Five duo types, what each does early and avoids, and how they meet, lane and game apart. Attributed opinion: no win
+// rates, never read by a score, a ranking, Counters or a saved record.
+const DUO = z.enum(["kill", "teamfight", "poke", "scaling", "bully"]);
+const Moment = z.object({ text: Line, t: z.number().int().nonnegative() }).strict();
+const Edge = z.object({ side: z.enum(["a", "b", "close", "unsaid"]), text: z.string().min(5).max(140), t: z.number().int().nonnegative() }).strict();
+export const DuoTypes = z.object({
+  note: z.string(),
+  video: z.object({ creator: z.string(), title: z.string(), url: z.string().url(), duration: z.number().int().positive(), captions: z.enum(["manual", "auto"]) }).strict(),
+  questions: z.object({ support: z.number().int(), adc: z.number().int(), bully: z.number().int(), pairs: z.number().int(), summary: z.number().int(), tendency: z.number().int() }).strict(),
+  timing: z.record(LaneType, z.enum(["now", "later"])), // when each lane type of champion-tips.json wants to fight
+  types: z.record(DUO, z.object({ label: z.string(), t: z.number().int().nonnegative(), goal: Line, early: Moment, avoid: Moment, examples: z.array(z.tuple([ChampionId, ChampionId])).nonempty() }).strict()),
+  matchups: z.array(z.object({ a: DUO, b: DUO, lane: Edge, game: Edge }).strict()),
+  versus: z.array(z.object({ me: DUO, them: DUO, text: Line, t: z.number().int().nonnegative() }).strict()),
+  pairs: z.array(z.object({ adc: ChampionId, support: ChampionId, text: Line, t: z.number().int().nonnegative() }).strict()), // pairs that differ from their type
+  // Can the support start a fight alone? `video`: the video says so; otherwise filed from the kit. `depends` needs a `why`.
+  supports: z.array(z.object({ champion: ChampionId, starts: z.enum(["yes", "no", "depends"]), kind: z.string(), video: z.literal(true).optional(), why: Line.optional() }).strict()
+    .refine((s) => (s.starts === "depends") === !!s.why, "a support that depends says on what")),
+}).strict();
+export type DuoTypes = z.infer<typeof DuoTypes>;
 
 // ---------- pairing-notes.json (General Draft Logic, alan 2026-11-13: Pairing Explorer) ----------
 // Written reads of specific pairs (lane plan, ability interactions, strengths, weaknesses, power curve), kept apart from
@@ -897,4 +928,5 @@ export const Files = {
   "draft-insights.json": DraftInsights,
   "pairing-notes.json": PairingNotes,
   "champion-tips.json": ChampionTips,
+  "duo-types.json": DuoTypes,
 } as const;

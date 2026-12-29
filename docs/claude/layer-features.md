@@ -186,7 +186,7 @@ Part of CLAUDE.md "Three layers, never merged", moved here word for word on Dec 
   "likely opponent" is said once for the row only when it is true of all five lanes; phones keep the wrapped list with
   every caveat on its lane, and the evidence card always keeps the lane's own patch, sample and role note. DPM collections go through `scripts/ingest-dpm.ts` (one
   patch and bracket, refuses partial reads and older patches, archives the stored rows in `data/dpm-history/`).
-  **Stored collection: 2026-12-29, patch 26.24** (alan; 7,018 rows, the same 87 pages, method and filters as below; numbers in
+  **Stored collection: 2026-12-29, patch 26.24** (alan; 11,263 rows: the same 87 pages, plus the 43 other top laners added that day with `--extend`, method and filters as below; numbers in
   `docs/data-changes.md`). Take the newest patch whose sample can replace the stored one: `ingest-dpm.ts` refuses a
   collection with under 80% of the stored number of 300+ game rows (`thinSample`, `--allow-thin` to override), and
   `merge.mjs --urls` lists the pages still to open. A live patch's mirrored pages differ by a few tenths of a point

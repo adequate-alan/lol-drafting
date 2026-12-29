@@ -15,6 +15,7 @@ import { counterFreshness, newestPatch, type CounterFreshness } from "./counter-
 import { storedKitQueue } from "./kit-review";
 import { commentaryCounts } from "./analyst-commentary";
 import { laneAdvice } from "./champion-tips";
+import { duoGuide } from "./duo-types";
 import { championIndex, type ChampionBuilds } from "./pro-builds";
 import { withoutConfirmed } from "./proposed";
 import { lessonBook, newestPatchOf, pairGames, type PairGame } from "./pairings";
@@ -25,6 +26,7 @@ import { blindReads } from "./top-blind";
 import { boardTraits, compResponses, type CompResponse, type FactBook } from "./jungle-context";
 import { factBook } from "./jungle-kits";
 import { overviewCounters, type OverviewCounters } from "./overview-counters";
+import { namedPairs, videoCounters, type VideoCounters } from "./video-counters";
 import { matchupBook } from "./matchup-kits";
 import type { MatchupBook } from "./matchup-read";
 import { bucket, patchesOf } from "./pro-priority";
@@ -104,6 +106,7 @@ export function getPairingData() {
     newestPatch: newestPatchOf(rows),
     notes: load("pairing-notes.json").notes,
     lessons: lessonBook(getDraftInsights()),
+    duo: duoGuide(load("duo-types.json"), load("champion-tips.json")),
     events: Object.fromEntries(getMeta().events.map((e) => [e.id, { short: e.short }])) as Record<string, { short: string }>,
   };
 }
@@ -163,6 +166,7 @@ export function getDraftData() {
     // Lane row labels (Top, Mid, Bot, Support), never read by the ranking.
     laneUsage: Object.fromEntries(LANE_ROLES.map((r) => [r, ((t) => topUsageMarks(t.selections, t.dpm, t.blind, undefined, t.duos))(getLaneDraft(r))])) as Record<LaneRole, TopUsageMarks>,
     jungleBoard: getJungleBoard(), // Jungle composition responses (a label, General Draft Logic over the enemy board)
+    videoCounters: getVideoCounters(), // the counters TheRealRaven's videos name, each beside its measured row, a label only
     matchupBook: getMatchupBook(), // the Counter card's kit read (General Draft Logic over the stored kits, never a score)
     enemyRoles: getEnemyRoleBook(), // recorded pro picks per role: where an enemy champion is placed automatically (a label, never a score)
     pairingNotes: load("pairing-notes.json").notes, // written bot-lane reads for the preview's Lane plan line (never a score)
@@ -204,7 +208,9 @@ export function getJungleBoard(): { facts: FactBook; responses: Record<string, C
 export type DraftData = ReturnType<typeof getDraftData>;
 
 let overview: OverviewCounters | undefined;
-const getOverviewCounters = () => (overview ??= overviewCounters(getChampions(), getCounters().dpm, getCounterFreshness().newest ?? undefined));
+const getOverviewCounters = () => (overview ??= overviewCounters(getChampions(), getCounters().dpm, getCounterFreshness().newest ?? undefined, namedPairs(load("champion-tips.json"))));
+let videoPicks: VideoCounters | undefined;
+const getVideoCounters = () => (videoPicks ??= videoCounters(load("champion-tips.json"), getOverviewCounters()));
 
 // Everything the champion drawer (Comp Library, Meta) needs in the browser.
 export function getDrawerData() {
@@ -222,6 +228,7 @@ export function getDrawerData() {
     patches: getPatchIndex(),
     builds: getBuildIndex(),
     counters: getOverviewCounters(), // measured matchups per champion and role (DPM.LOL), a label only
+    videoCounters: getVideoCounters(), // the counters TheRealRaven's videos name, each beside its measured row, a label only
     matchupBook: getMatchupBook(), // the stored kit facts a counter's reason is read from
     tips: getChampionTips(), // lane advice per champion (attributed tips and general reasoning, display only)
     buildGames: getBuildGames(), // games with recorded builds, so a recorded game can offer its builds

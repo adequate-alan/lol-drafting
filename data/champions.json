@@ -1411,7 +1411,8 @@
     "name": "Karma",
     "aliases": [],
     "roles": [
-      "SUPPORT"
+      "SUPPORT",
+      "TOP"
     ],
     "damage": "AP",
     "attrs": {
@@ -2403,7 +2404,8 @@
     "aliases": [],
     "roles": [
       "JUNGLE",
-      "SUPPORT"
+      "SUPPORT",
+      "TOP"
     ],
     "damage": "AD",
     "attrs": {
@@ -2427,7 +2429,8 @@
     "aliases": [],
     "roles": [
       "JUNGLE",
-      "SUPPORT"
+      "SUPPORT",
+      "TOP"
     ],
     "damage": "AD",
     "attrs": {

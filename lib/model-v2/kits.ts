@@ -106,9 +106,10 @@ export const KITS: Record<string, KitEntry> = {
     why: "Body Slam or a flank Explosive Cask catches one target; the same cask disengages." },
   naafiri: { fightStart: "none", damageByRole: { JUNGLE: D(3, S(1, 0)), MID: D(3, S(1, 0)) }, kit: K(2, 0, 0, 3, 0, 0, 2, 0, 2, 2, 0, [3, 3, 1]),
     why: "Assassin who locks onto a backliner; no CC." },
-  pantheon: { fightStart: "catch", damageByRole: { JUNGLE: D(2, S(1, 0)), SUPPORT: D(2, S(1, 0)) }, kit: K(1, 1, 0, 2, 0, 1, 2, 0, 1, 2, 0, [3, 2, 1]),
+  // Top added 2026-12-29 (alan): Karma, Pantheon and Poppy carry the damage of their existing roles over, no new judgment.
+  pantheon: { fightStart: "catch", damageByRole: { JUNGLE: D(2, S(1, 0)), SUPPORT: D(2, S(1, 0)), TOP: D(2, S(1, 0)) }, kit: K(1, 1, 0, 2, 0, 1, 2, 0, 1, 2, 0, [3, 2, 1]),
     why: "Point-click stun after a long-range ultimate flank; early game champion." },
-  poppy: { fightStart: "catch", damageByRole: { JUNGLE: D(1, S(1, 0)), SUPPORT: D(1, S(1, 0)) }, kit: K(1, 0, 1, 1, 3, 3, 2, 1, 0, 1, 0, [2, 3, 2]),
+  poppy: { fightStart: "catch", damageByRole: { JUNGLE: D(1, S(1, 0)), SUPPORT: D(1, S(1, 0)), TOP: D(1, S(1, 0)) }, kit: K(1, 0, 1, 1, 3, 3, 2, 1, 0, 1, 0, [2, 3, 2]),
     why: "Wall stun catches; Steadfast Presence stops dashes and her ultimate sends divers away." },
   olaf: { kit: K(1, 0, 3, 2, 0, 0, 2, 0, 1, 2, 0, [3, 3, 1]), why: "CC-immune diver who runs at the backline; early and mid game." },
   sylas: { fightStart: "follow-up", damageByRole: { MID: D(3, S(0, 1)), JUNGLE: D(3, S(0, 1)) }, kit: K(2, 0, 1, 2, 0, 1, 2, 1, 2, 2, 0, [2, 3, 2]),

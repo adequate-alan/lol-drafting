@@ -58,16 +58,15 @@ export function OverviewTab({ env, champ, tier }: { env: DrawerEnv; champ?: Cham
         ) : <p className="xs muted">No saved or proposed pairing for {roleName(role).toLowerCase()}.</p>}
       </Section>
 
-      {/* Measured counters beside Synergy (alan, 2026-12-29): DPM.LOL rows, a label only. */}
-      <OverviewCounters key={`counters-${env.id}-${role}`} data={env.data.counters} book={env.data.matchupBook} id={env.id} role={role} nameOf={name}
+      {/* Counters beside Synergy (alan, 2026-12-29): the video's picks lead, DPM.LOL rows back them up. A label only. */}
+      <OverviewCounters key={`counters-${env.id}-${role}`} data={env.data.counters} video={env.data.videoCounters} tips={env.data.tips} book={env.data.matchupBook} id={env.id} role={role} nameOf={name}
         onView={env.canSelect ? (id) => env.select({ id, role }, true) : undefined} />
 
       {/* Pinned players before the general sample (alan, 2026-10-13: personal relevance first). */}
       <PinnedPlayers key={`${env.id}-${role}`} env={env} />
 
       {/* Lane advice for this champion in this role (alan, 2026-12-07 and 2026-12-29): display only, after his own records. */}
-      <LaneAdvice key={`lane-${env.id}-${role}`} advice={adviceFor(env.data.tips[env.id], role)} name={name(env.id)} nameOf={name}
-        onView={env.canSelect ? (id) => env.select({ id, role }, true) : undefined} />
+      <LaneAdvice key={`lane-${env.id}-${role}`} advice={adviceFor(env.data.tips[env.id], role)} name={name(env.id)} />
 
       <Section layer="pro" title="Pro evidence" end={more("pro", "Games and priority")}>
         {latest ? (

@@ -22,6 +22,7 @@ import { proposedCard, proposedPartners, shownPartners } from "@/lib/proposed";
 import { buildsHref } from "@/lib/pro-builds";
 import { TopUsageReport } from "@/components/TopDraft";
 import { PairingExplorer } from "@/components/PairingExplorer";
+import { DuoPlan } from "@/components/DuoPlan";
 import { TopRailTools, topRail, useTopScope } from "@/components/TopRail";
 import { patchToRestore, readStoredPatch, storePatch } from "@/lib/synergy-patch";
 import { poolTier, tierLabel } from "@/lib/counters";
@@ -68,6 +69,7 @@ export function SynergiesView({ tab, names, sources, events, stats, draftLabels,
     .map((c) => {
       const pref = proposedPartners(records, c.id, role).filter((l) => !l.reverse && l.tier === "preferred");
       const first = pref.filter((l) => l.role === pref[0]?.role);
+      if (!first.length && !proposedPartners(records, c.id, role).length) return { id: c.id, label: names[c.id], sub: "Not saved", short: "Not saved" }; // nothing saved or proposed: say so
       return { id: c.id, label: names[c.id], proposed: true, sub: `Proposed${first.length ? ` · ${first.map((l) => names[l.id]).join(" / ")}` : ""}` };
     });
   const profile = (id: string, role: Role): CardRecord => proposedCard(id, role, records, drawerData);
@@ -180,7 +182,13 @@ export function SynergiesView({ tab, names, sources, events, stats, draftLabels,
                   saved={selected.kind === "top" ? { grade: selected.record.blindGrade, tier: tierOf(pool, selectedId), gives: selected.record.logic.gives, avoid: selected.record.logic.avoid } : undefined}
                   logic={laneDraft.blind[selectedId] ?? []}
                   savedMates={selected.kind === "mid-jungle" && selected.record.role === "JUNGLE" ? { preferred: selected.record.clashDefault, alternatives: selected.record.alternatives } : undefined}
-                  synergies={<ScoutingReport recorded={pairing} item={selected} names={names} sources={sources} events={events} draftLabels={draftLabels} proposed={extra} proCount={proCount} games={myGames} bot={bot} shells={shells} only="synergy" />}
+                  synergies={<>
+                    <ScoutingReport recorded={pairing} item={selected} names={names} sources={sources} events={events} draftLabels={draftLabels} proposed={extra} proCount={proCount} games={myGames} bot={bot} shells={shells} only="synergy" />
+                    {pairing && (selectedRole === "BOT" || selectedRole === "SUPPORT") && (
+                      <DuoPlan key={`${selectedId}|${selectedRole}`} guide={pairing.duo} id={selectedId} role={selectedRole} champions={drawerData.champions} botPairings={bot} names={names}
+                        partner={params.get("partner") || undefined} onPartner={(p) => replaceQuery(topScope.href({ partner: p }))} />
+                    )}
+                  </>}
                   proEvidence={<ScoutingReport recorded={pairing} item={selected} names={names} sources={sources} events={events} draftLabels={draftLabels} proposed={extra} proCount={proCount} games={myGames} bot={bot} shells={shells} only="pro" />} />
               ) : (
                 <ScoutingReport recorded={pairing} item={selected} names={names} sources={sources} events={events} draftLabels={draftLabels}

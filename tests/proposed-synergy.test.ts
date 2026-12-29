@@ -41,7 +41,10 @@ describe("proposed synergy records", () => {
 
   it("every playable champion has partners in every role it plays", () => {
     const missing: string[] = [];
+    // Top roles alan added on 2026-12-29 stay neutral: no partner is proposed until one is supported.
+    const NEUTRAL = new Set(["karma TOP", "pantheon TOP", "poppy TOP"]);
     for (const c of playable) for (const role of c.roles) {
+      if (NEUTRAL.has(`${c.id} ${role}`)) { expect(proposedPartners(records, c.id, role)).toEqual([]); continue; }
       const confirmed = role === "BOT" ? data.botPairings.some((b) => b.champion === c.id)
         : role === "TOP" ? data.topPicks.some((t) => t.champion === c.id)
         : role === "SUPPORT" ? false

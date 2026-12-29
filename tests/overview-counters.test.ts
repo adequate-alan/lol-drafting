@@ -9,6 +9,7 @@ import { OverviewCounters } from "@/components/drawer/OverviewCounters";
 import { DPM_MIN_GAMES, laneMatchups } from "@/lib/counters";
 import { matchupBook } from "@/lib/matchup-kits";
 import { overviewCounters } from "@/lib/overview-counters";
+import { videoCounters } from "@/lib/video-counters";
 import { Files, type Champion, type Counters, type Role } from "@/lib/schema";
 
 const read = (f: string) => JSON.parse(readFileSync(join(process.cwd(), "data", f), "utf8"));
@@ -17,7 +18,9 @@ const { dpm } = Files["counters.json"].parse(read("counters.json"));
 const names = Object.fromEntries(champions.map((c) => [c.id, c.name]));
 const data = overviewCounters(champions, dpm);
 const book = matchupBook(champions);
-const html = (d: typeof data, id: string, role: Role) => renderToStaticMarkup(createElement(OverviewCounters, { data: d, book, id, role, nameOf: (x) => names[x] ?? x, onView: () => {} }));
+const tips = Files["champion-tips.json"].parse(read("champion-tips.json"));
+const none = videoCounters({ ...tips, counters: [], playing: [] }, { pairs: {} }); // no video: the ranked group on its own
+const html = (d: typeof data, id: string, role: Role) => renderToStaticMarkup(createElement(OverviewCounters, { data: d, video: none, tips: {}, book, id, role, nameOf: (x) => names[x] ?? x, onView: () => {} }));
 
 const champ = (id: string, ...roles: Role[]) => ({ id, roles }) as Pick<Champion, "id" | "roles">;
 const row = (champion: string, enemy: string, winRate: number, games = 1000, patch = "26.24") =>
@@ -47,7 +50,7 @@ describe("measured counters on the Overview", () => {
       const v = data.by[`${id}|${role}`], h = html(data, id, role);
       expect(v.strong.length, id).toBeGreaterThan(0);
       expect(v.weak.length, id).toBeGreaterThan(0);
-      for (const s of ["Strong against", "Weak against", "win rate into each opponent", "ranked games", 'aria-expanded="false"', "DPM.LOL"]) expect(h, id).toContain(s);
+      for (const s of ["Strong against", "Weak against", "win rate into each opponent", "No video names a counter pick or lane type", "ranked games", 'aria-expanded="false"', "DPM.LOL"]) expect(h, id).toContain(s);
       expect(h).toContain(`${names[id]} wins ${(v.weak[0][1] / 100).toFixed(1)}% into ${names[v.weak[0][0]]}`);
       expect(h).not.toMatch(/Raven|delta|best pick|guarantee/i);
     }
@@ -83,6 +86,6 @@ describe("measured counters on the Overview", () => {
 
   it("is a label only: nothing that scores or orders reads it", () => {
     const lib = join(process.cwd(), "lib");
-    expect(readdirSync(lib).filter((f) => /\.ts$/.test(f) && /overview-counters/.test(readFileSync(join(lib, f), "utf8")))).toEqual(["data.ts"]);
+    expect(readdirSync(lib).filter((f) => /\.ts$/.test(f) && /overview-counters/.test(readFileSync(join(lib, f), "utf8")))).toEqual(["data.ts", "video-counters.ts"]);
   });
 });
