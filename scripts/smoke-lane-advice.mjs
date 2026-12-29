@@ -104,7 +104,7 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
         const box = boxes[0];
         const out = boxes.flatMap((b) => [...b.querySelectorAll("*")]).filter((e) => e.offsetParent && !e.closest(".fold:not(.open)") && (e.getBoundingClientRect().right > box.getBoundingClientRect().right + 1 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === "hidden" && !e.closest(".champ, .bicon")))).map((e) => e.className);
         // Layout height, not the painted box: a card that is still easing in is scaled a little.
-        const small = touch ? boxes.flatMap((b) => [...b.querySelectorAll("button, summary, .la-source a, .dw-tip-credit a")]).filter((e) => !e.closest(".fold:not(.open)") && e.offsetHeight < 44).map((e) => e.textContent) : [];
+        const small = touch ? boxes.flatMap((b) => [...b.querySelectorAll("button, summary, .la-source a, .dw-tip-credit a")]).filter((e) => !e.closest(".fold:not(.open)") && e.offsetHeight < 44).map((e) => `${e.textContent} (${e.offsetHeight}px, min ${getComputedStyle(e).minHeight}, ${getComputedStyle(e).display}, coarse ${matchMedia("(pointer: coarse)").matches}, ${innerWidth}x${innerHeight}, in ${e.parentElement.parentElement.className})`) : [];
         return { side: document.documentElement.scrollWidth > innerWidth || body.scrollWidth > body.clientWidth, out, small };
       }, { touch: w < 1000 });
       if (fit.side || fit.out.length || fit.small.length) bad.push([id, fit]);
