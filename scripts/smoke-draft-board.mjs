@@ -2,12 +2,14 @@
 // sixteen widths and measures what a unit test cannot see. Runs on a built out/ (npm run build first), about 20 seconds:
 //   node scripts/smoke-draft-board.mjs            # serves ./out
 //   node scripts/smoke-draft-board.mjs <base url> # a running site, e.g. http://localhost:4173/lol-drafting
+// Also runs against the live site after each deploy (.github/workflows/pages.yml).
 // Portraits are not loaded (their boxes keep their size), so it needs no network. Emulated Chromium, not an iPhone.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { extname, join } from "node:path";
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE ?? "playwright");
+// The deploy workflow passes PLAYWRIGHT_MODULE (an ES module path), as scripts/smoke-pages.mjs does; locally the installed one is used.
+const { chromium } = process.env.PLAYWRIGHT_MODULE ? await import(process.env.PLAYWRIGHT_MODULE) : createRequire(import.meta.url)("playwright");
 
 const BASE = "/lol-drafting";
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2" };

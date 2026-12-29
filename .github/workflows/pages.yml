@@ -66,6 +66,10 @@ jobs:
       - run: mkdir -p smoke-shots && node scripts/smoke-pages.mjs "${{ needs.deploy.outputs.page_url }}" smoke-shots
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/pw/node_modules/playwright/index.mjs
+      # Draft board layout with the longest champion names at 16 widths (about 10 seconds).
+      - run: node scripts/smoke-draft-board.mjs "${{ needs.deploy.outputs.page_url }}"
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/pw/node_modules/playwright/index.mjs
       - if: always()
         uses: actions/upload-artifact@v4
         with:
