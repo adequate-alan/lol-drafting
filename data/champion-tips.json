@@ -16,6 +16,11 @@
         "note": "Riot's text says a set number of feathers but its data leaves the number out."
       },
       {
+        "champion": "naafiri",
+        "claim": "crowd control stopping Hounds' Pursuit as it starts",
+        "note": "Riot's text describes the dash, not a wind-up that can be interrupted."
+      },
+      {
         "champion": "annie",
         "claim": "Molten Shield finishing the stun while Disintegrate flies",
         "note": "Riot's text says four spells charge the stun, not whether a cast in mid-flight counts."
@@ -1825,7 +1830,7 @@
       },
       "strength": "The first of the Darkin Daggers makes you bleed, and the second does extra damage while you do. Dodge that one above all.",
       "weakness": "Her packmates die quickly to melee attacks and tower shots. Clear them first, then trade while she has none.",
-      "trick": "Hounds' Pursuit has a short wind-up. From level 6 keep a stun, root or knock-up to stop it."
+      "trick": "From level 6 keep a stun, root or knock-up ready for the start of Hounds' Pursuit, before she reaches you."
     },
     {
       "champion": "orianna",
