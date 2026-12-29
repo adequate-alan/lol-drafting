@@ -13,6 +13,7 @@ export interface CardTip {
   lanes: Role[]; // the roles it is written for
   spell?: { key: string; name: string }; // the ability to track
   strength: string; weakness: string; trick: string; partners?: string;
+  unconfirmed?: string; // a creator's claim Riot's text does not settle, named on the card
   credit?: Credit;
 }
 /** How to play the champion as the bot laner: lane type, win condition, support styles. */
@@ -34,6 +35,7 @@ export function laneAdvice(data: ChampionTips): Record<string, ChampionAdvice> {
   const of = (id: string) => (out[id] ??= { against: [], checked: patchLabel(data.checked.patch) });
   for (const { champion, video, t, lanes, spell, strength, weakness, trick, partners } of data.tips) {
     of(champion).against.push({ lanes: lanes ?? [data.videos[video!].role], spell, strength, weakness, trick, partners,
+      unconfirmed: video != null ? data.checked.unconfirmed.find((u) => u.champion === champion)?.claim : undefined,
       credit: video != null ? credit(video, t!) : undefined });
   }
   for (const p of data.playing) {

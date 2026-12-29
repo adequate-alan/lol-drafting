@@ -820,8 +820,8 @@ const PlayingAdvice = z.object({
 }).strict();
 export const ChampionTips = z.object({
   note: z.string(),
-  // The Riot ability text every line was read against, and the claims that text does not settle.
-  checked: z.object({ patch: z.string(), dataDragon: z.string(), on: Day, unconfirmed: z.array(z.object({ champion: ChampionId, claim: z.string() })) }),
+  // The Riot ability text every line was read against, and the creator's claims that text does not settle (named on the card).
+  checked: z.object({ patch: z.string(), dataDragon: z.string(), on: Day, unconfirmed: z.array(z.object({ champion: ChampionId, claim: z.string().max(60), note: z.string() })) }),
   creators: z.record(z.string(), z.object({ name: z.string(), url: z.string().url() })),
   videos: z.record(z.string(), z.object({
     creator: z.string(), title: z.string(), url: z.string().url(), uploaded: Day.optional(), duration: z.number().int().positive(),

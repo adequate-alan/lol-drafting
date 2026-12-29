@@ -28,7 +28,8 @@ export function LaneAdvice({ advice, name }: { advice?: RoleAdvice; name: string
           </dl>
           {tip.partners && <Disclosure summary="How lane partners change it"><p className="small">{tip.partners}</p></Disclosure>}
           <p className="xs muted dw-tip-credit">
-            {tip.credit ? <>{tip.credit.creator}&apos;s read · <Watch credit={tip.credit} /></> : "Written from the ability text"} · Abilities checked on <span className="tnum">{checked}</span>
+            {tip.credit ? <>{tip.credit.creator}&apos;s read · <Watch credit={tip.credit} /></> : "Written from the ability text"} · Kit basics checked on <span className="tnum">{checked}</span>
+            {tip.unconfirmed && <span className="dw-tip-open">Creator&apos;s claim, not in Riot&apos;s text: {tip.unconfirmed}.</span>}
           </p>
         </div>
       )}

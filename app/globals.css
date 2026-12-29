@@ -965,7 +965,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-lane-head { margin: 0 0 var(--s3); font-size: var(--fs-sm); font-weight: var(--w-strong); }
 .dw-key { display: inline-block; min-width: 16px; padding: 0 var(--s1); border: 1px solid var(--border-strong); border-radius: var(--r-sm); font-family: var(--font-mono); font-size: var(--fs-2xs); line-height: 14px; text-align: center; text-decoration: none; color: var(--text); }
 .dw-lane .dw-tips { grid-template-columns: minmax(58px, max-content) 1fr; }
-@media (pointer: coarse) { .dw-lane .disclosure { margin-top: 0; } .dw-lane .disclosure > summary { min-height: 44px; } }
+@media (pointer: coarse) { .dw-lane .disclosure { margin-top: var(--s2); } .dw-lane .disclosure > summary { min-height: 44px; } }
 .dw-lane .disclosure-body p { margin: 0; color: var(--text); }
 .dw-tips { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s4); margin: 0; }
 .dw-tips dt { font-size: var(--fs-xs); font-weight: var(--w-strong); color: var(--text-muted); padding-top: 2px; }
@@ -975,6 +975,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-tips dt.t-weak { color: var(--success); }
 .dw-tips dt.t-trick { color: var(--accent-text); }
 .dw-tip-credit { margin: var(--s3) 0 0; }
+.dw-tip-open { display: block; }
 .dw-tip-credit a { color: var(--accent-text); }
 .dw-tip-credit a:hover { color: var(--text); }
 .dw-tier-reason { margin: 0 0 var(--s3); }

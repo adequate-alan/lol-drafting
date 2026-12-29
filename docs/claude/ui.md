@@ -42,9 +42,9 @@
   role only) has the lane type (flexible, up to two), how it wins and the support *styles* that fit, with "When this
   changes" folded. Styles never name partners: those stay in Synergy, and a test keeps the styles in line with the saved
   defaults. Video tips say "<creator>'s read · Watch at m:ss"; a champion no video covers says "Written from the ability
-  text". No embed, no thumbnail. A support tip never shows on another role's card; bot-lane tips on mids stay, labelled.
+  text". No embed, no thumbnail. Every roster support has a tip written for the support role. A support tip never shows on another role's card; bot-lane tips on mids stay, labelled.
   Not an evidence layer (`.layer.guide`, neutral rule): never read by a score, a ranking, Counters or a saved pairing.
-  Every line is read against Riot's current ability text (`checked` holds the patch and the claims that text can't settle)
+  Every line is read against Riot's current ability text (`checked` holds the patch; a creator's claim that text can't settle is named on the card as not in Riot's text)
   and gives an ability window, never seconds, win rates or a guaranteed result. New videos are paraphrased by hand from
   captions when alan sends them; garbled lines are left out, captions are never committed. Not covered: Galio and Sylas,
   which the support video includes but the roster does not list as supports.

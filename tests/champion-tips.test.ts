@@ -24,12 +24,15 @@ describe("lane advice data", () => {
     expect(roster("BOT").filter((id) => !adviceFor(cards[id], "BOT")?.tip)).toEqual([]);
     expect(roster("BOT").filter((id) => !adviceFor(cards[id], "BOT")?.playing)).toEqual([]);
     expect(roster("SUPPORT").filter((id) => !adviceFor(cards[id], "SUPPORT")?.tip)).toEqual([]);
+    // Every support has a tip written for the support role, never the bot-lane fallback.
+    expect(roster("SUPPORT").filter((id) => !data.tips.some((t) => t.champion === id && (t.lanes ?? [data.videos[t.video!].role]).includes("SUPPORT")))).toEqual([]);
+    for (const id of roster("SUPPORT")) expect(adviceFor(cards[id], "SUPPORT")!.tip!.lanes, id).toEqual(["SUPPORT"]);
     expect(data.playing.map((p) => p.champion).sort()).toEqual(roster("BOT").sort());
   });
 
   it("holds one record per champion and video, each a roster champion inside the video", () => {
     const count = (v?: string) => data.tips.filter((t) => t.video === v).length;
-    expect([count(ADC), count(SUPPORT), count(undefined)]).toEqual([34, 37, 7]);
+    expect([count(ADC), count(SUPPORT), count(undefined)]).toEqual([34, 37, 9]);
     expect(new Set(data.tips.map((t) => `${t.champion}|${t.video}`)).size).toBe(data.tips.length);
     for (const t of data.tips) {
       expect(champions.some((c) => c.id === t.champion), t.champion).toBe(true);
@@ -81,7 +84,7 @@ describe("lane advice data", () => {
     expect(tip("yuumi", "SUPPORT")).toMatch(/only be targeted by towers[\s\S]*hops off/);
     expect(tip("xayah", "BOT")).toMatch(/three to root[\s\S]*step sideways/);
     expect(tip("jhin", "BOT")).toMatch(/reload/);
-    expect(tip("ezreal", "BOT")).toMatch(/shortens all his cooldowns, Arcane Shift included/);
+    expect(tip("ezreal", "BOT")).toMatch(/shortens his ability cooldowns, Arcane Shift among them/);
     expect(tip("kog-maw", "BOT")).toMatch(/back off while he glows/);
     expect(tip("draven", "BOT")).toMatch(/marker both teams can see/);
   });
@@ -122,6 +125,19 @@ describe("lane advice on the card", () => {
     expect(html("shen", "SUPPORT")).toContain("Written from the ability text");
     expect(html("shen", "SUPPORT")).not.toContain("TheRealRaven");
     expect(adviceFor(cards.yunara, "BOT")!.playing!.credit).toBeUndefined();
+  });
+
+  it("gives Hwei and Twitch support-role advice with no video credit, and names a claim Riot's text leaves open", () => {
+    for (const id of ["hwei", "twitch"]) {
+      const h = html(id, "SUPPORT");
+      expect(h).toContain("Written from the ability text");
+      expect(h).not.toMatch(/Bot lane|TheRealRaven/);
+      expect(adviceFor(cards[id], "SUPPORT")!.tip!.partners).toMatch(/roam|missing/);
+    }
+    expect(html("hwei", "MID")).toContain("Bot lane");
+    expect(html("nautilus", "SUPPORT")).toContain("not in Riot&#x27;s text: the hook coming back sooner after terrain.");
+    expect(html("leona", "SUPPORT")).not.toContain("not in Riot");
+    expect(data.tips.find((t) => t.champion === "veigar")!.strength).toMatch(/within the cage without touching the edge/);
   });
 
   it("is display only: no score, ranking, counter or saved-pairing code reads the advice", () => {
