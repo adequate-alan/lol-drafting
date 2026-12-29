@@ -1638,8 +1638,11 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 button.slot-body { cursor: pointer; border-radius: var(--r-sm); }
 button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 .slot-icon { display: inline-flex; flex: none; }
-.slot-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.slot-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; flex: 1; min-width: 0; }
 .slot-name { display: block; font-size: var(--fs-xl); line-height: 1.15; }
+/* A locked champion's name takes a second line before it is cut, breaking between words only (2026-12-29): "Miss Fort…"
+   and "Aurelion …" on the board were hard to tell at a glance. */
+.team-row .draft-slot.locked .slot-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
 .slot-player { display: block; font-family: var(--font); font-size: var(--fs-sm); font-weight: 400; color: var(--text-muted); line-height: 1.2; }
 .ghost .champ { opacity: .5; box-shadow: 0 0 0 1px var(--accent); }
 /* My team: locked = gold rule on top; open = quiet inset surface; the role being picked = gold outline and a pointer */
@@ -1659,9 +1662,11 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 /* Enemy flex picks: the likely/flex label and mobile question badge mark unconfirmed roles. */
 .draft-slot.enemy.provisional:not(.editing) { background: var(--surface-sunken); box-shadow: inset 0 2px 0 var(--border-strong); }
 /* Unconfirmed enemy role on phones (audit L4): the role line is hidden there, so a small "?" sits on the portrait and
-   the same fact is in the slot's accessible name. Wider screens show the words ("likely", "flex Top / Mid") instead. */
+   the same fact is in the slot's accessible name. Tablets and narrow desktops (to 1279px) do the same since 2026-12-29:
+   the words ran under the pencil and into the next tile. Wider screens show the words ("likely", "flex Top / Mid"). */
 .slot-unsure, .slot-unsure-text { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 1279px) {
+  .slot-auto { display: none; }
   .draft-slot.enemy .slot-icon { position: relative; }
   .slot-unsure { position: absolute; left: -4px; top: -4px; z-index: 1; display: grid; place-items: center; width: 13px; height: 13px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); font: 600 9px/1 var(--font-mono); }
   .slot-unsure-text { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1686,8 +1691,10 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .ban-chip button:hover { color: var(--text); background: var(--surface-sunken); }
 .ban-add { display: block; width: 170px; }
 .ban-add input { width: 100%; height: var(--control-h-sm); padding: 0 var(--s3); font-size: var(--fs-sm); }
-.ban-add input[readonly] { width: 250px; color: var(--text-muted); cursor: default; }
-.ban-add:has(input[readonly]) { width: 250px; }
+/* Ten bans: the field is off, so it stops looking like one to type in; its text is the reason and keeps its contrast. */
+.ban-add input[readonly] { width: 220px; color: var(--text-muted); background: transparent; border-color: transparent; padding-inline: 0; cursor: default; }
+.ban-add input[readonly]:focus-visible { border-color: var(--accent); }
+.ban-add:has(input[readonly]) { width: 220px; }
 .ban-add .picker-list { width: 240px; }
 @media (pointer: coarse) {
   .ban-chip { height: 32px; padding-right: 0; }
@@ -1758,11 +1765,12 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 @media (min-width: 761px) { .draft-slot.enemy .slot-change { right: var(--s2); } }
 .draft-slot .slot-change.pop-trigger { position: absolute; }
 .draft-slot.enemy.locked .role-tag { box-sizing: border-box; padding-right: 58px; }
-@media (min-width: 761px) and (max-width: 1180px) {
+.draft-slot.enemy.provisional .role-tag { padding-right: 30px; } /* "Role" is shorter than "Change" */
+@media (min-width: 761px) and (max-width: 1439px) {
   .draft-slot.enemy .slot-change { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; }
   .draft-slot.enemy .slot-change .slot-change-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .draft-slot.enemy .slot-change svg { display: block; }
-  .draft-slot.enemy.locked .role-tag { padding-right: 24px; }
+  .draft-slot.enemy.locked .role-tag, .draft-slot.enemy.provisional .role-tag { padding-right: 16px; }
 }
 .draft-slot:hover .slot-change, .draft-slot:hover .slot-remove, .draft-slot:focus-within .slot-change, .draft-slot:focus-within .slot-remove { color: var(--text-muted); }
 .slot-change:hover, .slot-remove:hover, .draft-slot .slot-change:hover, .draft-slot .slot-remove:hover { color: var(--text); border-color: var(--border-strong); }
@@ -2129,6 +2137,17 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .draft-mini { flex-wrap: wrap; row-gap: var(--s2); height: auto; min-height: var(--mini-h); padding-top: var(--s3); padding-bottom: var(--s3); }
   .cc-summary-mini { flex-basis: 100%; height: 28px; }
 }
+@media (min-width: 761px) and (max-width: 1279px) {
+  /* Five tiles side by side are 136 to 185px wide here (2026-12-29): less padding and one name size for both teams, and my
+     team's role line sits under its corner controls instead of beside them. */
+  .team-row .draft-slot { padding-inline: var(--s3) var(--s2); }
+  .team-row .slot-body { gap: var(--s3); }
+  .team-row > .draft-slots { gap: var(--s2); }
+  .team-row .draft-slot .slot-name, .team-row .draft-slot.enemy .slot-name { font-size: var(--fs-md); }
+  .team-row .draft-slot .champ.lg, .team-row .draft-slot .champ.xxl { --size: var(--icon-md); }
+  .team-row .draft-slot.locked:not(.enemy) { padding-top: 20px; }
+  .draft-slot input { padding-inline: var(--s2); text-overflow: ellipsis; }
+}
 @media (max-width: 960px) {
   .draft-mini { left: 0; top: 48px; z-index: 29; padding: 0 var(--s5); }
   .mini-active { display: none; }
@@ -2154,12 +2173,14 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .slot-change .slot-change-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .slot-change svg { display: block; }
   .draft-slot.open.active::after { display: none; }
-  /* Locked picks shrink to portrait + name so a whole team fits across the phone; the open slot keeps its input */
-  .draft-slot.locked, .draft-slot.enemy.locked { position: relative; flex: 0 0 56px; min-height: 0; padding: var(--s2) 2px; }
+  /* Locked picks shrink to portrait + name so a whole team fits across the phone; the open slot keeps its input. A tile is
+     as wide as its name's longest word (56 to 72px) and the folded open roles give up the room first (52 to 44px), so a
+     name is never cut and three picks plus the open slot still fit at 375px without cropping the first tile. */
+  .draft-slot.locked, .draft-slot.enemy.locked { position: relative; flex: 0 0 auto; width: max-content; min-width: 56px; max-width: 72px; min-height: 0; padding: var(--s2) 2px; }
   .draft-slot.locked .slot-body { flex-direction: column; justify-content: center; gap: 2px; }
-  .draft-slot.locked .slot-text { justify-items: center; width: 100%; }
+  .draft-slot.locked .slot-text { grid-template-columns: auto; justify-items: center; width: 100%; }
   .draft-slot.locked .role-tag { display: none; }
-  .draft-slot.locked .slot-name, .draft-slot.enemy.locked .slot-name { max-width: 52px; font-size: var(--fs-2xs); text-align: center; }
+  .draft-slot.locked .slot-name, .draft-slot.enemy.locked .slot-name { width: min-content; min-width: min(50px, 100%); max-width: 100%; font-size: var(--fs-2xs); text-align: center; }
   .draft-slot.locked .slot-player { max-width: 52px; font-size: var(--fs-2xs); text-align: center; }
   .draft-slot.locked .champ.xxl, .draft-slot.locked .champ.lg { --size: 34px; }
   /* My slot's builds shortcut moves to the My Role bar, a full-size tap target that covers no slot */
@@ -2167,7 +2188,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .my-builds { flex-basis: 100%; margin-left: 0; }
   .my-builds .btn { margin-left: auto; }
   /* Open slots other than the one being picked shrink to their role initial; tapping one widens it again */
-  .draft-slot.open:not(.active):not(.editing):not(:focus-within) { flex: 0 0 52px; padding: var(--s2) 2px; justify-content: center; }
+  .draft-slot.open:not(.active):not(.editing):not(:focus-within) { flex: 0 100 52px; min-width: 44px; padding: var(--s2) 2px; justify-content: center; }
   .draft-slot.open:not(.active):not(.editing):not(:focus-within) .slot-body { justify-content: center; }
   .draft-slot.open:not(.active):not(.editing):not(:focus-within) .slot-text { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .draft-slot.open .champ.xxl.empty, .draft-slot.open .champ.lg.empty { --size: 34px; }
@@ -3241,6 +3262,24 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .toolbar input[type="search"], .comp-filters input[type="search"] { height: 32px; }
   .lu-swaps { position: relative; }
   .lu-swaps::after { content: ""; position: absolute; inset: -6px -4px; }
+}
+@media (pointer: coarse) {
+  /* Champion card touch targets (alan, 2026-12-29: "approach 44px hit targets or have nonoverlapping equivalent hit space").
+     Each target ends where the next control begins. A section's own link ("All partners", "View Synergies") was a 15px
+     line: its header grows to a 44px band (section padding + label + gap) and the link fills that band. */
+  .dw-section > .layer-label:has(.push > :is(a, .dw-more-link)) { min-height: 26px; }
+  .dw-section > .layer-label .push > :is(a, .dw-more-link) { position: relative; display: inline-flex; align-items: center; height: 26px; }
+  .dw-section > .layer-label .push > :is(a, .dw-more-link)::after { content: ""; position: absolute; inset: -12px -6px -6px; }
+  /* Tabs, rows, stat lines, buttons, the patch switch and footer actions are 44px tall (the tab strip clips, so no margin). */
+  .drawer-tab { height: 44px; }
+  .drawer .dw-row, .drawer .dw-stat-line { min-height: 44px; }
+  .drawer .dw-stat-line { align-content: center; }
+  .drawer-foot .btn, .drawer-body .btn, .drawer-body .dw-section .seg button, .drawer-body .dw-section .select-trigger { min-height: 44px; }
+  .drawer .dw-section .disclosure > summary { min-height: 44px; }
+  .drawer .dw-line:has(> a.push) { min-height: 44px; align-items: center; }
+  .drawer .dw-line > a.push { position: relative; }
+  .drawer .dw-line > a.push::after { content: ""; position: absolute; inset: -14px -6px; }
+  .drawer-head .role-switch::after { inset: -15px -5px; }
 }
 
 /* ===== Pairing Explorer (alan, 2026-11-13; components/PairingExplorer.tsx, lib/pairings.ts): an ADC + support pair chosen

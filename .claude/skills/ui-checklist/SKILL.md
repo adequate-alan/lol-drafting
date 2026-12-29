@@ -19,4 +19,6 @@ Look at each changed screen at 320, 390 and 1440, light and dark.
 8. **Settings.** Grouped by purpose, readable in 3 to 5 seconds; destructive actions sit apart or can be undone.
 9. **Browser.** The theme color matches the page, and the icon reads at 60px.
 
+**Draft board.** After a change to the board, a slot, the bans row or the champion card's header links, run `npm run build && node scripts/smoke-draft-board.mjs`. It draws the longest champion names at 320 to 1920 wide and fails on a cut name, text under a control, sideways page scroll or a link too small to tap. It checks geometry only, so still look at the screens.
+
 **Report** Pass, Partial, Fail, N/A or Unverified per screen, with file, width and theme. Keep skipped and untested checks in their own list; they are never passes. Say what was emulated: a phone-sized Chromium window, a simulated keyboard and desktop WebKit are not an iPhone. Only a check on a real iPhone counts as one.
