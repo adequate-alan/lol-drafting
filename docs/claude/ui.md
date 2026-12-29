@@ -48,17 +48,29 @@
   into X" are portrait chips; a tap opens the reason (from the video), a condition (from the kit) and a link to the moment,
   one at a time. For a bot laner the video files, the lane types ahead of it are chips too. They are the creator's
   suggestions, labelled as not our measured counters: never in `counters.json`, the Counters views, a score or a saved
-  pairing, and no win rate is shown. Only roster supports are named on support cards; a name recovered from a garbled line
+  pairing, and no win rate is shown. Only champions the roster plays in that role are named; a name recovered from a garbled line
   says so (`matched`), a champion with no named counter says that, and names left out are in `countersLeftOut`.
   Tiles and chips open in place (`components/Fold.tsx`): route, scroll, focus and board never change. Only "View X"
   switches the champion, with the drawer's usual trail back. Rendered checks: `scripts/smoke-lane-advice.mjs`. Styles never name partners: those stay in Synergy, and a test keeps the styles in line with the saved
   defaults. Video tips say "<creator>'s read · Watch at m:ss"; a champion no video covers says "Written from the ability
-  text". No embed, no thumbnail. Every roster support has a tip written for the support role. A support tip never shows on another role's card; bot-lane tips on mids stay, labelled.
+  text". No embed, no thumbnail. Every roster support and every roster mid has a tip written for that role (mid from
+  "How to Beat Every Mid Laner", alan 2026-12-29; eleven mids it does not cover are written from the ability text alone).
+  A support or mid tip never shows on another role's card.
   Not an evidence layer (`.layer.guide`, neutral rule): never read by a score, a ranking, Counters or a saved pairing.
   Every line is read against Riot's current ability text (`checked` holds the patch; a creator's claim that text can't settle is named on the card as not in Riot's text)
   and gives an ability window, never seconds, win rates or a guaranteed result. New videos are paraphrased by hand from
-  captions when alan sends them; garbled lines are left out, captions are never committed. Not covered: Galio and Sylas,
-  which the support video includes but the roster does not list as supports.
+  captions when alan sends them; garbled lines are left out, captions are never committed. Not covered: Galio and Sylas
+  as supports, Ezreal and Pantheon as mids, which the videos include but the roster does not list in those roles.
+  Auto-captions misname champions: file a chapter under the champion whose abilities it describes, or leave it out.
+- **Counters on the Overview** (alan, 2026-12-29, "both Synergies and Counters directly in the Overview"; replaces the
+  earlier choice to keep them out of the drawer): `components/drawer/OverviewCounters.tsx` over `lib/overview-counters.ts`,
+  right under Synergy, `.layer.counter`. *Strong against* and *Weak against*, up to four opponents each, as portrait chips
+  with this champion's actual win rate into them (never DPM's delta). A chip opens in place: win rate, games, patch, rank,
+  collection date, the kit read (`lib/matchup-read.ts`) and what it gives the other side, then "View X" and the DPM.LOL
+  page. The bar is the Counters' own (300+ games, 52% either way), only opponents the roster plays in the role, and a
+  matchup held only on the opponent's page is marked as the same games from the other side. Under the bar it says so.
+  Patch and freshness come from the stored rows, so a data refresh needs no change here. A label only: nothing that scores
+  reads it (tested), and a creator's picks stay in Lane advice under their own name.
 - **Pro Drafts side strips** (alan, 2026-10-11): each row has a 3px strip on its far left, `--team-blue` / `--team-red`
   for the side recorded for that game (`ProDraft.side`, from the Gol.gg game page via `data/pro-games.json`; stored LCK
   drafts inherit it from their game source's `sides`, backfilled once on 2026-10-11 by `scripts/backfill-lck-sides.mjs`,

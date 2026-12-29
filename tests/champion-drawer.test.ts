@@ -12,6 +12,8 @@ import { priorityData, championHistory } from "@/lib/pro-priority";
 import { withProAlternatives } from "@/lib/pro-alternatives";
 import { draftsFromGames, sourcesFromGames } from "@/lib/pro-games";
 import { newestGameFirst, withGameSides } from "@/lib/draft-side";
+import { matchupBook } from "@/lib/matchup-kits";
+import { overviewCounters } from "@/lib/overview-counters";
 import { withoutConfirmed } from "@/lib/proposed";
 import { Files, type Role } from "@/lib/schema";
 import type { DrawerData } from "@/lib/data";
@@ -36,6 +38,8 @@ function drawerData(): DrawerData {
     priority: priorityData(load("meta.json"), proGames, load("pro-drafts.json")),
     patches: buildPatchIndex(load("patch-notes.json")),
     tips: laneAdvice(load("champion-tips.json")),
+    counters: overviewCounters(load("champions.json"), load("counters.json").dpm),
+    matchupBook: matchupBook(load("champions.json")),
     builds: championIndex(builds.builds, [...proGames.games, ...(builds.games ?? [])]),
     buildGames: [...new Set(builds.builds.map((b) => b.game))],
     shells: shells.map((s) => ({ id: s.id, name: s.name, kind: s.kind, slots: Object.fromEntries(Object.entries(s.slots).map(([r, v]) => [r, v.champion])) as Record<Role, string> })),

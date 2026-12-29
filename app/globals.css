@@ -1009,6 +1009,13 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .la-chips ~ .la-none { margin-top: var(--s4); }
 .la-source a, .dw-tip-credit a { color: var(--accent-text); }
 .la-source a:hover { color: var(--text); }
+/* Measured counters on the Overview (.layer.counter), on the same chips and folds. */
+.oc-sub { margin: 0; }
+.oc-side { margin-top: var(--s4); }
+.oc-rate { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-muted); }
+.oc-none, .oc-foot { margin: 0; }
+.oc-foot { margin-top: var(--s4); }
+.oc-why { display: grid; gap: var(--s2); margin: 0; padding-left: var(--s5); }
 /* A panel that opens under its control: height by grid row, so a second tap turns it around from where it is (components/Fold.tsx). */
 .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows var(--dur-slide) var(--ease-out), opacity var(--dur-select) ease-out, visibility 0s linear var(--dur-slide); }
 .fold.open { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows var(--dur-slide) var(--ease-out), opacity var(--dur-select) ease-out, visibility 0s; }

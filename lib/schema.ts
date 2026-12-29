@@ -849,7 +849,7 @@ export const ChampionTips = z.object({
     })) }),
   tips: z.array(ChampionTip),
   counters: z.array(CreatorCounters),
-  countersLeftOut: z.array(z.object({ named: z.string(), at: z.number().int().nonnegative(), reason: z.string() }).strict()), // named in a video, not shown, and why
+  countersLeftOut: z.array(z.object({ named: z.string(), video: z.string(), at: z.number().int().nonnegative(), reason: z.string() }).strict()), // named in a video, not shown, and why
   playing: z.array(PlayingAdvice),
 });
 export type ChampionTips = z.infer<typeof ChampionTips>;

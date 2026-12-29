@@ -7,6 +7,7 @@ import { ProposedTag } from "@/components/ProposedSynergy";
 import { pct } from "@/components/ui";
 import { PinnedPlayers } from "@/components/drawer/PinnedPlayers";
 import { LaneAdvice } from "@/components/drawer/LaneAdvice";
+import { OverviewCounters } from "@/components/drawer/OverviewCounters";
 import { PartnerRow, Section, TIER_LABEL, roleName, type DrawerEnv } from "@/components/drawer/parts";
 import { adviceFor } from "@/lib/champion-tips";
 import { buildsLink, FLAG_TEXT } from "@/lib/drawer";
@@ -56,6 +57,10 @@ export function OverviewTab({ env, champ, tier }: { env: DrawerEnv; champ?: Cham
           </>
         ) : <p className="xs muted">No saved or proposed pairing for {roleName(role).toLowerCase()}.</p>}
       </Section>
+
+      {/* Measured counters beside Synergy (alan, 2026-12-29): DPM.LOL rows, a label only. */}
+      <OverviewCounters key={`counters-${env.id}-${role}`} data={env.data.counters} book={env.data.matchupBook} id={env.id} role={role} nameOf={name}
+        onView={env.canSelect ? (id) => env.select({ id, role }, true) : undefined} />
 
       {/* Pinned players before the general sample (alan, 2026-10-13: personal relevance first). */}
       <PinnedPlayers key={`${env.id}-${role}`} env={env} />

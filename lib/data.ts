@@ -24,6 +24,7 @@ import { brief, duoSelections, LANE_ROLES, laneSelections, roleBook, topUsageMar
 import { blindReads } from "./top-blind";
 import { boardTraits, compResponses, type CompResponse, type FactBook } from "./jungle-context";
 import { factBook } from "./jungle-kits";
+import { overviewCounters, type OverviewCounters } from "./overview-counters";
 import { matchupBook } from "./matchup-kits";
 import type { MatchupBook } from "./matchup-read";
 import { bucket, patchesOf } from "./pro-priority";
@@ -202,6 +203,9 @@ export function getJungleBoard(): { facts: FactBook; responses: Record<string, C
 }
 export type DraftData = ReturnType<typeof getDraftData>;
 
+let overview: OverviewCounters | undefined;
+const getOverviewCounters = () => (overview ??= overviewCounters(getChampions(), getCounters().dpm, getCounterFreshness().newest ?? undefined));
+
 // Everything the champion drawer (Comp Library, Meta) needs in the browser.
 export function getDrawerData() {
   return {
@@ -217,6 +221,8 @@ export function getDrawerData() {
     priority: getPriority(),
     patches: getPatchIndex(),
     builds: getBuildIndex(),
+    counters: getOverviewCounters(), // measured matchups per champion and role (DPM.LOL), a label only
+    matchupBook: getMatchupBook(), // the stored kit facts a counter's reason is read from
     tips: getChampionTips(), // lane advice per champion (attributed tips and general reasoning, display only)
     buildGames: getBuildGames(), // games with recorded builds, so a recorded game can offer its builds
     shells: getLibrary().shells.map((s) => ({ id: s.id, name: s.name, kind: s.kind, slots: Object.fromEntries(ROLES.map((r) => [r, s.slots[r].champion])) as Record<Role, string> })),
