@@ -967,7 +967,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-lane .disclosure-body p { margin: 0; color: var(--text); }
 .dw-lane .disclosure { margin-top: var(--s5); }
 .dw-lane .disclosure > summary { font-size: var(--fs-sm); }
-@media (pointer: coarse) { .dw-lane .disclosure > summary { min-height: 44px; } }
+@media (pointer: coarse), (max-width: 760px) { .dw-lane .disclosure > summary { min-height: 44px; } }
 .la-watch, .la-block { font-size: var(--fs); line-height: 1.45; }
 .la-block { margin-top: var(--s5); }
 .la-block p, .la-detail p { margin: 0; }
