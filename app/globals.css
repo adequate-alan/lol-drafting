@@ -3264,10 +3264,22 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .lu-swaps::after { content: ""; position: absolute; inset: -6px -4px; }
 }
 @media (pointer: coarse) {
-  /* A drawer section's own link ("All partners", "View Synergies") was a 15px line: it fills its header, from the section's
-     top edge to the first row under it (2026-12-29). */
-  .dw-section > .layer-label .push > :is(a, .dw-more-link) { position: relative; }
+  /* Champion card touch targets (alan, 2026-12-29: "approach 44px hit targets or have nonoverlapping equivalent hit space").
+     Each target ends where the next control begins. A section's own link ("All partners", "View Synergies") was a 15px
+     line: its header grows to a 44px band (section padding + label + gap) and the link fills that band. */
+  .dw-section > .layer-label:has(.push > :is(a, .dw-more-link)) { min-height: 26px; }
+  .dw-section > .layer-label .push > :is(a, .dw-more-link) { position: relative; display: inline-flex; align-items: center; height: 26px; }
   .dw-section > .layer-label .push > :is(a, .dw-more-link)::after { content: ""; position: absolute; inset: -12px -6px -6px; }
+  /* Tabs, rows, stat lines, buttons, the patch switch and footer actions are 44px tall (the tab strip clips, so no margin). */
+  .drawer-tab { height: 44px; }
+  .drawer .dw-row, .drawer .dw-stat-line { min-height: 44px; }
+  .drawer .dw-stat-line { align-content: center; }
+  .drawer-foot .btn, .drawer-body .btn, .drawer-body .dw-section .seg button, .drawer-body .dw-section .select-trigger { min-height: 44px; }
+  .drawer .dw-section .disclosure > summary { min-height: 44px; }
+  .drawer .dw-line:has(> a.push) { min-height: 44px; align-items: center; }
+  .drawer .dw-line > a.push { position: relative; }
+  .drawer .dw-line > a.push::after { content: ""; position: absolute; inset: -14px -6px; }
+  .drawer-head .role-switch::after { inset: -15px -5px; }
 }
 
 /* ===== Pairing Explorer (alan, 2026-11-13; components/PairingExplorer.tsx, lib/pairings.ts): an ADC + support pair chosen

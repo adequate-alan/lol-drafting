@@ -95,17 +95,29 @@ for (const theme of ["light", "dark"]) {
   check(`bans ${theme}: the off field still shows keyboard focus`, await page.$eval(".ban-add input", (el) => document.activeElement === el && getComputedStyle(el).boxShadow !== "none"));
   await page.context().close();
 }
-for (const tab of ["overview", "synergies", "pro", "patch"]) {
+for (const tab of ["overview", "synergies", "pro", "builds", "patch"]) {
   const page = await open(375, PART, `#champion=miss-fortune&role=bot&tab=${tab}`);
-  // A tap 8px above the words still lands on the link; the first control under the header keeps its own top edge.
-  const r = await page.evaluate(() => [...document.querySelectorAll(".dw-section > .layer-label .push > :is(a, .dw-more-link)")].map((a) => {
-    a.scrollIntoView({ block: "center" });
-    const b = a.getBoundingClientRect(), x = b.left + b.width / 2;
-    let h = 0; for (let y = b.top - 20; y < b.bottom + 20; y++) if (document.elementFromPoint(x, y) === a) h++;
-    const next = a.closest(".dw-section").querySelector(":scope > button, :scope > a, .dw-rows button"), n = next?.getBoundingClientRect();
-    return { label: a.textContent, h, clear: !n || document.elementFromPoint(Math.min(x, n.right - 4), n.top + 1)?.closest("button, a") === next };
-  }));
-  check(`card ${tab}: section links have a 24px or taller target that never covers the row below`, r.length > 0 && r.every((x) => x.h >= 24 && x.clear), JSON.stringify(r));
+  // Touch targets in the champion card: how tall a strip of the screen really lands on each control (its own box plus any
+  // invisible margin), and whether another control's margin covers one of its corners. Counters and Lane advice are
+  // checked by their own script (scripts/smoke-lane-advice.mjs).
+  const r = await page.evaluate(() => {
+    const CTL = "button, a, summary, [role=tab]";
+    const els = [...document.querySelectorAll(".drawer :is(button, a, summary, [role=tab])")].filter((e) => e.getBoundingClientRect().width && !e.closest("[inert], .layer.counter, .layer.guide"));
+    const small = [], covered = [];
+    for (const e of els) {
+      e.scrollIntoView({ block: "center" });
+      const b = e.getBoundingClientRect(), x = b.left + Math.min(b.width / 2, 30);
+      let h = 0;
+      for (let y = Math.floor(b.top - 30); y < b.bottom + 30; y++) { const t = document.elementFromPoint(x, y); if (t && (t === e || e.contains(t))) h++; }
+      if (h < 44) small.push(`${e.textContent.trim().slice(0, 20) || e.getAttribute("aria-label")} ${h}px`);
+      for (const [px, py] of [[b.left + 3, b.top + 2], [b.right - 3, b.top + 2], [b.left + 3, b.bottom - 2], [b.right - 3, b.bottom - 2]]) {
+        const t = document.elementFromPoint(px, py)?.closest(CTL);
+        if (t && t !== e && !e.contains(t) && !t.contains(e)) covered.push(`${e.textContent.trim().slice(0, 20)} under ${t.textContent.trim().slice(0, 20)}`);
+      }
+    }
+    return { n: els.length, small: [...new Set(small)], covered: [...new Set(covered)] };
+  });
+  check(`card ${tab}: every control has a 44px tall touch target and none covers another`, r.n > 5 && !r.small.length && !r.covered.length, JSON.stringify(r));
   await page.context().close();
 }
 await browser.close();
