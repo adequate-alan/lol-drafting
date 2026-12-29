@@ -8,6 +8,7 @@
 //                    called optimal.
 // Summaries below (starting items, boots, core, max order) are read from one game's purchase log and skill order; they
 // are labelled as derived, and say so when the log is incomplete.
+import { abilityArtUrl } from "./champion-icons";
 import { comparePatch, patchKey, samePatch } from "./patch";
 import { newestGamesFirst, recordStamp } from "./chronology";
 import type { ItemCheck } from "./item-history";
@@ -137,7 +138,7 @@ export function championIndex(builds: Pick<ProBuild, "champion" | "role" | "play
 // ---------- icons (Riot Data Dragon, the game patch's version) ----------
 export const itemIcon = (a: PatchAssets, id: number) => `${DDRAGON}/cdn/${a.ddragon}/img/item/${id}.png`;
 export const spellIcon = (a: PatchAssets, id: number) => (a.spells[id] ? `${DDRAGON}/cdn/${a.ddragon}/img/spell/${a.spells[id].icon}` : undefined);
-export const abilityIcon = (a: PatchAssets, champion: string, k: Skill) => (a.abilities[champion] ? `${DDRAGON}/cdn/${a.ddragon}/img/spell/${a.abilities[champion][k].icon}` : undefined);
+export const abilityIcon = (a: PatchAssets, champion: string, k: Skill) => (a.abilities[champion] ? abilityArtUrl(a.ddragon, k, a.abilities[champion][k].icon) : undefined);
 // Rune and tree artwork is not versioned on Data Dragon (cdn/img/perk-images/...).
 export const runeIcon = (icon: string) => `${DDRAGON}/cdn/img/${icon}`;
 

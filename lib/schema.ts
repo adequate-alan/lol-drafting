@@ -791,27 +791,66 @@ export type DraftInsights = z.infer<typeof DraftInsights>;
 export type DraftInsight = z.infer<typeof DraftInsight>;
 
 // ---------- champion-tips.json (alan, 2026-12-07: "take the insight for each champion and put it on the champ") ----------
-// Lane tips paraphrased from a creator's video, one record per champion the video covers, shown on that champion's card
-// (components/drawer/PlayingAgainst.tsx). Attributed opinion like Analyst Commentary: not an evidence layer, never read
-// by a score, a ranking, Counters or a saved pairing. `t` is the chapter start, so the credit links the exact moment.
+// Lane advice on champion cards (components/drawer/LaneAdvice.tsx). `tips` are for playing against a champion: paraphrased
+// from a creator's video, `t` being the chapter start so the credit links the exact moment, or written from Riot's ability
+// text when no video covers the champion (no `video`). `playing` (alan, 2026-12-29) is the bot laner's own side: lane
+// type, win condition and support styles. Attributed opinion and general reasoning like Analyst Commentary: not an
+// evidence layer, never read by a score, a ranking, Counters or a saved pairing.
+const Line = z.string().min(20).max(230);
+const LaneType = z.enum(["early", "scaling", "poke", "skirmish", "mage"]);
+export const SUPPORT_STYLES = ["engage", "catch", "enchanter", "peel", "poke"] as const;
 const ChampionTip = z.object({
   champion: ChampionId,
-  video: z.string(), // key in `videos`
-  t: z.number().int().nonnegative(), // seconds into the video
-  strength: z.string().min(20).max(220), // when the champion is strong, and what to do about it
-  weakness: z.string().min(20).max(220), // the window to fight
-  trick: z.string().min(20).max(220), // the video's one trick against the champion
-});
+  video: z.string().optional(), // key in `videos`; absent = written from Riot's ability text
+  t: z.number().int().nonnegative().optional(), // seconds into the video
+  lanes: z.array(Role).nonempty().optional(), // the roles it is written for; absent = the video's role
+  // The ability to track, as Riot names it: its Data Dragon icon file (img/passive for P, img/spell otherwise, at
+  // `checked.dataDragon`), a few words on what kind of threat it is, and, for a spell that becomes others (Hwei), each one.
+  spell: z.object({
+    key: z.enum(["P", "Q", "W", "E", "R"]), name: z.string(), icon: z.string().regex(/^[\w.-]+\.png$/), cue: z.string().min(10).max(48),
+    forms: z.array(z.object({ keys: z.string(), name: z.string(), does: z.string() }).strict()).optional(),
+  }).strict(),
+  strength: Line, // Watch: when the champion is dangerous, and what to do about it
+  weakness: Line, // Window: when to fight
+  trick: Line, // Trick: one positioning or trade tactic
+  partners: Line.optional(), // how the two lane partners change it
+}).strict().refine((t) => (t.video == null) === (t.t == null), "a video tip names its moment; a kit tip names neither");
+const PlayingAdvice = z.object({
+  champion: ChampionId,
+  type: LaneType, also: LaneType.optional(), // flexible: a main type and, where it fits, a second
+  video: z.boolean(), // the lane-type video files the champion under `type`; false = filed from the kit
+  win: Line,
+  supports: z.array(z.enum(SUPPORT_STYLES)).nonempty(), // styles only: named partners stay in the Synergy section
+  why: Line, changes: Line,
+}).strict();
+// Champions a creator names into one champion (alan, 2026-12-29: "add the counters from the videos"). The creator's
+// suggestion, never a measured counter (counters.json) and never read by a score. `why` is the video's reason, `when` the
+// condition from the kit; `matched` says a name was recovered from what the video describes. No named pick = `none`.
+const CreatorCounters = z.object({
+  champion: ChampionId, role: Role, video: z.string(),
+  picks: z.array(z.object({ champion: ChampionId, t: z.number().int().nonnegative(), why: Line, when: Line, matched: Line.optional() }).strict()),
+  none: z.object({ t: z.number().int().nonnegative(), text: Line }).strict().optional(),
+}).strict().refine((c) => (c.picks.length > 0) !== !!c.none, "named picks, or the reason there are none");
 export const ChampionTips = z.object({
   note: z.string(),
+  // The Riot ability text every line was read against, and the creator's claims that text does not settle (named on the card).
+  checked: z.object({ patch: z.string(), dataDragon: z.string(), on: Day, unconfirmed: z.array(z.object({ champion: ChampionId, claim: z.string().max(60), note: z.string() })) }),
   creators: z.record(z.string(), z.object({ name: z.string(), url: z.string().url() })),
   videos: z.record(z.string(), z.object({
-    creator: z.string(), title: z.string(), url: z.string().url(), uploaded: Day, duration: z.number().int().positive(),
+    creator: z.string(), title: z.string(), url: z.string().url(), uploaded: Day.optional(), duration: z.number().int().positive(),
     captions: z.enum(["manual", "auto"]),
     role: Role, // the lane the video is about
-    stance: z.literal("against"), // the tips are for playing against the champion
+    stance: z.enum(["against", "types"]), // tips against each champion, or an overview of lane types
   })),
+  laneTypes: z.object({ video: z.string(), grid: z.number().int().nonnegative(), // the moment of the lane-type matchup grid
+    types: z.record(LaneType, z.object({
+      label: z.string(), t: z.number().int().nonnegative(), read: Line, readAt: z.number().int().nonnegative(),
+      into: z.array(z.object({ type: LaneType, why: Line }).strict()), none: Line.optional(), // the types ahead of it in lane, by that grid
+    })) }),
   tips: z.array(ChampionTip),
+  counters: z.array(CreatorCounters),
+  countersLeftOut: z.array(z.object({ named: z.string(), video: z.string(), at: z.number().int().nonnegative(), reason: z.string() }).strict()), // named in a video, not shown, and why
+  playing: z.array(PlayingAdvice),
 });
 export type ChampionTips = z.infer<typeof ChampionTips>;
 
