@@ -27,3 +27,7 @@ export function ddragonKey(id: string, name: string): string {
 export function championIconUrl(id: string, name: string): string {
   return `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VERSION}/img/champion/${ddragonKey(id, name)}.png`;
 }
+
+/** An ability icon by its Data Dragon file name; a passive has its own folder. Pro Builds and Lane advice both use it. */
+export const abilityArtUrl = (version: string, key: string, file: string) =>
+  `https://ddragon.leagueoflegends.com/cdn/${version}/img/${key === "P" ? "passive" : "spell"}/${file}`;

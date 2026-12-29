@@ -34,15 +34,43 @@
   action; Pro Builds links carry `from`), Pro Drafts leads with "Inspect this game's build" for the open game, and no
   page links to itself. Never a second build renderer: the Builds tab is a gateway (counts, latest patch, recent
   players, exact-game links). Every tab keeps the three layers in separate blocks.
-  **Playing against** (alan, 2026-12-07, "take the insight for each champion and put it on the champ";
-  `components/drawer/PlayingAgainst.tsx`, `lib/champion-tips.ts`, `data/champion-tips.json`, `tests/champion-tips.test.ts`):
-  on the Overview, after Synergy and pinned players, a champion with a record shows a creator's lane tips against it
-  (Strong / Weak / Trick, one sentence each; labels coloured `--danger`, `--success` and `--accent-text`, the patch-verdict
-  red and green plus gold, never oxblood, alan 2026-12-07) with "<creator>'s read · Watch at m:ss" linking the champion's chapter. No
-  embed, no thumbnail. Attributed opinion like Analyst perspectives, not an evidence layer (`.layer.guide`, neutral
-  rule): never read by a score, a ranking, Counters or a saved pairing. Each video is paraphrased from its captions and
-  added by hand when alan sends it; garbled caption lines are left out, never guessed. First video: TheRealRaven, "How
-  to Beat Every ADC In League" (34 bot laners).
+  **Lane advice** (alan, 2026-12-07, "take the insight for each champion and put it on the champ"; supports and the bot
+  laner's own side added 2026-12-29; `components/drawer/LaneAdvice.tsx`, `lib/champion-tips.ts`, `data/champion-tips.json`,
+  `tests/champion-tips.test.ts`): one section on the Overview, after Synergy and pinned players, in the open role only.
+  *Playing against X* leads with Watch for: one ability tile (Riot's icon from Data Dragon at `checked.dataDragon`, the key
+  or "Passive", the spell name and a few words on the threat) that opens what it does underneath. Then Window and Trick,
+  label above text, first sentence strong. Labels are `--danger`, `--success` and `--accent-text` (never oxblood, alan
+  2026-12-07); a support adds "How lane partners change it" folded. Icons come from `abilityArtUrl` (shared with Pro Builds);
+  a missing one leaves the key in the same 48px box. Hwei's E names its three spells in text, since Riot has no icon for
+  them. *Playing X* (bot role only) has the lane type (flexible, up to two; a type the video files opens its read), how it
+  wins and the support *styles* that fit, with "When this changes" folded.
+  **Creator's picks** (alan, 2026-12-29, "add the counters from the videos"; `counters` in the data): "<creator>'s picks
+  into X" are portrait chips; a tap opens the reason (from the video), a condition (from the kit) and a link to the moment,
+  one at a time. For a bot laner the video files, the lane types ahead of it are chips too. They are the creator's
+  suggestions, labelled as not our measured counters: never in `counters.json`, the Counters views, a score or a saved
+  pairing, and no win rate is shown. Only champions the roster plays in that role are named; a name recovered from a garbled line
+  says so (`matched`), a champion with no named counter says that, and names left out are in `countersLeftOut`.
+  Tiles and chips open in place (`components/Fold.tsx`): route, scroll, focus and board never change. Only "View X"
+  switches the champion, with the drawer's usual trail back. Rendered checks: `scripts/smoke-lane-advice.mjs`. Styles never name partners: those stay in Synergy, and a test keeps the styles in line with the saved
+  defaults. Video tips say "<creator>'s read · Watch at m:ss"; a champion no video covers says "Written from the ability
+  text". No embed, no thumbnail. Every roster support and every roster mid has a tip written for that role (mid from
+  "How to Beat Every Mid Laner", alan 2026-12-29; eleven mids it does not cover are written from the ability text alone).
+  A support or mid tip never shows on another role's card.
+  Not an evidence layer (`.layer.guide`, neutral rule): never read by a score, a ranking, Counters or a saved pairing.
+  Every line is read against Riot's current ability text (`checked` holds the patch; a creator's claim that text can't settle is named on the card as not in Riot's text)
+  and gives an ability window, never seconds, win rates or a guaranteed result. New videos are paraphrased by hand from
+  captions when alan sends them; garbled lines are left out, captions are never committed. Not covered: Galio and Sylas
+  as supports, Ezreal and Pantheon as mids, which the videos include but the roster does not list in those roles.
+  Auto-captions misname champions: file a chapter under the champion whose abilities it describes, or leave it out.
+- **Counters on the Overview** (alan, 2026-12-29, "both Synergies and Counters directly in the Overview"; replaces the
+  earlier choice to keep them out of the drawer): `components/drawer/OverviewCounters.tsx` over `lib/overview-counters.ts`,
+  right under Synergy, `.layer.counter`. *Strong against* and *Weak against*, up to four opponents each, as portrait chips
+  with this champion's actual win rate into them (never DPM's delta). A chip opens in place: win rate, games, patch, rank,
+  collection date, the kit read (`lib/matchup-read.ts`) and what it gives the other side, then "View X" and the DPM.LOL
+  page. The bar is the Counters' own (300+ games, 52% either way), only opponents the roster plays in the role, and a
+  matchup held only on the opponent's page is marked as the same games from the other side. Under the bar it says so.
+  Patch and freshness come from the stored rows, so a data refresh needs no change here. A label only: nothing that scores
+  reads it (tested), and a creator's picks stay in Lane advice under their own name.
 - **Pro Drafts side strips** (alan, 2026-10-11): each row has a 3px strip on its far left, `--team-blue` / `--team-red`
   for the side recorded for that game (`ProDraft.side`, from the Gol.gg game page via `data/pro-games.json`; stored LCK
   drafts inherit it from their game source's `sides`, backfilled once on 2026-10-11 by `scripts/backfill-lck-sides.mjs`,

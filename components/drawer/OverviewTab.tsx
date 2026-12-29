@@ -6,8 +6,10 @@ import { PriorityHistory } from "@/components/ProPriority";
 import { ProposedTag } from "@/components/ProposedSynergy";
 import { pct } from "@/components/ui";
 import { PinnedPlayers } from "@/components/drawer/PinnedPlayers";
-import { PlayingAgainst } from "@/components/drawer/PlayingAgainst";
+import { LaneAdvice } from "@/components/drawer/LaneAdvice";
+import { OverviewCounters } from "@/components/drawer/OverviewCounters";
 import { PartnerRow, Section, TIER_LABEL, roleName, type DrawerEnv } from "@/components/drawer/parts";
+import { adviceFor } from "@/lib/champion-tips";
 import { buildsLink, FLAG_TEXT } from "@/lib/drawer";
 import { shortDate } from "@/lib/evidence";
 import { patchLabel } from "@/lib/patch";
@@ -56,11 +58,16 @@ export function OverviewTab({ env, champ, tier }: { env: DrawerEnv; champ?: Cham
         ) : <p className="xs muted">No saved or proposed pairing for {roleName(role).toLowerCase()}.</p>}
       </Section>
 
+      {/* Measured counters beside Synergy (alan, 2026-12-29): DPM.LOL rows, a label only. */}
+      <OverviewCounters key={`counters-${env.id}-${role}`} data={env.data.counters} book={env.data.matchupBook} id={env.id} role={role} nameOf={name}
+        onView={env.canSelect ? (id) => env.select({ id, role }, true) : undefined} />
+
       {/* Pinned players before the general sample (alan, 2026-10-13: personal relevance first). */}
       <PinnedPlayers key={`${env.id}-${role}`} env={env} />
 
-      {/* Creator lane tips for this champion (alan, 2026-12-07): attributed, display only, after his own records. */}
-      <PlayingAgainst tip={env.data.tips[env.id]} name={name(env.id)} />
+      {/* Lane advice for this champion in this role (alan, 2026-12-07 and 2026-12-29): display only, after his own records. */}
+      <LaneAdvice key={`lane-${env.id}-${role}`} advice={adviceFor(env.data.tips[env.id], role)} name={name(env.id)} nameOf={name}
+        onView={env.canSelect ? (id) => env.select({ id, role }, true) : undefined} />
 
       <Section layer="pro" title="Pro evidence" end={more("pro", "Games and priority")}>
         {latest ? (

@@ -1,5 +1,6 @@
 // Prints Riot's official ability text for the champions named on the command line (Data Dragon champion files, plus
 // the client's game data mirrored by CommunityDragon for the fuller descriptions), as Markdown for the job summary.
+// Each ability also names its Data Dragon icon file (img/passive or img/spell), which data/champion-tips.json stores.
 // Read-only: writes nothing to data/. It runs on a GitHub runner (.github/workflows/kit-text.yml) because Data Dragon
 // is not reachable from Claude's environments; kit proposals are written from this text, never from memory.
 const names = process.argv.slice(2);
@@ -20,8 +21,8 @@ for (const name of names) {
   out.push(`## ${c.name} — ${c.title}`, "", `Source: https://ddragon.leagueoflegends.com/cdn/${version}/data/en_US/champion/${entry.id}.json`, "",
     `Tags: ${c.tags.join(", ")} · resource: ${c.partype} · info ${JSON.stringify(c.info)}`,
     `Stats: ${JSON.stringify(c.stats)}`, "",
-    `**Passive · ${c.passive.name}**: ${clean(c.passive.description)}`, "");
-  c.spells.forEach((s, i) => out.push(`**${"QWER"[i]} · ${s.name}** (cooldown ${s.cooldownBurn}; cost ${s.costBurn} ${clean(s.costType)}; range ${s.rangeBurn}): ${clean(s.description)}`,
+    `**Passive · ${c.passive.name}** (icon passive/${c.passive.image.full}): ${clean(c.passive.description)}`, "");
+  c.spells.forEach((s, i) => out.push(`**${"QWER"[i]} · ${s.name}** (cooldown ${s.cooldownBurn}; cost ${s.costBurn} ${clean(s.costType)}; range ${s.rangeBurn}; icon spell/${s.image.full}): ${clean(s.description)}`,
     "", `Tooltip: ${clean(s.tooltip)}`, ""));
   try {
     const g = await json(`https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champions/${c.key}.json`);
