@@ -38,7 +38,7 @@ jobs:
           node scripts/tmp-art-shots.mjs $U art-shots > art.log 2>&1 && a=0 || a=$?
           node scripts/smoke-draft-board.mjs $U > board.log 2>&1 && b=0 || b=$?
           node scripts/smoke-pages.mjs $U/ > smoke.log 2>&1 && s=0 || s=$?
-          tail -5 art.log board.log smoke.log
+          for f in art.log board.log smoke.log; do echo "== $f"; grep -E "^FAIL|passed|failed|art |comps: drawer keeps" $f | cut -c1-500 || true; done
           grep -E "^FAIL" art.log board.log smoke.log | head -20 | while read -r l; do echo "::error title=fail::${l:0:600}"; done
           echo "::notice title=art::exit $a $(grep -c '^ok' art.log) ok, $(tail -1 art.log), $(grep -m1 hosts art.log | grep -o '"hosts":[^]]*]')"
           echo "::notice title=board::exit $b $(tail -1 board.log)"
