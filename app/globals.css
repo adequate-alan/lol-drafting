@@ -997,7 +997,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .la-chip.plain { padding-left: var(--s4); }
 @media (pointer: coarse), (max-width: 760px) { .la-chip { min-height: 44px; } .la-actions .btn { min-height: 44px; } .la-source a { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; } }
 /* A Watch link inside a sentence keeps its 44px target without spreading the lines around it. */
-@media (pointer: coarse), (max-width: 760px) { .oc-none-named .la-source a { margin-block: -14px; } }
+@media (pointer: coarse), (max-width: 760px) { .oc-none-named .la-source a, .dp-edges .la-source a, .dp-pair .la-source a, .dp-foot .la-source a { margin-block: -14px; } }
 .la-tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s2); }
 .la-tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--s4); border: 1px solid var(--border); border-radius: var(--r-sm); font-size: var(--fs-sm); font-weight: var(--w-control); }
 .la-detail { display: grid; gap: var(--s3); padding: var(--s4) 0 var(--s2) var(--s5); border-left: 1px solid var(--accent); margin: var(--s4) 0 0; font-size: var(--fs); line-height: 1.45; }
@@ -1023,7 +1023,26 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .oc-none, .oc-foot { margin: 0; }
 .oc-foot { margin-top: var(--s4); }
 .oc-why { display: grid; gap: var(--s2); margin: 0; padding-left: var(--s5); }
-
+/* Duo plan in Synergies (components/DuoPlan.tsx), on the same chips, folds and labels. */
+.duo-plan .scout-title { margin-bottom: var(--s4); }
+.dp-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.dp-pick .select-trigger { height: 36px; }
+.dp-mate[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-subtle); }
+.dp-read, .dp-plan, .dp-meet, .dp-match { display: grid; gap: var(--s4); }
+.dp-read { margin-top: var(--s5); font-size: var(--fs); line-height: 1.45; }
+.dp-read p, .dp-meet p, .dp-foot { margin: 0; }
+.dp-type b { font-size: var(--fs-lg); }
+.dp-answers, .dp-edges { display: grid; gap: var(--s3); margin: 0; }
+.dp-answers dt, .dp-edges dt { font-size: var(--fs-sm); color: var(--text-muted); }
+.dp-answers dd, .dp-edges dd { margin: 0; }
+.dp-edges > div { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s3); align-items: baseline; }
+.dp-match + .dp-match { padding-top: var(--s4); border-top: 1px solid var(--border); }
+.dp-pair { padding-top: var(--s4); border-top: 1px solid var(--border); }
+.dp-more { margin-top: var(--s5); }
+.dp-all { display: block; margin: var(--s5) 0 var(--s3); }
+.dp-foot { margin-top: var(--s5); line-height: 1.45; }
+@container (min-width: 560px) { .dp-answers { grid-template-columns: 1fr 1fr; } }
+@media (pointer: coarse), (max-width: 760px) { .dp-pick .select-trigger { height: 44px; } }
 /* A panel that opens under its control: height by grid row, so a second tap turns it around from where it is (components/Fold.tsx). */
 .fold { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows var(--dur-slide) var(--ease-out), opacity var(--dur-select) ease-out, visibility 0s linear var(--dur-slide); }
 .fold.open { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows var(--dur-slide) var(--ease-out), opacity var(--dur-select) ease-out, visibility 0s; }

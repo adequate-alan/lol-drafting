@@ -76,6 +76,16 @@
   chip ever closes and moves it. Not in `counters.json`, the Counters views, a score or a saved pairing (tested). Names
   left out are in `countersLeftOut`; a name recovered from a garbled line says so (`matched`). Count what the videos back
   with `npx tsx scripts/audit-video-counters.ts [counters.json]`.
+- **Duo plan** (alan, 2026-12-29, the duo guide "in Synergies"; `components/DuoPlan.tsx`, `lib/duo-types.ts`,
+  `data/duo-types.json`, `tests/duo-types.test.ts`, `scripts/smoke-duo-plan.mjs`): last block of the Overview on the Bot
+  and Support reports, `.layer.guide`. Two questions sort the open duo: can the support start a fight alone, and does the
+  ADC want to fight now (early pressure, poke, mage) or later (scaling, skirmisher). Kill pressure, Teamfight, Poke or
+  Scaling follow; an enchanter beside an early-pressure ADC is a Lane bully. The ADC side reads the lane types already
+  filed, the support side is `supports` (`video` = the video says so, otherwise from the kit). A support that depends
+  (Bard, Morgana) shows both plans, and an unfiled champion gets none: never a guess. Partner chips are alan's saved
+  pairings, read only; the enemy comparison waits for all four champions and keeps Lane and Game apart. No win rate, gold
+  or game count from the video is stored, `pairs` names the pairs that break their type, and nothing here scores or
+  changes a saved pairing. The captions garble Yunara, so pairs that can't be told apart are left out.
 - **Pro Drafts side strips** (alan, 2026-10-11): each row has a 3px strip on its far left, `--team-blue` / `--team-red`
   for the side recorded for that game (`ProDraft.side`, from the Gol.gg game page via `data/pro-games.json`; stored LCK
   drafts inherit it from their game source's `sides`, backfilled once on 2026-10-11 by `scripts/backfill-lck-sides.mjs`,

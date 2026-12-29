@@ -15,6 +15,7 @@ import { counterFreshness, newestPatch, type CounterFreshness } from "./counter-
 import { storedKitQueue } from "./kit-review";
 import { commentaryCounts } from "./analyst-commentary";
 import { laneAdvice } from "./champion-tips";
+import { duoGuide } from "./duo-types";
 import { championIndex, type ChampionBuilds } from "./pro-builds";
 import { withoutConfirmed } from "./proposed";
 import { lessonBook, newestPatchOf, pairGames, type PairGame } from "./pairings";
@@ -105,6 +106,7 @@ export function getPairingData() {
     newestPatch: newestPatchOf(rows),
     notes: load("pairing-notes.json").notes,
     lessons: lessonBook(getDraftInsights()),
+    duo: duoGuide(load("duo-types.json"), load("champion-tips.json")),
     events: Object.fromEntries(getMeta().events.map((e) => [e.id, { short: e.short }])) as Record<string, { short: string }>,
   };
 }

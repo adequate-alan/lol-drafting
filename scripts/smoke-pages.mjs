@@ -2473,6 +2473,8 @@ if (shots) {
   {
     const { laneAdviceChecks } = await import("./smoke-lane-advice.mjs");
     await laneAdviceChecks(browser, base, check, { shots });
+    const { duoPlanChecks } = await import("./smoke-duo-plan.mjs");
+    await duoPlanChecks(browser, base, check, { shots });
   }
   // The ten motion patterns (alan's motion brief, Dec 18; the odometer replaced the Dec 11 count tick): scripts/smoke-motion-patterns.mjs
   {

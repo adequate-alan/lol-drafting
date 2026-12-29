@@ -1,0 +1,601 @@
+{
+  "note": "The five bot lane duo types from one creator video alan asked for (2026-12-29, for Synergies). Attributed opinion and a lane guide, not an evidence layer: never read by a score, a ranking, Counters, or a saved pairing, and it changes none of them. Written from automatic captions, which garble Yunara as Yuumi, Nami or Lunara: pairs whose champion can't be told apart are left out. The video's own win rates, gold leads and game counts are left out: they come from the creator's Grandmaster and Challenger games and a wider Masters set, with no collection date. 'supports' with 'video' are named by the video; the rest are filed from the kit. The ADC side reads the lane types in champion-tips.json.",
+  "video": {
+    "creator": "TheRealRaven",
+    "title": "Which Bot Lane Duo Actually Wins? (2v2 Matchups Explained)",
+    "url": "https://www.youtube.com/watch?v=NDAVg9DDP4I",
+    "duration": 933,
+    "captions": "auto"
+  },
+  "questions": {
+    "support": 55,
+    "adc": 80,
+    "bully": 149,
+    "pairs": 778,
+    "summary": 859,
+    "tendency": 240
+  },
+  "timing": {
+    "early": "now",
+    "poke": "now",
+    "mage": "now",
+    "scaling": "later",
+    "skirmish": "later"
+  },
+  "types": {
+    "kill": {
+      "label": "Kill pressure",
+      "t": 259,
+      "goal": "Your support starts the fight and your ADC finishes it before their items arrive.",
+      "early": {
+        "text": "Look for a fight early, while you are both healthy. Reaching level 2 first is a good moment to go in.",
+        "t": 318
+      },
+      "avoid": {
+        "text": "Waiting for the perfect engage while they poke you down. At half health you can't commit any more.",
+        "t": 303
+      },
+      "examples": [
+        [
+          "jhin",
+          "nautilus"
+        ],
+        [
+          "draven",
+          "leona"
+        ]
+      ]
+    },
+    "teamfight": {
+      "label": "Teamfight",
+      "t": 673,
+      "goal": "Your support can start a fight, and your ADC gets stronger as the game goes on.",
+      "early": {
+        "text": "Play the lane fairly safe and stay close to even. Keep the engage for when both teams group, such as at a dragon.",
+        "t": 737
+      },
+      "avoid": {
+        "text": "Forcing level 2 fights like a kill lane. Go only when you are confident you win it.",
+        "t": 724
+      },
+      "examples": [
+        [
+          "kaisa",
+          "nautilus"
+        ],
+        [
+          "xayah",
+          "rakan"
+        ],
+        [
+          "jinx",
+          "thresh"
+        ]
+      ]
+    },
+    "poke": {
+      "label": "Poke",
+      "t": 360,
+      "goal": "You both hit from range and win by trading, not by starting a fight.",
+      "early": {
+        "text": "Wear them down, then spend the lead while you have it: push the wave in, hit the tower, or take a dragon with your jungler.",
+        "t": 425
+      },
+      "avoid": {
+        "text": "Poking them under their tower while they keep farming. Every minute brings their items closer.",
+        "t": 412
+      },
+      "examples": [
+        [
+          "ezreal",
+          "karma"
+        ],
+        [
+          "jhin",
+          "janna"
+        ]
+      ]
+    },
+    "scaling": {
+      "label": "Scaling",
+      "t": 569,
+      "goal": "Get to items. The aim is not to win the lane but to lose it by very little.",
+      "early": {
+        "text": "Give up some farm if you have to, and stand where their support can't reach you.",
+        "t": 646
+      },
+      "avoid": {
+        "text": "Trading back every time they walk up. An early all-in is exactly what a kill lane wants.",
+        "t": 629
+      },
+      "examples": [
+        [
+          "zeri",
+          "yuumi"
+        ],
+        [
+          "kog-maw",
+          "milio"
+        ]
+      ]
+    },
+    "bully": {
+      "label": "Lane bully",
+      "t": 453,
+      "goal": "Your support doesn't start fights, but makes your ADC's short trades much stronger.",
+      "early": {
+        "text": "Trade short and hard while your support's buff is on you, then step back. Turn a lead into the tower or a dragon.",
+        "t": 541
+      },
+      "avoid": {
+        "text": "Trading without the buff, or letting a trade run long. The enemy gets time to answer.",
+        "t": 527
+      },
+      "examples": [
+        [
+          "lucian",
+          "milio"
+        ],
+        [
+          "lucian",
+          "nami"
+        ],
+        [
+          "kalista",
+          "renata-glasc"
+        ]
+      ]
+    }
+  },
+  "matchups": [
+    {
+      "a": "kill",
+      "b": "scaling",
+      "lane": {
+        "side": "close",
+        "text": "Kill pressure is usually ahead, but not by much.",
+        "t": 287
+      },
+      "game": {
+        "side": "a",
+        "text": "Kill pressure wins more often. It is one of its best matchups.",
+        "t": 271
+      }
+    },
+    {
+      "a": "teamfight",
+      "b": "scaling",
+      "lane": {
+        "side": "a",
+        "text": "Scaling is behind every other type on average.",
+        "t": 583
+      },
+      "game": {
+        "side": "a",
+        "text": "Teamfight wins more often. Engage is what scaling finds hardest.",
+        "t": 607
+      }
+    },
+    {
+      "a": "poke",
+      "b": "scaling",
+      "lane": {
+        "side": "a",
+        "text": "Poke is clearly ahead and often takes the first tower.",
+        "t": 372
+      },
+      "game": {
+        "side": "close",
+        "text": "About even. The lead fades as the scaling duo gets items.",
+        "t": 383
+      }
+    },
+    {
+      "a": "bully",
+      "b": "scaling",
+      "lane": {
+        "side": "a",
+        "text": "Lane bully is clearly ahead.",
+        "t": 519
+      },
+      "game": {
+        "side": "close",
+        "text": "About even. The lead has a time limit.",
+        "t": 523
+      }
+    },
+    {
+      "a": "bully",
+      "b": "kill",
+      "lane": {
+        "side": "a",
+        "text": "Lane bully is ahead. The creator's guess is that shields and heals blunt the engage.",
+        "t": 495
+      },
+      "game": {
+        "side": "close",
+        "text": "Very close.",
+        "t": 871
+      }
+    },
+    {
+      "a": "kill",
+      "b": "teamfight",
+      "lane": {
+        "side": "close",
+        "text": "Kill pressure is only a little ahead.",
+        "t": 289
+      },
+      "game": {
+        "side": "close",
+        "text": "No clear edge from the duo type.",
+        "t": 875
+      }
+    },
+    {
+      "a": "poke",
+      "b": "teamfight",
+      "lane": {
+        "side": "a",
+        "text": "Poke is ahead.",
+        "t": 688
+      },
+      "game": {
+        "side": "close",
+        "text": "About as many wins each, despite the lane.",
+        "t": 693
+      }
+    },
+    {
+      "a": "kill",
+      "b": "poke",
+      "lane": {
+        "side": "close",
+        "text": "Kill pressure is only a little ahead.",
+        "t": 289
+      },
+      "game": {
+        "side": "close",
+        "text": "No clear edge from the duo type.",
+        "t": 875
+      }
+    },
+    {
+      "a": "bully",
+      "b": "teamfight",
+      "lane": {
+        "side": "unsaid",
+        "text": "Not covered on its own. Lane bully has the biggest lane leads overall.",
+        "t": 480
+      },
+      "game": {
+        "side": "close",
+        "text": "No clear edge from the duo type.",
+        "t": 875
+      }
+    },
+    {
+      "a": "bully",
+      "b": "poke",
+      "lane": {
+        "side": "unsaid",
+        "text": "Not covered on its own. Lane bully has the biggest lane leads overall.",
+        "t": 480
+      },
+      "game": {
+        "side": "close",
+        "text": "No clear edge from the duo type.",
+        "t": 875
+      }
+    }
+  ],
+  "versus": [
+    {
+      "me": "kill",
+      "them": "scaling",
+      "text": "Play to win early, before their ADC gets items.",
+      "t": 344
+    },
+    {
+      "me": "scaling",
+      "them": "kill",
+      "text": "Play safe until your items. Don't give them the early all-in.",
+      "t": 905
+    },
+    {
+      "me": "poke",
+      "them": "scaling",
+      "text": "Your lead has a time limit. Spend it before their items.",
+      "t": 440
+    },
+    {
+      "me": "bully",
+      "them": "scaling",
+      "text": "Your lead has a time limit. Turn it into a tower or a dragon.",
+      "t": 558
+    }
+  ],
+  "pairs": [
+    {
+      "adc": "kog-maw",
+      "support": "lulu",
+      "text": "Did better than the average scaling lane. The creator credits her shield and attack speed.",
+      "t": 785
+    },
+    {
+      "adc": "xayah",
+      "support": "lulu",
+      "text": "Did better than the average scaling lane. The creator credits her shield and attack speed.",
+      "t": 791
+    },
+    {
+      "adc": "kaisa",
+      "support": "nautilus",
+      "text": "Did a little worse than the average teamfight lane, though it is the most played one.",
+      "t": 815
+    },
+    {
+      "adc": "ezreal",
+      "support": "karma",
+      "text": "Often ahead in lane, but it didn't win more games for it.",
+      "t": 830
+    }
+  ],
+  "supports": [
+    {
+      "champion": "alistar",
+      "starts": "yes",
+      "kind": "Engage",
+      "video": true
+    },
+    {
+      "champion": "amumu",
+      "starts": "yes",
+      "kind": "Engage"
+    },
+    {
+      "champion": "leona",
+      "starts": "yes",
+      "kind": "Engage",
+      "video": true
+    },
+    {
+      "champion": "malphite",
+      "starts": "yes",
+      "kind": "Engage"
+    },
+    {
+      "champion": "maokai",
+      "starts": "yes",
+      "kind": "Engage"
+    },
+    {
+      "champion": "nautilus",
+      "starts": "yes",
+      "kind": "Engage",
+      "video": true
+    },
+    {
+      "champion": "rakan",
+      "starts": "yes",
+      "kind": "Engage",
+      "video": true
+    },
+    {
+      "champion": "rell",
+      "starts": "yes",
+      "kind": "Engage"
+    },
+    {
+      "champion": "zac",
+      "starts": "yes",
+      "kind": "Engage"
+    },
+    {
+      "champion": "pantheon",
+      "starts": "yes",
+      "kind": "Engage"
+    },
+    {
+      "champion": "camille",
+      "starts": "yes",
+      "kind": "Engage"
+    },
+    {
+      "champion": "blitzcrank",
+      "starts": "yes",
+      "kind": "Hook",
+      "video": true
+    },
+    {
+      "champion": "pyke",
+      "starts": "yes",
+      "kind": "Hook",
+      "video": true
+    },
+    {
+      "champion": "thresh",
+      "starts": "yes",
+      "kind": "Hook",
+      "video": true
+    },
+    {
+      "champion": "janna",
+      "starts": "no",
+      "kind": "Enchanter",
+      "video": true
+    },
+    {
+      "champion": "karma",
+      "starts": "no",
+      "kind": "Enchanter",
+      "video": true
+    },
+    {
+      "champion": "lulu",
+      "starts": "no",
+      "kind": "Enchanter",
+      "video": true
+    },
+    {
+      "champion": "milio",
+      "starts": "no",
+      "kind": "Enchanter",
+      "video": true
+    },
+    {
+      "champion": "nami",
+      "starts": "no",
+      "kind": "Enchanter",
+      "video": true
+    },
+    {
+      "champion": "renata-glasc",
+      "starts": "no",
+      "kind": "Enchanter",
+      "video": true
+    },
+    {
+      "champion": "seraphine",
+      "starts": "no",
+      "kind": "Enchanter"
+    },
+    {
+      "champion": "sona",
+      "starts": "no",
+      "kind": "Enchanter"
+    },
+    {
+      "champion": "soraka",
+      "starts": "no",
+      "kind": "Enchanter"
+    },
+    {
+      "champion": "yuumi",
+      "starts": "no",
+      "kind": "Enchanter",
+      "video": true
+    },
+    {
+      "champion": "zilean",
+      "starts": "no",
+      "kind": "Enchanter"
+    },
+    {
+      "champion": "brand",
+      "starts": "no",
+      "kind": "Mage"
+    },
+    {
+      "champion": "heimerdinger",
+      "starts": "no",
+      "kind": "Mage"
+    },
+    {
+      "champion": "hwei",
+      "starts": "no",
+      "kind": "Mage"
+    },
+    {
+      "champion": "lux",
+      "starts": "no",
+      "kind": "Mage",
+      "video": true
+    },
+    {
+      "champion": "velkoz",
+      "starts": "no",
+      "kind": "Mage"
+    },
+    {
+      "champion": "xerath",
+      "starts": "no",
+      "kind": "Mage",
+      "video": true
+    },
+    {
+      "champion": "zyra",
+      "starts": "no",
+      "kind": "Mage"
+    },
+    {
+      "champion": "braum",
+      "starts": "no",
+      "kind": "Warden",
+      "video": true
+    },
+    {
+      "champion": "tahm-kench",
+      "starts": "no",
+      "kind": "Warden"
+    },
+    {
+      "champion": "taric",
+      "starts": "no",
+      "kind": "Warden"
+    },
+    {
+      "champion": "senna",
+      "starts": "no",
+      "kind": "Damage"
+    },
+    {
+      "champion": "teemo",
+      "starts": "no",
+      "kind": "Damage"
+    },
+    {
+      "champion": "twitch",
+      "starts": "no",
+      "kind": "Damage"
+    },
+    {
+      "champion": "bard",
+      "starts": "depends",
+      "kind": "Catch",
+      "why": "His stun needs a wall or a second target."
+    },
+    {
+      "champion": "morgana",
+      "starts": "depends",
+      "kind": "Catch",
+      "why": "Dark Binding can start one, but it has to land past the minions."
+    },
+    {
+      "champion": "neeko",
+      "starts": "depends",
+      "kind": "Catch",
+      "why": "Her root is slow to land, and her big engage is her ultimate."
+    },
+    {
+      "champion": "poppy",
+      "starts": "depends",
+      "kind": "Peel and engage",
+      "why": "Heroic Charge only stuns into terrain."
+    },
+    {
+      "champion": "shen",
+      "starts": "depends",
+      "kind": "Peel and engage",
+      "why": "Shadow Dash can start one, but it is his way out too."
+    },
+    {
+      "champion": "swain",
+      "starts": "depends",
+      "kind": "Catch",
+      "why": "Nevermove has to land on its way back."
+    },
+    {
+      "champion": "veigar",
+      "starts": "depends",
+      "kind": "Catch",
+      "why": "Event Horizon only stuns on its edge."
+    },
+    {
+      "champion": "shaco",
+      "starts": "depends",
+      "kind": "Catch",
+      "why": "His boxes need the enemy to walk into them."
+    }
+  ]
+}

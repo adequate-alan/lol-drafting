@@ -177,7 +177,7 @@ describe("lane advice on the card", () => {
   it("is display only: no score, ranking, counter or saved-pairing code reads the advice", () => {
     const lib = join(process.cwd(), "lib");
     const readers = readdirSync(lib).filter((f) => /\.ts$/.test(f) && /champion-tips/.test(readFileSync(join(lib, f), "utf8"))).sort();
-    expect(readers).toEqual(["champion-tips.ts", "data.ts", "schema.ts", "video-counters.ts"]);
+    expect(readers).toEqual(["champion-tips.ts", "data.ts", "duo-types.ts", "schema.ts", "video-counters.ts"]);
   });
 
   it("shows every tracked ability with Riot's icon for the patch it was checked on, its key and its name", () => {
