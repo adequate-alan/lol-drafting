@@ -1156,9 +1156,10 @@ await page.locator(".theme-toggle").click();
   await drawer.waitFor({ timeout: 5000 }).catch(() => {});
   const marks = await page.locator("#mage-bot-siege .lu-slot.has-saved .lu-name").allTextContents();
   check("comps: clicking Nautilus opens the drawer and marks Ziggs as Synergy", (await drawer.locator("h2").textContent()) === "Nautilus" && marks.includes("Ziggs"), marks.join(", "));
-  const layers = await drawer.locator(".layer").evaluateAll((els) => els.map((e) => e.className.replace("dw-section ", "")));
-  // Measured Counters and Lane advice are their own blocks between Synergy and Pro evidence (alan, 2026-12-29).
-  check("comps: drawer keeps Synergy, Counters, Lane advice, Pro and Logic separate", /^layer clash,layer counter dw-counters,layer guide dw-against,layer pro,layer pro,layer logic,layer logic$/.test(layers.join()), layers.join(" | "));
+  // Each evidence block is its own, in order, and holds only its own source (alan, 2026-12-29): scripts/smoke-drawer-layers.mjs
+  const { layerProblems } = await import("./smoke-drawer-layers.mjs");
+  const mixed = await layerProblems(drawer);
+  check("comps: drawer keeps Synergy, Counters, Lane advice, Pro and Logic separate", mixed.length === 0, mixed.join(" | "));
   await drawer.locator("[aria-label='Next champion']").click();
   check("comps: next moves through the comp in place", (await drawer.locator("h2").textContent()) === "Gnar" && page.url().endsWith("/comps/?kind=all"), page.url());
   await page.keyboard.press("Escape");
