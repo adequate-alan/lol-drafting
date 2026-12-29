@@ -2,6 +2,35 @@
 
 `data/` is canonical. Changes made by hand after the import are logged here; re-running the importer would undo them.
 
+## 2026-12-29: DPM.LOL lane matchups refreshed to patch 26.24 (counters)
+
+`data/counters.json` now holds 7,018 DPM.LOL lane-matchup rows for the same 87 pool champion/roles (patch 16.24 / Riot's
+26.24, ranked, Emerald+, all regions), three weeks into the patch, collected on 2026-12-29 the same way as the
+2026-10-22 rows, which are archived whole in `data/dpm-history/16.20-2026-10-22.json.gz`. 87/87 pages, 0 problems.
+
+| | 2026-10-22 (26.20) | 2026-12-29 (26.24) |
+| --- | --- | --- |
+| Matchup rows | 6,792 | 7,018 |
+| Rows with 300+ games | 4,184 | 4,946 |
+| Rows under 300 games (preliminary) | 2,608 | 2,072 |
+| Qualifying counters (300+ games, 52%+) | 956 | 1,149 |
+| Strong counters (300+ games, 54%+) | 376 | 477 |
+| Pool champion/roles with a qualifying counter | 84 | 85 |
+| Enemy champion/roles with a qualifying response | 263 | 302 |
+
+573 counters are newly supported, 380 disappeared, 113 weakened from strong to favourable, 71 strengthened. Games on
+shared rows grew ×1.6 at the median. Four patches separate the two collections, so a move can be a balance change, a
+larger sample or both; the comparison does not say which. Rumble vs Ambessa (top) is 50.72% over 2,009 games, was
+50.12% over 846; Ambessa's own page has 48.80% over 2,039.
+
+Mirrored pages agree less than in October: 713 reciprocal pairs are 0.52 points off 100% on average (0.31 where both
+have 3,000+ games, 4.86 at most, on a 637-game jungle pair), against 0.06. Four pages re-read minutes later were
+identical, so the reads are not at fault. The same pages on 26.20 now mirror exactly (Rumble vs Ambessa 1,065 games on
+both) and on 26.23 nearly so; the likely reason is that 26.24 is still being played and DPM updates each page on its own
+schedule. The gap is below the sampling error of the rows it affects. Of 680 pairs with 300+ games on both pages, 83 cross
+a label threshold on one page only (12 of 653 in October) and none contradict each other. Thresholds, scoring, saved
+pairings, pool tiers and kits are unchanged.
+
 ## 2026-10-22: DPM.LOL lane matchups refreshed (counters)
 
 `data/counters.json` now holds 6,792 DPM.LOL lane-matchup rows for the same 87 pool champion/roles (patch 16.20 / Riot's

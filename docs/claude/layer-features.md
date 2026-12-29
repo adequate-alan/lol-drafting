@@ -186,6 +186,11 @@ Part of CLAUDE.md "Three layers, never merged", moved here word for word on Dec 
   "likely opponent" is said once for the row only when it is true of all five lanes; phones keep the wrapped list with
   every caveat on its lane, and the evidence card always keeps the lane's own patch, sample and role note. DPM collections go through `scripts/ingest-dpm.ts` (one
   patch and bracket, refuses partial reads and older patches, archives the stored rows in `data/dpm-history/`).
+  **Stored collection: 2026-12-29, patch 26.24** (alan; 7,018 rows, the same 87 pages, method and filters as below; numbers in
+  `docs/data-changes.md`). Take the newest patch whose sample can replace the stored one: `ingest-dpm.ts` refuses a
+  collection with under 80% of the stored number of 300+ game rows (`thinSample`, `--allow-thin` to override), and
+  `merge.mjs --urls` lists the pages still to open. A live patch's mirrored pages differ by a few tenths of a point
+  (0.52 on average here, 0.06 in October).
   **DPM collection of 2026-10-22** (alan; `scripts/dpm-collect/README.md`, `lib/dpm-export.ts`, `tests/dpm-export.test.ts`):
   6,792 rows for the 87 pool champion/roles, patch 26.20 (stored 16.20), ranked, Emerald+, all regions, collected in
   the desktop app's built-in browser from each champion's Build page: the page's own data request
@@ -199,7 +204,7 @@ Part of CLAUDE.md "Three layers, never merged", moved here word for word on Dec 
   `MonkeyKing` / `Nunu` / `Renata`, no duplicates, Full List counts against `shown`, reciprocal pairs summing to 100%:
   709 pairs, 0.06 points off on average) and `scripts/dpm-compare.ts` (before-and-after counts at the site's
   thresholds, new / lost / weakened counters, largest moves; `--old` reads an archived snapshot). The 2026-10-10 rows
-  (4,212) are `data/dpm-history/16.20-2026-10-10.json.gz`. `scripts/dpm-freshness.ts` runs in the daily patch-notes
+  (4,212) are `data/dpm-history/16.20-2026-10-10.json.gz`, this collection `16.20-2026-10-22.json.gz`. `scripts/dpm-freshness.ts` runs in the daily patch-notes
   workflow: the summary names the data's patch, its collection date and the newest recognised patch. Data from an older
   patch is expected (alan, 2026-10-23: collections are deliberately rare), so the workflow opens no issue and never asks
   for a collection; the site's "older patch" marks carry that information. A failing read of the data files fails the

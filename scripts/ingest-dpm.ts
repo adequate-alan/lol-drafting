@@ -10,26 +10,27 @@
 //   - every champion and enemy maps to the roster (DPM's spellings included), the champion plays the role, no duplicate
 //   - a collection that covers fewer champion/roles, or far fewer rows, than the stored one for the same scope is
 //     refused (a failed or partial read never overwrites valid data) unless --allow-shrink
+//   - a collection with far fewer 300+ game rows than the stored one (a patch read too early) is refused unless --allow-thin
 //   - an older patch than the stored one is refused unless --allow-older
 //
 // The stored rows are archived first, gzipped, in data/dpm-history/<patch>-<collected>.json.gz, for comparison and
 // rollback. Saved pairings, pool tiers, kits and every score are untouched: counters are labels.
 //
-//   npx tsx scripts/ingest-dpm.ts <export.json> [--dry-run] [--allow-shrink] [--allow-older]
+//   npx tsx scripts/ingest-dpm.ts <export.json> [--dry-run] [--allow-shrink] [--allow-thin] [--allow-older]
 //
 // Export format: see DpmExport in lib/schema.ts. winRate in percent (58.49) or as a fraction (0.5849); champion names as
 // DPM writes them; delta as DPM shows it, stored apart from the win rate; inFullList stored as `shown`.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { qualifies, readExport, validateExport } from "../lib/dpm-export";
+import { qualifies, readExport, thinSample, validateExport } from "../lib/dpm-export";
 import { comparePatch, parsePatch, shortPatch } from "../lib/patch";
 import { Counters, DpmExport, Files, type DpmMatchup } from "../lib/schema";
 
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith("--"));
 const flag = (f: string) => args.includes(f);
-if (!file) { console.error("usage: npx tsx scripts/ingest-dpm.ts <export.json> [--dry-run] [--allow-shrink] [--allow-older]"); process.exit(2); }
+if (!file) { console.error("usage: npx tsx scripts/ingest-dpm.ts <export.json> [--dry-run] [--allow-shrink] [--allow-thin] [--allow-older]"); process.exit(2); }
 
 const root = process.cwd();
 const fail = (msg: string): never => { console.error(`Refused: ${msg}\nNothing was written.`); process.exit(1); };
@@ -59,6 +60,8 @@ const before = pagesOf(stored.dpm), after = pagesOf(rows);
 const lost = [...before].filter((k) => !after.has(k));
 if (lost.length && !flag("--allow-shrink")) fail(`${lost.length} champion/role pages in the stored data are missing: ${lost.slice(0, 12).join(", ")}${lost.length > 12 ? " …" : ""}`);
 if (rows.length < stored.dpm.length * 0.8 && !flag("--allow-shrink")) fail(`${rows.length} rows against ${stored.dpm.length} stored: looks like a partial read`);
+const thin = thinSample(stored.dpm, rows);
+if (thin && !flag("--allow-thin")) fail(thin);
 
 const MIN_GAMES = 300;
 const sampledPages = (list: DpmMatchup[]) => new Set(list.filter((r) => r.games >= MIN_GAMES).map((r) => `${r.role}|${r.champion}`));
