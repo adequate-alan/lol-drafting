@@ -103,7 +103,8 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
         const boxes = [...document.querySelectorAll(".dw-against, .dw-counters")], body = document.querySelector(".drawer-body");
         const box = boxes[0];
         const out = boxes.flatMap((b) => [...b.querySelectorAll("*")]).filter((e) => e.offsetParent && !e.closest(".fold:not(.open)") && (e.getBoundingClientRect().right > box.getBoundingClientRect().right + 1 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === "hidden" && !e.closest(".champ, .bicon")))).map((e) => e.className);
-        const small = touch ? boxes.flatMap((b) => [...b.querySelectorAll("button, summary, .la-source a")]).filter((e) => !e.closest(".fold:not(.open)") && e.getBoundingClientRect().height < 44).map((e) => e.textContent) : [];
+        // Layout height, not the painted box: a card that is still easing in is scaled a little.
+        const small = touch ? boxes.flatMap((b) => [...b.querySelectorAll("button, summary, .la-source a")]).filter((e) => !e.closest(".fold:not(.open)") && e.offsetHeight < 44).map((e) => e.textContent) : [];
         return { side: document.documentElement.scrollWidth > innerWidth || body.scrollWidth > body.clientWidth, out, small };
       }, { touch: w < 1000 });
       if (fit.side || fit.out.length || fit.small.length) bad.push([id, fit]);
