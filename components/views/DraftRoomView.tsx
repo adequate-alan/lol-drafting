@@ -30,7 +30,8 @@ export function DraftRoomView({ data, sources, drawerData, metaPicks }: {
   const shell = shellId ? data.shells.find((s) => s.id === shellId) : undefined;
   for (const role of ROLES) {
     const v = stored ? stored.ally[role] : shell ? shell.slots[role].champion : q.get(role.toLowerCase());
-    if (typeof v === "string" && ids.has(v)) initial[role] = v;
+    // A champion is on the board once: a link that repeats one keeps the first role, as a stored board does.
+    if (typeof v === "string" && ids.has(v) && !Object.values(initial).includes(v)) initial[role] = v;
   }
   // Enemy picks keep their entry order and how each role was set: `top:aatrox` confirmed, a bare id placed automatically.
   const initialEnemy = stored ? foesOf(stored) : parseEnemyPicks(q.get("vs"), data.champions, Object.values(initial) as string[]);
