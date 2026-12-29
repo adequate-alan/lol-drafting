@@ -32,8 +32,16 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     const bad = [];
+    const keep = (id) => shots && (w === 390 || w === 1440) && ["nautilus", "caitlyn", "hwei"].includes(id);
+    const shoot = async (p, name) => {
+      await p.locator(".dw-against img").evaluateAll((l) => Promise.all(l.map((i) => { i.loading = "eager"; return i.decode().catch(() => {}); })));
+      await p.setViewportSize({ width: w, height: 1700 }); await p.waitForTimeout(250);
+      await p.locator(".dw-against").screenshot({ path: `${shots}/lane-${name}.png` });
+      await p.setViewportSize({ width: w, height: h });
+    };
     for (const [id, role, spell] of CARDS) {
       await openCard(page, id, role);
+      if (keep(id)) await shoot(page, `${id}-${w}-${theme}-closed`);
       const press = (sel) => (w < 1000 ? page.locator(sel).first().tap() : page.locator(sel).first().click());
       for (const sel of [ability, chip]) {
         if (!(await page.locator(sel).count())) continue;
@@ -59,11 +67,7 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
         const faces = await page.locator(`${chip} img`).evaluateAll((l) => Promise.all(l.map((i) => i.decode().then(() => i.naturalWidth, () => 0))));
         if (faces.some((n) => n < 32)) bad.push([id, "portraits", faces]);
       }
-      if (shots && ((theme === "light" && w === 390) || w === 1440) && ["nautilus", "caitlyn", "blitzcrank", "hwei", "xayah"].includes(id)) {
-        await page.setViewportSize({ width: w, height: 1700 }); await page.waitForTimeout(250);
-        await page.locator(".dw-against").screenshot({ path: `${shots}/lane-${id}-${w}-${theme}.png` });
-        await page.setViewportSize({ width: w, height: h });
-      }
+      if (keep(id)) await shoot(page, `${id}-${w}-${theme}-open`);
     }
     check(`lane advice ${w} ${theme}: the ability and a pick open in place (route, board, scroll and the control stay put), nothing clipped, ${w < 1000 ? "44px targets, " : ""}${art ? "Riot's icons load" : "icons not checked"}`, !bad.length && !errors.length, JSON.stringify([bad.slice(0, 3), errors]).slice(0, 900));
     await ctx.close();
