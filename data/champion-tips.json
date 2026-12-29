@@ -1,5 +1,22 @@
 {
   "note": "Lane tips on champion cards. 'tips' are for playing against a champion: paraphrased from creator videos alan asked for (2026-12-07, 2026-12-29), or written from Riot's ability text when no video covers the champion (no 'video'). 'playing' is for the bot laner's own side: 'video' true means the lane type is the one the lane-type video names, the rest is written from the kit. Attributed opinion and general reasoning, not an evidence layer: never read by a score, a ranking, Counters or a saved pairing. Written from automatic captions; garbled lines, win rates, cooldown seconds and 'good into' picks were left out.",
+  "checked": {
+    "patch": "26.24",
+    "dataDragon": "16.24.1",
+    "on": "2026-12-29",
+    "unconfirmed": [
+      {
+        "champion": "nautilus",
+        "claim": "the hook coming back sooner after terrain",
+        "note": "The League of Legends Wiki says the same (half the cooldown refunded, undated page seen through search on 2026-12-29); no Riot patch note from 26.16 to 26.24 changes it."
+      },
+      {
+        "champion": "xayah",
+        "claim": "how many feathers it takes to root",
+        "note": "Riot's text says a set number of feathers but its data leaves the number out."
+      }
+    ]
+  },
   "creators": {
     "therealraven": {
       "name": "TheRealRaven",
@@ -36,11 +53,83 @@
       "stance": "types"
     }
   },
+  "laneTypes": {
+    "video": "y9LJuVDBZbQ",
+    "types": {
+      "early": {
+        "label": "Early pressure",
+        "t": 90,
+        "read": "Ahead in lane into scaling and skirmisher carries. Usually wants an engage support, though an enchanter still works. A lead has to become objectives.",
+        "readAt": 148,
+        "into": [],
+        "none": "No type is ahead of early pressure in lane. Keep the lane close, because its edge fades later."
+      },
+      "scaling": {
+        "label": "Scaling",
+        "t": 243,
+        "read": "Rarely ahead in lane into any type. The aim is to lose as little as possible. Does best beside engage that can also peel.",
+        "readAt": 344,
+        "into": [
+          {
+            "type": "early",
+            "why": "Built to fight early, before the scaling items arrive. The edge fades if the lane stays close."
+          },
+          {
+            "type": "poke",
+            "why": "Can harass from range while the scaler farms. It still has to turn that into a lead."
+          }
+        ]
+      },
+      "poke": {
+        "label": "Ranged poke",
+        "t": 415,
+        "read": "Harasses scaling and skirmisher carries from range. Winning the trades doesn't mean winning an all-in.",
+        "readAt": 468,
+        "into": [
+          {
+            "type": "early",
+            "why": "Punishes a poke carry who steps up too far. Needs the all-in, since trading at range suits poke."
+          }
+        ]
+      },
+      "skirmish": {
+        "label": "Skirmisher",
+        "t": 552,
+        "read": "Slow to get going into early pressure and poke. Each one plays differently, but most do better beside engage than beside an enchanter.",
+        "readAt": 581,
+        "into": [
+          {
+            "type": "early",
+            "why": "Stronger before the skirmisher has items. Fight early instead of giving a free farm lane."
+          },
+          {
+            "type": "poke",
+            "why": "Wears them down before they can jump in. Keep enough distance to survive the dash."
+          }
+        ]
+      },
+      "mage": {
+        "label": "Mage",
+        "t": 649,
+        "read": "Long range and wave clear, strongest in the middle of the game, but usually immobile. The lane grid leaves mages out.",
+        "readAt": 716,
+        "into": [],
+        "none": "Mages aren't in the lane grid. The advice is engage from your support, since most mages can't dash away."
+      }
+    },
+    "grid": 62
+  },
   "tips": [
     {
       "champion": "aphelios",
       "video": "37ynidQoMUM",
       "t": 65,
+      "spell": {
+        "key": "P",
+        "name": "The Hitman and the Seer",
+        "icon": "ApheliosP.png",
+        "cue": "Two guns at a time, each with its own threat"
+      },
       "strength": "Strong in long fights with Severum (red) and Crescendum (white). Back off until one of those guns runs out before an all-in.",
       "weakness": "He has little to answer with at level 1. Trade when he steps up to last hit.",
       "trick": "Gravitum (purple) slows, and its ability roots everyone it has slowed. He can swap guns in a moment, so track both he is holding."
@@ -49,90 +138,127 @@
       "champion": "ashe",
       "video": "37ynidQoMUM",
       "t": 127,
-      "strength": "Volley slows harder than her attacks, and one hit lets her lane walk you down. Each arrow stops on the first enemy, so stand behind minions.",
-      "weakness": "No dash or stun before level 6 and a long Volley cooldown early. If she fires it at the wave and misses you, go in.",
-      "trick": "Her arrow explodes around the champion it hits, so don't stand next to your support or right behind your frontline. The stun is shorter the less it travelled, so fight close to her.",
       "spell": {
         "key": "W",
-        "name": "Volley"
-      }
+        "name": "Volley",
+        "icon": "Volley.png",
+        "cue": "Wide slow, stops on the first enemy"
+      },
+      "strength": "Volley slows harder than her attacks, and one hit lets her lane walk you down. Each arrow stops on the first enemy, so stand behind minions.",
+      "weakness": "No dash or stun before level 6 and a long Volley cooldown early. If she fires it at the wave and misses you, go in.",
+      "trick": "Her arrow explodes around the champion it hits, so don't stand next to your support or right behind your frontline. The stun is shorter the less it travelled, so fight close to her."
     },
     {
       "champion": "caitlyn",
       "video": "37ynidQoMUM",
       "t": 191,
-      "strength": "Her trap roots, and her next headshot on a trapped target has extra range. Check the lane brush and keep a defensive spell for a trap or net.",
-      "weakness": "She is weakest once you reach her. The net is her only escape, has a long cooldown and usually isn't levelled first, so walk up when it's wasted.",
-      "trick": "Every few attacks she has a headshot ready, and a target in her trap or net gives her one from further away. Trade right after she has fired it.",
       "spell": {
         "key": "W",
-        "name": "Yordle Snap Trap"
-      }
+        "name": "Yordle Snap Trap",
+        "icon": "CaitlynW.png",
+        "cue": "Root, then a long-range headshot"
+      },
+      "strength": "Her trap roots, and her next headshot on a trapped target has extra range. Check the lane brush and keep a defensive spell for a trap or net.",
+      "weakness": "She is weakest once you reach her. The net is her only escape, has a long cooldown and usually isn't levelled first, so walk up when it's wasted.",
+      "trick": "Every few attacks she has a headshot ready, and a target in her trap or net gives her one from further away. Trade right after she has fired it."
     },
     {
       "champion": "corki",
       "video": "37ynidQoMUM",
       "t": 249,
-      "strength": "Gatling Gun strips armor and magic resist while it sprays. Walk out of the cone and wait for it to end before trading.",
-      "weakness": "His trades rely on Gatling Gun, so all-in when the spray ends. Valkyrie is his only escape, which makes the time after it your best opening.",
-      "trick": "Every third rocket is the big one, with more damage, range and blast. Count two small ones, then dodge or stand behind a minion. He is also open when he has run out of rockets.",
       "spell": {
         "key": "E",
-        "name": "Gatling Gun"
-      }
+        "name": "Gatling Gun",
+        "icon": "GGun.png",
+        "cue": "Cone that strips your resistances"
+      },
+      "strength": "Gatling Gun strips armor and magic resist while it sprays. Walk out of the cone and wait for it to end before trading.",
+      "weakness": "His trades rely on Gatling Gun, so all-in when the spray ends. Valkyrie is his only escape, which makes the time after it your best opening.",
+      "trick": "Every third rocket is the big one, with more damage, range and blast. Count two small ones, then dodge or stand behind a minion. He is also open when he has run out of rockets."
     },
     {
       "champion": "draven",
       "video": "37ynidQoMUM",
       "t": 310,
-      "strength": "Stand Aside knocks you away and slows you. Avoid dashing at him while it is up; make him use it first.",
-      "weakness": "Each axe lands on a marker both teams can see, and he has to walk there. Aim skill shots at the marker and hit him as he steps up for it.",
-      "trick": "His damage is almost all basic attacks, so early Plated Steelcaps make his long trades much weaker. Consider them on your first back.",
       "spell": {
         "key": "E",
-        "name": "Stand Aside"
-      }
+        "name": "Stand Aside",
+        "icon": "DravenDoubleShot.png",
+        "cue": "Knocks you aside and slows"
+      },
+      "strength": "Stand Aside knocks you away and slows you. Avoid dashing at him while it is up; make him use it first.",
+      "weakness": "Each axe lands on a marker both teams can see, and he has to walk there. Aim skill shots at the marker and hit him as he steps up for it.",
+      "trick": "His damage is almost all basic attacks, so early Plated Steelcaps make his long trades much weaker. Consider them on your first back."
     },
     {
       "champion": "ezreal",
       "video": "37ynidQoMUM",
       "t": 364,
-      "strength": "Mystic Shot pokes from long range but stops on the first enemy it hits. Last hit from behind your minions.",
-      "weakness": "Arcane Shift is his only escape and has a long cooldown. If he blinks forward, turn on him where he lands.",
-      "trick": "Each Q that hits an enemy, minions included, shortens his ability cooldowns, Arcane Shift among them. Trade right after he uses it, before more hits bring it back.",
       "spell": {
         "key": "Q",
-        "name": "Mystic Shot"
-      }
+        "name": "Mystic Shot",
+        "icon": "EzrealQ.png",
+        "cue": "Long poke, stops on the first enemy"
+      },
+      "strength": "Mystic Shot pokes from long range but stops on the first enemy it hits. Last hit from behind your minions.",
+      "weakness": "Arcane Shift is his only escape and has a long cooldown. If he blinks forward, turn on him where he lands.",
+      "trick": "Each Q that hits an enemy, minions included, shortens his ability cooldowns, Arcane Shift among them. Trade right after he uses it, before more hits bring it back."
     },
     {
       "champion": "hwei",
       "video": "37ynidQoMUM",
       "t": 430,
-      "strength": "His E then W eye locks onto the first champion who enters it, and its missile roots the first enemy hit. Walk around it, or stay behind a sturdy ally.",
-      "weakness": "He is weak at levels 1 to 3. Push the wave and fight him then, and trade right after he has used a spell.",
-      "trick": "Severing Bolt (Q then W) only deals its big finishing damage if you are alone or can't move, and minions count as company. When low, stand next to your minions.",
       "spell": {
         "key": "E",
-        "name": "Subject: Torment"
-      }
+        "name": "Subject: Torment",
+        "icon": "HweiE.png",
+        "cue": "Fear, root or pull, his choice",
+        "forms": [
+          {
+            "keys": "E then Q",
+            "name": "Grim Visage",
+            "does": "fears the first enemy hit"
+          },
+          {
+            "keys": "E then W",
+            "name": "Gaze of the Abyss",
+            "does": "an eye that roots with a missile"
+          },
+          {
+            "keys": "E then E",
+            "name": "Crushing Maw",
+            "does": "pulls in everyone in the area"
+          }
+        ]
+      },
+      "strength": "His E then W eye locks onto the first champion who enters it, and its missile roots the first enemy hit. Walk around it, or stay behind a sturdy ally.",
+      "weakness": "He is weak at levels 1 to 3. Push the wave and fight him then, and trade right after he has used a spell.",
+      "trick": "Severing Bolt (Q then W) only deals its big finishing damage if you are alone or can't move, and minions count as company. When low, stand next to your minions."
     },
     {
       "champion": "jhin",
       "video": "37ynidQoMUM",
       "t": 480,
-      "strength": "From level 6 Curtain Call can kill an immobile carry who stays in lane at half health. Without a dash, respect it or heal up before farming low.",
-      "weakness": "Four shots, then a reload where he can't attack. Count his shots and step up as he fires the fourth.",
-      "trick": "Deadly Flourish roots you only if his side has damaged you recently. After any small hit, expect it and step sideways.",
       "spell": {
         "key": "R",
-        "name": "Curtain Call"
-      }
+        "name": "Curtain Call",
+        "icon": "JhinR.png",
+        "cue": "Four long-range shots down a cone"
+      },
+      "strength": "From level 6 Curtain Call can kill an immobile carry who stays in lane at half health. Without a dash, respect it or heal up before farming low.",
+      "weakness": "Four shots, then a reload where he can't attack. Count his shots and step up as he fires the fourth.",
+      "trick": "Deadly Flourish roots you only if his side has damaged you recently. After any small hit, expect it and step sideways."
     },
     {
       "champion": "jinx",
       "video": "37ynidQoMUM",
       "t": 541,
+      "spell": {
+        "key": "P",
+        "name": "Get Excited!",
+        "icon": "Jinx_Passive.png",
+        "cue": "Speed burst after a takedown"
+      },
       "strength": "One takedown gives her a burst of move speed that fades over a few seconds. Don't hand her the first kill of a fight.",
       "weakness": "She has little early threat. Play aggressive and push the wave into her tower early.",
       "trick": "Flame Chompers root whoever touches them. Walk around them, and hold your dash until she has thrown them."
@@ -141,54 +267,68 @@
       "champion": "kaisa",
       "video": "37ynidQoMUM",
       "t": 590,
-      "strength": "Icathian Rain splits its missiles between nearby enemies, so a champion standing alone takes all of them. Fight next to your minions.",
-      "weakness": "Her only dash is her ultimate and she struggles to trade early. Trade when she walks up to last hit, before her items.",
-      "trick": "Her ultimate can dash to anyone marked with plasma in the last few seconds, and her support's stun, root or hook applies that mark. The moment you can move again, walk back to your team.",
       "spell": {
         "key": "Q",
-        "name": "Icathian Rain"
-      }
+        "name": "Icathian Rain",
+        "icon": "KaisaQ.png",
+        "cue": "Missiles split between nearby enemies"
+      },
+      "strength": "Icathian Rain splits its missiles between nearby enemies, so a champion standing alone takes all of them. Fight next to your minions.",
+      "weakness": "Her only dash is her ultimate and she struggles to trade early. Trade when she walks up to last hit, before her items.",
+      "trick": "Her ultimate can dash to anyone marked with plasma in the last few seconds, and her support's stun, root or hook applies that mark. The moment you can move again, walk back to your team."
     },
     {
       "champion": "kalista",
       "video": "37ynidQoMUM",
       "t": 638,
-      "strength": "With her bound support she is strong in 2v2 trades through Sentinel's max health damage. Trade when her support has walked away, not when both can reach you.",
-      "weakness": "She wants you to run. Champions who can turn and fight up close do well, so look for that instead of trading at range.",
-      "trick": "Pierce passes through a minion it kills and carries every spear in it to you, then Rend rips them all out. Don't stand behind a cannon minion she has been attacking.",
       "spell": {
         "key": "W",
-        "name": "Sentinel"
-      }
+        "name": "Sentinel",
+        "icon": "KalistaW.png",
+        "cue": "Bonus damage with her bound support"
+      },
+      "strength": "With her bound support she is strong in 2v2 trades through Sentinel's max health damage. Trade when her support has walked away, not when both can reach you.",
+      "weakness": "She wants you to run. Champions who can turn and fight up close do well, so look for that instead of trading at range.",
+      "trick": "Pierce passes through a minion it kills and carries every spear in it to you, then Rend rips them all out. Don't stand behind a cannon minion she has been attacking."
     },
     {
       "champion": "karthus",
       "video": "37ynidQoMUM",
       "t": 693,
-      "strength": "Strong with engage supports and Exhaust, because a slowed target struggles to dodge Lay Waste. With Nautilus or Leona beside him, let the wave come to you at levels 1 to 3.",
-      "weakness": "Wall of Pain is his only crowd control and has a long cooldown. Once it is used, walk up and hit him while dodging Q, which lands a moment after the cast.",
-      "trick": "A one-for-one trade often suits him, because he keeps casting for a while after dying and can take the wave. Leave his Q range the moment you get the kill.",
       "spell": {
         "key": "Q",
-        "name": "Lay Waste"
-      }
+        "name": "Lay Waste",
+        "icon": "KarthusLayWasteA1.png",
+        "cue": "Delayed blast, harder on a lone target"
+      },
+      "strength": "Strong with engage supports and Exhaust, because a slowed target struggles to dodge Lay Waste. With Nautilus or Leona beside him, let the wave come to you at levels 1 to 3.",
+      "weakness": "Wall of Pain is his only crowd control and has a long cooldown. Once it is used, walk up and hit him while dodging Q, which lands a moment after the cast.",
+      "trick": "A one-for-one trade often suits him, because he keeps casting for a while after dying and can take the wave. Leave his Q range the moment you get the kill."
     },
     {
       "champion": "kog-maw",
       "video": "37ynidQoMUM",
       "t": 747,
-      "strength": "From level 6 Living Artillery hits from very far away every couple of seconds, and much harder on low health targets. Be careful when low.",
-      "weakness": "Usually behind in lane, and his power starts with his first item. Push and trade early.",
-      "trick": "He saves W for the moment you step up for a minion. Bait it out, back off while he glows, then force trades when it ends and his range is short again.",
       "spell": {
         "key": "R",
-        "name": "Living Artillery"
-      }
+        "name": "Living Artillery",
+        "icon": "KogMawLivingArtillery.png",
+        "cue": "Long-range shells, worse when you are low"
+      },
+      "strength": "From level 6 Living Artillery hits from very far away every couple of seconds, and much harder on low health targets. Be careful when low.",
+      "weakness": "Usually behind in lane, and his power starts with his first item. Push and trade early.",
+      "trick": "He saves W for the moment you step up for a minion. Bait it out, back off while he glows, then force trades when it ends and his range is short again."
     },
     {
       "champion": "lucian",
       "video": "37ynidQoMUM",
       "t": 793,
+      "spell": {
+        "key": "P",
+        "name": "Lightslinger",
+        "icon": "Lucian_Passive.png",
+        "cue": "Stronger attacks after an ally's buff"
+      },
       "strength": "Very dangerous with Nami or Milio, walking you down with their buffs. Step back when his support buffs him and fight when the buffs fade or the support is out of position.",
       "weakness": "His dash is his only escape. Engage right after he uses it.",
       "trick": "He saves Relentless Pursuit to dodge your hook or root, and his hits bring it back sooner. Make him spend it in a small trade first, then aim for him."
@@ -197,18 +337,26 @@
       "champion": "lux",
       "video": "37ynidQoMUM",
       "t": 841,
-      "strength": "Poke builds hit a carry very hard, and Light Binding starts the combo. Keep two minions between you and her while farming.",
-      "weakness": "No mobility, and Light Binding is her only root. When it misses or lands on minions, fight before it comes back.",
-      "trick": "She lands Q by slowing you with E first. When she spends E on the wave her Q has no setup, so walk up, trade and sidestep the Q.",
       "spell": {
         "key": "Q",
-        "name": "Light Binding"
-      }
+        "name": "Light Binding",
+        "icon": "LuxLightBinding.png",
+        "cue": "Roots the first two enemies hit"
+      },
+      "strength": "Poke builds hit a carry very hard, and Light Binding starts the combo. Keep two minions between you and her while farming.",
+      "weakness": "No mobility, and Light Binding is her only root. When it misses or lands on minions, fight before it comes back.",
+      "trick": "She lands Q by slowing you with E first. When she spends E on the wave her Q has no setup, so walk up, trade and sidestep the Q."
     },
     {
       "champion": "mel",
       "video": "37ynidQoMUM",
       "t": 892,
+      "spell": {
+        "key": "P",
+        "name": "Searing Brilliance",
+        "icon": "Mel_Passive.png",
+        "cue": "Stored damage that executes"
+      },
       "strength": "Each hit stores damage on you, shown as a line on your health bar, and below that line her next hit executes. Back off until it fades.",
       "weakness": "Her root holds much shorter at close range, and long throws are slow enough to sidestep. Hit her during its cooldown.",
       "trick": "Her W absorbs projectiles and still deals some damage back, which can set up her execute when you are low. Save key abilities, like Ashe's arrow, for after she has used it."
@@ -217,30 +365,40 @@
       "champion": "miss-fortune",
       "video": "37ynidQoMUM",
       "t": 955,
-      "strength": "Her best trade is short: attack, Double Up, attack. Don't stand behind the minion she is hitting, because Q bounces to you.",
-      "weakness": "Bullet Time is a channel in a fixed cone while she stands still. Walk sideways out of it, then hit her.",
-      "trick": "Love Tap's bonus damage only applies when she hits a new target. If she keeps shooting only you, the later shots are normal attacks, so trade back then.",
       "spell": {
         "key": "Q",
-        "name": "Double Up"
-      }
+        "name": "Double Up",
+        "icon": "MissFortuneRicochetShot.png",
+        "cue": "Bounces to the target behind"
+      },
+      "strength": "Her best trade is short: attack, Double Up, attack. Don't stand behind the minion she is hitting, because Q bounces to you.",
+      "weakness": "Bullet Time is a channel in a fixed cone while she stands still. Walk sideways out of it, then hit her.",
+      "trick": "Love Tap's bonus damage only applies when she hits a new target. If she keeps shooting only you, the later shots are normal attacks, so trade back then."
     },
     {
       "champion": "nilah",
       "video": "37ynidQoMUM",
       "t": 1005,
-      "strength": "Her W makes basic attacks miss her for a couple of seconds. When she presses it to all-in, use spells or walk away until it ends.",
-      "weakness": "She has to walk up to farm, and her W dodges basic attacks but only softens magic damage. Poke her with spells and fight once both of her dashes are used.",
-      "trick": "Her ultimate spins before it pulls you in. Save your dash or Flash for the pull, since it also heals her.",
       "spell": {
         "key": "W",
-        "name": "Jubilant Veil"
-      }
+        "name": "Jubilant Veil",
+        "icon": "NilahW.png",
+        "cue": "Dodges basic attacks for a moment"
+      },
+      "strength": "Her W makes basic attacks miss her for a couple of seconds. When she presses it to all-in, use spells or walk away until it ends.",
+      "weakness": "She has to walk up to farm, and her W dodges basic attacks but only softens magic damage. Poke her with spells and fight once both of her dashes are used.",
+      "trick": "Her ultimate spins before it pulls you in. Save your dash or Flash for the pull, since it also heals her."
     },
     {
       "champion": "samira",
       "video": "37ynidQoMUM",
       "t": 1061,
+      "spell": {
+        "key": "P",
+        "name": "Daredevil Impulse",
+        "icon": "SamiraP.png",
+        "cue": "Dashes to anyone who is held"
+      },
       "strength": "Any stun, root or knock-up on you, even from her support, lets her dash in. Against a hook or stun support, stay behind your minions.",
       "weakness": "She does poorly in long poke trades early, and Blade Whirl only blocks projectiles. Poke from range and keep crowd control that isn't a projectile for after her dash.",
       "trick": "Inferno Trigger hits everyone around her while she spins. Keep a dash or a slow for it and leave the circle instead of trading inside."
@@ -249,177 +407,211 @@
       "champion": "sivir",
       "video": "37ynidQoMUM",
       "t": 1114,
-      "strength": "With Ricochet on, her attacks bounce off your minions onto you, even into a brush.",
-      "weakness": "Spell Shield is her only answer to crowd control and has a long cooldown. Bait it with your cheapest spell and keep the ones that matter for when it is down.",
-      "trick": "Boomerang Blade cuts through everyone on its line and then comes back. Step off that line after it passes you, not only before.",
       "spell": {
         "key": "W",
-        "name": "Ricochet"
-      }
+        "name": "Ricochet",
+        "icon": "SivirW.png",
+        "cue": "Attacks bounce to nearby targets"
+      },
+      "strength": "With Ricochet on, her attacks bounce off your minions onto you, even into a brush.",
+      "weakness": "Spell Shield is her only answer to crowd control and has a long cooldown. Bait it with your cheapest spell and keep the ones that matter for when it is down.",
+      "trick": "Boomerang Blade cuts through everyone on its line and then comes back. Step off that line after it passes you, not only before."
     },
     {
       "champion": "smolder",
       "video": "37ynidQoMUM",
       "t": 1162,
-      "strength": "His Q evolves at set stack counts, and each step is a power spike. Lanes that can't hit back let him stack freely, so trade early and often.",
-      "weakness": "Very weak before his Q first evolves. His flight is his only escape and has a long cooldown, so go in once he has used it.",
-      "trick": "Every spell he lands on you gives a stack, and once evolved his Q splashes around its target. Step away from the minion he is aiming Q at.",
       "spell": {
         "key": "Q",
-        "name": "Super Scorcher Breath"
-      }
+        "name": "Super Scorcher Breath",
+        "icon": "SmolderQ.png",
+        "cue": "Grows stronger with stacks"
+      },
+      "strength": "His Q evolves at set stack counts, and each step is a power spike. Lanes that can't hit back let him stack freely, so trade early and often.",
+      "weakness": "Very weak before his Q first evolves. His flight is his only escape and has a long cooldown, so go in once he has used it.",
+      "trick": "Every spell he lands on you gives a stack, and once evolved his Q splashes around its target. Step away from the minion he is aiming Q at."
     },
     {
       "champion": "swain",
       "video": "37ynidQoMUM",
       "t": 1234,
-      "strength": "From level 6 he does well in long fights, more so with Exhaust. Don't trade into Demonic Ascension; step out of its range and let it run out.",
-      "weakness": "Before level 6 he struggles in long fights against marksmen, and Nevermove is his only root. When it misses, walk up and keep attacking.",
-      "trick": "Nevermove detonates on the first enemy it touches on the way back, minions included, and roots everyone next to it. He aims at your wave on purpose, so don't stand beside your minions.",
       "spell": {
         "key": "R",
-        "name": "Demonic Ascension"
-      }
+        "name": "Demonic Ascension",
+        "icon": "SwainR.png",
+        "cue": "Drains everyone close to him"
+      },
+      "strength": "From level 6 he does well in long fights, more so with Exhaust. Don't trade into Demonic Ascension; step out of its range and let it run out.",
+      "weakness": "Before level 6 he struggles in long fights against marksmen, and Nevermove is his only root. When it misses, walk up and keep attacking.",
+      "trick": "Nevermove detonates on the first enemy it touches on the way back, minions included, and roots everyone next to it. He aims at your wave on purpose, so don't stand beside your minions."
     },
     {
       "champion": "syndra",
       "video": "37ynidQoMUM",
       "t": 1298,
-      "strength": "Unleashed Power throws every sphere near her at one target and can burst down a marksman. Stay out of range when you are low or several spheres are out.",
-      "weakness": "Early on Dark Sphere has one charge, and she has little other damage. Step up when she misses it.",
-      "trick": "Scatter the Weak pushes any sphere straight away from her to stun, and spheres stay on the ground for a while. Keep off the line from Syndra through a sphere.",
       "spell": {
         "key": "R",
-        "name": "Unleashed Power"
-      }
+        "name": "Unleashed Power",
+        "icon": "SyndraR.png",
+        "cue": "Throws every sphere at one target"
+      },
+      "strength": "Unleashed Power throws every sphere near her at one target and can burst down a marksman. Stay out of range when you are low or several spheres are out.",
+      "weakness": "Early on Dark Sphere has one charge, and she has little other damage. Step up when she misses it.",
+      "trick": "Scatter the Weak pushes any sphere straight away from her to stun, and spheres stay on the ground for a while. Keep off the line from Syndra through a sphere."
     },
     {
       "champion": "tristana",
       "video": "37ynidQoMUM",
       "t": 1351,
-      "strength": "Minions she kills with an attack explode and splash you, so she shoves and chips at once. Don't stand next to low health minions.",
-      "weakness": "She needs health to all-in and plays poorly from behind. Poke her early so she can't afford to jump on you.",
-      "trick": "She jumps on you and plants her bomb in mid-air; the landing counts as a hit, so three more set it off. Use your stun or dash while she is in the air, or at least before the bomb detonates.",
       "spell": {
         "key": "E",
-        "name": "Explosive Charge"
-      }
+        "name": "Explosive Charge",
+        "icon": "TristanaE.png",
+        "cue": "A bomb that her attacks set off"
+      },
+      "strength": "Minions she kills with an attack explode and splash you, so she shoves and chips at once. Don't stand next to low health minions.",
+      "weakness": "She needs health to all-in and plays poorly from behind. Poke her early so she can't afford to jump on you.",
+      "trick": "She jumps on you and plants her bomb in mid-air; the landing counts as a hit, so three more set it off. Use your stun or dash while she is in the air, or at least before the bomb detonates."
     },
     {
       "champion": "twitch",
       "video": "37ynidQoMUM",
       "t": 1402,
-      "strength": "At level 1, leaving stealth gives him a big attack speed boost that can win an early 2v2. Don't walk into an unwarded lane brush at level 1.",
-      "weakness": "Once he leaves stealth his Q is down for a while. Step back for the seconds he has the attack speed, then trade.",
-      "trick": "Contaminate hits harder for each stack of poison on you. When several are up, step away and let them drop before you trade again.",
       "spell": {
         "key": "Q",
-        "name": "Ambush"
-      }
+        "name": "Ambush",
+        "icon": "TwitchHideInShadows.png",
+        "cue": "Unseen approach, then attack speed"
+      },
+      "strength": "At level 1, leaving stealth gives him a big attack speed boost that can win an early 2v2. Don't walk into an unwarded lane brush at level 1.",
+      "weakness": "Once he leaves stealth his Q is down for a while. Step back for the seconds he has the attack speed, then trade.",
+      "trick": "Contaminate hits harder for each stack of poison on you. When several are up, step away and let them drop before you trade again."
     },
     {
       "champion": "varus",
       "video": "37ynidQoMUM",
       "t": 1453,
-      "strength": "He looks to poke each time you last hit. Last hit from the side of the wave and dodge Piercing Arrow instead of tanking it.",
-      "weakness": "Before level 6 his only crowd control is the slow from Hail of Arrows, on a long cooldown. Once it is used, walk at him: poke builds are weak in an all-in.",
-      "trick": "Hail of Arrows cuts healing inside it, including Heal and your support's heals. Leave the zone first, then use your healing.",
       "spell": {
         "key": "Q",
-        "name": "Piercing Arrow"
-      }
+        "name": "Piercing Arrow",
+        "icon": "VarusQ.png",
+        "cue": "Charged shot, longer the more he holds it"
+      },
+      "strength": "He looks to poke each time you last hit. Last hit from the side of the wave and dodge Piercing Arrow instead of tanking it.",
+      "weakness": "Before level 6 his only crowd control is the slow from Hail of Arrows, on a long cooldown. Once it is used, walk at him: poke builds are weak in an all-in.",
+      "trick": "Hail of Arrows cuts healing inside it, including Heal and your support's heals. Leave the zone first, then use your healing."
     },
     {
       "champion": "vayne",
       "video": "37ynidQoMUM",
       "t": 1503,
-      "strength": "Her early all-in is stronger than it looks, especially with Ghost. Below half health, be very careful stepping up for last hits.",
+      "spell": {
+        "key": "E",
+        "name": "Condemn",
+        "icon": "VayneCondemn.png",
+        "cue": "Knockback that stuns against terrain"
+      },
+      "strength": "Condemn stuns only when it drives you into terrain. She can have it from level 2, so stay off the walls and fight in the open.",
       "weakness": "Her wave clear is poor. Push her under her turret and keep her there, and don't overstep for trades.",
-      "trick": "Condemn stuns only when it drives you into terrain. She can have it from level 2, so stay off the walls and fight in the open."
+      "trick": "Her early all-in is stronger than it looks, especially with Ghost. Below half health, be very careful stepping up for last hits."
     },
     {
       "champion": "velkoz",
       "video": "37ynidQoMUM",
       "t": 1561,
-      "strength": "His Q slows you and his ultimate follows right after. When Q touches you, move sideways at once, not straight back.",
-      "weakness": "His E is his only knock-up and is slow to land at long range. Step out of the circle, then engage: he has no peel until it is back.",
-      "trick": "Three ability hits set off his true damage. With two stacks on you, back out of his range until they drop.",
       "spell": {
         "key": "Q",
-        "name": "Plasma Fission"
-      }
+        "name": "Plasma Fission",
+        "icon": "VelkozQ.png",
+        "cue": "Slowing bolt that splits sideways"
+      },
+      "strength": "His Q slows you and his ultimate follows right after. When Q touches you, move sideways at once, not straight back.",
+      "weakness": "His E is his only knock-up and is slow to land at long range. Step out of the circle, then engage: he has no peel until it is back.",
+      "trick": "Three ability hits set off his true damage. With two stacks on you, back out of his range until they drop."
     },
     {
       "champion": "viktor",
       "video": "37ynidQoMUM",
       "t": 1611,
-      "strength": "His Q shields him and empowers his next attack. When Q hits you, step out of his attack range and don't trade into the shield.",
-      "weakness": "At levels 1 to 3 his damage is mostly his Q. Once the empowered attack is used, keep fighting: he prefers short trades that early.",
-      "trick": "Gravity Field slows first and stuns only those who stay inside, so walk out at once instead of finishing the trade.",
       "spell": {
         "key": "Q",
-        "name": "Siphon Power"
-      }
+        "name": "Siphon Power",
+        "icon": "ViktorQ.png",
+        "cue": "Shield and an empowered attack"
+      },
+      "strength": "His Q shields him and empowers his next attack. When Q hits you, step out of his attack range and don't trade into the shield.",
+      "weakness": "At levels 1 to 3 his damage is mostly his Q. Once the empowered attack is used, keep fighting: he prefers short trades that early.",
+      "trick": "Gravity Field slows first and stuns only those who stay inside, so walk out at once instead of finishing the trade."
     },
     {
       "champion": "xayah",
       "video": "37ynidQoMUM",
       "t": 1658,
-      "strength": "Featherstorm makes her untargetable, so she can dodge your biggest spell. Bait it out before using your engage or ultimate.",
-      "weakness": "She is unlikely to root you at level 1, and long range is hard for her. Trade then and poke from range.",
-      "trick": "Double Daggers drops only two feathers and she needs three to root. The third comes from her next attack, which flies through you, so step sideways off that line. She can recall it before it lands.",
       "spell": {
         "key": "R",
-        "name": "Featherstorm"
-      }
+        "name": "Featherstorm",
+        "icon": "XayahR.png",
+        "cue": "Untargetable while she drops feathers"
+      },
+      "strength": "Featherstorm makes her untargetable, so she can dodge your biggest spell. Bait it out before using your engage or ultimate.",
+      "weakness": "She is unlikely to root you at level 1, and long range is hard for her. Trade then and poke from range.",
+      "trick": "Double Daggers drops only two feathers and she needs three to root. The third comes from her next attack, which flies through you, so step sideways off that line. She can recall it before it lands."
     },
     {
       "champion": "yasuo",
       "video": "37ynidQoMUM",
       "t": 1720,
-      "strength": "Usually paired with a knock-up support, since his ultimate works off any allied knock-up. Respect his early all-in and avoid their support while his ultimate is up.",
-      "weakness": "He does little at level 1 and needs a wave to dash through. Hit him at level 1 and keep the wave near your tower.",
-      "trick": "Wind Wall blocks every projectile but has a very long cooldown. Throw past its edge from the side, or save your best skill shots until it is used.",
       "spell": {
         "key": "R",
-        "name": "Last Breath"
-      }
+        "name": "Last Breath",
+        "icon": "YasuoR.png",
+        "cue": "Blinks to anyone in the air"
+      },
+      "strength": "Usually paired with a knock-up support, since his ultimate works off any allied knock-up. Respect his early all-in and avoid their support while his ultimate is up.",
+      "weakness": "He does little at level 1 and needs a wave to dash through. Hit him at level 1 and keep the wave near your tower.",
+      "trick": "Wind Wall blocks every projectile but has a very long cooldown. Throw past its edge from the side, or save your best skill shots until it is used."
     },
     {
       "champion": "yunara",
       "video": "37ynidQoMUM",
       "t": 1773,
-      "strength": "Attacks on the wave charge her Q, and hits on champions charge it faster. Don't trade with her without your support when it is close to ready.",
-      "weakness": "Weak at levels 3 to 5 and right after her Q ends, because she has to charge it again. Go in then.",
-      "trick": "Her ultimate turns Q on at once and makes E a dash. While it is ready, don't count on her being slow or out of charge.",
       "spell": {
         "key": "Q",
-        "name": "Cultivation of Spirit"
-      }
+        "name": "Cultivation of Spirit",
+        "icon": "YunaraQ.png",
+        "cue": "Charged by attacks, then spreads"
+      },
+      "strength": "Attacks on the wave charge her Q, and hits on champions charge it faster. Don't trade with her without your support when it is close to ready.",
+      "weakness": "Weak at levels 3 to 5 and right after her Q ends, because she has to charge it again. Go in then.",
+      "trick": "Her ultimate turns Q on at once and makes E a dash. While it is ready, don't count on her being slow or out of charge."
     },
     {
       "champion": "zeri",
       "video": "37ynidQoMUM",
       "t": 1817,
-      "strength": "After her ultimate hits someone, her Q chains through nearby enemies. Once she ults, spread out from your support and minions.",
-      "weakness": "Before level 6 she prefers short trades to long ones, so stay and fight when she dashes in. Without her dash, her Q only hits the first enemy in front of her.",
-      "trick": "Her dash only travels far when cast against a wall. In the open it is a short hop, so start your all-in where she has no wall.",
       "spell": {
         "key": "R",
-        "name": "Lightning Crash"
-      }
+        "name": "Lightning Crash",
+        "icon": "ZeriR.png",
+        "cue": "Damage and speed that build in a fight"
+      },
+      "strength": "After her ultimate hits someone, her Q chains through nearby enemies. Once she ults, spread out from your support and minions.",
+      "weakness": "Before level 6 she prefers short trades to long ones, so stay and fight when she dashes in. Without her dash, her Q only hits the first enemy in front of her.",
+      "trick": "Her dash only travels far when cast against a wall. In the open it is a short hop, so start your all-in where she has no wall."
     },
     {
       "champion": "ziggs",
       "video": "37ynidQoMUM",
       "t": 1875,
-      "strength": "Bouncing Bomb explodes near your minions and hits you beside them, so stand away from the wave. Satchel Charge also finishes low health turrets.",
-      "weakness": "His all-in is weak, and engage supports usually do well at levels 2 to 5. When your support goes in, follow at once.",
-      "trick": "Satchel Charge is his only escape and it also knocks you back. Bait it or wait for it, then go in with your support.",
       "spell": {
         "key": "Q",
-        "name": "Bouncing Bomb"
-      }
+        "name": "Bouncing Bomb",
+        "icon": "ZiggsQ.png",
+        "cue": "Bouncing poke that bursts by your wave"
+      },
+      "strength": "Bouncing Bomb explodes near your minions and hits you beside them, so stand away from the wave. Satchel Charge also finishes low health turrets.",
+      "weakness": "His all-in is weak, and engage supports usually do well at levels 2 to 5. When your support goes in, follow at once.",
+      "trick": "Satchel Charge is his only escape and it also knocks you back. Bait it or wait for it, then go in with your support."
     },
     {
       "champion": "alistar",
@@ -430,7 +622,9 @@
       ],
       "spell": {
         "key": "W",
-        "name": "Headbutt"
+        "name": "Headbutt",
+        "icon": "Headbutt.png",
+        "cue": "Targeted knockback, his way in"
       },
       "strength": "He knocks you back with Headbutt or tosses you up with Pulverize, and the two together are his whole all-in. Before level 6 he has no other way to start from range.",
       "weakness": "Step up when Pulverize or Headbutt is spent on the wave, on a miss or on your partner. Until they return he can only walk at you.",
@@ -446,7 +640,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Cosmic Binding"
+        "name": "Cosmic Binding",
+        "icon": "BardQ.png",
+        "cue": "Stuns into a wall or a second body"
       },
       "strength": "Cosmic Binding only slows one target in the open. It stuns when it goes through you into a wall, a minion or your partner.",
       "weakness": "Trade after the bolt misses, or when he leaves lane for chimes and his partner stands alone.",
@@ -462,7 +658,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Rocket Grab"
+        "name": "Rocket Grab",
+        "icon": "RocketGrab.png",
+        "cue": "Hook, stops on the first enemy"
       },
       "strength": "Rocket Grab is his way to reach you from range, and it stops on the first enemy hit. Keep a minion between you while it is up.",
       "weakness": "A missed grab is your early trade. Hit him from outside melee range, because Power Fist still knocks up on his next attack.",
@@ -478,7 +676,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Sear"
+        "name": "Sear",
+        "icon": "BrandQ.png",
+        "cue": "Stuns only if you are burning"
       },
       "strength": "Sear stuns only a target that is already burning. Conflagration sets you alight without aiming, so the pair is reliable while both are up.",
       "weakness": "Go in after Sear misses or hits a minion. It is his only stun and he has no dash.",
@@ -494,7 +694,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Winter's Bite"
+        "name": "Winter's Bite",
+        "icon": "BraumQ.png",
+        "cue": "First stack of his stun"
       },
       "strength": "Winter's Bite starts Concussive Blows, and then every attack from him or his partner adds to the stun.",
       "weakness": "Trade when Winter's Bite is blocked by a minion or misses. Without it he has to reach you with a melee attack first.",
@@ -510,7 +712,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Hookshot"
+        "name": "Hookshot",
+        "icon": "CamilleE.png",
+        "cue": "Wall dash into a stun"
       },
       "strength": "Hookshot goes to a wall and then jumps to you with a stun. It is her only long-range entry before level 6.",
       "weakness": "Once Hookshot is used or misses, hit her while she has to walk. Her lane loses strength as the game goes on, so an even lane suits you.",
@@ -526,7 +730,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Howling Gale"
+        "name": "Howling Gale",
+        "icon": "HowlingGale.png",
+        "cue": "Tornado that grows while it waits"
       },
       "strength": "Howling Gale knocks up everyone in its path and gets stronger the longer she lets it build. It is her answer to an engage.",
       "weakness": "Walk up as if to engage and make her release the tornado, then go in for real while it is down.",
@@ -542,7 +748,9 @@
       ],
       "spell": {
         "key": "W",
-        "name": "Focused Resolve"
+        "name": "Focused Resolve",
+        "icon": "KarmaSpiritBind.png",
+        "cue": "Tether that roots if it holds"
       },
       "strength": "Focused Resolve roots you only if the tether holds to the end. It is her one form of hard crowd control.",
       "weakness": "Walk out of tether range as soon as it lands to break it, then trade while it is down.",
@@ -558,7 +766,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Zenith Blade"
+        "name": "Zenith Blade",
+        "icon": "LeonaZenithBlade.png",
+        "cue": "Goes through minions, pulls her in"
       },
       "strength": "Zenith Blade passes through minions and pulls her to the last champion it hits. A minion in front of you does nothing.",
       "weakness": "Sidestep the blade and trade while it is down. If it lands, expect her Shield of Daybreak stun next.",
@@ -574,7 +784,9 @@
       ],
       "spell": {
         "key": "W",
-        "name": "Whimsy"
+        "name": "Whimsy",
+        "icon": "LuluW.png",
+        "cue": "Targeted polymorph or an ally's speed"
       },
       "strength": "Whimsy either polymorphs whoever dives or speeds up her partner. She has one cast for both, so watch which one she chose.",
       "weakness": "Threaten an engage. Once Whimsy is spent on you or on her partner, back off until it wears off, then go in.",
@@ -590,7 +802,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Light Binding"
+        "name": "Light Binding",
+        "icon": "LuxLightBinding.png",
+        "cue": "Roots the first two enemies hit"
       },
       "strength": "Light Binding roots the first two enemies it hits. One minion is not enough cover, but two are.",
       "weakness": "Go when it misses or she spends her spells on the wave. She has no dash.",
@@ -606,7 +820,9 @@
       ],
       "spell": {
         "key": "W",
-        "name": "Twisted Advance"
+        "name": "Twisted Advance",
+        "icon": "MaokaiW.png",
+        "cue": "Targeted root, he can't be hit on the way"
       },
       "strength": "Twisted Advance is targeted, roots you and makes him untargetable on the way. Before level 6 it is his main way in.",
       "weakness": "After he has used it, hit his partner. He has no second jump, only Bramble Smash up close.",
@@ -622,7 +838,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Ultra Mega Fire Kick"
+        "name": "Ultra Mega Fire Kick",
+        "icon": "MilioQ.png",
+        "cue": "Knockback on the first enemy"
       },
       "strength": "Ultra Mega Fire Kick knocks back the first enemy hit and is his only way to stop an engage before level 6.",
       "weakness": "Go for his partner as soon as the kick has been used. He wants a quiet lane that reaches the later game.",
@@ -638,7 +856,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Dark Binding"
+        "name": "Dark Binding",
+        "icon": "MorganaQ.png",
+        "cue": "Long root, stops on the first enemy"
       },
       "strength": "Dark Binding is a long root that stops on the first enemy hit. Keep a minion between you.",
       "weakness": "Before level 6 a missed Dark Binding leaves her without crowd control. Go in then, but not onto the ally holding Black Shield.",
@@ -654,7 +874,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Aqua Prison"
+        "name": "Aqua Prison",
+        "icon": "NamiQ.png",
+        "cue": "Slow bubble that stuns an area"
       },
       "strength": "Aqua Prison is slow to land and is her only hard crowd control before level 6. Keep changing direction while it is up.",
       "weakness": "When the bubble misses, go in before it returns. Until then short trades favor her, since Ebb and Flow hurts you and heals her side.",
@@ -670,7 +892,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Dredge Line"
+        "name": "Dredge Line",
+        "icon": "NautilusAnchorDrag.png",
+        "cue": "Hook, stops on the first enemy"
       },
       "strength": "Dredge Line grabs the first enemy hit. His attacks then root you too, so one hook leads to a long chain of crowd control.",
       "weakness": "Trade after a hook that hits nothing or a minion. A hook into terrain is different: it pulls him to the wall and comes back sooner.",
@@ -686,7 +910,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Tangle-Barbs"
+        "name": "Tangle-Barbs",
+        "icon": "NeekoE.png",
+        "cue": "Root that grows through your wave"
       },
       "strength": "Tangle-Barbs gets bigger, faster and roots for longer after it passes through an enemy. Your own wave makes it worse.",
       "weakness": "Go in once the root has missed. She has no dash, only a short invisibility with a clone.",
@@ -702,7 +928,9 @@
       ],
       "spell": {
         "key": "W",
-        "name": "Shield Vault"
+        "name": "Shield Vault",
+        "icon": "PantheonW.png",
+        "cue": "Targeted dash and stun"
       },
       "strength": "Shield Vault is a targeted stun, so range is your only defense. Know how far he can jump.",
       "weakness": "After he has jumped he has to walk back out. Trade then, or keep your distance if Aegis Assault is still up.",
@@ -718,7 +946,9 @@
       ],
       "spell": {
         "key": "W",
-        "name": "Steadfast Presence"
+        "name": "Steadfast Presence",
+        "icon": "PoppyW.png",
+        "cue": "Field that stops dashes"
       },
       "strength": "Steadfast Presence stops enemy dashes around her for a short time. It ruins a dash engage, but a lane without dashes can mostly ignore it.",
       "weakness": "Step up so that she turns the field on, then engage after it fades.",
@@ -734,7 +964,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Bone Skewer"
+        "name": "Bone Skewer",
+        "icon": "PykeQ.png",
+        "cue": "Charged hook, first enemy hit"
       },
       "strength": "He slows down while he holds Bone Skewer for the long pull. Move behind a minion when you see it.",
       "weakness": "After a missed hook he still has Phantom Undertow. Step off the line between him and his returning phantom, then trade.",
@@ -750,7 +982,9 @@
       ],
       "spell": {
         "key": "W",
-        "name": "Grand Entrance"
+        "name": "Grand Entrance",
+        "icon": "RakanW.png",
+        "cue": "Jump that knocks up where he lands"
       },
       "strength": "Grand Entrance is the way in and Battle Dance the way out. Battle Dance can be used twice, so count both casts.",
       "weakness": "Turn on him when Grand Entrance and both Battle Dance casts are gone. Before that he can still fly back to his partner.",
@@ -766,7 +1000,9 @@
       ],
       "spell": {
         "key": "W",
-        "name": "Ferromancy: Crash Down"
+        "name": "Ferromancy: Crash Down",
+        "icon": "RellW_Dismount.png",
+        "cue": "Mounted jump into a knock-up"
       },
       "strength": "Mounted, she can jump in and knock you up. On foot she is slow and has to mount again before the next jump.",
       "weakness": "After Crash Down lands or misses, fight her while she is on foot.",
@@ -782,7 +1018,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Handshake"
+        "name": "Handshake",
+        "icon": "RenataQ.png",
+        "cue": "Roots the first enemy, then throws"
       },
       "strength": "Handshake roots the first enemy hit and then throws them. She has no dash to fall back on.",
       "weakness": "When it misses, go in on her before it returns.",
@@ -799,7 +1037,9 @@
       ],
       "spell": {
         "key": "W",
-        "name": "Last Embrace"
+        "name": "Last Embrace",
+        "icon": "SennaW.png",
+        "cue": "Latches on, then roots an area"
       },
       "strength": "Last Embrace sticks to the first enemy hit and then roots everyone nearby. If it is on you, walk away from your partner.",
       "weakness": "Curse of the Black Mist is her escape. When she spends it to walk up or roam, engage her.",
@@ -815,7 +1055,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Beat Drop"
+        "name": "Beat Drop",
+        "icon": "SeraphineE.png",
+        "cue": "Slow that turns into a root"
       },
       "strength": "Beat Drop only slows at first. It roots someone already slowed, so respect it most when it casts twice or her partner can slow you first.",
       "weakness": "Trade after Beat Drop, and keep back when her passive is ready to cast the next spell twice.",
@@ -831,7 +1073,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Deceive"
+        "name": "Deceive",
+        "icon": "Deceive.png",
+        "cue": "Invisible way in and way out"
       },
       "strength": "Deceive is both his way in and his way out. Track whether he still has it before you chase.",
       "weakness": "If he used Deceive to reach you, he has to walk out. Fight him then, away from his boxes.",
@@ -847,7 +1091,9 @@
       ],
       "spell": {
         "key": "R",
-        "name": "Crescendo"
+        "name": "Crescendo",
+        "icon": "SonaR.png",
+        "cue": "Area stun from level 6"
       },
       "strength": "Before level 6 she has no stun or root. From then on Crescendo stuns enemies in front of her and decides most fights.",
       "weakness": "Be active before level 6, and again after Crescendo has been used.",
@@ -863,7 +1109,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Equinox"
+        "name": "Equinox",
+        "icon": "SorakaE.png",
+        "cue": "Silence zone that ends in a root"
       },
       "strength": "Equinox silences at once and roots only those still inside when it ends. It is her only way to stop an engage.",
       "weakness": "Go in after Equinox is used. Small trades are healed away, so commit to a kill or save your mana.",
@@ -879,7 +1127,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Nevermove"
+        "name": "Nevermove",
+        "icon": "SwainE.png",
+        "cue": "Roots on the way back"
       },
       "strength": "Nevermove goes out first and roots on the way back. Don't relax when it has flown past you.",
       "weakness": "Trade while Nevermove is down. It is his only root and his way to pull you in.",
@@ -895,7 +1145,9 @@
       ],
       "spell": {
         "key": "W",
-        "name": "Abyssal Dive"
+        "name": "Abyssal Dive",
+        "icon": "TahmKenchW.png",
+        "cue": "Dive with a marked landing"
       },
       "strength": "Abyssal Dive shows where he will come up. Move out of the marked circle.",
       "weakness": "A dive that misses gets nothing refunded and leaves him walking. Trade at range until it returns.",
@@ -911,7 +1163,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Dazzle"
+        "name": "Dazzle",
+        "icon": "TaricE.png",
+        "cue": "Delayed stun from two lines"
       },
       "strength": "Dazzle bursts after a short delay in a line, and it also comes from the ally he is linked to. Watch both lines.",
       "weakness": "After Dazzle misses, hit either of them. It is his only stun.",
@@ -927,7 +1181,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Death Sentence"
+        "name": "Death Sentence",
+        "icon": "ThreshQ.png",
+        "cue": "Hook, stops on the first enemy"
       },
       "strength": "Death Sentence stops on the first enemy it hits. Keep a minion in the way.",
       "weakness": "A missed hook is the longer opening, since one that lands comes back sooner. Flay is still there to stop a dash.",
@@ -943,7 +1199,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Tectonic Disruption"
+        "name": "Tectonic Disruption",
+        "icon": "VelkozE.png",
+        "cue": "Slow-landing knock-up"
       },
       "strength": "Tectonic Disruption is his only hard crowd control and he has no dash. At long range you have time to step out of it.",
       "weakness": "Engage after it misses.",
@@ -959,7 +1217,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Shocking Orb"
+        "name": "Shocking Orb",
+        "icon": "XerathMageSpear.png",
+        "cue": "Stun, stops on the first enemy"
       },
       "strength": "Shocking Orb stuns the first enemy it hits and is his only stun. A minion in front of you blocks it.",
       "weakness": "Go in after it misses, or from behind a minion. Trading at his range only helps him.",
@@ -975,7 +1235,9 @@
       ],
       "spell": {
         "key": "W",
-        "name": "You and Me!"
+        "name": "You and Me!",
+        "icon": "YuumiW.png",
+        "cue": "Attached, only towers can target her"
       },
       "strength": "While attached she can only be targeted by towers. The one to fight is her partner.",
       "weakness": "Go in early and often on her partner. A quiet lane that runs long is what she wants.",
@@ -991,7 +1253,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Time Bomb"
+        "name": "Time Bomb",
+        "icon": "ZileanQ.png",
+        "cue": "Two bombs make a stun"
       },
       "strength": "One Time Bomb is delayed damage. The stun comes from a second bomb on the same target, usually after Rewind.",
       "weakness": "When both bombs have been used, all that is left is Time Warp. Go in then.",
@@ -1007,7 +1271,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Grasping Roots"
+        "name": "Grasping Roots",
+        "icon": "ZyraE.png",
+        "cue": "Root that goes through the wave"
       },
       "strength": "Grasping Roots travels through the whole wave. Sidestep it, since minions give no cover.",
       "weakness": "Go in after the root misses. Before level 6 it is her main way to stop you.",
@@ -1021,7 +1287,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Bandage Toss"
+        "name": "Bandage Toss",
+        "icon": "BandageToss.png",
+        "cue": "Stun dash with two charges"
       },
       "strength": "Bandage Toss stuns the first enemy hit and has two charges, so one miss doesn't leave him empty.",
       "weakness": "Trade after both bandages have been thrown. Without them he has to walk to you.",
@@ -1035,7 +1303,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "CH-2 Electron Storm Grenade"
+        "name": "CH-2 Electron Storm Grenade",
+        "icon": "HeimerdingerE.png",
+        "cue": "Stuns only in the center"
       },
       "strength": "Electron Storm Grenade stuns only in the center. A grenade that hits you also charges his turrets.",
       "weakness": "Go in after the grenade misses, and away from his turrets.",
@@ -1049,7 +1319,9 @@
       ],
       "spell": {
         "key": "R",
-        "name": "Unstoppable Force"
+        "name": "Unstoppable Force",
+        "icon": "UFSlash.png",
+        "cue": "Area knock-up from level 6"
       },
       "strength": "Unstoppable Force is a dash you can't interrupt, and it knocks up everyone where he lands. Before level 6 he only has a targeted slow.",
       "weakness": "Trade early, before level 6, and after the ultimate has been used.",
@@ -1063,7 +1335,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Shadow Dash"
+        "name": "Shadow Dash",
+        "icon": "ShenE.png",
+        "cue": "Dash that taunts"
       },
       "strength": "Shadow Dash taunts champions in its path and is his way to start. Stay far enough back to walk sideways.",
       "weakness": "After Shadow Dash he has no other entry. Trade then, outside the zone around his blade.",
@@ -1077,7 +1351,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Blinding Dart"
+        "name": "Blinding Dart",
+        "icon": "TeemoQ.png",
+        "cue": "Targeted blind, attacks miss"
       },
       "strength": "Blinding Dart is targeted and makes your attacks miss for a moment. His poison keeps ticking after a short trade.",
       "weakness": "Trade back right after the blind ends. He has no hard crowd control, so reaching him usually works.",
@@ -1091,7 +1367,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Event Horizon"
+        "name": "Event Horizon",
+        "icon": "VeigarEventHorizon.png",
+        "cue": "Cage whose edge stuns"
       },
       "strength": "Event Horizon stuns those who touch its edge. If you are caught inside, dodge his spells within the cage without touching the edge.",
       "weakness": "Go in once the cage is down. It is his only crowd control and he has no dash.",
@@ -1105,7 +1383,9 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Elastic Slingshot"
+        "name": "Elastic Slingshot",
+        "icon": "ZacE.png",
+        "cue": "Charged jump from far away"
       },
       "strength": "Elastic Slingshot is a charged jump from far away, and he has to stand still first. Ward the places he can charge from.",
       "weakness": "Fight him after the jump is used, when Stretching Strikes is what he has left. From level 6 check Let's Bounce! first, since it knocks you back.",
@@ -1119,7 +1399,26 @@
       ],
       "spell": {
         "key": "E",
-        "name": "Subject: Torment"
+        "name": "Subject: Torment",
+        "icon": "HweiE.png",
+        "cue": "Fear, root or pull, his choice",
+        "forms": [
+          {
+            "keys": "E then Q",
+            "name": "Grim Visage",
+            "does": "fears the first enemy hit"
+          },
+          {
+            "keys": "E then W",
+            "name": "Gaze of the Abyss",
+            "does": "an eye that roots with a missile"
+          },
+          {
+            "keys": "E then E",
+            "name": "Crushing Maw",
+            "does": "pulls in everyone in the area"
+          }
+        ]
       },
       "strength": "His torment spells hold you for his partner: a fear, a root or a pull. They share one cooldown, so he gets one per cast.",
       "weakness": "Go in after he has spent torment. He has no dash, and in this role his partner has to cover him.",
@@ -1133,7 +1432,9 @@
       ],
       "spell": {
         "key": "Q",
-        "name": "Ambush"
+        "name": "Ambush",
+        "icon": "TwitchHideInShadows.png",
+        "cue": "Unseen roam or flank"
       },
       "strength": "Ambush lets him leave lane or come at you from the side unseen. When he disappears, treat a roam and a flank as equally likely.",
       "weakness": "After Ambush he is visible, has no dash and cannot shield his partner. Fight then, or go on the carry he has left alone.",
@@ -1141,48 +1442,617 @@
       "partners": "This is a second damage dealer, not a protector. Early kills suit the pair, but an engage on his partner meets little resistance. Warn mid when he goes missing."
     }
   ],
-  "checked": {
-    "patch": "26.24",
-    "dataDragon": "16.24.1",
-    "on": "2026-12-29",
-    "unconfirmed": [
-      {
-        "champion": "nautilus",
-        "claim": "the hook coming back sooner after terrain",
-        "note": "The League of Legends Wiki says the same (half the cooldown refunded, undated page seen through search on 2026-12-29); no Riot patch note from 26.16 to 26.24 changes it."
-      },
-      {
-        "champion": "xayah",
-        "claim": "how many feathers it takes to root",
-        "note": "Riot's text says a set number of feathers but its data leaves the number out."
+  "counters": [
+    {
+      "champion": "alistar",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "janna",
+          "t": 93,
+          "why": "Howling Gale and Monsoon push him back out as he dives in.",
+          "when": "Hold one of them for his combo. Unbreakable Will can still get him out of crowd control."
+        },
+        {
+          "champion": "swain",
+          "t": 97,
+          "why": "Named without a reason. From the kit, Nevermove can root him once he has walked in.",
+          "when": "Nevermove roots only on its way back, so it won't stop the first Headbutt."
+        }
+      ]
+    },
+    {
+      "champion": "bard",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [],
+      "none": {
+        "t": 138,
+        "text": "No single champion named. The advice is any engage support, the one you play best."
       }
-    ]
-  },
-  "laneTypes": {
-    "video": "y9LJuVDBZbQ",
-    "types": {
-      "early": {
-        "label": "Early pressure",
-        "t": 90
-      },
-      "scaling": {
-        "label": "Scaling",
-        "t": 243
-      },
-      "poke": {
-        "label": "Ranged poke",
-        "t": 415
-      },
-      "skirmish": {
-        "label": "Skirmisher",
-        "t": 552
-      },
-      "mage": {
-        "label": "Mage",
-        "t": 649
+    },
+    {
+      "champion": "blitzcrank",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "braum",
+          "t": 182,
+          "why": "Unbreakable intercepts Rocket Grab before it reaches your carry.",
+          "when": "He has to raise the shield in time and face the hook."
+        },
+        {
+          "champion": "leona",
+          "t": 186,
+          "why": "Being pulled in puts her where she wants to fight, with her stuns ready.",
+          "when": "Works when she is the one grabbed. A hook on your carry is still a hook."
+        },
+        {
+          "champion": "alistar",
+          "t": 186,
+          "why": "A grab brings him into range for Pulverize and Headbutt.",
+          "when": "Your carry has to be close enough to follow, or he is alone in their team."
+        }
+      ]
+    },
+    {
+      "champion": "brand",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "karma",
+          "t": 234,
+          "why": "Inspire gives her carry a shield and the speed to walk out of Pillar of Flame.",
+          "when": "Use it as the pillar starts, not after it lands."
+        }
+      ]
+    },
+    {
+      "champion": "braum",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "senna",
+          "t": 281,
+          "why": "She hits him from outside his range, so he needs Winter's Bite to land first.",
+          "when": "Keep the distance. Up close his stun stacks still work on her."
+        },
+        {
+          "champion": "yuumi",
+          "t": 1738,
+          "why": "While attached she can't be targeted, so he has one less person to hit.",
+          "when": "Her partner can still be stunned, so they must stay clear of the first stack."
+        }
+      ]
+    },
+    {
+      "champion": "camille",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "lulu",
+          "t": 322,
+          "why": "Whimsy turns her into a critter in the middle of her dive.",
+          "when": "Save it for her. Spent on speed, it isn't there for the dive."
+        },
+        {
+          "champion": "poppy",
+          "t": 327,
+          "why": "Steadfast Presence stops the dash before she reaches anyone.",
+          "when": "Only while the field is up, so wait for her to leave the wall."
+        }
+      ]
+    },
+    {
+      "champion": "janna",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [],
+      "none": {
+        "t": 430,
+        "text": "No support stands out in the video. The advice is to play your main."
       }
+    },
+    {
+      "champion": "karma",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "nautilus",
+          "t": 473,
+          "why": "She has no dash, and he has several ways to hold her once he is in.",
+          "when": "Her shield and speed can carry her partner away, so hook when Inspire is down."
+        }
+      ]
+    },
+    {
+      "champion": "leona",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "morgana",
+          "t": 517,
+          "why": "Her threat is crowd control, and Black Shield blocks it while it holds.",
+          "when": "Shield the target she goes for. Magic damage can break it early."
+        },
+        {
+          "champion": "zilean",
+          "t": 523,
+          "why": "Chronoshift brings back whoever she dives, and she is stuck in the middle.",
+          "when": "From level 6. Before that he has bombs and speed only."
+        }
+      ]
+    },
+    {
+      "champion": "lulu",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [],
+      "none": {
+        "t": 965,
+        "text": "No clear counter named. The advice is to wait out Whimsy, then go in."
+      }
+    },
+    {
+      "champion": "lux",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "blitzcrank",
+          "t": 619,
+          "why": "She has no dash, so one Rocket Grab can decide the fight.",
+          "when": "Hook past the wave. A minion in the way takes the grab."
+        },
+        {
+          "champion": "nautilus",
+          "t": 619,
+          "why": "She can't dash out, and Dredge Line starts a long hold.",
+          "when": "Come in from an angle. Light Binding can root him on the way."
+        },
+        {
+          "champion": "yuumi",
+          "t": 1738,
+          "why": "While attached she can't be targeted, so she has one less person to hit.",
+          "when": "Light Binding still roots the carry she sits on."
+        }
+      ]
+    },
+    {
+      "champion": "maokai",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "braum",
+          "t": 675,
+          "why": "A defensive support who stands between him and the carry and catches Saplings.",
+          "when": "Twisted Advance is targeted, so the shield doesn't stop the root itself.",
+          "matched": "His name is hard to make out in the video. Matched from the description."
+        }
+      ]
+    },
+    {
+      "champion": "milio",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "blitzcrank",
+          "t": 719,
+          "why": "One Rocket Grab on him or his carry can be enough for a kill.",
+          "when": "Harder from level 6, when Breath of Life clears stuns."
+        }
+      ]
+    },
+    {
+      "champion": "morgana",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "milio",
+          "t": 767,
+          "why": "Breath of Life clears Dark Binding or the stun from Soul Shackles.",
+          "when": "From level 6. Before that he has nothing that removes the root."
+        }
+      ]
+    },
+    {
+      "champion": "nami",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [],
+      "none": {
+        "t": 965,
+        "text": "No clear counter named. The advice is to go in after a missed Aqua Prison."
+      }
+    },
+    {
+      "champion": "nautilus",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "rell",
+          "t": 847,
+          "why": "Shattering Strike breaks his shield and stuns him in one spell.",
+          "when": "She has to be in close, so let him commit first or go in together."
+        },
+        {
+          "champion": "renata-glasc",
+          "t": 851,
+          "why": "A strong disengage pick. Handshake throws him off and Bailout can keep a caught carry alive.",
+          "when": "She has no dash, so she shouldn't be the one he hooks."
+        }
+      ]
+    },
+    {
+      "champion": "neeko",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "karma",
+          "t": 909,
+          "why": "Mantra with Inspire speeds up her whole team, enough to leave Pop Blossom.",
+          "when": "Keep Mantra for it. Disguised, Neeko shortens your warning."
+        }
+      ]
+    },
+    {
+      "champion": "pantheon",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "poppy",
+          "t": 957,
+          "why": "Steadfast Presence stops Shield Vault in the middle of the jump.",
+          "when": "Turn it on as he jumps. He can wait for the field to end."
+        }
+      ]
+    },
+    {
+      "champion": "poppy",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "soraka",
+          "t": 1011,
+          "why": "Equinox silences her, which makes it hard to use her abilities at all.",
+          "when": "Equinox is one zone on a long cooldown. Place it where she has to stand.",
+          "matched": "The name is hard to make out in the video. Matched from the silence described."
+        }
+      ]
+    },
+    {
+      "champion": "pyke",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "maokai",
+          "t": 1063,
+          "why": "Twisted Advance locks him down the moment he dives in.",
+          "when": "Keep it for him. Used to start a fight, it isn't there when he appears."
+        }
+      ]
+    },
+    {
+      "champion": "rakan",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "senna",
+          "t": 1111,
+          "why": "She can hit him the whole time he waits for a chance to jump.",
+          "when": "She has to respect Grand Entrance and hold her root for when he lands."
+        }
+      ]
+    },
+    {
+      "champion": "rell",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "renata-glasc",
+          "t": 1155,
+          "why": "Rell brings her team in behind her, right where Hostile Takeover wants them.",
+          "when": "From level 6, and only if you are still standing when the wave goes out."
+        }
+      ]
+    },
+    {
+      "champion": "renata-glasc",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "velkoz",
+          "t": 1206,
+          "why": "He can hit her from well outside her range.",
+          "when": "He has no dash either, so an engage from her partner still reaches him.",
+          "matched": "The name is hard to make out in the video. Matched from the long range described."
+        }
+      ]
+    },
+    {
+      "champion": "senna",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "pyke",
+          "t": 1246,
+          "why": "If Bone Skewer pulls her in once, she has little to get out with.",
+          "when": "The hook stops on minions, and her mist can hide which target is her."
+        },
+        {
+          "champion": "blitzcrank",
+          "t": 1246,
+          "why": "Same reason. One Rocket Grab on her can end the fight.",
+          "when": "Keep it until she steps clear of the wave."
+        }
+      ]
+    },
+    {
+      "champion": "seraphine",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "milio",
+          "t": 1295,
+          "why": "Breath of Life can clear Encore from his whole team.",
+          "when": "From level 6, and he has to stay out of Encore himself."
+        }
+      ]
+    },
+    {
+      "champion": "shaco",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "lulu",
+          "t": 1345,
+          "why": "Once Pix is on him she keeps True Sight of him, so Deceive doesn't hide him.",
+          "when": "Pix has to reach him first. It won't find him while he is already invisible."
+        }
+      ]
+    },
+    {
+      "champion": "sona",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "blitzcrank",
+          "t": 1389,
+          "why": "The closest the video comes to a counter. She is fragile, has no dash, and a grab can kill her.",
+          "when": "No one is said to beat her clearly over a whole game."
+        }
+      ]
+    },
+    {
+      "champion": "soraka",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "yuumi",
+          "t": 1430,
+          "why": "Starcall needs a target to heal from, and attached Yuumi isn't one.",
+          "when": "Her carry can still be hit, so they have to dodge Starcall."
+        }
+      ]
+    },
+    {
+      "champion": "swain",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "yuumi",
+          "t": 1470,
+          "why": "He can't root or drain her while she is attached.",
+          "when": "Her carry still can be, so they should keep out of his range."
+        }
+      ]
+    },
+    {
+      "champion": "tahm-kench",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "soraka",
+          "t": 1566,
+          "why": "Equinox can silence him out of his dive, and she heals her carry after the trade.",
+          "when": "The silence has to be on the ground while he is still winding up.",
+          "matched": "The name is hard to make out in the video. Matched from the silence and healing described."
+        }
+      ]
+    },
+    {
+      "champion": "taric",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "janna",
+          "t": 1592,
+          "why": "He wants to stand on top of you, and Howling Gale and Monsoon push him off.",
+          "when": "Dazzle also comes from his partner, so watch both lines."
+        }
+      ]
+    },
+    {
+      "champion": "thresh",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [],
+      "none": {
+        "t": 965,
+        "text": "No clear counter named. The advice is to fight after a missed Death Sentence."
+      }
+    },
+    {
+      "champion": "velkoz",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "pyke",
+          "t": 1683,
+          "why": "Ghostwater Dive lets him walk up unseen, and Vel'Koz has no dash.",
+          "when": "Walk around Tectonic Disruption, his one way to stop you."
+        }
+      ]
+    },
+    {
+      "champion": "xerath",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "camille",
+          "t": 1721,
+          "why": "Hookshot reaches him from far away and The Hextech Ultimatum keeps him there.",
+          "when": "She needs a wall nearby, and Shocking Orb can stun her on approach."
+        },
+        {
+          "champion": "yuumi",
+          "t": 1738,
+          "why": "While attached she can't be targeted, so he has one less person to hit.",
+          "when": "Her carry can still be poked, so the lane has to move."
+        }
+      ]
+    },
+    {
+      "champion": "yuumi",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "nautilus",
+          "t": 1785,
+          "why": "He locks down her carry, and she can do little about it.",
+          "when": "Go for the carry. She can't be targeted while attached."
+        },
+        {
+          "champion": "leona",
+          "t": 1788,
+          "why": "Same plan: Zenith Blade and Shield of Daybreak hold her carry in place.",
+          "when": "Go in early. A long, quiet lane suits Yuumi."
+        },
+        {
+          "champion": "alistar",
+          "t": 1787,
+          "why": "Same plan: Pulverize and Headbutt hold her carry in place.",
+          "when": "He has to get close first.",
+          "matched": "The names run together here in the video. Matched to the lockdown described."
+        }
+      ]
+    },
+    {
+      "champion": "zilean",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "sona",
+          "t": 1826,
+          "why": "Hymn of Valor finds him without being aimed.",
+          "when": "She has to step into range of his bombs, so spread from your partner."
+        }
+      ]
+    },
+    {
+      "champion": "zyra",
+      "role": "SUPPORT",
+      "video": "ehU7WipcNSQ",
+      "picks": [
+        {
+          "champion": "nautilus",
+          "t": 1871,
+          "why": "Dredge Line pulls her away from her plants, and she has no dash.",
+          "when": "Grasping Roots can hold him on the way in, so wait for it first."
+        },
+        {
+          "champion": "yuumi",
+          "t": 1738,
+          "why": "While attached she can't be targeted, so she has one less person to hit.",
+          "when": "Her plants still shoot the carry."
+        }
+      ]
+    },
+    {
+      "champion": "caitlyn",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [
+        {
+          "champion": "ziggs",
+          "t": 692,
+          "why": "He outranges her attacks and clears the wave with bombs.",
+          "when": "He can't move away well. Engage beside Caitlyn at an early level still punishes him."
+        },
+        {
+          "champion": "jhin",
+          "t": 420,
+          "why": "The video cites good results for him here but gives no reason.",
+          "when": "A past ranked sample, not a reason to pick him by itself."
+        }
+      ]
+    },
+    {
+      "champion": "jinx",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [
+        {
+          "champion": "twitch",
+          "t": 317,
+          "why": "Late in the game he can hit her from outside her range.",
+          "when": "A late-game answer. In lane both of them are still scaling."
+        }
+      ]
     }
-  },
+  ],
+  "countersLeftOut": [
+    {
+      "named": "Galio",
+      "at": 332,
+      "reason": "Has his own chapter (Pyke and Rell named into him) but is not a support on this roster."
+    },
+    {
+      "named": "Sylas",
+      "at": 1518,
+      "reason": "Has his own chapter (Rell and Braum named into him) but is not a support on this roster."
+    },
+    {
+      "named": "Soraka into Yuumi",
+      "at": 1787,
+      "reason": "Heard as 'Ali, Soraka, and Leona', then 'all three' lock down the carry. Read as Alistar and Leona; Soraka does not fit the reason."
+    },
+    {
+      "named": "Malzahar and Ashe beside Jinx and Aphelios",
+      "at": 331,
+      "reason": "Not supports on this roster, and support partners stay in Synergy."
+    }
+  ],
   "playing": [
     {
       "champion": "aphelios",

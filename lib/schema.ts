@@ -804,7 +804,12 @@ const ChampionTip = z.object({
   video: z.string().optional(), // key in `videos`; absent = written from Riot's ability text
   t: z.number().int().nonnegative().optional(), // seconds into the video
   lanes: z.array(Role).nonempty().optional(), // the roles it is written for; absent = the video's role
-  spell: z.object({ key: z.enum(["P", "Q", "W", "E", "R"]), name: z.string() }).strict().optional(), // the ability to track, as Riot names it
+  // The ability to track, as Riot names it: its Data Dragon icon file (img/passive for P, img/spell otherwise, at
+  // `checked.dataDragon`), a few words on what kind of threat it is, and, for a spell that becomes others (Hwei), each one.
+  spell: z.object({
+    key: z.enum(["P", "Q", "W", "E", "R"]), name: z.string(), icon: z.string().regex(/^[\w.-]+\.png$/), cue: z.string().min(10).max(48),
+    forms: z.array(z.object({ keys: z.string(), name: z.string(), does: z.string() }).strict()).optional(),
+  }).strict(),
   strength: Line, // Watch: when the champion is dangerous, and what to do about it
   weakness: Line, // Window: when to fight
   trick: Line, // Trick: one positioning or trade tactic
@@ -818,6 +823,14 @@ const PlayingAdvice = z.object({
   supports: z.array(z.enum(SUPPORT_STYLES)).nonempty(), // styles only: named partners stay in the Synergy section
   why: Line, changes: Line,
 }).strict();
+// Champions a creator names into one champion (alan, 2026-12-29: "add the counters from the videos"). The creator's
+// suggestion, never a measured counter (counters.json) and never read by a score. `why` is the video's reason, `when` the
+// condition from the kit; `matched` says a name was recovered from what the video describes. No named pick = `none`.
+const CreatorCounters = z.object({
+  champion: ChampionId, role: Role, video: z.string(),
+  picks: z.array(z.object({ champion: ChampionId, t: z.number().int().nonnegative(), why: Line, when: Line, matched: Line.optional() }).strict()),
+  none: z.object({ t: z.number().int().nonnegative(), text: Line }).strict().optional(),
+}).strict().refine((c) => (c.picks.length > 0) !== !!c.none, "named picks, or the reason there are none");
 export const ChampionTips = z.object({
   note: z.string(),
   // The Riot ability text every line was read against, and the creator's claims that text does not settle (named on the card).
@@ -829,8 +842,14 @@ export const ChampionTips = z.object({
     role: Role, // the lane the video is about
     stance: z.enum(["against", "types"]), // tips against each champion, or an overview of lane types
   })),
-  laneTypes: z.object({ video: z.string(), types: z.record(LaneType, z.object({ label: z.string(), t: z.number().int().nonnegative() })) }),
+  laneTypes: z.object({ video: z.string(), grid: z.number().int().nonnegative(), // the moment of the lane-type matchup grid
+    types: z.record(LaneType, z.object({
+      label: z.string(), t: z.number().int().nonnegative(), read: Line, readAt: z.number().int().nonnegative(),
+      into: z.array(z.object({ type: LaneType, why: Line }).strict()), none: Line.optional(), // the types ahead of it in lane, by that grid
+    })) }),
   tips: z.array(ChampionTip),
+  counters: z.array(CreatorCounters),
+  countersLeftOut: z.array(z.object({ named: z.string(), at: z.number().int().nonnegative(), reason: z.string() }).strict()), // named in a video, not shown, and why
   playing: z.array(PlayingAdvice),
 });
 export type ChampionTips = z.infer<typeof ChampionTips>;

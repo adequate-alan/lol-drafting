@@ -960,20 +960,59 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-group + .dw-group { margin-top: var(--s4); }
 .dw-rows { display: grid; gap: 1px; }
 .dw-note { margin: var(--s3) 0 0; }
-/* Lane advice on a champion card: label column + one or two sentences each, credit line under them. Neutral rule: not a layer. */
-.dw-lane + .dw-lane { margin-top: var(--s5); }
-.dw-lane-head { margin: 0 0 var(--s3); font-size: var(--fs-sm); font-weight: var(--w-strong); }
-.dw-key { display: inline-block; min-width: 16px; padding: 0 var(--s1); border: 1px solid var(--border-strong); border-radius: var(--r-sm); font-family: var(--font-mono); font-size: var(--fs-2xs); line-height: 14px; text-align: center; text-decoration: none; color: var(--text); }
-.dw-lane .dw-tips { grid-template-columns: minmax(58px, max-content) 1fr; }
-@media (pointer: coarse) { .dw-lane .disclosure { margin-top: var(--s2); } .dw-lane .disclosure > summary { min-height: 44px; } }
+/* Lane advice on a champion card (alan, 2026-12-29): the ability to track as a tile, then stacked blocks (label above its
+   text, first sentence strong), then a creator's picks as chips. Tiles and chips open in place (.fold). Neutral: not a layer. */
+.dw-lane + .dw-lane { margin-top: var(--s6); padding-top: var(--s5); border-top: 1px solid var(--border); }
+.dw-lane-head { margin: 0 0 var(--s4); font-size: var(--fs-md); font-weight: var(--w-strong); }
 .dw-lane .disclosure-body p { margin: 0; color: var(--text); }
-.dw-tips { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s4); margin: 0; }
-.dw-tips dt { font-size: var(--fs-xs); font-weight: var(--w-strong); color: var(--text-muted); padding-top: 2px; }
-.dw-tips dd { margin: 0; }
-/* Colour tells the three lines apart (alan, 2026-12-07): the threat in the patch-verdict red, the opening in its green, the trick in gold. */
-.dw-tips dt.t-strong { color: var(--danger); }
-.dw-tips dt.t-weak { color: var(--success); }
-.dw-tips dt.t-trick { color: var(--accent-text); }
+.dw-lane .disclosure { margin-top: var(--s5); }
+.dw-lane .disclosure > summary { font-size: var(--fs-sm); }
+@media (pointer: coarse) { .dw-lane .disclosure > summary { min-height: 44px; } }
+.la-watch, .la-block { font-size: var(--fs); line-height: 1.45; }
+.la-block { margin-top: var(--s5); }
+.la-block p, .la-detail p, .la-none, .la-picks-sub { margin: 0; }
+.la-label { display: block; margin-bottom: var(--s2); font-size: var(--fs-sm); font-weight: var(--w-strong); color: var(--text-muted); }
+/* Colour tells the lines apart (alan, 2026-12-07): the threat in the patch-verdict red, the opening in its green, the trick in gold. */
+.la-label.t-strong { color: var(--danger); }
+.la-label.t-weak { color: var(--success); }
+.la-label.t-trick { color: var(--accent-text); }
+.la-rest { color: var(--text-muted); }
+.la-ability, .la-chip {
+  font: inherit; color: var(--text); text-align: left; cursor: pointer; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-lg);
+  transition: background-color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-ring); touch-action: manipulation;
+}
+.la-ability { display: flex; align-items: center; gap: var(--s5); width: 100%; padding: var(--s4); }
+.la-ability-text { display: grid; gap: var(--s1); flex: 1; min-width: 0; }
+.la-ability-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); font-size: var(--fs-lg); line-height: 1.25; }
+.la-cue { font-size: var(--fs-sm); line-height: 1.35; color: var(--text-muted); }
+.la-key { flex: none; min-width: 20px; padding: 0 var(--s2); border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface-sunken); font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 18px; text-align: center; white-space: nowrap; }
+.la-ability:hover, .la-chip:hover { background: var(--surface-hover); }
+.la-ability:active, .la-chip:active { background: var(--surface-press); }
+.la-ability[aria-expanded="true"], .la-chip[aria-expanded="true"] { border-color: var(--accent); background: var(--surface-sunken); }
+.la-ability:focus-visible, .la-chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.la-chevron { flex: none; width: 10px; height: 10px; margin-left: auto; background: var(--text-muted); mask: var(--chevron-mask) center / contain no-repeat; -webkit-mask: var(--chevron-mask) center / contain no-repeat; transition: transform var(--dur-slide) var(--ease-out); }
+[aria-expanded="true"] > .la-chevron { transform: rotate(90deg); }
+.la-chips { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.la-chip { display: inline-flex; align-items: center; gap: var(--s3); min-height: 36px; padding: var(--s2) var(--s4) var(--s2) var(--s2); font-size: var(--fs); font-weight: var(--w-control); }
+.la-chip.plain { padding-left: var(--s4); }
+@media (pointer: coarse), (max-width: 760px) { .la-chip { min-height: 44px; } .la-actions .btn { min-height: 44px; } .la-source a { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; } }
+.la-tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s2); }
+.la-tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--s4); border: 1px solid var(--border); border-radius: var(--r-sm); font-size: var(--fs-sm); font-weight: var(--w-control); }
+.la-detail { display: grid; gap: var(--s3); padding: var(--s4) 0 var(--s2) var(--s5); border-left: 1px solid var(--accent); margin: var(--s4) 0 0; font-size: var(--fs); line-height: 1.45; }
+.la-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); }
+.la-forms { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.la-forms li { display: flex; gap: var(--s4); align-items: baseline; }
+.la-picks { margin-top: var(--s6); padding-top: var(--s5); border-top: 1px solid var(--border); }
+.la-picks-head { margin: 0; font-size: var(--fs); font-weight: var(--w-strong); }
+.la-picks-sub { margin: var(--s1) 0 var(--s4); }
+.la-none { font-size: var(--fs); line-height: 1.45; }
+.la-chips ~ .la-none { margin-top: var(--s4); }
+.la-source a, .dw-tip-credit a { color: var(--accent-text); }
+.la-source a:hover { color: var(--text); }
+/* A panel that opens under its control: height by grid row, so a second tap turns it around from where it is (components/Fold.tsx). */
+.fold { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows var(--dur-slide) var(--ease-out), opacity var(--dur-select) ease-out, visibility 0s linear var(--dur-slide); }
+.fold.open { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows var(--dur-slide) var(--ease-out), opacity var(--dur-select) ease-out, visibility 0s; }
+.fold-in { min-height: 0; min-width: 0; overflow: hidden; }
 .dw-tip-credit { margin: var(--s3) 0 0; }
 .dw-tip-open { display: block; }
 .dw-tip-credit a { color: var(--accent-text); }
@@ -3489,6 +3528,8 @@ html.slot-dragging .hovercard { display: none; } /* no champion card opens under
     .sidebar.open { opacity: 1; transition: opacity var(--dur-panel) ease-out, visibility 0s; }
   }
   .check-mark { transform: none; }
+  .fold, .fold.open { transition: opacity var(--dur-select) ease-out; }   /* opens at its full height, only fading */
+  .la-chevron { transition: none; }
   .btn:active, .icon-btn:active, .btn.kb-press, .icon-btn.kb-press, :is(.champ-btn, .fit-icon, .cmp-champ):active .champ { transform: none; }
   .menu-btn .bar { transition: none; }
   .select-chevron, .disclosure > summary::before, .fit-toggle svg, .match-row .row-chevron { transition: none; }

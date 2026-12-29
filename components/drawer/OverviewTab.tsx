@@ -61,7 +61,8 @@ export function OverviewTab({ env, champ, tier }: { env: DrawerEnv; champ?: Cham
       <PinnedPlayers key={`${env.id}-${role}`} env={env} />
 
       {/* Lane advice for this champion in this role (alan, 2026-12-07 and 2026-12-29): display only, after his own records. */}
-      <LaneAdvice key={`lane-${env.id}-${role}`} advice={adviceFor(env.data.tips[env.id], role)} name={name(env.id)} />
+      <LaneAdvice key={`lane-${env.id}-${role}`} advice={adviceFor(env.data.tips[env.id], role)} name={name(env.id)} nameOf={name}
+        onView={env.canSelect ? (id) => env.select({ id, role }, true) : undefined} />
 
       <Section layer="pro" title="Pro evidence" end={more("pro", "Games and priority")}>
         {latest ? (

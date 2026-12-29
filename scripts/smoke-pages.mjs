@@ -1069,9 +1069,9 @@ await page.locator(".theme-toggle").click();
   check("drawer: a pinned player with games on the champion shows before Pro evidence (Ruler, Ashe)", pinIdx >= 0 && pinIdx < proIdx && /Ruler/.test(await text(".dw-pinned")), labels.join(" | "));
   // Creator lane tips on the card (alan, 2026-12-07): its own block after pinned players, credited with the moment.
   const against = await text(".dw-against");
-  const againstHref = await page.locator(".dw-against a").first().getAttribute("href").catch(() => null);
+  const againstHref = await page.locator(".dw-against .dw-tip-credit a").first().getAttribute("href").catch(() => null);
   const againstIdx = labels.findIndex((l) => /^Lane advice/.test(l));
-  check("drawer: Ashe shows Lane advice (against: Watch, Window, Trick; playing: type and support) before Pro evidence, linked to its moment in the video", againstIdx > pinIdx && againstIdx < proIdx && /Playing against Ashe[\s\S]*Watch[\s\S]*Window[\s\S]*Trick[\s\S]*Playing Ashe[\s\S]*Type[\s\S]*Support/.test(against) && /TheRealRaven/.test(against) && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]+&t=127s$/.test(againstHref ?? ""), `${againstIdx} ${againstHref}`);
+  check("drawer: Ashe shows Lane advice (against: Watch, Window, Trick; playing: type and support) before Pro evidence, linked to its moment in the video", againstIdx > pinIdx && againstIdx < proIdx && /Playing against Ashe[\s\S]*Watch for[\s\S]*Volley[\s\S]*Window[\s\S]*Trick[\s\S]*Playing Ashe[\s\S]*Lane type[\s\S]*Support style/.test(against) && /TheRealRaven/.test(against) && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]+&t=127s$/.test(againstHref ?? ""), `${againstIdx} ${againstHref}`);
   await page.locator(".dw-pin .dw-row").first().click().catch(() => {});
   const pinGame = await page.locator(".dw-pin.open .dw-detail a.dw-row").first().getAttribute("href").catch(() => "");
   check("drawer: a pinned player's game opens that exact build (champion, role, game, player)", /champion=ashe&role=BOT&game=\d+&player=685/.test(pinGame ?? ""), pinGame);
@@ -2466,6 +2466,11 @@ if (shots) {
       const p = await browser.newPage({ viewport: { width: w, height: h } });
       await foldChecks(p, base, check, "chromium", w);
     }
+  }
+  // Lane advice: the ability tile and the creator's picks open in place (alan, 2026-12-29): scripts/smoke-lane-advice.mjs
+  {
+    const { laneAdviceChecks } = await import("./smoke-lane-advice.mjs");
+    await laneAdviceChecks(browser, base, check, { shots });
   }
   // The ten motion patterns (alan's motion brief, Dec 18; the odometer replaced the Dec 11 count tick): scripts/smoke-motion-patterns.mjs
   {
