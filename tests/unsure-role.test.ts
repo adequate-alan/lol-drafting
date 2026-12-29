@@ -11,11 +11,12 @@ describe("phone enemy slots: unconfirmed role", () => {
     expect(room).toMatch(/\{provisional && <span className="slot-unsure-text">, \{unsureText\(role, tagNote\)\}<\/span>\}/);
     expect(room).toMatch(/role not confirmed/);
   });
-  it("shows the mark and the words on phones only; wider screens keep the visible role line", () => {
+  it("shows the mark and the spoken words where the role note has no room (to 1279px); wider screens keep the visible note", () => {
     expect(css).toMatch(/\.slot-unsure, \.slot-unsure-text \{ display: none; \}/);
     const at = css.indexOf(".slot-unsure, .slot-unsure-text { display: none; }");
     const block = css.slice(at, at + 900);
-    expect(block).toMatch(/@media \(max-width: 760px\)/);
+    expect(block).toMatch(/@media \(max-width: 1279px\)/);
+    expect(block).toMatch(/\.slot-auto \{ display: none; \}/);
     expect(block).toMatch(/\.slot-unsure \{[^}]*display: grid/);
     expect(block).toMatch(/\.slot-unsure-text \{[^}]*clip-path: inset\(50%\)/);
   });
