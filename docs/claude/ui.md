@@ -37,10 +37,21 @@
   **Lane advice** (alan, 2026-12-07, "take the insight for each champion and put it on the champ"; supports and the bot
   laner's own side added 2026-12-29; `components/drawer/LaneAdvice.tsx`, `lib/champion-tips.ts`, `data/champion-tips.json`,
   `tests/champion-tips.test.ts`): one section on the Overview, after Synergy and pinned players, in the open role only.
-  *Playing against X* has Watch (with the ability key), Window and Trick, coloured `--danger`, `--success` and
-  `--accent-text` (never oxblood, alan 2026-12-07); a support adds "How lane partners change it" folded. *Playing X* (bot
-  role only) has the lane type (flexible, up to two), how it wins and the support *styles* that fit, with "When this
-  changes" folded. Styles never name partners: those stay in Synergy, and a test keeps the styles in line with the saved
+  *Playing against X* leads with Watch for: one ability tile (Riot's icon from Data Dragon at `checked.dataDragon`, the key
+  or "Passive", the spell name and a few words on the threat) that opens what it does underneath. Then Window and Trick,
+  label above text, first sentence strong. Labels are `--danger`, `--success` and `--accent-text` (never oxblood, alan
+  2026-12-07); a support adds "How lane partners change it" folded. Icons come from `abilityArtUrl` (shared with Pro Builds);
+  a missing one leaves the key in the same 48px box. Hwei's E names its three spells in text, since Riot has no icon for
+  them. *Playing X* (bot role only) has the lane type (flexible, up to two; a type the video files opens its read), how it
+  wins and the support *styles* that fit, with "When this changes" folded.
+  **Creator's picks** (alan, 2026-12-29, "add the counters from the videos"; `counters` in the data): "<creator>'s picks
+  into X" are portrait chips; a tap opens the reason (from the video), a condition (from the kit) and a link to the moment,
+  one at a time. For a bot laner the video files, the lane types ahead of it are chips too. They are the creator's
+  suggestions, labelled as not our measured counters: never in `counters.json`, the Counters views, a score or a saved
+  pairing, and no win rate is shown. Only roster supports are named on support cards; a name recovered from a garbled line
+  says so (`matched`), a champion with no named counter says that, and names left out are in `countersLeftOut`.
+  Tiles and chips open in place (`components/Fold.tsx`): route, scroll, focus and board never change. Only "View X"
+  switches the champion, with the drawer's usual trail back. Rendered checks: `scripts/smoke-lane-advice.mjs`. Styles never name partners: those stay in Synergy, and a test keeps the styles in line with the saved
   defaults. Video tips say "<creator>'s read · Watch at m:ss"; a champion no video covers says "Written from the ability
   text". No embed, no thumbnail. Every roster support has a tip written for the support role. A support tip never shows on another role's card; bot-lane tips on mids stay, labelled.
   Not an evidence layer (`.layer.guide`, neutral rule): never read by a score, a ranking, Counters or a saved pairing.

@@ -101,7 +101,7 @@ Explicitly rejected: generic SaaS dashboards, eyebrow labels, hero-metric strips
 - **One chevron, one close mark** (Dec 22, 2026): `components/icons.tsx`, 10px, 1.5 stroke; a `Disclosure` draws the same chevron from `--chevron-mask`. No typed arrows, plus signs or × for a control.
 - **Long names** take up to two lines, then an ellipsis, breaking between words; the control beside them stays put, and opening the row, champion or slot always shows the full name, so it never depends on hover.
 - **A toolbar closes itself** unless a table sits directly under it.
-- One shared champion drawer for every page; one hover-card system; `Disclosure` for secondary detail, always showing its count when collapsed.
+- One shared champion drawer for every page; one hover-card system; `Disclosure` for secondary detail, always showing its count when collapsed; `Fold` for a panel owned by a tile or chip that opens under it in place.
 
 ## Motion and interaction standard
 

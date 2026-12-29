@@ -9,7 +9,7 @@ const settled = (page) => page.waitForFunction(() => !document.getAnimations().s
 
 export async function laneAdviceChecks(browser, base, check, { shots, art = true } = {}) {
   const context = async (w, h, theme, extra = {}) => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, isMobile: w < 1000, ...extra });
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, isMobile: w < 1000, deviceScaleFactor: shots ? 2 : 1, ...extra });
     if (!art) await ctx.route(/ddragon\.leagueoflegends\.com/, (r) => r.abort());
     await ctx.addInitScript((t) => { try { localStorage.setItem("theme", t); } catch {} }, theme);
     return ctx;
