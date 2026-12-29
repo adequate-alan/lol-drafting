@@ -102,6 +102,21 @@ describe("the videos' picks beside the ranked data", () => {
     expect(html("nautilus", "SUPPORT")).toContain("Rell into Nautilus.");
   });
 
+  it("credits top lane picks to the top lane creator, keeps off-role names out of the picks and caps a long list", () => {
+    const h = html("rumble", "TOP");
+    expect(h).toContain("1King&#x27;s read");
+    expect(h).not.toContain("TheRealRaven");
+    expect(h).toContain("not top laners on this site: Ryze.");
+    expect(pick("ambessa", "rumble", "TOP")).toBeUndefined();
+    const vayne = cardVideo(video, "vayne", "TOP");
+    expect(vayne.strong.length).toBeGreaterThan(15);
+    const v = html("vayne", "TOP");
+    expect(v).toContain('class="oc-more" aria-expanded="false"');
+    for (const p of vayne.strong) expect(v.split(`aria-label="${names.vayne} into ${names[p.into].replace("'", "&#x27;")}"`).length, p.into).toBe(2);
+    expect(html("nautilus", "SUPPORT")).toContain("TheRealRaven&#x27;s read");
+    expect(html("smolder", "TOP")).toMatch(/No video covers Smolder as top/);
+  });
+
   it("says so when the ranked games point the other way, without changing either side", () => {
     const forced = overviewCounters(champions, dpm.map((r) => (r.role === "SUPPORT" && r.champion === "rell" && r.enemy === "nautilus" ? { ...r, winRate: 0.44 } : r)), undefined, pairs);
     const v = videoCounters(tips, forced), h = html("rell", "SUPPORT", forced, v);

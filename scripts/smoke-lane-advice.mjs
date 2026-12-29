@@ -4,8 +4,9 @@
 // change. Also: 44px targets on touch, no sideways scroll, fast repeated taps, a missing icon, reduced motion, Escape, Back.
 const WIDTHS = [[320, 700], [390, 844], [430, 932], [1440, 900]];
 const CARDS = [["nautilus", "support", "Dredge Line"], ["blitzcrank", "support", "Rocket Grab"], ["xayah", "bot", "Featherstorm"], ["hwei", "support", "Subject: Torment"], ["caitlyn", "bot", "Yordle Snap Trap"], ["jinx", "bot", "Get Excited!"],
-  ["jhin", "bot", ""], ["ahri", "mid", "Charm"], ["cassiopeia", "mid", "Twin Fang"], ["hwei", "mid", "Subject: Torment"], ["ziggs", "mid", "Satchel Charge"]];
-const SHOTS = ["nautilus-support", "caitlyn-bot", "hwei-support", "jhin-bot", "blitzcrank-support", "ahri-mid"];
+  ["jhin", "bot", ""], ["ahri", "mid", "Charm"], ["cassiopeia", "mid", "Twin Fang"], ["hwei", "mid", "Subject: Torment"], ["ziggs", "mid", "Satchel Charge"],
+  ["aatrox", "top", "The Darkin Blade"], ["ambessa", "top", "Cunning Sweep"], ["rumble", "top", "Flamespitter"], ["sion", "top", "Decimating Smash"], ["vayne", "top", "Condemn"]];
+const SHOTS = ["nautilus-support", "caitlyn-bot", "hwei-support", "jhin-bot", "blitzcrank-support", "ahri-mid", "aatrox-top", "ambessa-top", "rumble-top", "sion-top", "vayne-top"];
 const ability = ".la-ability", chip = ".oc-video .la-chip", counter = ".oc-data .la-chip", INTO = '[aria-label$="weak against, from the video"]';
 const settled = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.effect?.target?.closest?.(".la-watch, .dw-counters, .drawer")), null, { timeout: 3000 }).catch(() => {});
 
@@ -47,7 +48,7 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
       await openCard(page, id, role);
       if (keep(id, role)) await shoot(page, `${id}-${role}-${w}-${theme}-closed`);
       const press = (sel) => (w < 1000 ? page.locator(sel).first().tap() : page.locator(sel).first().click());
-      for (const sel of [ability, chip, `${INTO} .la-chip`, counter]) {
+      for (const sel of [ability, chip, `${INTO} .la-chip`, ".oc-more", ".oc-more + .fold .la-chip", counter]) {
         if (!(await page.locator(sel).count()) || (await page.locator(sel).first().getAttribute("aria-expanded")) === "true") continue; // the first pick can be the first weak one
         await page.locator(sel).first().scrollIntoViewIfNeeded();
         const a = await state(page, sel);
@@ -77,7 +78,7 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
       // The videos lead: their group comes first and ranked-only rows follow, and no opponent is listed in both.
       const order = await page.evaluate(() => [...document.querySelectorAll(".dw-counters .oc-head")].map((e) => e.textContent));
       const twice = await page.evaluate(() => { const n = (s) => [...document.querySelectorAll(`${s} .la-chip [data-champ]`)].map((e) => e.dataset.champ); const v = n(".oc-video"); return n(".oc-data").filter((x) => v.includes(x)); });
-      if (order.join() !== (order.length === 2 ? "TheRealRaven's read,Ranked data only" : "Ranked data") || twice.length) bad.push([id, "groups", order, twice]);
+      if (order.join() !== (order.length === 2 ? `${role === "top" ? "1King" : "TheRealRaven"}'s read,Ranked data only` : "Ranked data") || twice.length) bad.push([id, "groups", order, twice]);
       if (keep(id, role)) await shoot(page, `${id}-${role}-${w}-${theme}-open`);
     }
     check(`lane advice ${w} ${theme}: the ability, a video pick and a ranked counter open in place (route, board, scroll and the control stay put), nothing clipped, ${w < 1000 ? "44px targets, " : ""}${art ? "Riot's icons load" : "icons not checked"}`, !bad.length && !errors.length, JSON.stringify([bad.slice(0, 3), errors]).slice(0, 900));

@@ -1,4 +1,4 @@
-// The counters TheRealRaven's videos name, ahead of the ranked rows on a champion card (alan, 2026-12-29: "are these
+// The counters the creators' videos name (TheRealRaven for bot, support and mid, 1King for top), ahead of the ranked rows on a champion card (alan, 2026-12-29: "are these
 // counters also reinforced by the video if not i want that reviewed and favor vid side"). Three kinds, never mixed:
 //   named     the video names this champion into that one, with the moment it does
 //   inferred  only the video's lane-type grid, or a style it names, covers the pair; the lane types are the video's own
@@ -22,6 +22,7 @@ export interface NamedPick {
 export interface VideoCounters {
   named: NamedPick[];
   none: Record<string, { text: string; credit: Credit }>; // `${champion}|${role}`: the advice where no champion is named into it
+  offRole: Record<string, string[]>; // also named into it, but not listed in that role on this site: names only, never a pick
   styles: Record<string, { label: string; why: string; examples: string[]; credit: Credit }>; // a style named into it instead
   lane: { // the bot-lane grid
     types: Record<string, { label: string; into: { type: string; why: string; both?: Credit }[]; none?: string }>; // `into`: the types ahead of it in lane; `both`: goes either way
@@ -46,12 +47,13 @@ export function verdictOf(row: CounterRow | undefined): Verdict {
 
 export function videoCounters(data: ChampionTips, measured: Pick<OverviewCounters, "pairs">): VideoCounters {
   const { laneTypes } = data;
-  const out: VideoCounters = { named: [], none: {}, styles: {}, lane: { types: {}, filed: {}, grid: creditAt(data, laneTypes.video, laneTypes.grid), wholeGame: creditAt(data, laneTypes.video, laneTypes.wholeGame) } };
+  const out: VideoCounters = { named: [], none: {}, offRole: {}, styles: {}, lane: { types: {}, filed: {}, grid: creditAt(data, laneTypes.video, laneTypes.grid), wholeGame: creditAt(data, laneTypes.video, laneTypes.wholeGame) } };
   for (const c of data.counters) {
     const key = `${c.champion}|${c.role}`;
     for (const { champion: pick, t, ...rest } of c.picks)
       out.named.push({ pick, into: c.champion, role: c.role, ...rest, credit: creditAt(data, c.video, t), verdict: verdictOf(measured.pairs[pairKey(pick, c.role, c.champion)]) });
     if (c.none) out.none[key] = { text: c.none.text, credit: creditAt(data, c.video, c.none.t) };
+    if (c.offRole) out.offRole[key] = c.offRole.map((o) => o.name);
     if (c.style) { const { t, ...rest } = c.style; out.styles[key] = { ...rest, credit: creditAt(data, c.video, t) }; }
   }
   for (const [k, t] of Object.entries(laneTypes.types)) out.lane.types[k] = { label: t!.label, into: t!.into.map(({ depends, ...i }) => ({ ...i, ...(depends && { both: creditAt(data, depends.video, depends.t) }) })), none: t!.none };
@@ -61,7 +63,7 @@ export function videoCounters(data: ChampionTips, measured: Pick<OverviewCounter
 
 /** Lane types (or a style) as chips: the group, why it is ahead, and its champions. */
 export interface TypePick { key: string; label: string; why: string; examples: string[]; credit: Credit; kind: "lane" | "style"; both?: true }
-export interface CardVideo { strong: NamedPick[]; weak: NamedPick[]; strongTypes: TypePick[]; weakTypes: TypePick[]; none?: { text: string; credit: Credit }; covered: boolean }
+export interface CardVideo { strong: NamedPick[]; weak: NamedPick[]; strongTypes: TypePick[]; weakTypes: TypePick[]; none?: { text: string; credit: Credit }; offRole: string[]; creator: string; covered: boolean }
 
 /** What one card shows from the videos. `strong`: pairs where this champion is the one named; `weak`: named into it. */
 export function cardVideo(v: VideoCounters, id: string, role: Role): CardVideo {
@@ -75,7 +77,8 @@ export function cardVideo(v: VideoCounters, id: string, role: Role): CardVideo {
   const style = v.styles[`${id}|${role}`];
   if (style) weakTypes.push({ key: "style", ...style, kind: "style" });
   const none = v.none[`${id}|${role}`];
-  return { strong, weak, strongTypes, weakTypes, none, covered: strong.length + weak.length + strongTypes.length + weakTypes.length > 0 || !!none };
+  const creator = (weak[0] ?? strong[0] ?? none ?? weakTypes[0] ?? strongTypes[0])?.credit.creator ?? v.lane.grid.creator;
+  return { strong, weak, strongTypes, weakTypes, none, offRole: v.offRole[`${id}|${role}`] ?? [], creator, covered: strong.length + weak.length + strongTypes.length + weakTypes.length > 0 || !!none };
 }
 
 /** Which of two champions the videos favor without naming the pair: +1 for `a`, -1 for `b`, 0 when they say nothing. */

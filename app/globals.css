@@ -1016,6 +1016,9 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .oc-tag.differs { color: var(--caution); }
 .oc-data .la-chip { border-color: var(--border); }
 .oc-ranked { display: grid; gap: var(--s1); padding-top: var(--s3); border-top: 1px solid var(--border); }
+.oc-more { display: inline-flex; align-items: center; gap: var(--s3); min-height: 32px; margin-top: var(--s2); padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer; }
+.oc-more:hover { color: var(--text); }
+@media (pointer: coarse), (max-width: 760px) { .oc-more { min-height: 44px; } }
 .oc-none-named { margin: var(--s4) 0 0; font-size: var(--fs); line-height: 1.45; }
 .oc-sub { margin: 0; }
 .oc-side { margin-top: var(--s4); }

@@ -56,6 +56,11 @@
   captions when alan sends them; garbled lines are left out, captions are never committed. Two later videos are recuts of
   the bot lane ones: six bot tips now follow the clearer recut (scd2KLM2KA4), and is1BFqUWweQ backs one lane-type line. Not covered: Galio and Sylas
   as supports, Ezreal and Pantheon as mids, which the videos include but the roster does not list in those roles.
+  **Top lane** (alan, 2026-12-29, "same rule applies"): 49 top tips and their named counters come from 1King's
+  "HOW TO COUNTER ALL TOPLANERS" (jRMg2TX5y18). Karma, Pantheon and Poppy have chapters but are not top laners here; Anivia,
+  Aurora, Galio, Rengar, Smolder, Tahm Kench, Twisted Fate, Udyr and Varus have none and get no top tip. Claims Riot's text
+  doesn't hold are reworded or dropped (Ambessa's slam favors the first enemy hit, not an "isolated" one). The creator mains
+  Olaf, calls the Rumble picks subjective, and doesn't name Ambessa into Rumble.
   Auto-captions misname champions: file a chapter under the champion whose abilities it describes, or leave it out.
 - **Counters on the Overview** (alan, 2026-12-29, "both Synergies and Counters directly in the Overview"; later that day
   "are these counters also reinforced by the video if not i want that reviewed and favor vid side"):
@@ -74,7 +79,9 @@
   Win rates are whole games, never a lane claim, and are shown as stored with games, patch, rank and date; a row held only
   on the opponent's page is marked. Each list keeps its own open panel under all of its chips, so nothing above a pressed
   chip ever closes and moves it. Not in `counters.json`, the Counters views, a score or a saved pairing (tested). Names
-  left out are in `countersLeftOut`; a name recovered from a garbled line says so (`matched`). Count what the videos back
+  left out are in `countersLeftOut`; a champion named but not listed in the role here is `offRole`, shown by name under
+  Weak against, never as a pick. The group is headed by that role's own creator. Past six picks a side folds into "N more
+  named" under its own control (Vayne is named into twenty top laners), which says how many of those the ranked data differs on; a name recovered from a garbled line says so (`matched`). Count what the videos back
   with `npx tsx scripts/audit-video-counters.ts [counters.json]`.
 - **Duo plan** (alan, 2026-12-29, the duo guide "in Synergies"; `components/DuoPlan.tsx`, `lib/duo-types.ts`,
   `data/duo-types.json`, `tests/duo-types.test.ts`, `scripts/smoke-duo-plan.mjs`): last block of the Overview on the Bot

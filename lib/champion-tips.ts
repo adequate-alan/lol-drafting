@@ -24,7 +24,9 @@ export interface ChampionAdvice { against: CardTip[]; playing?: PlayTip; checked
 export interface RoleAdvice { tip?: CardTip; playing?: PlayTip; checked: string }
 
 const STYLE_LABEL: Record<(typeof SUPPORT_STYLES)[number], string> = { engage: "Engage", catch: "Catch", enchanter: "Enchanter", peel: "Peel", poke: "Poke" };
-const clock = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+const two = (n: number) => String(n).padStart(2, "0");
+/** "1:05", or "1:10:27" past the hour, as YouTube writes it. */
+const clock = (t: number) => (t < 3600 ? `${Math.floor(t / 60)}:${two(t % 60)}` : `${Math.floor(t / 3600)}:${two(Math.floor(t / 60) % 60)}:${two(t % 60)}`);
 const at = (url: string, t: number) => { const u = new URL(url); u.searchParams.set("t", `${t}s`); return u.toString(); };
 
 /** The credit for one moment of a video. */
@@ -40,7 +42,7 @@ export function laneAdvice(data: ChampionTips): Record<string, ChampionAdvice> {
   for (const { champion, video, t, lanes, spell, strength, weakness, trick, partners } of data.tips) {
     of(champion).against.push({ lanes: lanes ?? [data.videos[video!].role],
       spell: { ...spell, icon: abilityArtUrl(data.checked.dataDragon, spell.key, spell.icon) }, strength, weakness, trick, partners,
-      unconfirmed: video != null ? data.checked.unconfirmed.find((u) => u.champion === champion)?.claim : undefined,
+      unconfirmed: video != null ? data.checked.unconfirmed.find((u) => u.champion === champion && (!u.role || (lanes ?? [data.videos[video].role]).includes(u.role)))?.claim : undefined,
       credit: video != null ? credit(video, t!) : undefined });
   }
   const type = (k: (typeof data.playing)[number]["type"]) => data.laneTypes.types[k]!;

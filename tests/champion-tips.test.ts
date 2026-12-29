@@ -15,7 +15,7 @@ const champions = Files["champions.json"].parse(read("champions.json"));
 const cards = laneAdvice(data);
 const roster = (role: Role) => champions.filter((c) => c.roles.includes(role)).map((c) => c.id);
 const html = (id: string, role: Role, name = id) => renderToStaticMarkup(createElement(LaneAdvice, { advice: adviceFor(cards[id], role), name }));
-const ADC = "37ynidQoMUM", ADC2 = "scd2KLM2KA4", SUPPORT = "ehU7WipcNSQ", MID = "TgbMkTRZDyk";
+const ADC = "37ynidQoMUM", ADC2 = "scd2KLM2KA4", SUPPORT = "ehU7WipcNSQ", MID = "TgbMkTRZDyk", TOP = "jRMg2TX5y18";
 const counterLines = data.counters.flatMap((c) => [...c.picks.flatMap((p) => [p.why, p.when, p.matched ?? ""]), c.none?.text ?? "", c.style?.why ?? ""].map((s) => [c.champion, s]));
 const lines = [...counterLines, ...data.tips.map((t) => [t.champion, t.spell.cue]), ...Object.entries(data.laneTypes.types).flatMap(([k, t]) => [t!.read, t!.none ?? "", ...t!.into.map((i) => i.why)].map((s) => [k, s])),
   ...data.tips.flatMap((t) => [t.strength, t.weakness, t.trick, t.partners ?? ""].map((s) => [t.champion, s])),
@@ -61,7 +61,7 @@ describe("lane advice data", () => {
 
   it("holds one record per champion and video, each a roster champion inside the video", () => {
     const count = (v?: string) => data.tips.filter((t) => t.video === v).length;
-    expect([count(ADC), count(ADC2), count(SUPPORT), count(MID), count(undefined)]).toEqual([28, 6, 37, 43, 20]);
+    expect([count(ADC), count(ADC2), count(SUPPORT), count(MID), count(TOP), count(undefined)]).toEqual([28, 6, 37, 43, 49, 20]);
     expect(new Set(data.tips.map((t) => `${t.champion}|${t.video ?? t.lanes}`)).size).toBe(data.tips.length);
     for (const t of data.tips) {
       expect(champions.some((c) => c.id === t.champion), t.champion).toBe(true);
@@ -75,7 +75,7 @@ describe("lane advice data", () => {
   });
 
   it("follows each video's chapter order, so each timestamp opens that champion's chapter", () => {
-    for (const v of [ADC, ADC2, SUPPORT, MID]) {
+    for (const v of [ADC, ADC2, SUPPORT, MID, TOP]) {
       const times = data.tips.filter((t) => t.video === v).map((t) => t.t!);
       expect([...times].sort((a, b) => a - b)).toEqual(times);
       expect(new Set(times).size).toBe(times.length);
@@ -83,6 +83,7 @@ describe("lane advice data", () => {
     expect(cards.aphelios.against[0].credit).toMatchObject({ time: "1:05", href: "https://www.youtube.com/watch?v=37ynidQoMUM&t=65s", creator: "TheRealRaven" });
     expect(cards.ziggs.against[0].credit!.time).toBe("31:15");
     expect(cards.blitzcrank.against[0].credit!.time).toBe("2:30");
+    expect(adviceFor(cards.vayne, "TOP")!.tip!.credit!.time).toBe("1:09:04");
   });
 
   it("names abilities as Riot does, wherever a recorded build stores the name", () => {
@@ -200,12 +201,42 @@ describe("lane advice on the card", () => {
     for (const x of ["HweiE.png", "Grim Visage", "Gaze of the Abyss", "Crushing Maw"]) expect(html("hwei", "SUPPORT")).toContain(x);
   });
 
+  it("covers the top laners 1King's video covers, and leaves the rest without a top tip (alan, 2026-12-29)", () => {
+    const top = data.tips.filter((t) => t.video === TOP).map((t) => t.champion);
+    for (const id of top) { expect(roster("TOP"), id).toContain(id); expect(adviceFor(cards[id], "TOP")!.tip!.credit!.creator, id).toBe("1King"); }
+    expect(roster("TOP").filter((id) => !top.includes(id)).sort()).toEqual(["anivia", "aurora", "galio", "rengar", "smolder", "tahm-kench", "twisted-fate", "udyr", "varus"]);
+    expect(data.countersLeftOut.filter((x) => x.video === TOP).map((x) => x.named)).toEqual(["Karma", "Pantheon", "Poppy", "Illaoi: a second name"]);
+    // Named, but not top laners here: shown by name, never as a pick.
+    const names = new Map(champions.map((c) => [c.name, c.id]));
+    for (const c of data.counters) for (const o of c.offRole ?? []) { const id = names.get(o.name); if (id) expect(roster(c.role), `${o.name} into ${c.champion}`).not.toContain(id); expect(o.t).toBeLessThan(data.videos[c.video].duration); }
+  });
+
+  it("keeps the top lane claims to what the video and Riot's text both hold", () => {
+    const tip = (id: string) => { const t = data.tips.find((x) => x.video === TOP && x.champion === id)!; return `${t.strength} ${t.weakness} ${t.trick}`; };
+    const into = (id: string) => data.counters.find((c) => c.role === "TOP" && c.champion === id)!;
+    // Riot: the slam does full damage to the first enemy hit, so a minion in front takes it. Not "isolated".
+    expect(tip("ambessa")).toMatch(/first enemy hardest/);
+    expect(tip("ambessa")).not.toMatch(/isolated/);
+    expect(tip("rumble")).toMatch(/lowers your magic resistance/);
+    expect(tip("rumble")).not.toMatch(/infinite/);
+    // Ambessa is not named into Rumble, so the ranked row stays ranked only.
+    expect(into("rumble").picks.map((p) => p.champion)).toEqual(["kayle", "galio", "irelia", "aurora"]);
+    for (const p of into("rumble").picks) expect(p.why).toMatch(/subjective/);
+    expect(into("sion").picks.map((p) => p.champion)).toEqual(["gwen", "fiora", "vayne", "yorick", "ambessa", "darius"]);
+    for (const id of ["kayle", "nasus"]) expect([into(id).picks.length, !!into(id).none], id).toEqual([0, true]);
+    expect(into("trundle").picks.filter((p) => p.phase === "Before his items").map((p) => p.champion)).toEqual(["malphite", "ornn"]);
+    // The bot lane video's open claim about Vayne stays off her top card.
+    expect(adviceFor(cards.vayne, "TOP")!.tip!.unconfirmed).toBeUndefined();
+    expect(adviceFor(cards.vayne, "BOT")!.tip!.unconfirmed).toMatch(/Condemn/);
+  });
+
   it("names only champions the roster plays in that role as a creator's picks, or says there is none", () => {
     const named = data.counters.filter((c) => c.picks.length);
-    expect([data.counters.length, named.length, data.counters.reduce((n, c) => n + c.picks.length, 0)]).toEqual([110, 77, 133]);
+    expect([data.counters.length, named.length, data.counters.reduce((n, c) => n + c.picks.length, 0)]).toEqual([159, 124, 419]);
     // Every champion with a chapter in the support video is answered: named picks or none.
     expect(data.counters.filter((c) => c.role === "SUPPORT").map((c) => c.champion).sort()).toEqual(data.tips.filter((t) => t.video === SUPPORT).map((t) => t.champion).sort());
     expect(data.counters.filter((c) => c.role === "MID").map((c) => c.champion)).toEqual(data.tips.filter((t) => t.video === MID).map((t) => t.champion));
+    expect(data.counters.filter((c) => c.role === "TOP").map((c) => c.champion)).toEqual(data.tips.filter((t) => t.video === TOP).map((t) => t.champion));
     for (const c of data.counters) {
       const chapter = data.tips.findIndex((t) => t.video === c.video && t.champion === c.champion);
       for (const p of c.picks) {

@@ -43,7 +43,8 @@
       {
         "champion": "vayne",
         "claim": "Flash changing the angle of Condemn",
-        "note": "Riot's text describes the knockback, not Flash during the bolt's flight."
+        "note": "Riot's text describes the knockback, not Flash during the bolt's flight.",
+        "role": "BOT"
       },
       {
         "champion": "samira",
@@ -61,6 +62,10 @@
     "therealraven": {
       "name": "TheRealRaven",
       "url": "https://www.youtube.com/@TheRealRavennn"
+    },
+    "1king": {
+      "name": "1King",
+      "url": "https://www.youtube.com/@1King_lol"
     }
   },
   "videos": {
@@ -117,6 +122,15 @@
       "duration": 1949,
       "captions": "auto",
       "role": "BOT",
+      "stance": "against"
+    },
+    "jRMg2TX5y18": {
+      "creator": "1king",
+      "title": "HOW TO COUNTER ALL TOPLANERS IN LEAGUE OF LEGENDS!",
+      "url": "https://www.youtube.com/watch?v=jRMg2TX5y18",
+      "duration": 5015,
+      "captions": "auto",
+      "role": "TOP",
       "stance": "against"
     }
   },
@@ -2297,6 +2311,692 @@
       "strength": "Satchel Charge is his only way to stop a dive, and Bouncing Bomb pokes from very far. It also finishes low towers.",
       "weakness": "He has no dash of his own. Go in after Satchel Charge is used.",
       "trick": "Keep moving sideways, since his bombs land where you were heading. Clear waves early so he can't hit your tower for free."
+    },
+    {
+      "champion": "aatrox",
+      "video": "jRMg2TX5y18",
+      "t": 65,
+      "spell": {
+        "key": "Q",
+        "name": "The Darkin Blade",
+        "icon": "AatroxQ.png",
+        "cue": "Three slams that hurt most at the edge"
+      },
+      "strength": "The edge of each slam knocks you up and hurts far more than the rest. He heals from the damage he deals, most of all during World Ender.",
+      "weakness": "Step inside or past the edge of each slam. Once Umbral Dash is used, he has little left to line up the next one.",
+      "trick": "Let him dash into you instead of chasing him. If he follows the first slam with Umbral Dash forward, the rest are hard to aim."
+    },
+    {
+      "champion": "akali",
+      "video": "jRMg2TX5y18",
+      "t": 139,
+      "spell": {
+        "key": "Q",
+        "name": "Five Point Strike",
+        "icon": "AkaliQ.png",
+        "cue": "Kunai fan that sets up her passive"
+      },
+      "strength": "She punishes champions who walk up to attack, and she snowballs hard from a lead. All of her damage is magic.",
+      "weakness": "Her wave clear is modest. Push waves into her and skip the fights she wants. Magic resistance slows her down a lot.",
+      "trick": "Step back and forth to bait Five Point Strike. When it misses she can't set up her passive attack, so trade then."
+    },
+    {
+      "champion": "ambessa",
+      "video": "jRMg2TX5y18",
+      "t": 232,
+      "spell": {
+        "key": "Q",
+        "name": "Cunning Sweep / Sundering Slam",
+        "icon": "AmbessaQ.png",
+        "cue": "Sweep, then a slam on the first enemy hit"
+      },
+      "strength": "She rarely kills from full health. She chips you down with short trades, then goes all in. She scales well and handles tanks and squishies alike.",
+      "weakness": "She escapes with the short dash after each ability. Bait two of them forward near your side of the lane, then go in.",
+      "trick": "Fight inside your wave. The follow-up slam hits the first enemy hardest, so a minion in front of you takes the worst of it."
+    },
+    {
+      "champion": "camille",
+      "video": "jRMg2TX5y18",
+      "t": 358,
+      "spell": {
+        "key": "W",
+        "name": "Tactical Sweep",
+        "icon": "CamilleW.png",
+        "cue": "Sweep whose outer half slows and heals her"
+      },
+      "strength": "The outer half of Tactical Sweep hurts, slows you and heals her. She spikes when Sheen and Trinity Force are finished.",
+      "weakness": "She lacks wave clear early, so recalls against her are cheap. Fight in the gaps between her item spikes.",
+      "trick": "Step into Tactical Sweep rather than away from it. The inner half does less and gives her no healing."
+    },
+    {
+      "champion": "chogath",
+      "video": "jRMg2TX5y18",
+      "t": 451,
+      "spell": {
+        "key": "W",
+        "name": "Feral Scream",
+        "icon": "FeralScream.png",
+        "cue": "Silence in a wide cone"
+      },
+      "strength": "He heals each time he kills a unit, so slow trades beside his wave favor him. He deals almost only magic damage.",
+      "weakness": "He is slow. Fight away from his minions, before he can heal back by killing them.",
+      "trick": "Feast is a finisher. Stay above the health it takes, or play a champion too healthy to be eaten."
+    },
+    {
+      "champion": "darius",
+      "video": "jRMg2TX5y18",
+      "t": 528,
+      "spell": {
+        "key": "Q",
+        "name": "Decimate",
+        "icon": "DariusCleave.png",
+        "cue": "Outer ring that hurts, bleeds and heals"
+      },
+      "strength": "He wants one long fight from full health. At five bleed stacks he gains massive attack damage. Never get pulled near his tower.",
+      "weakness": "Short, even trades suit you, since your burst lands before his. Fight mid lane or on your side, after Apprehend or Decimate misses.",
+      "trick": "Stand inside the swing of Decimate. The handle does less, adds no bleed stack and gives him no healing."
+    },
+    {
+      "champion": "dr-mundo",
+      "video": "jRMg2TX5y18",
+      "t": 647,
+      "spell": {
+        "key": "Q",
+        "name": "Infected Bonesaw",
+        "icon": "DrMundoQ.png",
+        "cue": "Cleaver poke that slows and heals him"
+      },
+      "strength": "He stays far back and throws Infected Bonesaw instead of fighting. With several levels and items he becomes hard to stop.",
+      "weakness": "He loses most early all-ins. Stack waves, crash a big one into him and look for a dive with your jungler.",
+      "trick": "Healing reduction does little early. It matters once his ultimate and Heart Zapper have ranks."
+    },
+    {
+      "champion": "fiora",
+      "video": "jRMg2TX5y18",
+      "t": 781,
+      "spell": {
+        "key": "W",
+        "name": "Riposte",
+        "icon": "FioraW.png",
+        "cue": "Parry that answers your key spell"
+      },
+      "strength": "Hitting Vitals gives her damage, healing and speed. Riposte blocks everything for a moment and stuns you if it stops your crowd control.",
+      "weakness": "Her Vitals are what win trades. Step far enough away and the open one disappears, then opens on another side of you.",
+      "trick": "Hug a wall when a Vital opens on that side of you. She can't reach it there."
+    },
+    {
+      "champion": "gangplank",
+      "video": "jRMg2TX5y18",
+      "t": 900,
+      "spell": {
+        "key": "E",
+        "name": "Powder Keg",
+        "icon": "GangplankE.png",
+        "cue": "Barrels that explode when he hits them"
+      },
+      "strength": "His barrels and burning melee hits make him a lane bully who also scales very well. Parrrley hurts more once he has Sheen.",
+      "weakness": "Barrels come back slowly early on. When he spends two on you, crash the wave or go in.",
+      "trick": "Hit a barrel yourself to defuse it. He is squishy, so a used Flash makes him an easy target for your jungler."
+    },
+    {
+      "champion": "garen",
+      "video": "jRMg2TX5y18",
+      "t": 998,
+      "spell": {
+        "key": "Q",
+        "name": "Decisive Strike",
+        "icon": "GarenQ.png",
+        "cue": "Silencing hit that sheds slows"
+      },
+      "strength": "He regenerates whenever nobody hits him, and Demacian Justice executes low health targets. He trades and goes all in with no mana to manage.",
+      "weakness": "Keep hitting him so his passive stays off. With Conqueror he is easier to run down; with Phase Rush, play a slower lane near his side.",
+      "trick": "Leave the fight before you are low. His ultimate gets stronger with your missing health."
+    },
+    {
+      "champion": "gnar",
+      "video": "jRMg2TX5y18",
+      "t": 1112,
+      "spell": {
+        "key": "R",
+        "name": "GNAR!",
+        "icon": "GnarR.png",
+        "cue": "Mega Gnar throw that stuns on walls"
+      },
+      "strength": "Small, he kites well but is squishy. As Mega Gnar he is hard to dive or trade with, and his ultimate stuns you against a wall.",
+      "weakness": "Run him down while he is small, above all in the first levels. In melee range he can rarely fight back.",
+      "trick": "Decide before the fight which form you want to face, and watch his Rage bar. Stay off the walls when it is nearly full."
+    },
+    {
+      "champion": "gragas",
+      "video": "jRMg2TX5y18",
+      "t": 1225,
+      "spell": {
+        "key": "E",
+        "name": "Body Slam",
+        "icon": "GragasE.png",
+        "cue": "Charge that knocks you up"
+      },
+      "strength": "He wants to hit the wave and you with the same cask, and his ultimate can throw you into his tower. He deals mostly magic damage.",
+      "weakness": "He starts weak, burns through mana and farms poorly under his tower. Build your lead in the first levels.",
+      "trick": "Don't trade over and over through the wave. Mercury's Treads are worth considering, since his combo leans on crowd control."
+    },
+    {
+      "champion": "gwen",
+      "video": "jRMg2TX5y18",
+      "t": 1338,
+      "spell": {
+        "key": "W",
+        "name": "Hallowed Mist",
+        "icon": "GwenW.png",
+        "cue": "Mist that shuts out attackers from outside"
+      },
+      "strength": "Weak at first, but she spikes at level 6 with Ignite. In Hallowed Mist she can't be targeted from outside it.",
+      "weakness": "Trade, slow push and dive with your jungler early. She loses most early all-ins.",
+      "trick": "Never chase her around her tower. From inside the mist she can hit you while you can't target her."
+    },
+    {
+      "champion": "heimerdinger",
+      "video": "jRMg2TX5y18",
+      "t": 1437,
+      "spell": {
+        "key": "E",
+        "name": "CH-2 Electron Storm Grenade",
+        "icon": "HeimerdingerE.png",
+        "cue": "Grenade that stuns and charges his turrets"
+      },
+      "strength": "His turrets push every wave and can turn a gank around. He is dangerous when Hextech Micro-Rockets or the grenade lands, since both charge them.",
+      "weakness": "Dodge or bait the grenade and the rockets. Right after them is a short window to go in.",
+      "trick": "Some magic resistance or Exhaust makes it hard for him to burst you from full health."
+    },
+    {
+      "champion": "illaoi",
+      "video": "jRMg2TX5y18",
+      "t": 1538,
+      "spell": {
+        "key": "E",
+        "name": "Test of Spirit",
+        "icon": "IllaoiE.png",
+        "cue": "Pulls out your spirit to hit it"
+      },
+      "strength": "Around her tentacles she can beat you while far behind, because she scales with levels. Test of Spirit starts most of it.",
+      "weakness": "Dodge Test of Spirit, then go in at once. Her best window is gone until it comes back.",
+      "trick": "You don't have to fight her. Clear waves, stay away from her tentacles and make her join team fights without a setup."
+    },
+    {
+      "champion": "irelia",
+      "video": "jRMg2TX5y18",
+      "t": 1661,
+      "spell": {
+        "key": "E",
+        "name": "Flawless Duet",
+        "icon": "IreliaE.png",
+        "cue": "Two blades that stun between them"
+      },
+      "strength": "She stacks her passive on your minions, chips you and then goes all in. Squishy ranged picks such as Quinn, Jayce and Vayne suit her.",
+      "weakness": "She is weak at level 1. Later, dodge Flawless Duet and she has a much harder time winning the fight.",
+      "trick": "Hold your burst while she charges Defiant Dance. It cuts physical damage most of all."
+    },
+    {
+      "champion": "jax",
+      "video": "jRMg2TX5y18",
+      "t": 1810,
+      "spell": {
+        "key": "E",
+        "name": "Counter Strike",
+        "icon": "JaxE.png",
+        "cue": "Dodges attacks, then stuns"
+      },
+      "strength": "Counter Strike dodges your basic attacks and ends in a stun. He walks up, trades and leaps out again.",
+      "weakness": "He has no healing in his kit. Win small trades and push waves in, and the damage stays on him.",
+      "trick": "Step away when Counter Strike starts and come back when it ends. Don't attack into it."
+    },
+    {
+      "champion": "jayce",
+      "video": "jRMg2TX5y18",
+      "t": 1886,
+      "spell": {
+        "key": "Q",
+        "name": "To the Skies! / Shock Blast",
+        "icon": "JayceToTheSkies.png",
+        "cue": "Long shot, longer through his gate"
+      },
+      "strength": "Strong in both forms: he can kite you with the cannon or fight you with the hammer. Shock Blast through the gate is his big hit.",
+      "weakness": "He has no healing. Meaningful trades add up and push him out of the lane.",
+      "trick": "Stay off the straight line through his gate, and ask for ganks. One good trade rarely settles this lane."
+    },
+    {
+      "champion": "ksante",
+      "video": "jRMg2TX5y18",
+      "t": 1933,
+      "spell": {
+        "key": "W",
+        "name": "Path Maker",
+        "icon": "KSanteW.png",
+        "cue": "Charge that shrugs off crowd control"
+      },
+      "strength": "He pokes, then goes all in, and he regenerates well. Long trades and one against one fights usually suit him.",
+      "weakness": "Wait for a mistake: his dash and Q used forward, close to your tower. He has to walk out before he can fight back.",
+      "trick": "Avoid Path Maker above all, even with a Flash. Once he misses it he struggles to get away."
+    },
+    {
+      "champion": "kayle",
+      "video": "jRMg2TX5y18",
+      "t": 2097,
+      "spell": {
+        "key": "R",
+        "name": "Divine Judgment",
+        "icon": "KayleR.png",
+        "cue": "Makes her untouchable for a moment"
+      },
+      "strength": "She outscales almost everyone. From level 6 Divine Judgment can save her from the hit that would have killed her.",
+      "weakness": "Until her later upgrades she is weak. Freeze the wave and keep her off gold and experience.",
+      "trick": "You don't need the kill. If she can hold the lane, push her in and take the enemy jungle while she is stuck under tower."
+    },
+    {
+      "champion": "kennen",
+      "video": "jRMg2TX5y18",
+      "t": 2178,
+      "spell": {
+        "key": "E",
+        "name": "Lightning Rush",
+        "icon": "KennenLightningRush.png",
+        "cue": "Fast dash that marks you"
+      },
+      "strength": "Three marks from his abilities stun you, and he hits hard once he has his basic abilities. He is at his best into melee champions.",
+      "weakness": "He is weaker into range and tanks. Bait out Lightning Rush first, since most champions can't catch him during it.",
+      "trick": "Count the marks. After two, back away until they fade. Magic resistance and Mercury's Treads both help."
+    },
+    {
+      "champion": "kled",
+      "video": "jRMg2TX5y18",
+      "t": 2257,
+      "spell": {
+        "key": "Q",
+        "name": "Bear Trap on a Rope",
+        "icon": "KledQ.png",
+        "cue": "Trap that pulls you if you stay close"
+      },
+      "strength": "He is two champions in one and snowballs. Violent Tendencies gives him four fast attacks that start on their own.",
+      "weakness": "Fight right after those four attacks are spent. While they are ready, you start behind.",
+      "trick": "Don't dismount him while his trap is on you. The pull helps bring Skaarl back, so take it first and dismount him after."
+    },
+    {
+      "champion": "malphite",
+      "video": "jRMg2TX5y18",
+      "t": 2340,
+      "spell": {
+        "key": "E",
+        "name": "Ground Slam",
+        "icon": "Landslide.png",
+        "cue": "Slam that cuts your attack speed"
+      },
+      "strength": "He stacks armor, slows your attacks and gets better with each armor item. Unstoppable Force can catch you with the wave near his tower.",
+      "weakness": "He is weak early. When he pokes with Seismic Shard over and over, his mana runs out.",
+      "trick": "If your champion only does physical damage by attacking, don't force it. Clear waves and avoid the lane fight."
+    },
+    {
+      "champion": "mordekaiser",
+      "video": "jRMg2TX5y18",
+      "t": 2447,
+      "spell": {
+        "key": "E",
+        "name": "Death's Grasp",
+        "icon": "MordekaiserE.png",
+        "cue": "Pull that sets up his Q"
+      },
+      "strength": "He wins one against one fights when his spells land, and Realm of Death forces one. He can come back from behind.",
+      "weakness": "He is slow and easy to read. Once Death's Grasp and Obliterate are down, trade.",
+      "trick": "He likes to pull when you step up to last hit. Move sideways as you do."
+    },
+    {
+      "champion": "nasus",
+      "video": "jRMg2TX5y18",
+      "t": 2548,
+      "spell": {
+        "key": "W",
+        "name": "Wither",
+        "icon": "NasusW.png",
+        "cue": "Slow that also cuts attack speed"
+      },
+      "strength": "Each Siphoning Strike kill makes the next hit harder. Fury of the Sands makes him strong from level 6, even with few stacks.",
+      "weakness": "He is weak at the start. Punish every last hit and set up tower dives with your jungler.",
+      "trick": "Slow push, trade, then dive. If a dive isn't possible, pressure his last hits so he stays small."
+    },
+    {
+      "champion": "olaf",
+      "video": "jRMg2TX5y18",
+      "t": 2618,
+      "spell": {
+        "key": "Q",
+        "name": "Undertow",
+        "icon": "OlafAxeThrowCast.png",
+        "cue": "Axe he has to pick up again"
+      },
+      "strength": "The lower his health, the faster he attacks and the more he heals. Ragnarok makes him immune to crowd control.",
+      "weakness": "Go in when he throws Undertow at a distant minion. Until he picks the axe up he struggles to stay on you.",
+      "trick": "Ragnarok lasts longer while he keeps hitting you. Get out of reach or go untargetable, and he wastes it."
+    },
+    {
+      "champion": "ornn",
+      "video": "jRMg2TX5y18",
+      "t": 2784,
+      "spell": {
+        "key": "W",
+        "name": "Bellows Breath",
+        "icon": "OrnnW.png",
+        "cue": "Fire breath that makes you Brittle"
+      },
+      "strength": "Bellows Breath and his ultimate make you Brittle, and crowd control on a Brittle target hits harder. From level 6 his combo is worth respecting.",
+      "weakness": "Dodge the end of Bellows Breath. That is the moment to trade or go all in.",
+      "trick": "He likes to hit you and a minion with the same Volcanic Rupture. Don't stand in line with your wave."
+    },
+    {
+      "champion": "quinn",
+      "video": "jRMg2TX5y18",
+      "t": 3024,
+      "spell": {
+        "key": "E",
+        "name": "Vault",
+        "icon": "QuinnE.png",
+        "cue": "Vault off you that pushes you away"
+      },
+      "strength": "She trades by leaping in and out, and roams quickly once she has her ultimate. Vault also stops you when you jump on her.",
+      "weakness": "She has little healing and no strong answer to tanks. Outlast her and push her in.",
+      "trick": "When she roams, clear the wave fast and take the tower. Early armor boots help against her attacks."
+    },
+    {
+      "champion": "renekton",
+      "video": "jRMg2TX5y18",
+      "t": 3110,
+      "spell": {
+        "key": "W",
+        "name": "Ruthless Predator",
+        "icon": "RenektonPreExecute.png",
+        "cue": "Stun that is longer with Fury"
+      },
+      "strength": "At half Fury his next ability is empowered, and Ruthless Predator then stuns longer and breaks shields.",
+      "weakness": "Trade when his Fury is low. He scales worse than most, so an even lane is a good lane.",
+      "trick": "Make him walk to you instead of walking into him, and watch the bar before every trade."
+    },
+    {
+      "champion": "riven",
+      "video": "jRMg2TX5y18",
+      "t": 3165,
+      "spell": {
+        "key": "Q",
+        "name": "Broken Wings",
+        "icon": "RivenTriCleave.png",
+        "cue": "Three dashes that are also her damage"
+      },
+      "strength": "She dashes in, stuns, hits and leaves, over and over, until you are low enough for an all-in. Level 6 is a big spike.",
+      "weakness": "Her dashes are her damage. If she spends Broken Wings without hitting you, trade.",
+      "trick": "Exhaust her as she casts her ultimate. Better players wait it out, so watch for that."
+    },
+    {
+      "champion": "rumble",
+      "video": "jRMg2TX5y18",
+      "t": 3261,
+      "spell": {
+        "key": "Q",
+        "name": "Flamespitter",
+        "icon": "RumbleFlameThrower.png",
+        "cue": "Flamethrower that wins short range trades"
+      },
+      "strength": "A lane bully. Above half Heat his abilities get stronger, and Electro Harpoon lowers your magic resistance.",
+      "weakness": "Play for his mistakes. Go in when Flamespitter is down, or when he overheats and can't cast.",
+      "trick": "Watch his Heat bar near your tower. Don't run at him down the lane: his slows and ultimate punish it."
+    },
+    {
+      "champion": "sett",
+      "video": "jRMg2TX5y18",
+      "t": 3364,
+      "spell": {
+        "key": "W",
+        "name": "Haymaker",
+        "icon": "SettW.png",
+        "cue": "Punch that hits hardest down the center"
+      },
+      "strength": "He stores the damage he takes and gives it back with Haymaker. He wins most straight all-ins from full health.",
+      "weakness": "He struggles into range and early armor. Play around Haymaker, then fight once it is used.",
+      "trick": "Step sideways out of the center of the punch. Only the middle deals true damage."
+    },
+    {
+      "champion": "shen",
+      "video": "jRMg2TX5y18",
+      "t": 3468,
+      "spell": {
+        "key": "E",
+        "name": "Shadow Dash",
+        "icon": "ShenE.png",
+        "cue": "Taunt dash that is his way in"
+      },
+      "strength": "He duels well for a tank, almost all of it through Twilight Assault. Stand United lets him leave the lane to save an ally.",
+      "weakness": "When Shadow Dash misses, he is out of position. Run him down then.",
+      "trick": "He clears waves poorly. Push when your team fights over a dragon, and let the wave come to you when it doesn't."
+    },
+    {
+      "champion": "singed",
+      "video": "jRMg2TX5y18",
+      "t": 3565,
+      "spell": {
+        "key": "E",
+        "name": "Fling",
+        "icon": "Fling.png",
+        "cue": "Fling over his shoulder"
+      },
+      "strength": "His damage comes from you walking through Poison Trail. Flung into Mega Adhesive, you are rooted.",
+      "weakness": "He is weak in lane. If his summoner spells are down, let the wave come to you and trade.",
+      "trick": "Check at level 1 whether he plans to farm behind your towers. Don't chase him; keep up in farm instead."
+    },
+    {
+      "champion": "sion",
+      "video": "jRMg2TX5y18",
+      "t": 3675,
+      "spell": {
+        "key": "Q",
+        "name": "Decimating Smash",
+        "icon": "SionQ.png",
+        "cue": "Charged smash that knocks up and stuns"
+      },
+      "strength": "He outranges many melee champions with Decimating Smash. From level 6 his ultimate can start a kill or bring him back to lane.",
+      "weakness": "His early game is weak. Make him aim the smash at you instead of the wave, then crash the wave.",
+      "trick": "He fights on after dying. Save a stun or a speed boost for his passive, and be careful with tower dives."
+    },
+    {
+      "champion": "teemo",
+      "video": "jRMg2TX5y18",
+      "t": 3787,
+      "spell": {
+        "key": "Q",
+        "name": "Blinding Dart",
+        "icon": "TeemoQ.png",
+        "cue": "Blind that makes your attacks miss"
+      },
+      "strength": "Blinding Dart shuts down champions who rely on basic attacks. He goes invisible when he stands still, and his mushrooms wear you down.",
+      "weakness": "Hit him once and Move Quick's passive speed drops, so he is easier to run down.",
+      "trick": "Trade with spells while you are blinded, and expect mushrooms in the brush."
+    },
+    {
+      "champion": "trundle",
+      "video": "jRMg2TX5y18",
+      "t": 3868,
+      "spell": {
+        "key": "Q",
+        "name": "Chomp",
+        "icon": "TrundleTrollSmash.png",
+        "cue": "Bite that takes your attack damage"
+      },
+      "strength": "He is strong at level 1 and in long one against one fights. Subjugate drains your armor and magic resistance.",
+      "weakness": "His range is short and his kit is simple. Around level 3 most champions can stand up to him.",
+      "trick": "Keep fights short once he has his ultimate. Given time and space, he runs you down."
+    },
+    {
+      "champion": "tryndamere",
+      "video": "jRMg2TX5y18",
+      "t": 3954,
+      "spell": {
+        "key": "R",
+        "name": "Undying Rage",
+        "icon": "UndyingRage.png",
+        "cue": "Refuses to die for a few seconds"
+      },
+      "strength": "Undying Rage keeps him alive when he should be dead, and Bloodlust heals him back up between trades.",
+      "weakness": "He is very weak in team fights, so you don't have to beat him one against one. Early armor hurts him a lot.",
+      "trick": "Don't trade back and forth. Survive the ultimate, then finish him when it ends."
+    },
+    {
+      "champion": "urgot",
+      "video": "jRMg2TX5y18",
+      "t": 4034,
+      "spell": {
+        "key": "E",
+        "name": "Disdain",
+        "icon": "UrgotE.png",
+        "cue": "Charge that stuns and throws you behind him"
+      },
+      "strength": "His leg blasts deal a lot of damage, and his ultimate executes low targets. He grows sharply once Purge is maxed.",
+      "weakness": "Go in when Disdain is down. Dodging it is worth a Flash when he is away from his tower.",
+      "trick": "Move left and right around him. Each leg has its own cooldown, so stay on the side that has just fired."
+    },
+    {
+      "champion": "vayne",
+      "video": "jRMg2TX5y18",
+      "t": 4144,
+      "spell": {
+        "key": "E",
+        "name": "Condemn",
+        "icon": "VayneCondemn.png",
+        "cue": "Knockback that stuns against walls"
+      },
+      "strength": "She bullies melee champions in lane and still scales well. Every third hit in a row deals damage based on your maximum health.",
+      "weakness": "Her wave clear is very poor. Push, farm elsewhere and don't try to win the lane fight.",
+      "trick": "She is easy to gank. Play around your jungler, and stay off the walls when she has Condemn."
+    },
+    {
+      "champion": "vladimir",
+      "video": "jRMg2TX5y18",
+      "t": 4227,
+      "spell": {
+        "key": "W",
+        "name": "Sanguine Pool",
+        "icon": "VladimirSanguinePool.png",
+        "cue": "Pool that makes him untargetable"
+      },
+      "strength": "He grows for the whole game. Every third Transfusion is empowered, which hits harder and heals much more.",
+      "weakness": "He has no special answer to health and magic resistance. Go in after Sanguine Pool is used.",
+      "trick": "Back off when his third Transfusion is ready. Don't follow him to his tower while he still has the pool."
+    },
+    {
+      "champion": "volibear",
+      "video": "jRMg2TX5y18",
+      "t": 4294,
+      "spell": {
+        "key": "W",
+        "name": "Frenzied Maul",
+        "icon": "VolibearW.png",
+        "cue": "Bite that heals on the second hit"
+      },
+      "strength": "Marked by Frenzied Maul, you take a stronger second bite that heals him. He also stuns with a charge and shields himself in his storm.",
+      "weakness": "Early on he needs time to stack his passive, and the healing is small. That is your time to trade.",
+      "trick": "Don't stand still and fight. Step out of Sky Splitter, and don't let him bite you twice in a row."
+    },
+    {
+      "champion": "warwick",
+      "video": "jRMg2TX5y18",
+      "t": 4376,
+      "spell": {
+        "key": "P",
+        "name": "Eternal Hunger",
+        "icon": "WarwickP.png",
+        "cue": "Heals more the lower he gets"
+      },
+      "strength": "He heals more when he is low, so he often wins fights he looks to be losing. Your low health also speeds him up.",
+      "weakness": "His level 1 is not that strong. Claim the wave then, before he gets going.",
+      "trick": "Don't take trade after trade beside his minions. He heals back on them, so sometimes ignoring him is right."
+    },
+    {
+      "champion": "wukong",
+      "video": "jRMg2TX5y18",
+      "t": 4465,
+      "spell": {
+        "key": "E",
+        "name": "Nimbus Strike",
+        "icon": "MonkeyKingNimbus.png",
+        "cue": "Dash that starts his combo"
+      },
+      "strength": "He is strong at level 1 and has a quick all-in. Warrior Trickster lets him slip away when you jump on him.",
+      "weakness": "He has little magic resistance or healing. Win a few trades, then go all in.",
+      "trick": "Fight when he spends his abilities on the wave. Don't stand mid lane at full health waiting for the combo."
+    },
+    {
+      "champion": "yasuo",
+      "video": "jRMg2TX5y18",
+      "t": 4566,
+      "spell": {
+        "key": "Q",
+        "name": "Steel Tempest",
+        "icon": "YasuoQ1Wrapper.png",
+        "cue": "Two hits, then a whirlwind"
+      },
+      "strength": "Two hits with Steel Tempest ready a knock-up from range. His level 1 is strong, and he often takes Exhaust.",
+      "weakness": "Break his shield first, then turn it into a longer trade. Early armor helps.",
+      "trick": "Walk up as if to attack, then step sideways. Each Steel Tempest that misses delays his whirlwind."
+    },
+    {
+      "champion": "yone",
+      "video": "jRMg2TX5y18",
+      "t": 4645,
+      "spell": {
+        "key": "E",
+        "name": "Soul Unbound",
+        "icon": "YoneE.png",
+        "cue": "Spirit dash that snaps him back"
+      },
+      "strength": "He uses Soul Unbound from far away for a short trade, then snaps back to his body. A few of those are enough to kill you.",
+      "weakness": "He loses real all-ins, because snapping back doesn't save him. Fight before his first two items.",
+      "trick": "Dodge Mortal Steel by walking up, then turning sharply. Go for his body when he is due to return."
+    },
+    {
+      "champion": "yorick",
+      "video": "jRMg2TX5y18",
+      "t": 4728,
+      "spell": {
+        "key": "W",
+        "name": "Dark Procession",
+        "icon": "YorickW.png",
+        "cue": "Cage that traps you with his ghouls"
+      },
+      "strength": "Mourning Mist marks you, his ghouls follow and Last Rites hits hard. With Conqueror and Ignite his early game is dangerous.",
+      "weakness": "He scales less well than most. An even lane is fine for you.",
+      "trick": "He looks for you as the wave comes back after a crash. Stay away from his tower then, so the cage can't hold you there."
+    },
+    {
+      "champion": "zaahen",
+      "video": "jRMg2TX5y18",
+      "t": 4824,
+      "spell": {
+        "key": "Q",
+        "name": "The Darkin Glaive",
+        "icon": "ZaahenQ.png",
+        "cue": "Two hits that heal, then a knock-up"
+      },
+      "strength": "He likes long fights and short trades alike, and The Darkin Glaive heals him each time. At full stacks he can revive.",
+      "weakness": "He rarely wins from full health without a lead. Fight before Determination is full.",
+      "trick": "Be careful with tower dives. His healing and revival turn them around."
+    },
+    {
+      "champion": "zac",
+      "video": "jRMg2TX5y18",
+      "t": 4887,
+      "spell": {
+        "key": "E",
+        "name": "Elastic Slingshot",
+        "icon": "ZacE.png",
+        "cue": "Long leap that knocks you up"
+      },
+      "strength": "He trades, picks his chunks back up and is healthy again before you notice. Bloblets can bring him back from the dead.",
+      "weakness": "He loses most all-ins, especially into Ignite.",
+      "trick": "Step on his chunks so he can't heal from them, and don't chase him around his tower."
     }
   ],
   "counters": [
@@ -3989,6 +4689,2188 @@
           "when": "From level 6. Before that he has to survive her poke."
         }
       ]
+    },
+    {
+      "champion": "aatrox",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "gwen",
+          "t": 92,
+          "why": "Dashes let her avoid the edges of his Q.",
+          "when": "Keep a dash for the slams, and don't stay for a long fight while World Ender is up."
+        },
+        {
+          "champion": "irelia",
+          "t": 92,
+          "why": "Dashes let her avoid the edges of his Q.",
+          "when": "Keep a dash for the slams, and don't stay for a long fight while World Ender is up."
+        },
+        {
+          "champion": "riven",
+          "t": 92,
+          "why": "Dashes let her avoid the edges of his Q.",
+          "when": "Keep a dash for the slams, and don't stay for a long fight while World Ender is up."
+        },
+        {
+          "champion": "vayne",
+          "t": 98,
+          "why": "She fights from range, where his slams have trouble reaching.",
+          "when": "Keep a dash for the slams, and don't stay for a long fight while World Ender is up."
+        },
+        {
+          "champion": "wukong",
+          "t": 106,
+          "why": "One of the easier options: tough, and able to dodge the edges of his Q.",
+          "when": "Keep a dash for the slams, and don't stay for a long fight while World Ender is up."
+        },
+        {
+          "champion": "kled",
+          "t": 106,
+          "why": "One of the easier options: tough, and able to dodge the edges of his Q.",
+          "when": "Keep a dash for the slams, and don't stay for a long fight while World Ender is up."
+        }
+      ],
+      "offRole": [
+        {
+          "name": "Pantheon",
+          "t": 108
+        }
+      ]
+    },
+    {
+      "champion": "akali",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "sion",
+          "t": 221,
+          "why": "Hard to burst down: the video wants health and healing built into the kit.",
+          "when": "Surviving is enough. She needs a lead, and she has little early answer to magic resistance."
+        },
+        {
+          "champion": "kled",
+          "t": 221,
+          "why": "Hard to burst down: the video wants health and healing built into the kit.",
+          "when": "Surviving is enough. She needs a lead, and she has little early answer to magic resistance."
+        },
+        {
+          "champion": "ornn",
+          "t": 221,
+          "why": "Hard to burst down: the video wants health and healing built into the kit.",
+          "when": "Surviving is enough. She needs a lead, and she has little early answer to magic resistance."
+        },
+        {
+          "champion": "galio",
+          "t": 221,
+          "why": "Hard to burst down: the video wants health and healing built into the kit.",
+          "when": "Surviving is enough. She needs a lead, and she has little early answer to magic resistance."
+        },
+        {
+          "champion": "chogath",
+          "t": 221,
+          "why": "Hard to burst down: the video wants health and healing built into the kit.",
+          "when": "Surviving is enough. She needs a lead, and she has little early answer to magic resistance."
+        },
+        {
+          "champion": "fiora",
+          "t": 227,
+          "why": "Works in good hands, by the video.",
+          "when": "Surviving is enough. She needs a lead, and she has little early answer to magic resistance.",
+          "phase": "If played well"
+        }
+      ]
+    },
+    {
+      "champion": "ambessa",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "warwick",
+          "t": 335,
+          "why": "Sustain and an all-in of their own, so her short trades are not enough to kill.",
+          "when": "How you play the wave decides this lane. Crash a big one before you recall."
+        },
+        {
+          "champion": "irelia",
+          "t": 335,
+          "why": "Sustain and an all-in of their own, so her short trades are not enough to kill.",
+          "when": "How you play the wave decides this lane. Crash a big one before you recall."
+        },
+        {
+          "champion": "tryndamere",
+          "t": 335,
+          "why": "Sustain and an all-in of their own, so her short trades are not enough to kill.",
+          "when": "How you play the wave decides this lane. Crash a big one before you recall."
+        },
+        {
+          "champion": "renekton",
+          "t": 335,
+          "why": "Sustain and an all-in of their own, so her short trades are not enough to kill.",
+          "when": "How you play the wave decides this lane. Crash a big one before you recall."
+        },
+        {
+          "champion": "camille",
+          "t": 345,
+          "why": "Her ultimate can dodge one of Ambessa's spells, and she can fight her at most stages.",
+          "when": "How you play the wave decides this lane. Crash a big one before you recall."
+        }
+      ]
+    },
+    {
+      "champion": "camille",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "jax",
+          "t": 429,
+          "why": "The best known answers to her, by the video.",
+          "when": "Respect her once a big item is done, and fight while she is still saving for the next."
+        },
+        {
+          "champion": "renekton",
+          "t": 429,
+          "why": "The best known answers to her, by the video.",
+          "when": "Respect her once a big item is done, and fight while she is still saving for the next."
+        },
+        {
+          "champion": "riven",
+          "t": 437,
+          "why": "Named as a workable, annoying lane for her.",
+          "when": "Respect her once a big item is done, and fight while she is still saving for the next."
+        },
+        {
+          "champion": "darius",
+          "t": 437,
+          "why": "Named as a workable, annoying lane for her.",
+          "when": "Respect her once a big item is done, and fight while she is still saving for the next."
+        },
+        {
+          "champion": "urgot",
+          "t": 443,
+          "why": "He can fight her at almost any stage, as long as his Disdain lands.",
+          "when": "Respect her once a big item is done, and fight while she is still saving for the next."
+        }
+      ]
+    },
+    {
+      "champion": "chogath",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "sett",
+          "t": 489,
+          "why": "Too healthy to be finished by Feast when played well.",
+          "when": "His build is flexible. A full damage Cho'Gath plays very differently from a tank one."
+        },
+        {
+          "champion": "mordekaiser",
+          "t": 489,
+          "why": "Too healthy to be finished by Feast when played well.",
+          "when": "His build is flexible. A full damage Cho'Gath plays very differently from a tank one."
+        },
+        {
+          "champion": "dr-mundo",
+          "t": 489,
+          "why": "Too healthy to be finished by Feast when played well.",
+          "when": "His build is flexible. A full damage Cho'Gath plays very differently from a tank one."
+        },
+        {
+          "champion": "gwen",
+          "t": 494,
+          "why": "Good at cutting through his health. A full damage build with Ignite is harder for her.",
+          "when": "His build is flexible. A full damage Cho'Gath plays very differently from a tank one.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "fiora",
+          "t": 494,
+          "why": "Good at cutting through high health in practiced hands.",
+          "when": "His build is flexible. A full damage Cho'Gath plays very differently from a tank one.",
+          "phase": "If played well"
+        }
+      ]
+    },
+    {
+      "champion": "darius",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "riven",
+          "t": 616,
+          "why": "She can go all in on him, in some cases even from full health.",
+          "when": "Leave before the fifth stack of Hemorrhage. Ignite helps against his healing, and ranged top laners in general trouble him."
+        },
+        {
+          "champion": "urgot",
+          "t": 622,
+          "why": "He mixes range with an all-in.",
+          "when": "Leave before the fifth stack of Hemorrhage. Ignite helps against his healing, and ranged top laners in general trouble him."
+        },
+        {
+          "champion": "yorick",
+          "t": 624,
+          "why": "His cage can keep Darius from landing Decimate.",
+          "when": "Leave before the fifth stack of Hemorrhage. Ignite helps against his healing, and ranged top laners in general trouble him."
+        },
+        {
+          "champion": "volibear",
+          "t": 627,
+          "why": "Simple to play into him, with good one against one scaling.",
+          "when": "Leave before the fifth stack of Hemorrhage. Ignite helps against his healing, and ranged top laners in general trouble him.",
+          "phase": "In lower ranks"
+        },
+        {
+          "champion": "dr-mundo",
+          "t": 627,
+          "why": "Simple to play into him, with good one against one scaling.",
+          "when": "Leave before the fifth stack of Hemorrhage. Ignite helps against his healing, and ranged top laners in general trouble him.",
+          "phase": "In lower ranks"
+        }
+      ]
+    },
+    {
+      "champion": "dr-mundo",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "vayne",
+          "t": 739,
+          "why": "Damage based on maximum health works on him at every stage.",
+          "when": "Get ahead early. Late, he needs damage based on maximum health to bring down."
+        },
+        {
+          "champion": "gwen",
+          "t": 739,
+          "why": "Damage based on maximum health works on him at every stage.",
+          "when": "Get ahead early. Late, he needs damage based on maximum health to bring down."
+        },
+        {
+          "champion": "fiora",
+          "t": 739,
+          "why": "Damage based on maximum health works on him at every stage.",
+          "when": "Get ahead early. Late, he needs damage based on maximum health to bring down."
+        },
+        {
+          "champion": "aatrox",
+          "t": 756,
+          "why": "Less known, and a little easier to play into him.",
+          "when": "Get ahead early. Late, he needs damage based on maximum health to bring down."
+        },
+        {
+          "champion": "yorick",
+          "t": 756,
+          "why": "Less known, and a little easier to play into him.",
+          "when": "Get ahead early. Late, he needs damage based on maximum health to bring down."
+        },
+        {
+          "champion": "kayle",
+          "t": 760,
+          "why": "She scales for free in this lane.",
+          "when": "Get ahead early. Late, he needs damage based on maximum health to bring down.",
+          "phase": "In lower ranks"
+        }
+      ],
+      "offRole": [
+        {
+          "name": "Naafiri",
+          "t": 756
+        }
+      ]
+    },
+    {
+      "champion": "fiora",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "kayle",
+          "t": 846,
+          "why": "She does badly into range.",
+          "when": "Hold your stun until Riposte is down. Later on she wins the side lane against most champions."
+        },
+        {
+          "champion": "vayne",
+          "t": 846,
+          "why": "She does badly into range.",
+          "when": "Hold your stun until Riposte is down. Later on she wins the side lane against most champions."
+        },
+        {
+          "champion": "malphite",
+          "t": 851,
+          "why": "A well known pick into her. She outscales him in the side lane, so the lane has to go well.",
+          "when": "Hold your stun until Riposte is down. Later on she wins the side lane against most champions.",
+          "phase": "With a lane lead"
+        },
+        {
+          "champion": "renekton",
+          "t": 868,
+          "why": "He has a way to outplay her, and lands his stun more often than she parries it.",
+          "when": "Hold your stun until Riposte is down. Later on she wins the side lane against most champions."
+        },
+        {
+          "champion": "jax",
+          "t": 868,
+          "why": "He has a way to outplay her, and lands his stun more often than she parries it.",
+          "when": "Hold your stun until Riposte is down. Later on she wins the side lane against most champions."
+        }
+      ]
+    },
+    {
+      "champion": "gangplank",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "vladimir",
+          "t": 973,
+          "why": "Can break his barrels before he does.",
+          "when": "Remove Scurvy heals him and clears crowd control, so don't open with your only stun."
+        },
+        {
+          "champion": "kayle",
+          "t": 973,
+          "why": "Can break his barrels before he does.",
+          "when": "Remove Scurvy heals him and clears crowd control, so don't open with your only stun."
+        },
+        {
+          "champion": "irelia",
+          "t": 978,
+          "why": "Can go all in straight through the barrels.",
+          "when": "Remove Scurvy heals him and clears crowd control, so don't open with your only stun."
+        },
+        {
+          "champion": "tryndamere",
+          "t": 978,
+          "why": "Can go all in straight through the barrels.",
+          "when": "Remove Scurvy heals him and clears crowd control, so don't open with your only stun."
+        }
+      ]
+    },
+    {
+      "champion": "garen",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "kayle",
+          "t": 1084,
+          "why": "Has an answer to his ultimate, by the video.",
+          "when": "Check his keystone in the loading screen, because it changes how the lane is played."
+        },
+        {
+          "champion": "tryndamere",
+          "t": 1084,
+          "why": "Has an answer to his ultimate, by the video.",
+          "when": "Check his keystone in the loading screen, because it changes how the lane is played."
+        },
+        {
+          "champion": "camille",
+          "t": 1087,
+          "why": "Can win the fight and outplay him.",
+          "when": "Check his keystone in the loading screen, because it changes how the lane is played."
+        },
+        {
+          "champion": "vayne",
+          "t": 1087,
+          "why": "Can win the fight and outplay him.",
+          "when": "Check his keystone in the loading screen, because it changes how the lane is played."
+        },
+        {
+          "champion": "darius",
+          "t": 1087,
+          "why": "Can win the fight and outplay him.",
+          "when": "Check his keystone in the loading screen, because it changes how the lane is played."
+        },
+        {
+          "champion": "rumble",
+          "t": 1094,
+          "why": "Bullies him in lane and holds up later.",
+          "when": "Check his keystone in the loading screen, because it changes how the lane is played.",
+          "phase": "If played well"
+        }
+      ]
+    },
+    {
+      "champion": "gnar",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "irelia",
+          "t": 1177,
+          "why": "The first champion the video names into him.",
+          "when": "He keeps you away with Hop. Going in is easier once it is used."
+        },
+        {
+          "champion": "nasus",
+          "t": 1182,
+          "why": "Can catch and fight him while he is small.",
+          "when": "He keeps you away with Hop. Going in is easier once it is used."
+        },
+        {
+          "champion": "akali",
+          "t": 1182,
+          "why": "Can catch and fight him while he is small.",
+          "when": "He keeps you away with Hop. Going in is easier once it is used."
+        },
+        {
+          "champion": "olaf",
+          "t": 1182,
+          "why": "Can catch and fight him while he is small.",
+          "when": "He keeps you away with Hop. Going in is easier once it is used."
+        },
+        {
+          "champion": "gwen",
+          "t": 1192,
+          "why": "Loses until her first item, then handles both forms.",
+          "when": "He keeps you away with Hop. Going in is easier once it is used.",
+          "phase": "After one item"
+        }
+      ]
+    },
+    {
+      "champion": "gragas",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "olaf",
+          "t": 1296,
+          "why": "The creator's own main champion, named here without a reason of its own.",
+          "when": "Body Slam is his way in and out. Trade once it is used."
+        },
+        {
+          "champion": "yorick",
+          "t": 1299,
+          "why": "Named into him without a reason of its own.",
+          "when": "Body Slam is his way in and out. Trade once it is used."
+        },
+        {
+          "champion": "irelia",
+          "t": 1299,
+          "why": "Named into him without a reason of its own.",
+          "when": "Body Slam is his way in and out. Trade once it is used."
+        },
+        {
+          "champion": "urgot",
+          "t": 1299,
+          "why": "Named into him without a reason of its own.",
+          "when": "Body Slam is his way in and out. Trade once it is used."
+        },
+        {
+          "champion": "dr-mundo",
+          "t": 1302,
+          "why": "A decent pick into him.",
+          "when": "Body Slam is his way in and out. Trade once it is used.",
+          "phase": "In lower ranks"
+        },
+        {
+          "champion": "renekton",
+          "t": 1309,
+          "why": "His stun can be cast through Body Slam, which helps win trades.",
+          "when": "Body Slam is his way in and out. Trade once it is used."
+        },
+        {
+          "champion": "kled",
+          "t": 1315,
+          "why": "Strong in lane and holds up later. The video credits Violent Tendencies.",
+          "when": "Body Slam is his way in and out. Trade once it is used.",
+          "phase": "In higher ranks"
+        }
+      ]
+    },
+    {
+      "champion": "gwen",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "tryndamere",
+          "t": 1413,
+          "why": "Beats her one against one at most stages.",
+          "when": "Step into the mist or walk away. Waiting at its edge only helps her."
+        },
+        {
+          "champion": "garen",
+          "t": 1413,
+          "why": "Beats her one against one at most stages.",
+          "when": "Step into the mist or walk away. Waiting at its edge only helps her."
+        },
+        {
+          "champion": "sett",
+          "t": 1419,
+          "why": "She fills his Haymaker quickly, and it wins him the fight if it lands.",
+          "when": "Step into the mist or walk away. Waiting at its edge only helps her."
+        },
+        {
+          "champion": "jax",
+          "t": 1429,
+          "why": "Can outplay her, and at times simply win the fight.",
+          "when": "Step into the mist or walk away. Waiting at its edge only helps her."
+        },
+        {
+          "champion": "vayne",
+          "t": 1429,
+          "why": "Can outplay her, and at times simply win the fight.",
+          "when": "Step into the mist or walk away. Waiting at its edge only helps her."
+        }
+      ]
+    },
+    {
+      "champion": "heimerdinger",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "olaf",
+          "t": 1514,
+          "why": "Named into him without a reason of its own.",
+          "when": "Don't fight between his turrets. Take the wave where they can't reach."
+        },
+        {
+          "champion": "nasus",
+          "t": 1514,
+          "why": "Named into him without a reason of its own.",
+          "when": "Don't fight between his turrets. Take the wave where they can't reach."
+        },
+        {
+          "champion": "yasuo",
+          "t": 1517,
+          "why": "Wind Wall stops the projectiles he relies on.",
+          "when": "Don't fight between his turrets. Take the wave where they can't reach."
+        },
+        {
+          "champion": "sion",
+          "t": 1522,
+          "why": "Can build up Soul Furnace on the wave and turrets.",
+          "when": "Don't fight between his turrets. Take the wave where they can't reach."
+        },
+        {
+          "champion": "vladimir",
+          "t": 1527,
+          "why": "A less common pick into him.",
+          "when": "Don't fight between his turrets. Take the wave where they can't reach."
+        },
+        {
+          "champion": "chogath",
+          "t": 1530,
+          "why": "Can heal off the turrets he clears, by the video, and builds magic resistance easily.",
+          "when": "Don't fight between his turrets. Take the wave where they can't reach."
+        }
+      ],
+      "offRole": [
+        {
+          "name": "Malzahar",
+          "t": 1527
+        }
+      ]
+    },
+    {
+      "champion": "illaoi",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "mordekaiser",
+          "t": 1595,
+          "why": "Can fight her outright for most of the game, tentacles included.",
+          "when": "Never answer Leap of Faith in a crowd. Each champion it hits adds a tentacle."
+        },
+        {
+          "champion": "yorick",
+          "t": 1595,
+          "why": "Can fight her outright for most of the game, tentacles included.",
+          "when": "Never answer Leap of Faith in a crowd. Each champion it hits adds a tentacle."
+        },
+        {
+          "champion": "garen",
+          "t": 1595,
+          "why": "Can fight her outright for most of the game, tentacles included.",
+          "when": "Never answer Leap of Faith in a crowd. Each champion it hits adds a tentacle."
+        },
+        {
+          "champion": "gwen",
+          "t": 1595,
+          "why": "Can fight her outright for most of the game, tentacles included.",
+          "when": "Never answer Leap of Faith in a crowd. Each champion it hits adds a tentacle."
+        },
+        {
+          "champion": "tryndamere",
+          "t": 1610,
+          "why": "Strong into her, by the video.",
+          "when": "Never answer Leap of Faith in a crowd. Each champion it hits adds a tentacle."
+        }
+      ]
+    },
+    {
+      "champion": "irelia",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "jax",
+          "t": 1779,
+          "why": "Counter Strike dodges the attacks she depends on.",
+          "when": "Keep the wave small. A stacked wave gives her dashes and healing."
+        },
+        {
+          "champion": "sett",
+          "t": 1782,
+          "why": "His attacks are oppressive from the first level.",
+          "when": "Keep the wave small. A stacked wave gives her dashes and healing.",
+          "phase": "At level 1"
+        },
+        {
+          "champion": "malphite",
+          "t": 1786,
+          "why": "Ground Slam cuts her attack speed.",
+          "when": "Keep the wave small. A stacked wave gives her dashes and healing."
+        },
+        {
+          "champion": "nasus",
+          "t": 1789,
+          "why": "Wither ruins her once it has a few ranks.",
+          "when": "Keep the wave small. A stacked wave gives her dashes and healing.",
+          "phase": "In lower ranks"
+        }
+      ]
+    },
+    {
+      "champion": "jax",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "vladimir",
+          "t": 1858,
+          "why": "A well known pick into him. Magic damage is the shared thread.",
+          "when": "Magic damage troubles him unless he is far ahead."
+        },
+        {
+          "champion": "rumble",
+          "t": 1858,
+          "why": "A well known pick into him. Magic damage is the shared thread.",
+          "when": "Magic damage troubles him unless he is far ahead."
+        },
+        {
+          "champion": "malphite",
+          "t": 1858,
+          "why": "A well known pick into him. Magic damage is the shared thread.",
+          "when": "Magic damage troubles him unless he is far ahead."
+        },
+        {
+          "champion": "chogath",
+          "t": 1858,
+          "why": "A well known pick into him. Magic damage is the shared thread.",
+          "when": "Magic damage troubles him unless he is far ahead."
+        },
+        {
+          "champion": "kennen",
+          "t": 1858,
+          "why": "A well known pick into him. Magic damage is the shared thread.",
+          "when": "Magic damage troubles him unless he is far ahead."
+        },
+        {
+          "champion": "garen",
+          "t": 1866,
+          "why": "Another well known pick into him.",
+          "when": "Magic damage troubles him unless he is far ahead."
+        },
+        {
+          "champion": "dr-mundo",
+          "t": 1868,
+          "why": "Also named, without a reason of its own.",
+          "when": "Magic damage troubles him unless he is far ahead."
+        }
+      ]
+    },
+    {
+      "champion": "jayce",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "malphite",
+          "t": 1915,
+          "why": "Sturdy enough to win trades he can't heal back.",
+          "when": "The video says he has no clear counter. These picks are strong in the lane, which doesn't settle the game."
+        },
+        {
+          "champion": "yorick",
+          "t": 1915,
+          "why": "Sturdy enough to win trades he can't heal back.",
+          "when": "The video says he has no clear counter. These picks are strong in the lane, which doesn't settle the game."
+        },
+        {
+          "champion": "irelia",
+          "t": 1915,
+          "why": "Sturdy enough to win trades he can't heal back.",
+          "when": "The video says he has no clear counter. These picks are strong in the lane, which doesn't settle the game."
+        },
+        {
+          "champion": "dr-mundo",
+          "t": 1915,
+          "why": "Sturdy enough to win trades he can't heal back.",
+          "when": "The video says he has no clear counter. These picks are strong in the lane, which doesn't settle the game."
+        },
+        {
+          "champion": "chogath",
+          "t": 1915,
+          "why": "Sturdy enough to win trades he can't heal back.",
+          "when": "The video says he has no clear counter. These picks are strong in the lane, which doesn't settle the game."
+        }
+      ]
+    },
+    {
+      "champion": "ksante",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "kayle",
+          "t": 2028,
+          "why": "Named into him without a reason of its own.",
+          "when": "Surviving the lane against him is already a good result."
+        },
+        {
+          "champion": "garen",
+          "t": 2028,
+          "why": "Named into him without a reason of its own.",
+          "when": "Surviving the lane against him is already a good result."
+        },
+        {
+          "champion": "vayne",
+          "t": 2028,
+          "why": "Named into him without a reason of its own.",
+          "when": "Surviving the lane against him is already a good result."
+        },
+        {
+          "champion": "gwen",
+          "t": 2028,
+          "why": "Named into him without a reason of its own.",
+          "when": "Surviving the lane against him is already a good result."
+        },
+        {
+          "champion": "fiora",
+          "t": 2030,
+          "why": "A good pick into him in skilled hands.",
+          "when": "Surviving the lane against him is already a good result.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "illaoi",
+          "t": 2039,
+          "why": "A very good time into him, by the video.",
+          "when": "Surviving the lane against him is already a good result."
+        }
+      ],
+      "offRole": [
+        {
+          "name": "Poppy",
+          "t": 2039
+        }
+      ]
+    },
+    {
+      "champion": "kayle",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [],
+      "none": {
+        "t": 2127,
+        "text": "No champion is named into Kayle. The advice is to freeze early and keep her away from gold and experience."
+      }
+    },
+    {
+      "champion": "kennen",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "olaf",
+          "t": 2208,
+          "why": "Sturdy or healing champions who can reach him are hard for him to kill.",
+          "when": "Go in only after Lightning Rush is used."
+        },
+        {
+          "champion": "galio",
+          "t": 2208,
+          "why": "Sturdy or healing champions who can reach him are hard for him to kill.",
+          "when": "Go in only after Lightning Rush is used."
+        },
+        {
+          "champion": "dr-mundo",
+          "t": 2208,
+          "why": "Sturdy or healing champions who can reach him are hard for him to kill.",
+          "when": "Go in only after Lightning Rush is used."
+        },
+        {
+          "champion": "yorick",
+          "t": 2208,
+          "why": "Sturdy or healing champions who can reach him are hard for him to kill.",
+          "when": "Go in only after Lightning Rush is used."
+        },
+        {
+          "champion": "nasus",
+          "t": 2208,
+          "why": "Sturdy or healing champions who can reach him are hard for him to kill.",
+          "when": "Go in only after Lightning Rush is used."
+        },
+        {
+          "champion": "chogath",
+          "t": 2208,
+          "why": "Sturdy or healing champions who can reach him are hard for him to kill.",
+          "when": "Go in only after Lightning Rush is used."
+        }
+      ]
+    },
+    {
+      "champion": "kled",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "gwen",
+          "t": 2316,
+          "why": "The video's favorite into him, though not a popular one.",
+          "when": "He comes back from low health by remounting, so keep something for the second half."
+        },
+        {
+          "champion": "fiora",
+          "t": 2323,
+          "why": "She can parry the pull of his trap.",
+          "when": "He comes back from low health by remounting, so keep something for the second half."
+        },
+        {
+          "champion": "jax",
+          "t": 2328,
+          "why": "Counter Strike dodges his burst of attacks.",
+          "when": "He comes back from low health by remounting, so keep something for the second half."
+        },
+        {
+          "champion": "zaahen",
+          "t": 2333,
+          "why": "Can duel him at every stage.",
+          "when": "He comes back from low health by remounting, so keep something for the second half."
+        },
+        {
+          "champion": "malphite",
+          "t": 2333,
+          "why": "Can duel him at every stage.",
+          "when": "He comes back from low health by remounting, so keep something for the second half."
+        }
+      ]
+    },
+    {
+      "champion": "malphite",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "vladimir",
+          "t": 2430,
+          "why": "A well known pick into him.",
+          "when": "Magic damage gets around his armor. He is often picked last into physical teams."
+        },
+        {
+          "champion": "dr-mundo",
+          "t": 2430,
+          "why": "A well known pick into him.",
+          "when": "Magic damage gets around his armor. He is often picked last into physical teams."
+        },
+        {
+          "champion": "olaf",
+          "t": 2430,
+          "why": "A well known pick into him.",
+          "when": "Magic damage gets around his armor. He is often picked last into physical teams."
+        },
+        {
+          "champion": "ornn",
+          "t": 2430,
+          "why": "A well known pick into him.",
+          "when": "Magic damage gets around his armor. He is often picked last into physical teams."
+        },
+        {
+          "champion": "rumble",
+          "t": 2441,
+          "why": "Sturdy, with magic damage that ignores his armor.",
+          "when": "Magic damage gets around his armor. He is often picked last into physical teams."
+        },
+        {
+          "champion": "tahm-kench",
+          "t": 2441,
+          "why": "Sturdy, with magic damage that ignores his armor.",
+          "when": "Magic damage gets around his armor. He is often picked last into physical teams."
+        },
+        {
+          "champion": "mordekaiser",
+          "t": 2444,
+          "why": "Magic damage from a sturdy fighter.",
+          "when": "Magic damage gets around his armor. He is often picked last into physical teams.",
+          "phase": "In lower ranks"
+        }
+      ],
+      "offRole": [
+        {
+          "name": "Sylas",
+          "t": 2430
+        }
+      ]
+    },
+    {
+      "champion": "mordekaiser",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "tryndamere",
+          "t": 2519,
+          "why": "Named into him without a reason of its own.",
+          "when": "Mobility and range make his spells hard to land."
+        },
+        {
+          "champion": "olaf",
+          "t": 2519,
+          "why": "Named into him without a reason of its own.",
+          "when": "Mobility and range make his spells hard to land."
+        },
+        {
+          "champion": "gwen",
+          "t": 2522,
+          "why": "Very strong into him in good hands.",
+          "when": "Mobility and range make his spells hard to land.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "fiora",
+          "t": 2522,
+          "why": "Very strong into him in good hands.",
+          "when": "Mobility and range make his spells hard to land.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "kayle",
+          "t": 2529,
+          "why": "Range keeps her out of his spells.",
+          "when": "Mobility and range make his spells hard to land."
+        },
+        {
+          "champion": "vayne",
+          "t": 2529,
+          "why": "Range keeps her out of his spells.",
+          "when": "Mobility and range make his spells hard to land."
+        }
+      ]
+    },
+    {
+      "champion": "nasus",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [],
+      "none": {
+        "t": 2605,
+        "text": "No champion is named into Nasus. The advice is to punish his last hits and dive him early with your jungler."
+      }
+    },
+    {
+      "champion": "olaf",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "vayne",
+          "t": 2759,
+          "why": "The hardest pick into him, by the video: she can stay out of reach.",
+          "when": "Don't let him sit at low health. Finish the fight or leave it."
+        },
+        {
+          "champion": "garen",
+          "t": 2766,
+          "why": "A very good pick into him, by the video.",
+          "when": "Don't let him sit at low health. Finish the fight or leave it."
+        },
+        {
+          "champion": "kayle",
+          "t": 2766,
+          "why": "A very good pick into him, by the video.",
+          "when": "Don't let him sit at low health. Finish the fight or leave it."
+        },
+        {
+          "champion": "fiora",
+          "t": 2766,
+          "why": "A very good pick into him, by the video.",
+          "when": "Don't let him sit at low health. Finish the fight or leave it."
+        }
+      ],
+      "offRole": [
+        {
+          "name": "Pantheon",
+          "t": 2774
+        },
+        {
+          "name": "Cho'Gath (jungle or mid only)",
+          "t": 2768
+        }
+      ]
+    },
+    {
+      "champion": "ornn",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "vayne",
+          "t": 2876,
+          "why": "A classic answer to tanks.",
+          "when": "Magic resistance softens him a lot. He mostly wants to survive the lane and reach team fights."
+        },
+        {
+          "champion": "gwen",
+          "t": 2876,
+          "why": "A classic answer to tanks.",
+          "when": "Magic resistance softens him a lot. He mostly wants to survive the lane and reach team fights."
+        },
+        {
+          "champion": "fiora",
+          "t": 2876,
+          "why": "A classic answer to tanks.",
+          "when": "Magic resistance softens him a lot. He mostly wants to survive the lane and reach team fights."
+        },
+        {
+          "champion": "olaf",
+          "t": 2881,
+          "why": "A decent pick into him.",
+          "when": "Magic resistance softens him a lot. He mostly wants to survive the lane and reach team fights."
+        },
+        {
+          "champion": "kayle",
+          "t": 2884,
+          "why": "A decent pick into him.",
+          "when": "Magic resistance softens him a lot. He mostly wants to survive the lane and reach team fights."
+        },
+        {
+          "champion": "yone",
+          "t": 2884,
+          "why": "A decent pick into him.",
+          "when": "Magic resistance softens him a lot. He mostly wants to survive the lane and reach team fights."
+        }
+      ]
+    },
+    {
+      "champion": "quinn",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "nasus",
+          "t": 3034,
+          "why": "Close to unplayable for her, by the video.",
+          "when": "Go in after Vault is used, not into it."
+        },
+        {
+          "champion": "malphite",
+          "t": 3034,
+          "why": "Close to unplayable for her, by the video.",
+          "when": "Go in after Vault is used, not into it."
+        },
+        {
+          "champion": "irelia",
+          "t": 3095,
+          "why": "Can push and punish her while she roams.",
+          "when": "Go in after Vault is used, not into it."
+        },
+        {
+          "champion": "yorick",
+          "t": 3095,
+          "why": "Can push and punish her while she roams.",
+          "when": "Go in after Vault is used, not into it."
+        }
+      ]
+    },
+    {
+      "champion": "renekton",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "gwen",
+          "t": 3143,
+          "why": "The video's favorite pick into him.",
+          "when": "Survive the lane and he matters less later."
+        },
+        {
+          "champion": "nasus",
+          "t": 3148,
+          "why": "Better into him than most people think.",
+          "when": "Survive the lane and he matters less later.",
+          "phase": "In lower ranks"
+        },
+        {
+          "champion": "chogath",
+          "t": 3153,
+          "why": "A strong pick into him, by the video.",
+          "when": "Survive the lane and he matters less later."
+        },
+        {
+          "champion": "dr-mundo",
+          "t": 3153,
+          "why": "A strong pick into him, by the video.",
+          "when": "Survive the lane and he matters less later."
+        },
+        {
+          "champion": "vayne",
+          "t": 3153,
+          "why": "A strong pick into him, by the video.",
+          "when": "Survive the lane and he matters less later."
+        },
+        {
+          "champion": "gnar",
+          "t": 3155,
+          "why": "Well known at the highest ranks.",
+          "when": "Survive the lane and he matters less later.",
+          "phase": "In higher ranks"
+        }
+      ]
+    },
+    {
+      "champion": "riven",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "olaf",
+          "t": 3235,
+          "why": "Has room to take Exhaust. The video says some people disagree.",
+          "when": "Even lanes favor you. She falls off without an item lead."
+        },
+        {
+          "champion": "renekton",
+          "t": 3244,
+          "why": "The best known answer to her.",
+          "when": "Even lanes favor you. She falls off without an item lead."
+        },
+        {
+          "champion": "malphite",
+          "t": 3248,
+          "why": "Named into her without a reason of its own.",
+          "when": "Even lanes favor you. She falls off without an item lead."
+        },
+        {
+          "champion": "rumble",
+          "t": 3248,
+          "why": "Named into her without a reason of its own.",
+          "when": "Even lanes favor you. She falls off without an item lead."
+        },
+        {
+          "champion": "vayne",
+          "t": 3251,
+          "why": "Ranged top laners are hard for her to reach.",
+          "when": "Even lanes favor you. She falls off without an item lead."
+        },
+        {
+          "champion": "kennen",
+          "t": 3251,
+          "why": "Ranged top laners are hard for her to reach.",
+          "when": "Even lanes favor you. She falls off without an item lead."
+        },
+        {
+          "champion": "quinn",
+          "t": 3251,
+          "why": "Ranged top laners are hard for her to reach.",
+          "when": "Even lanes favor you. She falls off without an item lead."
+        },
+        {
+          "champion": "gnar",
+          "t": 3251,
+          "why": "Ranged top laners are hard for her to reach.",
+          "when": "Even lanes favor you. She falls off without an item lead."
+        }
+      ]
+    },
+    {
+      "champion": "rumble",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "kayle",
+          "t": 3341,
+          "why": "Good into him when she is played well. The video calls these picks subjective.",
+          "when": "Stay behind your minions and wait for a mistake. He is consistent in lane, so no pick settles it alone.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "galio",
+          "t": 3341,
+          "why": "Named as a good pick. The video calls these picks subjective.",
+          "when": "Stay behind your minions and wait for a mistake. He is consistent in lane, so no pick settles it alone."
+        },
+        {
+          "champion": "irelia",
+          "t": 3341,
+          "why": "Named as a good pick. The video calls these picks subjective.",
+          "when": "Stay behind your minions and wait for a mistake. He is consistent in lane, so no pick settles it alone."
+        },
+        {
+          "champion": "aurora",
+          "t": 3341,
+          "why": "Named as a good pick. The video calls these picks subjective.",
+          "when": "Stay behind your minions and wait for a mistake. He is consistent in lane, so no pick settles it alone."
+        }
+      ],
+      "offRole": [
+        {
+          "name": "Ryze",
+          "t": 3341
+        }
+      ]
+    },
+    {
+      "champion": "sett",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "tryndamere",
+          "t": 3435,
+          "why": "Undying Rage keeps him alive through Haymaker.",
+          "when": "Don't take a trade while he is pushing a big wave. He dives well."
+        },
+        {
+          "champion": "kayle",
+          "t": 3441,
+          "why": "Strong enough in a straight fight to trouble him.",
+          "when": "Don't take a trade while he is pushing a big wave. He dives well."
+        },
+        {
+          "champion": "malphite",
+          "t": 3441,
+          "why": "Strong enough in a straight fight to trouble him.",
+          "when": "Don't take a trade while he is pushing a big wave. He dives well."
+        },
+        {
+          "champion": "mordekaiser",
+          "t": 3441,
+          "why": "Strong enough in a straight fight to trouble him.",
+          "when": "Don't take a trade while he is pushing a big wave. He dives well."
+        },
+        {
+          "champion": "renekton",
+          "t": 3441,
+          "why": "Strong enough in a straight fight to trouble him.",
+          "when": "Don't take a trade while he is pushing a big wave. He dives well."
+        },
+        {
+          "champion": "vayne",
+          "t": 3441,
+          "why": "Strong enough in a straight fight to trouble him.",
+          "when": "Don't take a trade while he is pushing a big wave. He dives well."
+        },
+        {
+          "champion": "volibear",
+          "t": 3441,
+          "why": "Strong enough in a straight fight to trouble him.",
+          "when": "Don't take a trade while he is pushing a big wave. He dives well."
+        },
+        {
+          "champion": "kennen",
+          "t": 3455,
+          "why": "Very good into him, by the video.",
+          "when": "Don't take a trade while he is pushing a big wave. He dives well.",
+          "phase": "In higher ranks"
+        }
+      ],
+      "offRole": [
+        {
+          "name": "Pantheon",
+          "t": 3455
+        }
+      ]
+    },
+    {
+      "champion": "shen",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "vayne",
+          "t": 3551,
+          "why": "Named into him without a reason of its own.",
+          "when": "Balance the wave: push too far and he taunts you under tower, let it sit and he can use his ultimate freely."
+        },
+        {
+          "champion": "sett",
+          "t": 3551,
+          "why": "Named into him without a reason of its own.",
+          "when": "Balance the wave: push too far and he taunts you under tower, let it sit and he can use his ultimate freely."
+        },
+        {
+          "champion": "olaf",
+          "t": 3551,
+          "why": "Named into him without a reason of its own.",
+          "when": "Balance the wave: push too far and he taunts you under tower, let it sit and he can use his ultimate freely."
+        },
+        {
+          "champion": "gwen",
+          "t": 3551,
+          "why": "Named into him without a reason of its own.",
+          "when": "Balance the wave: push too far and he taunts you under tower, let it sit and he can use his ultimate freely."
+        },
+        {
+          "champion": "mordekaiser",
+          "t": 3551,
+          "why": "Named into him without a reason of its own.",
+          "when": "Balance the wave: push too far and he taunts you under tower, let it sit and he can use his ultimate freely."
+        },
+        {
+          "champion": "yorick",
+          "t": 3559,
+          "why": "Good into him, though the video rates the champion lower overall.",
+          "when": "Balance the wave: push too far and he taunts you under tower, let it sit and he can use his ultimate freely."
+        }
+      ]
+    },
+    {
+      "champion": "singed",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "kayle",
+          "t": 3649,
+          "why": "She scales for free in this lane.",
+          "when": "Without his summoner spells, let the wave come to you. Otherwise push it to his tower, but stay out of Fling's reach."
+        },
+        {
+          "champion": "olaf",
+          "t": 3651,
+          "why": "One of the first picks the video thinks of.",
+          "when": "Without his summoner spells, let the wave come to you. Otherwise push it to his tower, but stay out of Fling's reach."
+        },
+        {
+          "champion": "gangplank",
+          "t": 3651,
+          "why": "One of the first picks the video thinks of.",
+          "when": "Without his summoner spells, let the wave come to you. Otherwise push it to his tower, but stay out of Fling's reach."
+        },
+        {
+          "champion": "urgot",
+          "t": 3653,
+          "why": "Disdain can catch him as he runs away.",
+          "when": "Without his summoner spells, let the wave come to you. Otherwise push it to his tower, but stay out of Fling's reach."
+        },
+        {
+          "champion": "vayne",
+          "t": 3665,
+          "why": "Good into him in practiced hands.",
+          "when": "Without his summoner spells, let the wave come to you. Otherwise push it to his tower, but stay out of Fling's reach.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "kennen",
+          "t": 3665,
+          "why": "Good into him in practiced hands.",
+          "when": "Without his summoner spells, let the wave come to you. Otherwise push it to his tower, but stay out of Fling's reach.",
+          "phase": "If played well"
+        }
+      ]
+    },
+    {
+      "champion": "sion",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "gwen",
+          "t": 3770,
+          "why": "A classic answer to tanks.",
+          "when": "Prioritize farm and tempo over kills."
+        },
+        {
+          "champion": "fiora",
+          "t": 3770,
+          "why": "A classic answer to tanks.",
+          "when": "Prioritize farm and tempo over kills."
+        },
+        {
+          "champion": "vayne",
+          "t": 3773,
+          "why": "A classic answer to tanks.",
+          "when": "Prioritize farm and tempo over kills."
+        },
+        {
+          "champion": "yorick",
+          "t": 3775,
+          "why": "Fairly good into him at any stage.",
+          "when": "Prioritize farm and tempo over kills."
+        },
+        {
+          "champion": "ambessa",
+          "t": 3775,
+          "why": "Fairly good into him at any stage.",
+          "when": "Prioritize farm and tempo over kills."
+        },
+        {
+          "champion": "darius",
+          "t": 3775,
+          "why": "Fairly good into him at any stage.",
+          "when": "Prioritize farm and tempo over kills."
+        }
+      ]
+    },
+    {
+      "champion": "teemo",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "olaf",
+          "t": 3842,
+          "why": "The first pick the video names, beside magic damage and tanks.",
+          "when": "Magic damage and tanks trouble him most."
+        },
+        {
+          "champion": "sion",
+          "t": 3851,
+          "why": "Tanky or magic damage, which is what troubles him.",
+          "when": "Magic damage and tanks trouble him most."
+        },
+        {
+          "champion": "yorick",
+          "t": 3851,
+          "why": "Tanky or magic damage, which is what troubles him.",
+          "when": "Magic damage and tanks trouble him most."
+        },
+        {
+          "champion": "dr-mundo",
+          "t": 3851,
+          "why": "Tanky or magic damage, which is what troubles him.",
+          "when": "Magic damage and tanks trouble him most."
+        },
+        {
+          "champion": "chogath",
+          "t": 3851,
+          "why": "Tanky or magic damage, which is what troubles him.",
+          "when": "Magic damage and tanks trouble him most."
+        },
+        {
+          "champion": "vladimir",
+          "t": 3851,
+          "why": "Tanky or magic damage, which is what troubles him.",
+          "when": "Magic damage and tanks trouble him most."
+        },
+        {
+          "champion": "nasus",
+          "t": 3851,
+          "why": "Tanky or magic damage, which is what troubles him.",
+          "when": "Magic damage and tanks trouble him most."
+        },
+        {
+          "champion": "yasuo",
+          "t": 3851,
+          "why": "Named as a special case, without a reason.",
+          "when": "Magic damage and tanks trouble him most."
+        }
+      ],
+      "offRole": [
+        {
+          "name": "Ryze",
+          "t": 3851
+        },
+        {
+          "name": "Malzahar",
+          "t": 3860
+        }
+      ]
+    },
+    {
+      "champion": "trundle",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "jax",
+          "t": 3923,
+          "why": "He can do little besides basic attacks, and this pick stops them.",
+          "when": "Early armor helps. He turns into a real anti-tank only after an item or two."
+        },
+        {
+          "champion": "teemo",
+          "t": 3923,
+          "why": "He can do little besides basic attacks, and this pick stops them.",
+          "when": "Early armor helps. He turns into a real anti-tank only after an item or two."
+        },
+        {
+          "champion": "malphite",
+          "t": 3918,
+          "why": "Beats him in lane until he has an item or two.",
+          "when": "Early armor helps. He turns into a real anti-tank only after an item or two.",
+          "phase": "Before his items"
+        },
+        {
+          "champion": "ornn",
+          "t": 3918,
+          "why": "Beats him in lane until he has an item or two.",
+          "when": "Early armor helps. He turns into a real anti-tank only after an item or two.",
+          "phase": "Before his items"
+        },
+        {
+          "champion": "jayce",
+          "t": 3932,
+          "why": "A ranged top laner he has trouble reaching.",
+          "when": "Early armor helps. He turns into a real anti-tank only after an item or two.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "vayne",
+          "t": 3932,
+          "why": "A ranged top laner he has trouble reaching.",
+          "when": "Early armor helps. He turns into a real anti-tank only after an item or two.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "gnar",
+          "t": 3932,
+          "why": "A ranged top laner he has trouble reaching.",
+          "when": "Early armor helps. He turns into a real anti-tank only after an item or two.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "kennen",
+          "t": 3932,
+          "why": "A ranged top laner he has trouble reaching.",
+          "when": "Early armor helps. He turns into a real anti-tank only after an item or two.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "fiora",
+          "t": 3939,
+          "why": "Beats him most of the time in good hands.",
+          "when": "Early armor helps. He turns into a real anti-tank only after an item or two.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "tryndamere",
+          "t": 3939,
+          "why": "Beats him most of the time in good hands.",
+          "when": "Early armor helps. He turns into a real anti-tank only after an item or two.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "aatrox",
+          "t": 3943,
+          "why": "Can keep his distance and outplay him.",
+          "when": "Early armor helps. He turns into a real anti-tank only after an item or two."
+        }
+      ]
+    },
+    {
+      "champion": "tryndamere",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "malphite",
+          "t": 4016,
+          "why": "Tanks are his usual problem, where fighters are not.",
+          "when": "Keep Exhaust or a slow for Undying Rage."
+        },
+        {
+          "champion": "nasus",
+          "t": 4016,
+          "why": "Tanks are his usual problem, where fighters are not.",
+          "when": "Keep Exhaust or a slow for Undying Rage."
+        },
+        {
+          "champion": "singed",
+          "t": 4016,
+          "why": "Tanks are his usual problem, where fighters are not.",
+          "when": "Keep Exhaust or a slow for Undying Rage."
+        },
+        {
+          "champion": "sion",
+          "t": 4016,
+          "why": "Tanks are his usual problem, where fighters are not.",
+          "when": "Keep Exhaust or a slow for Undying Rage."
+        },
+        {
+          "champion": "teemo",
+          "t": 4027,
+          "why": "Can fight back and kill him.",
+          "when": "Keep Exhaust or a slow for Undying Rage."
+        },
+        {
+          "champion": "kled",
+          "t": 4027,
+          "why": "Can fight back and kill him.",
+          "when": "Keep Exhaust or a slow for Undying Rage."
+        },
+        {
+          "champion": "jax",
+          "t": 4027,
+          "why": "Can fight back and kill him.",
+          "when": "Keep Exhaust or a slow for Undying Rage."
+        }
+      ]
+    },
+    {
+      "champion": "urgot",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "kayle",
+          "t": 4115,
+          "why": "Has an answer to Disdain or to the execute.",
+          "when": "Don't write him off when he is behind."
+        },
+        {
+          "champion": "dr-mundo",
+          "t": 4115,
+          "why": "Has an answer to Disdain or to the execute.",
+          "when": "Don't write him off when he is behind."
+        },
+        {
+          "champion": "olaf",
+          "t": 4115,
+          "why": "Has an answer to Disdain or to the execute.",
+          "when": "Don't write him off when he is behind."
+        },
+        {
+          "champion": "yorick",
+          "t": 4126,
+          "why": "Troubles him a lot in good hands.",
+          "when": "Don't write him off when he is behind.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "tryndamere",
+          "t": 4126,
+          "why": "Troubles him a lot in good hands.",
+          "when": "Don't write him off when he is behind.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "vayne",
+          "t": 4126,
+          "why": "Troubles him a lot in good hands.",
+          "when": "Don't write him off when he is behind.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "vladimir",
+          "t": 4136,
+          "why": "Sanguine Pool dodges Disdain each time it is up.",
+          "when": "Don't write him off when he is behind."
+        }
+      ]
+    },
+    {
+      "champion": "vayne",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "malphite",
+          "t": 4200,
+          "why": "One of the biggest picks into her top, by the video.",
+          "when": "If you didn't get a counter pick, avoid the lane rather than fight her."
+        },
+        {
+          "champion": "teemo",
+          "t": 4200,
+          "why": "One of the biggest picks into her top, by the video.",
+          "when": "If you didn't get a counter pick, avoid the lane rather than fight her."
+        },
+        {
+          "champion": "vladimir",
+          "t": 4200,
+          "why": "One of the biggest picks into her top, by the video.",
+          "when": "If you didn't get a counter pick, avoid the lane rather than fight her."
+        },
+        {
+          "champion": "yorick",
+          "t": 4200,
+          "why": "One of the biggest picks into her top, by the video.",
+          "when": "If you didn't get a counter pick, avoid the lane rather than fight her."
+        },
+        {
+          "champion": "akali",
+          "t": 4200,
+          "why": "One of the biggest picks into her top, by the video.",
+          "when": "If you didn't get a counter pick, avoid the lane rather than fight her."
+        },
+        {
+          "champion": "yasuo",
+          "t": 4200,
+          "why": "One of the biggest picks into her top, by the video.",
+          "when": "If you didn't get a counter pick, avoid the lane rather than fight her."
+        },
+        {
+          "champion": "nasus",
+          "t": 4200,
+          "why": "One of the biggest picks into her top, by the video.",
+          "when": "If you didn't get a counter pick, avoid the lane rather than fight her."
+        },
+        {
+          "champion": "irelia",
+          "t": 4210,
+          "why": "A decent pick into her.",
+          "when": "If you didn't get a counter pick, avoid the lane rather than fight her."
+        }
+      ],
+      "offRole": [
+        {
+          "name": "Amumu",
+          "t": 4210
+        },
+        {
+          "name": "Zed",
+          "t": 4217
+        },
+        {
+          "name": "Draven",
+          "t": 4224
+        }
+      ]
+    },
+    {
+      "champion": "vladimir",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "chogath",
+          "t": 4250,
+          "why": "Very hard for him to kill, so he takes too long to grow.",
+          "when": "Surviving is worth more than forcing it. You get more openings once you have magic resistance."
+        },
+        {
+          "champion": "nasus",
+          "t": 4258,
+          "why": "Can run him down and force the fight.",
+          "when": "Surviving is worth more than forcing it. You get more openings once you have magic resistance."
+        },
+        {
+          "champion": "yorick",
+          "t": 4258,
+          "why": "Can run him down and force the fight.",
+          "when": "Surviving is worth more than forcing it. You get more openings once you have magic resistance."
+        },
+        {
+          "champion": "irelia",
+          "t": 4258,
+          "why": "Can run him down and force the fight.",
+          "when": "Surviving is worth more than forcing it. You get more openings once you have magic resistance."
+        },
+        {
+          "champion": "aatrox",
+          "t": 4264,
+          "why": "Can run him down in practiced hands.",
+          "when": "Surviving is worth more than forcing it. You get more openings once you have magic resistance.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "kled",
+          "t": 4264,
+          "why": "Can run him down in practiced hands.",
+          "when": "Surviving is worth more than forcing it. You get more openings once you have magic resistance.",
+          "phase": "If played well"
+        }
+      ]
+    },
+    {
+      "champion": "volibear",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "teemo",
+          "t": 4359,
+          "why": "The worst lanes for him: they stop the attacks behind his Q.",
+          "when": "He pushes waves quickly and recalls on his own terms, so contest the wave."
+        },
+        {
+          "champion": "jax",
+          "t": 4359,
+          "why": "The worst lanes for him: they stop the attacks behind his Q.",
+          "when": "He pushes waves quickly and recalls on his own terms, so contest the wave."
+        },
+        {
+          "champion": "fiora",
+          "t": 4364,
+          "why": "A good pick into him in practiced hands.",
+          "when": "He pushes waves quickly and recalls on his own terms, so contest the wave.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "gangplank",
+          "t": 4364,
+          "why": "A good pick into him in practiced hands.",
+          "when": "He pushes waves quickly and recalls on his own terms, so contest the wave.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "vayne",
+          "t": 4368,
+          "why": "A good pick into him in practiced hands.",
+          "when": "He pushes waves quickly and recalls on his own terms, so contest the wave.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "ksante",
+          "t": 4368,
+          "why": "A good pick into him in practiced hands.",
+          "when": "He pushes waves quickly and recalls on his own terms, so contest the wave.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "kennen",
+          "t": 4368,
+          "why": "A good pick into him in practiced hands.",
+          "when": "He pushes waves quickly and recalls on his own terms, so contest the wave.",
+          "phase": "If played well"
+        },
+        {
+          "champion": "olaf",
+          "t": 4373,
+          "why": "Can do well into him, by the video.",
+          "when": "He pushes waves quickly and recalls on his own terms, so contest the wave."
+        }
+      ]
+    },
+    {
+      "champion": "warwick",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "teemo",
+          "t": 4425,
+          "why": "Has an execute or a way to stop his attacks.",
+          "when": "Healing reduction is worth buying early."
+        },
+        {
+          "champion": "jax",
+          "t": 4425,
+          "why": "Has an execute or a way to stop his attacks.",
+          "when": "Healing reduction is worth buying early."
+        },
+        {
+          "champion": "urgot",
+          "t": 4425,
+          "why": "Has an execute or a way to stop his attacks.",
+          "when": "Healing reduction is worth buying early."
+        },
+        {
+          "champion": "kayle",
+          "t": 4425,
+          "why": "Has an execute or a way to stop his attacks.",
+          "when": "Healing reduction is worth buying early."
+        },
+        {
+          "champion": "garen",
+          "t": 4425,
+          "why": "Has an execute or a way to stop his attacks.",
+          "when": "Healing reduction is worth buying early."
+        },
+        {
+          "champion": "olaf",
+          "t": 4434,
+          "why": "Ragnarok shrugs off his fear and his suppression.",
+          "when": "Healing reduction is worth buying early."
+        }
+      ]
+    },
+    {
+      "champion": "wukong",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "mordekaiser",
+          "t": 4523,
+          "why": "Steals his stats and deals magic damage, which is hard to itemize against.",
+          "when": "Magic damage with healing is what he likes least."
+        },
+        {
+          "champion": "vladimir",
+          "t": 4535,
+          "why": "A miserable lane for him, by the video.",
+          "when": "Magic damage with healing is what he likes least."
+        },
+        {
+          "champion": "malphite",
+          "t": 4535,
+          "why": "A miserable lane for him, by the video.",
+          "when": "Magic damage with healing is what he likes least."
+        },
+        {
+          "champion": "singed",
+          "t": 4535,
+          "why": "A miserable lane for him, by the video.",
+          "when": "Magic damage with healing is what he likes least."
+        },
+        {
+          "champion": "chogath",
+          "t": 4535,
+          "why": "A miserable lane for him, by the video.",
+          "when": "Magic damage with healing is what he likes least."
+        },
+        {
+          "champion": "gragas",
+          "t": 4535,
+          "why": "A miserable lane for him, by the video.",
+          "when": "Magic damage with healing is what he likes least."
+        }
+      ]
+    },
+    {
+      "champion": "yasuo",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "olaf",
+          "t": 4627,
+          "why": "Named for being able to take the straight fight with him.",
+          "when": "He is better into ranged and squishy champions than into sturdy fighters."
+        },
+        {
+          "champion": "renekton",
+          "t": 4627,
+          "why": "Named for being able to take the straight fight with him.",
+          "when": "He is better into ranged and squishy champions than into sturdy fighters."
+        },
+        {
+          "champion": "darius",
+          "t": 4627,
+          "why": "Named for being able to take the straight fight with him.",
+          "when": "He is better into ranged and squishy champions than into sturdy fighters."
+        },
+        {
+          "champion": "jax",
+          "t": 4627,
+          "why": "Named for being able to take the straight fight with him.",
+          "when": "He is better into ranged and squishy champions than into sturdy fighters."
+        },
+        {
+          "champion": "garen",
+          "t": 4627,
+          "why": "Named for being able to take the straight fight with him.",
+          "when": "He is better into ranged and squishy champions than into sturdy fighters."
+        },
+        {
+          "champion": "ambessa",
+          "t": 4627,
+          "why": "Named for being able to take the straight fight with him.",
+          "when": "He is better into ranged and squishy champions than into sturdy fighters."
+        },
+        {
+          "champion": "camille",
+          "t": 4627,
+          "why": "Named for being able to take the straight fight with him.",
+          "when": "He is better into ranged and squishy champions than into sturdy fighters."
+        }
+      ]
+    },
+    {
+      "champion": "yone",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "jax",
+          "t": 4705,
+          "why": "Good into him, though less so than into Yasuo.",
+          "when": "Much the same answers as Yasuo, but each works a little less."
+        },
+        {
+          "champion": "garen",
+          "t": 4705,
+          "why": "Good into him, though less so than into Yasuo.",
+          "when": "Much the same answers as Yasuo, but each works a little less."
+        },
+        {
+          "champion": "olaf",
+          "t": 4705,
+          "why": "Good into him, though less so than into Yasuo.",
+          "when": "Much the same answers as Yasuo, but each works a little less."
+        },
+        {
+          "champion": "camille",
+          "t": 4705,
+          "why": "Good into him, though less so than into Yasuo.",
+          "when": "Much the same answers as Yasuo, but each works a little less."
+        },
+        {
+          "champion": "teemo",
+          "t": 4705,
+          "why": "Good into him, though less so than into Yasuo.",
+          "when": "Much the same answers as Yasuo, but each works a little less."
+        },
+        {
+          "champion": "irelia",
+          "t": 4705,
+          "why": "Good into him, though less so than into Yasuo.",
+          "when": "Much the same answers as Yasuo, but each works a little less."
+        },
+        {
+          "champion": "darius",
+          "t": 4705,
+          "why": "Good into him, though less so than into Yasuo.",
+          "when": "Much the same answers as Yasuo, but each works a little less."
+        }
+      ]
+    },
+    {
+      "champion": "yorick",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "irelia",
+          "t": 4805,
+          "why": "She can dash out of his cage.",
+          "when": "Take care around the third grave. That is when his ghouls join the fight."
+        },
+        {
+          "champion": "jax",
+          "t": 4812,
+          "why": "A decent pick into him.",
+          "when": "Take care around the third grave. That is when his ghouls join the fight."
+        },
+        {
+          "champion": "tryndamere",
+          "t": 4812,
+          "why": "A decent pick into him.",
+          "when": "Take care around the third grave. That is when his ghouls join the fight."
+        },
+        {
+          "champion": "gwen",
+          "t": 4812,
+          "why": "A decent pick into him.",
+          "when": "Take care around the third grave. That is when his ghouls join the fight."
+        },
+        {
+          "champion": "riven",
+          "t": 4812,
+          "why": "A decent pick into him.",
+          "when": "Take care around the third grave. That is when his ghouls join the fight."
+        },
+        {
+          "champion": "fiora",
+          "t": 4812,
+          "why": "A decent pick into him.",
+          "when": "Take care around the third grave. That is when his ghouls join the fight."
+        }
+      ]
+    },
+    {
+      "champion": "zaahen",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "garen",
+          "t": 4877,
+          "why": "One of the video's favorites into him. Executes work well.",
+          "when": "Trading and then crashing the wave does little, since he heals it back."
+        },
+        {
+          "champion": "urgot",
+          "t": 4877,
+          "why": "One of the video's favorites into him. Executes work well.",
+          "when": "Trading and then crashing the wave does little, since he heals it back."
+        },
+        {
+          "champion": "teemo",
+          "t": 4877,
+          "why": "One of the video's favorites into him.",
+          "when": "Trading and then crashing the wave does little, since he heals it back."
+        },
+        {
+          "champion": "jax",
+          "t": 4877,
+          "why": "One of the video's favorites into him.",
+          "when": "Trading and then crashing the wave does little, since he heals it back."
+        },
+        {
+          "champion": "vayne",
+          "t": 4877,
+          "why": "One of the video's favorites into him.",
+          "when": "Trading and then crashing the wave does little, since he heals it back."
+        },
+        {
+          "champion": "fiora",
+          "t": 4877,
+          "why": "One of the video's favorites into him.",
+          "when": "Trading and then crashing the wave does little, since he heals it back."
+        }
+      ]
+    },
+    {
+      "champion": "zac",
+      "role": "TOP",
+      "video": "jRMg2TX5y18",
+      "picks": [
+        {
+          "champion": "gwen",
+          "t": 4931,
+          "why": "A classic answer to tanks.",
+          "when": "He may leave the lane to farm behind your towers. Keep an eye on him."
+        },
+        {
+          "champion": "fiora",
+          "t": 4931,
+          "why": "A classic answer to tanks.",
+          "when": "He may leave the lane to farm behind your towers. Keep an eye on him."
+        },
+        {
+          "champion": "mordekaiser",
+          "t": 4939,
+          "why": "Also named into him.",
+          "when": "He may leave the lane to farm behind your towers. Keep an eye on him."
+        },
+        {
+          "champion": "sett",
+          "t": 4939,
+          "why": "Also named into him.",
+          "when": "He may leave the lane to farm behind your towers. Keep an eye on him."
+        },
+        {
+          "champion": "vayne",
+          "t": 4939,
+          "why": "Also named into him.",
+          "when": "He may leave the lane to farm behind your towers. Keep an eye on him."
+        },
+        {
+          "champion": "garen",
+          "t": 4943,
+          "why": "His execute finishes the fight.",
+          "when": "He may leave the lane to farm behind your towers. Keep an eye on him."
+        },
+        {
+          "champion": "darius",
+          "t": 4943,
+          "why": "His execute finishes the fight.",
+          "when": "He may leave the lane to farm behind your towers. Keep an eye on him."
+        },
+        {
+          "champion": "olaf",
+          "t": 4947,
+          "why": "A decent pick into him.",
+          "when": "He may leave the lane to farm behind your towers. Keep an eye on him."
+        }
+      ]
     }
   ],
   "countersLeftOut": [
@@ -4033,6 +6915,30 @@
       "at": 1961,
       "reason": "Not a mid laner on this roster, so only Cassiopeia is shown.",
       "video": "TgbMkTRZDyk"
+    },
+    {
+      "named": "Karma",
+      "at": 2044,
+      "reason": "Not a top laner on this roster, so her chapter is not on a card.",
+      "video": "jRMg2TX5y18"
+    },
+    {
+      "named": "Pantheon",
+      "at": 2889,
+      "reason": "Not a top laner on this roster, so his chapter is not on a card.",
+      "video": "jRMg2TX5y18"
+    },
+    {
+      "named": "Poppy",
+      "at": 2987,
+      "reason": "Not a top laner on this roster, so her chapter is not on a card.",
+      "video": "jRMg2TX5y18"
+    },
+    {
+      "named": "Illaoi: a second name",
+      "at": 1599,
+      "reason": "The name is garbled. It may be Kayle, but nothing said there identifies the champion.",
+      "video": "jRMg2TX5y18"
     }
   ],
   "playing": [

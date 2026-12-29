@@ -1,5 +1,5 @@
 "use client";
-// Counters on the Overview (alan, 2026-12-29), beside Synergy. TheRealRaven's named picks lead in both directions, each with
+// Counters on the Overview (alan, 2026-12-29), beside Synergy. The creator's named picks lead in both directions, each with
 // this champion's ranked win rate and whether it backs the pick, is about even or differs; ranked rows no video names follow
 // in their own group. A chip opens its reason in place; only "View <champion>" leaves the card's champion. The videos are
 // attributed opinion and the rows are DPM.LOL data: neither changes the other, and nothing here is a score.
@@ -28,7 +28,9 @@ const READS: Record<Exclude<Verdict, "none" | "thin">, string> = {
   differs: "That points the other way. Whole games also count teamfights and scaling, so weigh the reason above for the lane.",
 };
 
-type List = "vs" | "vw" | "rs" | "rw"; // video or ranked, strong or weak
+const CAP = 6; // named picks shown per side before "more": Vayne is named into about twenty top laners
+
+type List = "vs" | "vw" | "vsm" | "vwm" | "rs" | "rw"; // video, its "more" list, or ranked; strong or weak
 
 export function OverviewCounters({ data, video, book, id, role, nameOf, onView }: {
   data: Data; video: VideoCounters; book: MatchupBook; id: string; role: Role; nameOf: (id: string) => string; onView?: (id: string) => void;
@@ -36,11 +38,11 @@ export function OverviewCounters({ data, video, book, id, role, nameOf, onView }
   // One reason open per list. Each list's panels sit under all of its chips, so opening one never closes anything above the
   // control that was pressed: it stays where the finger is.
   const [open, setOpen] = useState<Partial<Record<List, string>>>({});
+  const [more, setMore] = useState<{ vs?: boolean; vw?: boolean }>({});
   const base = useId();
   const name = nameOf(id);
   const mine = data.by[counterKey(id, role)];
   const card = cardVideo(video, id, role);
-  const creator = video.lane.grid.creator;
   const pairRow = (other: string): CounterRow | undefined => data.pairs[`${id}|${role}|${other}`];
   const ranked = [...(mine?.strong ?? []), ...(mine?.weak ?? [])];
   const rows = [...ranked, ...[...card.strong.map((p) => p.into), ...card.weak.map((p) => p.pick)].map(pairRow).filter((r): r is CounterRow => !!r)];
@@ -49,7 +51,7 @@ export function OverviewCounters({ data, video, book, id, role, nameOf, onView }
 
   const toggle = (list: List, key: string) => setOpen((o) => ({ ...o, [list]: o[list] === key ? undefined : key }));
   const panel = (key: string) => `${base}-${key}`;
-  const control = (list: List, key: string) => ({ type: "button" as const, "aria-expanded": open[list] === key, "aria-controls": panel(key), onClick: () => toggle(list, key) });
+  const control = (list: List, key: string, id = key) => ({ type: "button" as const, "aria-expanded": open[list] === key, "aria-controls": panel(id), onClick: () => toggle(list, key) });
   const chevron = <span className="la-chevron" aria-hidden="true" />;
 
   const source = (r: CounterRow, them: string) => {
@@ -74,7 +76,7 @@ export function OverviewCounters({ data, video, book, id, role, nameOf, onView }
   const namedChip = (p: NamedPick, list: List) => {
     const other = p.pick === id ? p.into : p.pick, r = pairRow(other), key = `v-${other}`;
     return (
-      <button key={key} {...control(list, key)} className="la-chip oc-chip">
+      <button key={key} {...control(list, key, `${list}-${key}`)} className="la-chip oc-chip">
         <ChampIcon id={other} name={nameOf(other)} size="md" />
         <span className="oc-text"><span className="oc-top"><span className="oc-name">{nameOf(other)}</span>{r && p.verdict !== "thin" && <> <span className="oc-rate tnum">{rate(r)}</span></>}</span>
           <span className={`oc-tag ${p.verdict}`}>{p.phase ? `${p.phase} · ` : ""}{VERDICT[p.verdict]}</span></span>{chevron}
@@ -114,13 +116,27 @@ export function OverviewCounters({ data, video, book, id, role, nameOf, onView }
     </div>
   );
   const videoSide = (label: string, picks: NamedPick[], types: TypePick[], strong: boolean) => {
-    const side: List = strong ? "vs" : "vw";
+    const side = strong ? "vs" as const : "vw" as const;
+    // A long list keeps the video's order for picks into this champion; its own picks, gathered from many chapters, go by ranked rate.
+    const rateOf = (p: NamedPick) => (p.verdict === "thin" ? 0 : pairRow(p.into)?.[1] ?? 0);
+    const list = strong && picks.length > CAP ? [...picks].sort((a, b) => rateOf(b) - rateOf(a)) : picks;
+    const first = list.slice(0, CAP), rest = list.slice(CAP), restDiffer = rest.filter((p) => p.verdict === "differs").length;
+    const details = (l: NamedPick[], at: List) => l.map((p) => { const k = `v-${p.pick === id ? p.into : p.pick}`; return <Fold key={k} id={panel(`${at}-${k}`)} open={open[at] === k}>{namedDetail(p)}</Fold>; });
     return (
       <div className="oc-side" role="group" aria-label={`${name} is ${label.toLowerCase()}, from the video`}>
         <span className={`la-label ${strong ? "t-weak" : "t-strong"}`}>{label}</span>
-        {picks.length + types.length > 0 && <div className="la-chips">{picks.map((p) => namedChip(p, side))}{types.map((t) => typeChip(t, side))}</div>}
-        {picks.map((p) => { const k = `v-${p.pick === id ? p.into : p.pick}`; return <Fold key={k} id={panel(k)} open={open[side] === k}>{namedDetail(p)}</Fold>; })}
+        {picks.length + types.length > 0 && <div className="la-chips">{first.map((p) => namedChip(p, side))}{types.map((t) => typeChip(t, side))}</div>}
+        {details(first, side)}
         {types.map((t) => <Fold key={t.key} id={panel(`${side}-${t.key}`)} open={open[side] === `${side}-${t.key}`}>{typeDetail(t)}</Fold>)}
+        {rest.length > 0 && (
+          <>
+            <button type="button" className="oc-more" aria-expanded={!!more[side]} aria-controls={panel(`more-${side}`)} onClick={() => setMore((m) => ({ ...m, [side]: !m[side] }))}>
+              <span className="tnum">{rest.length}</span> more named{restDiffer > 0 && <>, ranked differs on <span className="tnum">{restDiffer}</span></>}<span className="la-chevron" aria-hidden="true" />
+            </button>
+            <Fold id={panel(`more-${side}`)} open={!!more[side]}><div className="la-chips">{rest.map((p) => namedChip(p, `${side}m`))}</div>{details(rest, `${side}m`)}</Fold>
+          </>
+        )}
+        {!strong && card.offRole.length > 0 && <p className="xs muted oc-none">Also named, but not {role === "TOP" ? "top laners" : `listed as ${roleName(role).toLowerCase()}`} on this site: {card.offRole.join(", ")}.</p>}
         {!strong && card.none && <p className="oc-none-named">{card.none.text} <span className="xs la-source"><Watch credit={card.none.credit} /></span></p>}
         {strong && !picks.length && !types.length && <p className="xs muted oc-none">The videos name {name} into no one here.</p>}
       </div>
@@ -175,7 +191,7 @@ export function OverviewCounters({ data, video, book, id, role, nameOf, onView }
     <Section layer="counter" title="Counters" end={rows.length > 0 && <span className="xs faint tnum">{patches.map(patchLabel).join(", ")} ranked</span>} className="dw-counters">
       {card.covered && (
         <div className="oc-group oc-video">
-          <h4 className="oc-head">{creator}&apos;s read</h4>
+          <h4 className="oc-head">{card.creator}&apos;s read</h4>
           <p className="xs muted oc-sub">Matchups the videos name come first. The number is {name}&apos;s ranked win rate over whole games.</p>
           {videoSide("Strong against", card.strong, card.strongTypes, true)}
           {videoSide("Weak against", card.weak, card.weakTypes, false)}

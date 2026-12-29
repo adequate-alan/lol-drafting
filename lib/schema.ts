@@ -835,11 +835,12 @@ const CreatorCounters = z.object({
   // A style the video names instead of a champion ("engage supports"); `examples` are the ones its videos call that.
   style: z.object({ label: z.string(), t: z.number().int().nonnegative(), why: Line, examples: z.array(ChampionId).nonempty() }).strict().optional(),
   none: z.object({ t: z.number().int().nonnegative(), text: Line }).strict().optional(),
+  offRole: z.array(z.object({ name: z.string().max(40), t: z.number().int().nonnegative() }).strict()).nonempty().optional(), // also named, but not listed in this role here: a name on the card, never a pick
 }).strict().refine((c) => (c.picks.length > 0) !== !!c.none, "named picks, or the reason there are none");
 export const ChampionTips = z.object({
   note: z.string(),
   // The Riot ability text every line was read against, and the creator's claims that text does not settle (named on the card).
-  checked: z.object({ patch: z.string(), dataDragon: z.string(), on: Day, unconfirmed: z.array(z.object({ champion: ChampionId, claim: z.string().max(60), note: z.string() })) }),
+  checked: z.object({ patch: z.string(), dataDragon: z.string(), on: Day, unconfirmed: z.array(z.object({ champion: ChampionId, role: Role.optional(), claim: z.string().max(60), note: z.string() })) }),
   creators: z.record(z.string(), z.object({ name: z.string(), url: z.string().url() })),
   videos: z.record(z.string(), z.object({
     creator: z.string(), title: z.string(), url: z.string().url(), uploaded: Day.optional(), duration: z.number().int().positive(),
