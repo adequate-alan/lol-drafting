@@ -960,7 +960,13 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-group + .dw-group { margin-top: var(--s4); }
 .dw-rows { display: grid; gap: 1px; }
 .dw-note { margin: var(--s3) 0 0; }
-/* Creator lane tips on a champion card: label column + one sentence each, credit line under them. Neutral rule: not a layer. */
+/* Lane advice on a champion card: label column + one or two sentences each, credit line under them. Neutral rule: not a layer. */
+.dw-lane + .dw-lane { margin-top: var(--s5); }
+.dw-lane-head { margin: 0 0 var(--s3); font-size: var(--fs-sm); font-weight: var(--w-strong); }
+.dw-key { display: inline-block; min-width: 16px; padding: 0 var(--s1); border: 1px solid var(--border-strong); border-radius: var(--r-sm); font-family: var(--font-mono); font-size: var(--fs-2xs); line-height: 14px; text-align: center; text-decoration: none; color: var(--text); }
+.dw-lane .dw-tips { grid-template-columns: minmax(58px, max-content) 1fr; }
+@media (pointer: coarse) { .dw-lane .disclosure { margin-top: 0; } .dw-lane .disclosure > summary { min-height: 44px; } }
+.dw-lane .disclosure-body p { margin: 0; color: var(--text); }
 .dw-tips { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s4); margin: 0; }
 .dw-tips dt { font-size: var(--fs-xs); font-weight: var(--w-strong); color: var(--text-muted); padding-top: 2px; }
 .dw-tips dd { margin: 0; }

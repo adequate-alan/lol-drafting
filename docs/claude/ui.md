@@ -34,15 +34,20 @@
   action; Pro Builds links carry `from`), Pro Drafts leads with "Inspect this game's build" for the open game, and no
   page links to itself. Never a second build renderer: the Builds tab is a gateway (counts, latest patch, recent
   players, exact-game links). Every tab keeps the three layers in separate blocks.
-  **Playing against** (alan, 2026-12-07, "take the insight for each champion and put it on the champ";
-  `components/drawer/PlayingAgainst.tsx`, `lib/champion-tips.ts`, `data/champion-tips.json`, `tests/champion-tips.test.ts`):
-  on the Overview, after Synergy and pinned players, a champion with a record shows a creator's lane tips against it
-  (Strong / Weak / Trick, one sentence each; labels coloured `--danger`, `--success` and `--accent-text`, the patch-verdict
-  red and green plus gold, never oxblood, alan 2026-12-07) with "<creator>'s read · Watch at m:ss" linking the champion's chapter. No
-  embed, no thumbnail. Attributed opinion like Analyst perspectives, not an evidence layer (`.layer.guide`, neutral
-  rule): never read by a score, a ranking, Counters or a saved pairing. Each video is paraphrased from its captions and
-  added by hand when alan sends it; garbled caption lines are left out, never guessed. First video: TheRealRaven, "How
-  to Beat Every ADC In League" (34 bot laners).
+  **Lane advice** (alan, 2026-12-07, "take the insight for each champion and put it on the champ"; supports and the bot
+  laner's own side added 2026-12-29; `components/drawer/LaneAdvice.tsx`, `lib/champion-tips.ts`, `data/champion-tips.json`,
+  `tests/champion-tips.test.ts`): one section on the Overview, after Synergy and pinned players, in the open role only.
+  *Playing against X* has Watch (with the ability key), Window and Trick, coloured `--danger`, `--success` and
+  `--accent-text` (never oxblood, alan 2026-12-07); a support adds "How lane partners change it" folded. *Playing X* (bot
+  role only) has the lane type (flexible, up to two), how it wins and the support *styles* that fit, with "When this
+  changes" folded. Styles never name partners: those stay in Synergy, and a test keeps the styles in line with the saved
+  defaults. Video tips say "<creator>'s read · Watch at m:ss"; a champion no video covers says "Written from the ability
+  text". No embed, no thumbnail. A support tip never shows on another role's card; bot-lane tips on mids stay, labelled.
+  Not an evidence layer (`.layer.guide`, neutral rule): never read by a score, a ranking, Counters or a saved pairing.
+  Every line is read against Riot's current ability text (`checked` holds the patch and the claims that text can't settle)
+  and gives an ability window, never seconds, win rates or a guaranteed result. New videos are paraphrased by hand from
+  captions when alan sends them; garbled lines are left out, captions are never committed. Not covered: Galio and Sylas,
+  which the support video includes but the roster does not list as supports.
 - **Pro Drafts side strips** (alan, 2026-10-11): each row has a 3px strip on its far left, `--team-blue` / `--team-red`
   for the side recorded for that game (`ProDraft.side`, from the Gol.gg game page via `data/pro-games.json`; stored LCK
   drafts inherit it from their game source's `sides`, backfilled once on 2026-10-11 by `scripts/backfill-lck-sides.mjs`,
