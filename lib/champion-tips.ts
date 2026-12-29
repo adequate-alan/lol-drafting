@@ -16,6 +16,7 @@ export interface CardTip {
   strength: string; weakness: string; trick: string; partners?: string;
   unconfirmed?: string; // a creator's claim Riot's text does not settle, named on the card
   credit?: Credit;
+  edge?: string; alsoFor?: Role[]; // for the matchup read (lib/video-matchup.ts): the champion's own side, and other roles it holds in
 }
 /** How to play the champion as the bot laner: lane type, win condition, support styles. */
 export interface PlayTip { types: { label: string; read?: string; credit?: Credit }[]; win: string; supports: string[]; why: string; changes: string; credit?: Credit }
@@ -39,9 +40,9 @@ export function laneAdvice(data: ChampionTips): Record<string, ChampionAdvice> {
   const credit = (id: string, t: number) => creditAt(data, id, t);
   const out: Record<string, ChampionAdvice> = {};
   const of = (id: string) => (out[id] ??= { against: [], checked: patchLabel(data.checked.patch) });
-  for (const { champion, video, t, lanes, spell, strength, weakness, trick, partners } of data.tips) {
+  for (const { champion, video, t, lanes, spell, strength, weakness, trick, partners, edge, alsoFor } of data.tips) {
     of(champion).against.push({ lanes: lanes ?? [data.videos[video!].role],
-      spell: { ...spell, icon: abilityArtUrl(data.checked.dataDragon, spell.key, spell.icon) }, strength, weakness, trick, partners,
+      spell: { ...spell, icon: abilityArtUrl(data.checked.dataDragon, spell.key, spell.icon) }, strength, weakness, trick, partners, ...(edge && { edge }), ...(alsoFor && { alsoFor }),
       unconfirmed: video != null ? data.checked.unconfirmed.find((u) => u.champion === champion && (!u.role || (lanes ?? [data.videos[video].role]).includes(u.role)))?.claim : undefined,
       credit: video != null ? credit(video, t!) : undefined });
   }

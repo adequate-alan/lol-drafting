@@ -20,7 +20,7 @@ const data = overviewCounters(champions, dpm);
 const book = matchupBook(champions);
 const tips = Files["champion-tips.json"].parse(read("champion-tips.json"));
 const none = videoCounters({ ...tips, counters: [], playing: [] }, { pairs: {} }); // no video: the ranked group on its own
-const html = (d: typeof data, id: string, role: Role) => renderToStaticMarkup(createElement(OverviewCounters, { data: d, video: none, book, id, role, nameOf: (x) => names[x] ?? x, onView: () => {} }));
+const html = (d: typeof data, id: string, role: Role) => renderToStaticMarkup(createElement(OverviewCounters, { data: d, video: none, tips: {}, book, id, role, nameOf: (x) => names[x] ?? x, onView: () => {} }));
 
 const champ = (id: string, ...roles: Role[]) => ({ id, roles }) as Pick<Champion, "id" | "roles">;
 const row = (champion: string, enemy: string, winRate: number, games = 1000, patch = "26.24") =>

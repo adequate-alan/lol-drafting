@@ -5,8 +5,9 @@
 const WIDTHS = [[320, 700], [390, 844], [430, 932], [1440, 900]];
 const CARDS = [["nautilus", "support", "Dredge Line"], ["blitzcrank", "support", "Rocket Grab"], ["xayah", "bot", "Featherstorm"], ["hwei", "support", "Subject: Torment"], ["caitlyn", "bot", "Yordle Snap Trap"], ["jinx", "bot", "Get Excited!"],
   ["jhin", "bot", ""], ["ahri", "mid", "Charm"], ["cassiopeia", "mid", "Twin Fang"], ["hwei", "mid", "Subject: Torment"], ["ziggs", "mid", "Satchel Charge"],
-  ["aatrox", "top", "The Darkin Blade"], ["ambessa", "top", "Cunning Sweep"], ["rumble", "top", "Flamespitter"], ["sion", "top", "Decimating Smash"], ["vayne", "top", "Condemn"]];
-const SHOTS = ["nautilus-support", "caitlyn-bot", "hwei-support", "jhin-bot", "blitzcrank-support", "ahri-mid", "aatrox-top", "ambessa-top", "rumble-top", "sion-top", "vayne-top"];
+  ["aatrox", "top", "The Darkin Blade"], ["ambessa", "top", "Cunning Sweep"], ["rumble", "top", "Flamespitter"], ["sion", "top", "Decimating Smash"], ["vayne", "top", "Condemn"],
+  ["karma", "support", "Focused Resolve"], ["karma", "top", "Focused Resolve"], ["pantheon", "top", "Mortal Will"], ["poppy", "top", "Hammer Shock"], ["varus", "top", "Piercing Arrow"]];
+const SHOTS = ["nautilus-support", "caitlyn-bot", "hwei-support", "jhin-bot", "blitzcrank-support", "ahri-mid", "aatrox-top", "ambessa-top", "rumble-top", "sion-top", "vayne-top", "pantheon-top", "karma-top", "poppy-top", "varus-top"];
 const ability = ".la-ability", chip = ".oc-video .la-chip", counter = ".oc-data .la-chip", INTO = '[aria-label$="weak against, from the video"]';
 const settled = (page) => page.waitForFunction(() => !document.getAnimations().some((a) => a.effect?.target?.closest?.(".la-watch, .dw-counters, .drawer")), null, { timeout: 3000 }).catch(() => {});
 
@@ -27,6 +28,47 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
     const el = document.querySelector(s), body = document.querySelector(".drawer-body");
     return { url: location.href, len: history.length, champ: document.querySelector(".drawer")?.dataset.champ, top: Math.round(el.getBoundingClientRect().top), scroll: Math.round(body.scrollTop), board: localStorage.getItem("draft-room:board"), open: el.getAttribute("aria-expanded") };
   }, sel);
+
+  // ---------- The video-informed read inside a ranked chip (alan, 2026-12-29: Karma support into Twitch) ----------
+  const ranked = (page, who) => page.locator(".oc-data .la-chip", { has: page.locator(`[data-champ="${who}"]`) });
+  await Promise.all(WIDTHS.flatMap(([w, h]) => ["light", "dark"].map(async (theme) => {
+    const ctx = await context(w, h, theme), page = await ctx.newPage(), bad = [];
+    const open = async (id, role, who) => {
+      await page.goto("about:blank"); await page.goto(`${base}/pool/#champion=${id}&role=${role}`, { waitUntil: "load" });
+      const c = ranked(page, who).first(); await c.waitFor({ timeout: 10000 }); await settled(page);
+      const rate = await c.locator(".oc-rate").innerText();
+      await (w < 1000 ? c.tap() : c.click()); await settled(page);
+      const read = page.locator(".oc-data .fold.open .oc-informed");
+      const links = await read.locator("a").evaluateAll((l) => l.map((a) => ({ to: a.href.replace(/.*v=/, ""), name: a.textContent, h: a.getBoundingClientRect().height })));
+      if (!(await page.locator(".oc-data .fold.open").innerText()).includes(`wins ${rate}`)) bad.push([id, "rate changed"]);
+      if (w < 1000 && links.some((l) => l.h < 44)) bad.push([id, "small links", links]);
+      if (await page.evaluate(() => { const b = document.querySelector(".drawer-body"); return b.scrollWidth > b.clientWidth; })) bad.push([id, "sideways"]);
+      if (shots && (w === 390 || w === 1440)) {
+        await page.locator(".oc-data .fold.open img, .dw-counters img").evaluateAll((l) => Promise.all(l.map((i) => { i.loading = "eager"; return i.decode().catch(() => {}); })));
+        await page.setViewportSize({ width: w, height: 2400 }); await page.waitForTimeout(250);
+        await page.locator(".dw-counters").screenshot({ path: `${shots}/informed-${id}-into-${who}-${w}-${theme}.png` });
+        await page.setViewportSize({ width: w, height: h });
+      }
+      return [await read.innerText(), links.map((l) => l.to).join(), links.map((l) => l.name).join()];
+    };
+    const [text, to, credit] = await open("karma", "support", "twitch");
+    if (!/Video-informed matchup read[\s\S]*Why, from Karma's side:[\s\S]*level 1[\s\S]*How to play it:[\s\S]*Step back[\s\S]*Watch for:[\s\S]*unwarded lane brush[\s\S]*No video names this pair/.test(text) || to !== "ehU7WipcNSQ&t=437s,scd2KLM2KA4&t=1402s" || !/on Karma, 7:17.*on Twitch, 23:22/.test(credit) || !/bot lane guide/.test(text)) bad.push(["karma", text, to, credit]);
+    const [back, backTo] = await open("karma", "support", "blitzcrank");
+    if (!/Why, from Blitzcrank's side:[\s\S]*Advice others get against Karma:/.test(back) || backTo.split(",").length !== 2) bad.push(["weak side", back, backTo]);
+    const first = async (id, role) => { await page.goto("about:blank"); await page.goto(`${base}/pool/#champion=${id}&role=${role}`); await page.locator(".oc-data .la-chip").first().waitFor({ timeout: 10000 }); return page.locator(".oc-data .la-chip [data-champ]").first().getAttribute("data-champ"); };
+    const [none, noLinks] = await open("vi", "jungle", await first("vi", "jungle"));
+    if (!/^Kit-based read[\s\S]*No video covers junglers, so this is not video advice/.test(none) || noLinks) bad.push(["vi", none]);
+    check(`counters ${w} ${theme}: a ranked chip explains why and how to play from both chapters, turns round on the weak side, and says when no video covers it`, !bad.length, JSON.stringify(bad).slice(0, 900));
+    if (w === 1440 && theme === "light") { // the layer check has to catch a mixed-up card, not only pass a good one
+      const { layerProblems } = await import("./smoke-drawer-layers.mjs");
+      await openCard(page, "karma", "support");
+      const clean = await layerProblems(page.locator(".drawer")).then((l) => l.filter((x) => !x.startsWith("order")));
+      await page.evaluate(() => { const link = document.querySelector('.oc-informed a[href*="youtube.com"]'); document.querySelector(".layer.pro").append(link.cloneNode(true)); const r = document.querySelector(".oc-rate"); document.querySelector(".oc-informed").append(r.cloneNode(true)); });
+      const mixed = await layerProblems(page.locator(".drawer"));
+      check("card layers: a creator link in Pro evidence and a ranked figure inside the video read are both caught", !clean.length && mixed.some((m) => /^pro: has creator credit/.test(m)) && mixed.some((m) => /share a line/.test(m)), JSON.stringify([clean, mixed]));
+    }
+    await ctx.close();
+  })));
 
   // ---------- Every card at every width, both themes ----------
   await Promise.all(WIDTHS.flatMap(([w, h]) => ["light", "dark"].map(async (theme) => {
@@ -66,7 +108,9 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
       }, { touch: w < 1000 });
       if (fit.side || fit.out.length || fit.small.length) bad.push([id, fit]);
       const rates = await page.locator(".dw-counters .oc-rate").allInnerTexts();
-      if (!rates.length || rates.some((t) => !/^\d\d\.\d%$/.test(t))) bad.push([id, "counters", rates]);
+      // A rare lane (Karma top) can have no rate to show; then the card has to say why.
+      const bare = !rates.length && !/Too few ranked games|No ranked data|Not enough ranked games/.test(await page.locator(".dw-counters").innerText());
+      if (bare || rates.some((t) => !/^\d\d\.\d%$/.test(t))) bad.push([id, "counters", rates]);
       const tile = await page.locator(ability).innerText();
       if (!tile.includes(spell)) bad.push([id, "name", tile]);
       if (art) {

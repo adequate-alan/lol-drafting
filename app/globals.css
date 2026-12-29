@@ -1025,6 +1025,10 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .oc-rate { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-muted); }
 .oc-none, .oc-foot { margin: 0; }
 .oc-foot { margin-top: var(--s4); }
+.oc-informed { display: grid; gap: var(--s2); padding-block: var(--s3); border-block: 1px solid var(--border); }
+.oc-informed .la-label { margin-bottom: 0; color: var(--text); }
+.oc-sources { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin: 0; padding: 0; list-style: none; }
+@media (pointer: coarse), (max-width: 760px) { .oc-data .disclosure > summary { min-height: 44px; } .oc-sources { gap: 0 var(--s5); margin-block: calc(-1 * var(--s3)); } }
 .oc-why { display: grid; gap: var(--s2); margin: 0; padding-left: var(--s5); }
 /* Duo plan in Synergies (components/DuoPlan.tsx), on the same chips, folds and labels. */
 .duo-plan .scout-title { margin-bottom: var(--s4); }

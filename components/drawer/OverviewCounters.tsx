@@ -5,15 +5,18 @@
 // attributed opinion and the rows are DPM.LOL data: neither changes the other, and nothing here is a score.
 import { useId, useState } from "react";
 import { ChampIcon } from "@/components/ChampIcon";
+import { Disclosure } from "@/components/Disclosure";
 import { Fold } from "@/components/Fold";
 import { Watch } from "@/components/drawer/LaneAdvice";
 import { Section, roleName } from "@/components/drawer/parts";
+import type { ChampionAdvice } from "@/lib/champion-tips";
 import { shortDate } from "@/lib/evidence";
 import { matchupRead, NO_READ_TEXT, READ_DISCLAIMER, UNREAD_TEXT, type MatchupBook } from "@/lib/matchup-read";
 import { counterKey, isOlder, type CounterRow, type OverviewCounters as Data } from "@/lib/overview-counters";
 import { patchLabel } from "@/lib/patch";
 import type { Role } from "@/lib/schema";
-import { cardVideo, inferred, type NamedPick, type TypePick, type Verdict, type VideoCounters } from "@/lib/video-counters";
+import { cardVideo, inferred, verdictOf, type NamedPick, type TypePick, type Verdict, type VideoCounters } from "@/lib/video-counters";
+import { videoMatchup, type ReadPart } from "@/lib/video-matchup";
 
 const rate = (r: CounterRow) => `${(r[1] / 100).toFixed(1)}%`;
 const count = (r: CounterRow) => `${r[2].toLocaleString("en-US")} games`;
@@ -32,8 +35,8 @@ const CAP = 6; // named picks shown per side before "more": Vayne is named into 
 
 type List = "vs" | "vw" | "vsm" | "vwm" | "rs" | "rw"; // video, its "more" list, or ranked; strong or weak
 
-export function OverviewCounters({ data, video, book, id, role, nameOf, onView }: {
-  data: Data; video: VideoCounters; book: MatchupBook; id: string; role: Role; nameOf: (id: string) => string; onView?: (id: string) => void;
+export function OverviewCounters({ data, video, tips, book, id, role, nameOf, onView }: {
+  data: Data; video: VideoCounters; tips: Record<string, ChampionAdvice>; book: MatchupBook; id: string; role: Role; nameOf: (id: string) => string; onView?: (id: string) => void;
 }) {
   // One reason open per list. Each list's panels sit under all of its chips, so opening one never closes anything above the
   // control that was pressed: it stays where the finger is.
@@ -73,18 +76,24 @@ export function OverviewCounters({ data, video, book, id, role, nameOf, onView }
   };
 
   // ---------- Named by a video ----------
+  // The tag goes with the number beside it: this card's own page. The opponent's page can sit a few tenths away from it.
+  const verdictHere = (p: NamedPick): Verdict => {
+    if (p.pick === id) return p.verdict;
+    const r = pairRow(p.pick);
+    return verdictOf(r && [r[0], 10000 - r[1], r[2], r[3], r[4]]);
+  };
   const namedChip = (p: NamedPick, list: List) => {
-    const other = p.pick === id ? p.into : p.pick, r = pairRow(other), key = `v-${other}`;
+    const other = p.pick === id ? p.into : p.pick, r = pairRow(other), key = `v-${other}`, verdict = verdictHere(p);
     return (
       <button key={key} {...control(list, key, `${list}-${key}`)} className="la-chip oc-chip">
         <ChampIcon id={other} name={nameOf(other)} size="md" />
-        <span className="oc-text"><span className="oc-top"><span className="oc-name">{nameOf(other)}</span>{r && p.verdict !== "thin" && <> <span className="oc-rate tnum">{rate(r)}</span></>}</span>
-          <span className={`oc-tag ${p.verdict}`}>{p.phase ? `${p.phase} · ` : ""}{VERDICT[p.verdict]}</span></span>{chevron}
+        <span className="oc-text"><span className="oc-top"><span className="oc-name">{nameOf(other)}</span>{r && verdict !== "thin" && <> <span className="oc-rate tnum">{rate(r)}</span></>}</span>
+          <span className={`oc-tag ${verdict}`}>{p.phase ? `${p.phase} · ` : ""}{VERDICT[verdict]}</span></span>{chevron}
       </button>
     );
   };
   const namedDetail = (p: NamedPick) => {
-    const other = p.pick === id ? p.into : p.pick, them = nameOf(other), r = pairRow(other);
+    const other = p.pick === id ? p.into : p.pick, them = nameOf(other), r = pairRow(other), verdict = verdictHere(p);
     return (
       <div className="la-detail" role="group" aria-label={`${nameOf(p.pick)} into ${nameOf(p.into)}`}>
         <p><b>{nameOf(p.pick)} into {nameOf(p.into)}.</b> {p.why}</p>
@@ -94,7 +103,7 @@ export function OverviewCounters({ data, video, book, id, role, nameOf, onView }
         {p.matched && <p className="xs muted">{p.matched}</p>}
         {r ? (
           <div className="oc-ranked">
-            <p>{measured(r, them)} <span className="la-rest">{p.verdict === "thin" ? "Too few to read either way." : READS[p.verdict as "backs"]}</span></p>
+            <p>{measured(r, them)} <span className="la-rest">{verdict === "thin" ? "Too few to read either way." : READS[verdict as "backs"]}</span></p>
             <p className="xs muted">{source(r, them)}</p>
           </div>
         ) : <p className="xs muted oc-ranked">No ranked record of this pair is stored, so the pick rests on the video alone.</p>}
@@ -118,9 +127,9 @@ export function OverviewCounters({ data, video, book, id, role, nameOf, onView }
   const videoSide = (label: string, picks: NamedPick[], types: TypePick[], strong: boolean) => {
     const side = strong ? "vs" as const : "vw" as const;
     // A long list keeps the video's order for picks into this champion; its own picks, gathered from many chapters, go by ranked rate.
-    const rateOf = (p: NamedPick) => (p.verdict === "thin" ? 0 : pairRow(p.into)?.[1] ?? 0);
+    const rateOf = (p: NamedPick) => (verdictHere(p) === "thin" ? 0 : pairRow(p.into)?.[1] ?? 0);
     const list = strong && picks.length > CAP ? [...picks].sort((a, b) => rateOf(b) - rateOf(a)) : picks;
-    const first = list.slice(0, CAP), rest = list.slice(CAP), restDiffer = rest.filter((p) => p.verdict === "differs").length;
+    const first = list.slice(0, CAP), rest = list.slice(CAP), restDiffer = rest.filter((p) => verdictHere(p) === "differs").length;
     const details = (l: NamedPick[], at: List) => l.map((p) => { const k = `v-${p.pick === id ? p.into : p.pick}`; return <Fold key={k} id={panel(`${at}-${k}`)} open={open[at] === k}>{namedDetail(p)}</Fold>; });
     return (
       <div className="oc-side" role="group" aria-label={`${name} is ${label.toLowerCase()}, from the video`}>
@@ -144,10 +153,48 @@ export function OverviewCounters({ data, video, book, id, role, nameOf, onView }
   };
 
   // ---------- Ranked rows no video names ----------
+  // Why it goes this way and how to play it, put together from each champion's own chapter. No chapter: the ability-text
+  // advice, under its own heading. Never worded as the video picking this pair.
+  const informed = (enemy: string, strong: boolean) => {
+    const m = videoMatchup(tips, id, enemy, role, strong), them = nameOf(enemy);
+    const part = (label: string, p: ReadPart | undefined) => p && <p><b>{label}{m.video && !p.credit ? " (from the ability text)" : ""}:</b> <span className="la-rest">{p.text}</span></p>;
+    const guide = (r: Role) => (r === "SUPPORT" ? "support" : `${roleName(r).toLowerCase()} lane`);
+    return (
+      <div className="oc-informed" role="group" aria-label={m.video ? "Video-informed matchup read" : "Kit-based read"}>
+        <span className="la-label">{m.video ? "Video-informed matchup read" : "Kit-based read"}</span>
+        {part(`Why, from ${strong ? name : them}'s side`, m.why)}
+        {part("How to play it", m.how)}
+        {part(strong ? "Watch for" : `Advice others get against ${name}`, m.watch)}
+        <p className="xs muted">{m.video
+          ? <>Put together from {m.sources.length > 1 ? "each champion's own chapter" : `the chapter on ${nameOf(m.sources[0].champion)}`}. No video names this pair.</>
+          : <>No video covers {role === "JUNGLE" ? "junglers" : `${name} or ${them} as ${roleName(role).toLowerCase()}`}, so this is not video advice.</>}</p>
+        {m.sources.length > 0 && (
+          <ul className="oc-sources">
+            {m.sources.map((s) => (
+              <li key={s.champion} className="xs la-source">
+                <a href={s.credit.href} target="_blank" rel="noopener noreferrer" title={s.credit.title}>{s.credit.creator} on {nameOf(s.champion)}, <span className="tnum">{s.credit.time}</span> ↗</a>
+                {s.from && <span className="muted"> {guide(s.from)} guide, kit points only</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  };
   const detail = (r: CounterRow, strong: boolean) => {
     const enemy = r[0], them = nameOf(enemy);
     const read = matchupRead(book, strong ? id : enemy, strong ? enemy : id, role, nameOf);
     const lean = inferred(video, id, enemy, role);
+    const plan = videoMatchup(tips, id, enemy, role, strong);
+    const kits = (
+      <>
+        {read.status === "read"
+          ? <><p className="la-rest">Likely reasons, from the stored kits:</p><ul className="oc-why">{read.lines.map((l) => <li key={l.kind}>{l.text}</li>)}</ul></>
+          : <p className="la-rest">{read.status === "none" ? NO_READ_TEXT : UNREAD_TEXT}</p>}
+        {read.against.length > 0 && <p className="la-rest"><b>In {strong ? them : name}&apos;s favor:</b> {read.against.map((l) => l.text).join(" ")}</p>}
+        {read.status === "read" && <p className="xs muted">{READ_DISCLAIMER}</p>}
+      </>
+    );
     const fits = lean && (lean.side === 1) === strong;
     return (
       <div className="la-detail" role="group" aria-label={`${name} into ${them}`}>
@@ -157,11 +204,9 @@ export function OverviewCounters({ data, video, book, id, role, nameOf, onView }
             : <>The ranked games point the other way over whole games, and the video says scaling after lane can do that. <span className="xs la-source"><Watch credit={video.lane.wholeGame} /></span></>}</span></p>
         )}
         <p>{measured(r, them)}</p>
-        {read.status === "read"
-          ? <><p className="la-rest">Likely reasons, from the stored kits:</p><ul className="oc-why">{read.lines.map((l) => <li key={l.kind}>{l.text}</li>)}</ul></>
-          : <p className="la-rest">{read.status === "none" ? NO_READ_TEXT : UNREAD_TEXT}</p>}
-        {read.against.length > 0 && <p className="la-rest"><b>In {strong ? them : name}&apos;s favor:</b> {read.against.map((l) => l.text).join(" ")}</p>}
-        <p className="xs muted">{source(r, them)} {read.status === "read" && READ_DISCLAIMER}</p>
+        {informed(enemy, strong)}
+        {plan.video ? <Disclosure summary="What the stored kits add">{kits}</Disclosure> : kits}
+        <p className="xs muted">{source(r, them)}</p>
         {actions(enemy, r, lean?.credit)}
       </div>
     );

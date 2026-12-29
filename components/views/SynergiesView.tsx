@@ -69,6 +69,7 @@ export function SynergiesView({ tab, names, sources, events, stats, draftLabels,
     .map((c) => {
       const pref = proposedPartners(records, c.id, role).filter((l) => !l.reverse && l.tier === "preferred");
       const first = pref.filter((l) => l.role === pref[0]?.role);
+      if (!first.length && !proposedPartners(records, c.id, role).length) return { id: c.id, label: names[c.id], sub: "Not saved", short: "Not saved" }; // nothing saved or proposed: say so
       return { id: c.id, label: names[c.id], proposed: true, sub: `Proposed${first.length ? ` · ${first.map((l) => names[l.id]).join(" / ")}` : ""}` };
     });
   const profile = (id: string, role: Role): CardRecord => proposedCard(id, role, records, drawerData);

@@ -18,12 +18,15 @@
 //
 //   npx tsx scripts/ingest-dpm.ts <export.json> [--dry-run] [--allow-shrink] [--allow-thin] [--allow-older]
 //
+// --extend adds pages to the stored collection instead of replacing it (alan, 2026-12-29: every top laner, not only the
+// pool's): same patch, bracket and day, and only champion/roles that have no page yet, so no stored row changes.
+//
 // Export format: see DpmExport in lib/schema.ts. winRate in percent (58.49) or as a fraction (0.5849); champion names as
 // DPM writes them; delta as DPM shows it, stored apart from the win rate; inFullList stored as `shown`.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { qualifies, readExport, thinSample, validateExport } from "../lib/dpm-export";
+import { qualifies, readExport, reciprocalPairs, thinSample, validateExport } from "../lib/dpm-export";
 import { comparePatch, parsePatch, shortPatch } from "../lib/patch";
 import { Counters, DpmExport, Files, type DpmMatchup } from "../lib/schema";
 
@@ -41,7 +44,7 @@ if (!parsePatch(exp.patch)) fail(`unreadable patch "${exp.patch}"`);
 
 const champions = Files["champions.json"].parse(JSON.parse(readFileSync(join(root, "data/champions.json"), "utf8")));
 const pool = Files["pool.json"].parse(JSON.parse(readFileSync(join(root, "data/pool.json"), "utf8")));
-const report = validateExport(exp, champions, pool);
+const report = validateExport(exp, champions, flag("--extend") ? [] : pool); // extra pages are never the pool's
 if (!report.ok) fail(report.problems.join("\n  "));
 for (const w of report.warnings) console.warn(`Note: ${w}`);
 const { rows } = readExport(exp, champions);
@@ -49,6 +52,17 @@ const patch = shortPatch(exp.patch); // stored in the client / pro-data spelling
 
 const path = join(root, "data/counters.json");
 const stored = Counters.parse(JSON.parse(readFileSync(path, "utf8")));
+if (flag("--extend")) {
+  const one = new Set(stored.dpm.map((r) => `${r.patch}|${r.rank}|${r.updated}`)), page = (r: DpmMatchup) => `${r.role}|${r.champion}`;
+  if (one.size !== 1 || !one.has(`${patch}|${exp.rank}|${exp.collectedOn}`)) fail(`--extend needs the stored collection's patch, bracket and day (${[...one].join(", ")})`);
+  const held = new Set(stored.dpm.map(page)), again = [...new Set(rows.map(page))].filter((k) => held.has(k));
+  if (again.length) fail(`already stored: ${again.join(", ")}`);
+  const all = [...stored.dpm, ...rows], pairs = reciprocalPairs(all).filter((p) => !(held.has(`${p.role}|${p.a}`) && held.has(`${p.role}|${p.b}`)));
+  const off = pairs.map((p) => Math.abs(p.deviation)), big = pairs.filter((p) => p.gamesA >= 300 && p.gamesB >= 300);
+  console.log(`Adding ${rows.length} rows from ${new Set(rows.map(page)).size} pages to ${stored.dpm.length} stored. New mirrored pairs: ${pairs.length}, mean deviation ${(off.reduce((a, b) => a + b, 0) / off.length).toFixed(2)} points; with 300+ games on both: ${big.length}, mean ${(big.reduce((a, p) => a + Math.abs(p.deviation), 0) / big.length).toFixed(2)}, max ${Math.max(...big.map((p) => Math.abs(p.deviation)))}.`);
+  if (!flag("--dry-run")) { writeFileSync(path, `${JSON.stringify(Counters.parse({ ...stored, dpm: all }), null, 2)}\n`); console.log(`Wrote ${path}.`); }
+  process.exit(0);
+}
 const oldPatch = stored.dpm[0]?.patch;
 const oldRank = stored.dpm[0]?.rank;
 if (oldPatch && comparePatch(patch, oldPatch) < 0 && !flag("--allow-older")) fail(`patch ${exp.patch} is older than the stored ${oldPatch}`);

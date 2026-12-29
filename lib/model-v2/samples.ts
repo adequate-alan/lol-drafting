@@ -19,7 +19,7 @@ export const REPRESENTATIVE: Record<string, Conversion> = {
   orianna: { fightStart: "follow-up", damageByRole: { MID: D(3, S(0, 1)) }, why: "Carry mage. Shockwave needs someone to deliver the ball." },
   corki: { fightStart: "none", damageByRole: { BOT: D(3, S(0.4, 0.6)), MID: D(3, S(0.4, 0.6)) }, why: "Hybrid carry, majority magic." },
   jhin: { fightStart: "follow-up", damageByRole: { BOT: D(3, S(1, 0)) }, why: "W roots only targets already hit by an ally: follow-up." },
-  karma: { fightStart: "follow-up", damageByRole: { SUPPORT: D(1, S(0, 1)) }, why: "AP champion but utility damage at support, not a carry threat." },
+  karma: { fightStart: "follow-up", damageByRole: { SUPPORT: D(1, S(0, 1)), TOP: D(1, S(0, 1)) }, why: "AP champion but utility damage at support, not a carry threat." },
 };
 
 // Extra champions needed to complete the five example comps.

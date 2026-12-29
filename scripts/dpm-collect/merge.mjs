@@ -1,6 +1,8 @@
 // Merges the page objects extract-page.js returned (one JSON file each) into a DpmExport (lib/schema.ts) and names the
 // pool champion/roles that still have no page. Read-only apart from the --out file.
 //   node scripts/dpm-collect/merge.mjs <folder> --patch 16.20 --collected 2026-10-22 [--rank Emerald+] [--out file.json] [--note "…"]
+// --lane TOP lists every champion the roster has in that role instead of the pool's, less the pages counters.json already holds
+// from this patch: the extra pages `ingest-dpm.ts --extend` adds to a stored collection (alan, 2026-12-29).
 // --urls prints the Build page address of every page still missing instead (an empty folder lists the whole collection).
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,9 +32,14 @@ const dup = pages.map((p) => `${p.role}|${p.champion}`).filter((k, i, a) => a.in
 if (dup.length) { console.error(`duplicate pages: ${[...new Set(dup)].join(", ")}`); process.exit(1); }
 try {
   const pool = JSON.parse(readFileSync(join(process.cwd(), "data/pool.json"), "utf8"));
-  const missing = pool.flatMap((p) => [...p.core, ...p.depth, ...p.flex].map((c) => `${p.role}|${slugOf(c)}`)).filter((k) => !have.has(k));
+  const lane = opt("--lane");
+  const read = (f) => JSON.parse(readFileSync(join(process.cwd(), "data", f), "utf8"));
+  const stored = new Set(lane ? read("counters.json").dpm.filter((r) => r.patch === patch).map((r) => `${r.role}|${r.champion}`) : []);
+  const want = lane ? read("champions.json").filter((c) => c.roles.includes(lane) && !stored.has(`${lane}|${c.id}`)).map((c) => `${lane}|${slugOf(c.id)}`)
+    : pool.flatMap((p) => [...p.core, ...p.depth, ...p.flex].map((c) => `${p.role}|${slugOf(c)}`));
+  const missing = want.filter((k) => !have.has(k));
   if (args.includes("--urls")) { for (const k of missing) { const [role, slug] = k.split("|"); console.log(`${role}_${slug}.json\t${urlOf(role, slug)}`); } process.exit(0); }
-  console.log(`${pages.length} pages; pool pages still missing: ${missing.length ? missing.join(", ") : "none"}`);
+  console.log(`${pages.length} pages; pages still missing: ${missing.length ? missing.join(", ") : "none"}`);
 } catch { console.log(`${pages.length} pages (data/pool.json not found here, so no completeness check)`); }
 const note = opt("--note", `Browser-collected from each champion's Build page (its data request, after clicking Full List), ranked solo, ${rank}, all regions, patch ${patch}`);
 const exp = { source: "dpm.lol", collectedOn, patch, rank, note, pages };

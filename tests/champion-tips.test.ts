@@ -61,7 +61,7 @@ describe("lane advice data", () => {
 
   it("holds one record per champion and video, each a roster champion inside the video", () => {
     const count = (v?: string) => data.tips.filter((t) => t.video === v).length;
-    expect([count(ADC), count(ADC2), count(SUPPORT), count(MID), count(TOP), count(undefined)]).toEqual([28, 6, 37, 43, 49, 20]);
+    expect([count(ADC), count(ADC2), count(SUPPORT), count(MID), count(TOP), count(undefined)]).toEqual([28, 6, 37, 43, 52, 29]);
     expect(new Set(data.tips.map((t) => `${t.champion}|${t.video ?? t.lanes}`)).size).toBe(data.tips.length);
     for (const t of data.tips) {
       expect(champions.some((c) => c.id === t.champion), t.champion).toBe(true);
@@ -178,7 +178,7 @@ describe("lane advice on the card", () => {
   it("is display only: no score, ranking, counter or saved-pairing code reads the advice", () => {
     const lib = join(process.cwd(), "lib");
     const readers = readdirSync(lib).filter((f) => /\.ts$/.test(f) && /champion-tips/.test(readFileSync(join(lib, f), "utf8"))).sort();
-    expect(readers).toEqual(["champion-tips.ts", "data.ts", "duo-types.ts", "schema.ts", "video-counters.ts"]);
+    expect(readers).toEqual(["champion-tips.ts", "data.ts", "duo-types.ts", "schema.ts", "video-counters.ts", "video-matchup.ts"]);
   });
 
   it("shows every tracked ability with Riot's icon for the patch it was checked on, its key and its name", () => {
@@ -201,11 +201,18 @@ describe("lane advice on the card", () => {
     for (const x of ["HweiE.png", "Grim Visage", "Gaze of the Abyss", "Crushing Maw"]) expect(html("hwei", "SUPPORT")).toContain(x);
   });
 
-  it("covers the top laners 1King's video covers, and leaves the rest without a top tip (alan, 2026-12-29)", () => {
+  it("covers every top laner: 1King's chapters credited to 1King, the nine without one from the ability text (alan, 2026-12-29)", () => {
     const top = data.tips.filter((t) => t.video === TOP).map((t) => t.champion);
     for (const id of top) { expect(roster("TOP"), id).toContain(id); expect(adviceFor(cards[id], "TOP")!.tip!.credit!.creator, id).toBe("1King"); }
-    expect(roster("TOP").filter((id) => !top.includes(id)).sort()).toEqual(["anivia", "aurora", "galio", "rengar", "smolder", "tahm-kench", "twisted-fate", "udyr", "varus"]);
-    expect(data.countersLeftOut.filter((x) => x.video === TOP).map((x) => x.named)).toEqual(["Karma", "Pantheon", "Poppy", "Illaoi: a second name"]);
+    const own = ["anivia", "aurora", "galio", "rengar", "smolder", "tahm-kench", "twisted-fate", "udyr", "varus"];
+    expect(roster("TOP").filter((id) => !top.includes(id)).sort()).toEqual(own);
+    for (const id of own) {
+      const a = adviceFor(cards[id], "TOP")!;
+      expect([a.tip!.lanes, a.tip!.credit, data.counters.some((c) => c.champion === id && c.role === "TOP")], id).toEqual([["TOP"], undefined, false]);
+      expect(html(id, "TOP"), id).toContain("Written from the ability text");
+      expect(html(id, "TOP"), id).not.toMatch(/1King|TheRealRaven/);
+    }
+    expect(data.countersLeftOut.filter((x) => x.video === TOP).map((x) => x.named)).toEqual(["Illaoi: a second name"]);
     // Named, but not top laners here: shown by name, never as a pick.
     const names = new Map(champions.map((c) => [c.name, c.id]));
     for (const c of data.counters) for (const o of c.offRole ?? []) { const id = names.get(o.name); if (id) expect(roster(c.role), `${o.name} into ${c.champion}`).not.toContain(id); expect(o.t).toBeLessThan(data.videos[c.video].duration); }
@@ -230,9 +237,21 @@ describe("lane advice on the card", () => {
     expect(adviceFor(cards.vayne, "BOT")!.tip!.unconfirmed).toMatch(/Condemn/);
   });
 
+  it("adds Karma, Pantheon and Poppy as top laners beside their other roles, and no other new top (alan, 2026-12-29)", () => {
+    const of = (id: string) => champions.find((c) => c.id === id)!;
+    expect(["karma", "pantheon", "poppy"].map((id) => of(id).roles)).toEqual([["SUPPORT", "TOP"], ["JUNGLE", "SUPPORT", "TOP"], ["JUNGLE", "SUPPORT", "TOP"]]);
+    expect(roster("TOP")).toHaveLength(61);
+    expect(new Set(champions.map((c) => c.id)).size).toBe(champions.length);
+    for (const id of ["ryze", "malzahar", "naafiri", "sylas", "amumu", "zed", "draven"]) expect(roster("TOP"), id).not.toContain(id);
+    const into = (id: string) => data.counters.find((c) => c.role === "TOP" && c.champion === id)!.picks.map((p) => p.champion);
+    expect([into("karma"), into("pantheon"), into("poppy")]).toEqual([["olaf", "irelia"], ["malphite", "dr-mundo", "irelia", "vladimir"], ["olaf", "darius", "garen", "sett", "vladimir"]]);
+    expect(data.counters.filter((c) => c.role === "TOP" && c.picks.some((p) => p.champion === "pantheon")).map((c) => c.champion)).toEqual(["aatrox", "olaf", "sett"]);
+    expect(into("ksante")).toContain("poppy");
+  });
+
   it("names only champions the roster plays in that role as a creator's picks, or says there is none", () => {
     const named = data.counters.filter((c) => c.picks.length);
-    expect([data.counters.length, named.length, data.counters.reduce((n, c) => n + c.picks.length, 0)]).toEqual([159, 124, 419]);
+    expect([data.counters.length, named.length, data.counters.reduce((n, c) => n + c.picks.length, 0)]).toEqual([162, 127, 434]);
     // Every champion with a chapter in the support video is answered: named picks or none.
     expect(data.counters.filter((c) => c.role === "SUPPORT").map((c) => c.champion).sort()).toEqual(data.tips.filter((t) => t.video === SUPPORT).map((t) => t.champion).sort());
     expect(data.counters.filter((c) => c.role === "MID").map((c) => c.champion)).toEqual(data.tips.filter((t) => t.video === MID).map((t) => t.champion));

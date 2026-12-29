@@ -814,7 +814,10 @@ const ChampionTip = z.object({
   weakness: Line, // Window: when to fight
   trick: Line, // Trick: one positioning or trade tactic
   partners: Line.optional(), // how the two lane partners change it
-}).strict().refine((t) => (t.video == null) === (t.t == null), "a video tip names its moment; a kit tip names neither");
+  edge: Line.optional(), // the same chapter from the champion's own side: what it does well (lib/video-matchup.ts)
+  alsoFor: z.array(Role).nonempty().optional(), // other roles where this chapter's points hold because they are about the kit, not the lane
+}).strict().refine((t) => (t.video == null) === (t.t == null), "a video tip names its moment; a kit tip names neither")
+  .refine((t) => (t.video == null) === (t.edge == null) && (t.video != null || !t.alsoFor), "every video tip, and only those, has the champion's own side");
 const PlayingAdvice = z.object({
   champion: ChampionId,
   type: LaneType, also: LaneType.optional(), // flexible: a main type and, where it fits, a second

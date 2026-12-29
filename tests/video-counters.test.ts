@@ -6,6 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { OverviewCounters } from "@/components/drawer/OverviewCounters";
+import { laneAdvice } from "@/lib/champion-tips";
 import { DPM_MIN_GAMES } from "@/lib/counters";
 import { matchupBook } from "@/lib/matchup-kits";
 import { overviewCounters } from "@/lib/overview-counters";
@@ -22,7 +23,7 @@ const data = overviewCounters(champions, dpm, undefined, pairs);
 const plain = overviewCounters(champions, dpm);
 const video = videoCounters(tips, data);
 const book = matchupBook(champions);
-const html = (id: string, role: Role, d = data, v = video) => renderToStaticMarkup(createElement(OverviewCounters, { data: d, video: v, book, id, role, nameOf: (x) => names[x] ?? x, onView: () => {} }));
+const html = (id: string, role: Role, d = data, v = video) => renderToStaticMarkup(createElement(OverviewCounters, { data: d, video: v, tips: laneAdvice(tips), book, id, role, nameOf: (x) => names[x] ?? x, onView: () => {} }));
 const pick = (p: string, into: string, role: Role) => video.named.find((x) => x.pick === p && x.into === into && x.role === role);
 
 describe("the videos' picks beside the ranked data", () => {
@@ -105,7 +106,7 @@ describe("the videos' picks beside the ranked data", () => {
   it("credits top lane picks to the top lane creator, keeps off-role names out of the picks and caps a long list", () => {
     const h = html("rumble", "TOP");
     expect(h).toContain("1King&#x27;s read");
-    expect(h).not.toContain("TheRealRaven");
+    expect(h.slice(0, h.indexOf("Ranked data only"))).not.toContain("TheRealRaven");
     expect(h).toContain("not top laners on this site: Ryze.");
     expect(pick("ambessa", "rumble", "TOP")).toBeUndefined();
     const vayne = cardVideo(video, "vayne", "TOP");

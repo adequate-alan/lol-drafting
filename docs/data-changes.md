@@ -2,6 +2,16 @@
 
 `data/` is canonical. Changes made by hand after the import are logged here; re-running the importer would undo them.
 
+## 2026-12-29: every top laner's DPM.LOL page added to the 26.24 collection (counters)
+
+alan asked for top lane coverage beyond the pool's 18 pages. The Build pages of the roster's other 43 top laners were read
+the same day, the same way and with the same filters (16.24, ranked, Emerald+, all regions), and added with
+`ingest-dpm.ts --extend`: 4,245 rows, 2,390 of them with 300+ games. The 7,018 rows already stored are unchanged, so nothing
+was archived. `data/counters.json` now holds 11,263 rows from 130 pages. The 1,358 new mirrored pairs with 300+ games on
+both pages are 0.64 points off 100% on average, 4.25 at most, like the pairs below. Karma is rarely played top: 4 of her 52
+matchups reach 300 games, and the rest stay preliminary. The 300-game bar, thresholds, scoring, saved pairings and blind
+grades are unchanged; more champions can now carry a Counter label in the top lane, which never moves a ranking.
+
 ## 2026-12-29: DPM.LOL lane matchups refreshed to patch 26.24 (counters)
 
 `data/counters.json` now holds 7,018 DPM.LOL lane-matchup rows for the same 87 pool champion/roles (patch 16.24 / Riot's

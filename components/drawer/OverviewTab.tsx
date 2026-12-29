@@ -59,7 +59,7 @@ export function OverviewTab({ env, champ, tier }: { env: DrawerEnv; champ?: Cham
       </Section>
 
       {/* Counters beside Synergy (alan, 2026-12-29): the video's picks lead, DPM.LOL rows back them up. A label only. */}
-      <OverviewCounters key={`counters-${env.id}-${role}`} data={env.data.counters} video={env.data.videoCounters} book={env.data.matchupBook} id={env.id} role={role} nameOf={name}
+      <OverviewCounters key={`counters-${env.id}-${role}`} data={env.data.counters} video={env.data.videoCounters} tips={env.data.tips} book={env.data.matchupBook} id={env.id} role={role} nameOf={name}
         onView={env.canSelect ? (id) => env.select({ id, role }, true) : undefined} />
 
       {/* Pinned players before the general sample (alan, 2026-10-13: personal relevance first). */}

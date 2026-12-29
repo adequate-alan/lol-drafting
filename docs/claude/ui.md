@@ -56,11 +56,14 @@
   captions when alan sends them; garbled lines are left out, captions are never committed. Two later videos are recuts of
   the bot lane ones: six bot tips now follow the clearer recut (scd2KLM2KA4), and is1BFqUWweQ backs one lane-type line. Not covered: Galio and Sylas
   as supports, Ezreal and Pantheon as mids, which the videos include but the roster does not list in those roles.
-  **Top lane** (alan, 2026-12-29, "same rule applies"): 49 top tips and their named counters come from 1King's
-  "HOW TO COUNTER ALL TOPLANERS" (jRMg2TX5y18). Karma, Pantheon and Poppy have chapters but are not top laners here; Anivia,
-  Aurora, Galio, Rengar, Smolder, Tahm Kench, Twisted Fate, Udyr and Varus have none and get no top tip. Claims Riot's text
-  doesn't hold are reworded or dropped (Ambessa's slam favors the first enemy hit, not an "isolated" one). The creator mains
-  Olaf, calls the Rumble picks subjective, and doesn't name Ambessa into Rumble.
+  **Top lane** (alan, 2026-12-29, "same rule applies", then "add those champs"): all 61 top laners have a top tip. 52 follow
+  1King's "HOW TO COUNTER ALL TOPLANERS" (jRMg2TX5y18). Anivia, Aurora, Galio, Rengar, Smolder, Tahm Kench, Twisted Fate, Udyr
+  and Varus have no chapter: written from Riot's text, labelled so, with no creator and no picks. Kayle and Nasus say nobody is
+  named. Karma, Pantheon and Poppy were added to the roster as top laners that day, listed last so their main role stays
+  first: no saved record, pool tier, blind grade or proposed partner, and no other candidate's score moves
+  (`tests/top-roles.test.ts`). Ryze and the other off-role names stay names. Claims Riot's text doesn't hold are reworded or
+  dropped (Ambessa's slam favors the first enemy hit, not an "isolated" one). The creator mains Olaf, calls the Rumble picks
+  subjective, and doesn't name Ambessa into Rumble.
   Auto-captions misname champions: file a chapter under the champion whose abilities it describes, or leave it out.
 - **Counters on the Overview** (alan, 2026-12-29, "both Synergies and Counters directly in the Overview"; later that day
   "are these counters also reinforced by the video if not i want that reviewed and favor vid side"):
@@ -83,6 +86,15 @@
   Weak against, never as a pick. The group is headed by that role's own creator. Past six picks a side folds into "N more
   named" under its own control (Vayne is named into twenty top laners), which says how many of those the ranked data differs on; a name recovered from a garbled line says so (`matched`). Count what the videos back
   with `npx tsx scripts/audit-video-counters.ts [counters.json]`.
+- **Video-informed read inside a ranked chip** (alan, 2026-12-29, on Karma support into Twitch: "shld gave video insights
+  as to why"; `lib/video-matchup.ts`, `tests/video-matchup.test.ts`). Every ranked-only chip says why the matchup goes this
+  way and how to play it, from the two champions' own chapters: the favored side's `edge` (or `strength`), the opponent's
+  `weakness`, and what to watch for. It is headed "Video-informed matchup read", links both moments and says no video names
+  the pair. Named picks still lead and keep their own reason. A tip's `edge` only turns that chapter round: no new claim.
+  `alsoFor` marks chapters whose points are about the kit and hold in another role; the card names that guide ("bot lane
+  guide, kit points only"). No chapter: "Kit-based read" from the ability text, saying no video covers it (junglers always).
+  The win rate, games, patch and DPM.LOL link stay in their own lines, and `scripts/smoke-drawer-layers.mjs` fails if they mix.
+  The verdict beside a named pick is read from the number shown on that card.
 - **Duo plan** (alan, 2026-12-29, the duo guide "in Synergies"; `components/DuoPlan.tsx`, `lib/duo-types.ts`,
   `data/duo-types.json`, `tests/duo-types.test.ts`, `scripts/smoke-duo-plan.mjs`): last block of the Overview on the Bot
   and Support reports, `.layer.guide`. Two questions sort the open duo: can the support start a fight alone, and does the
