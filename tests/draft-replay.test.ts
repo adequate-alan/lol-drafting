@@ -176,18 +176,17 @@ describe("a shared draft link", () => {
       return id ? [[slot.slice(0, slot.indexOf('"')), id]] : [];
     }));
   };
-  const repeated = allies("top=aatrox&mid=aatrox&bot=jhin");
 
   it("opens the draft it was copied from", () => {
     expect(allies(draftQuery({ draft: DRAFT.draft, vs: enemyPicksParam(DRAFT.foes), bans: DRAFT.bans }))).toEqual(DRAFT.draft);
-    expect(repeated).toMatchObject({ TOP: "aatrox", BOT: "jhin" });
+    expect(allies("top=aatrox&jungle=vi&mid=ahri&bot=jhin&support=bard")).toEqual({ TOP: "aatrox", JUNGLE: "vi", MID: "ahri", BOT: "jhin", SUPPORT: "bard" });
   });
 
-  // KNOWN PRODUCT BUG, found 2026-12-26, not fixed here: a link that names one champion in two allied roles locks it in
-  // both (components/views/DraftRoomView.tsx reads the role slots without the once-per-board rule that ?vs=, ?ban=,
-  // ?add= and the stored board follow). The assertion is the wanted behaviour; when the bug is fixed this test turns red
-  // until `.fails` is removed.
-  it.fails("locks a champion named in two allied roles only once", () => {
-    expect(Object.values(repeated).filter((id) => id === "aatrox")).toHaveLength(1);
+  // Same rule as a stored board (lib/draft-persist.ts sanitizeBoard): roles are read Top to Support, whatever the link's order.
+  it("locks a champion named in several allied roles only in the first, and leaves the others open", () => {
+    expect(allies("top=aatrox&mid=aatrox&bot=jhin")).toEqual({ TOP: "aatrox", BOT: "jhin" });
+    expect(allies("mid=aatrox&bot=jhin&top=aatrox")).toEqual({ TOP: "aatrox", BOT: "jhin" });
+    expect(allies("jungle=vi&mid=vi&support=vi")).toEqual({ JUNGLE: "vi" });
+    expect(allies("top=not-a-champion&mid=aatrox&support=aatrox")).toEqual({ MID: "aatrox" });
   });
 });
