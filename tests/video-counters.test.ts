@@ -116,12 +116,13 @@ describe("the videos' picks beside the ranked data", () => {
     for (const p of vayne.strong) expect(v.split(`aria-label="${names.vayne} into ${names[p.into].replace("'", "&#x27;")}"`).length, p.into).toBe(2);
     expect(html("nautilus", "SUPPORT")).toContain("TheRealRaven&#x27;s read");
     expect(html("smolder", "TOP")).toMatch(/No video names a counter pick or lane type for Smolder as top/);
-    // A chapter without a named pick is not "no video": Hwei bot has one, and its ranked chips cite it.
-    const hwei = html("hwei", "BOT");
-    expect(cardVideo(video, "hwei", "BOT").covered).toBe(false);
-    expect(hwei).toContain("No video names a counter pick or lane type for Hwei as bot.");
-    expect(hwei).not.toMatch(/No video covers/);
-    expect(hwei).toMatch(/Video-informed matchup read[\s\S]*TheRealRaven on Hwei/);
+    // No named pick is not "no video": Twitch support has no named pick, yet its ranked chips cite his bot lane chapter.
+    const twitch = html("twitch", "SUPPORT");
+    expect(cardVideo(video, "twitch", "SUPPORT").covered).toBe(false);
+    expect(twitch).toContain("No video names a counter pick or lane type for Twitch as support.");
+    expect(twitch).not.toMatch(/No video covers Twitch/);
+    expect(twitch).toMatch(/Video-informed matchup read[\s\S]*TheRealRaven on Twitch/);
+    expect(html("hwei", "BOT")).not.toMatch(/No video covers/); // not a bot laner on this roster: no ranked rows, so no such line
   });
 
   it("says so when the ranked games point the other way, without changing either side", () => {

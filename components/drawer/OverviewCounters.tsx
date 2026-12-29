@@ -243,7 +243,7 @@ export function OverviewCounters({ data, video, tips, book, id, role, nameOf, on
         </div>
       )}
       <div className="oc-group oc-data">
-        {/* `covered` means a named pick, style or lane type, not that a chapter exists: Hwei bot has a chapter and no named pick. */}
+        {/* `covered` means a named pick, style or lane type, not that a chapter exists: Twitch support has no named pick, and his chips still cite his bot lane chapter. */}
         <h4 className="oc-head">{card.covered ? "Ranked data only" : "Ranked data"}</h4>
         {ranked.length ? (
           <>
