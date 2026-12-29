@@ -1,5 +1,5 @@
 {
-  "note": "Lane tips on champion cards. 'tips' are for playing against a champion: paraphrased from creator videos alan asked for (2026-12-07, 2026-12-29), or written from Riot's ability text when no video covers the champion (no 'video'). 'playing' is for the bot laner's own side: 'video' true means the lane type is the one the lane-type video names, the rest is written from the kit. Attributed opinion and general reasoning, not an evidence layer: never read by a score, a ranking, Counters or a saved pairing. Written from automatic captions; garbled lines, win rates, cooldown seconds and 'good into' picks were left out.",
+  "note": "Lane tips on champion cards. 'tips' are for playing against a champion: paraphrased from creator videos alan asked for (2026-12-07, 2026-12-29), or written from Riot's ability text when no video covers the champion (no 'video'). 'playing' is for the bot laner's own side: 'video' true means the lane type is the one the lane-type video names, the rest is written from the kit. Attributed opinion and general reasoning, not an evidence layer: never read by a score, a ranking, Counters or a saved pairing. Written from automatic captions; garbled lines, win rates and cooldown seconds were left out. 'counters' holds the champions a video names into another (pick, or 'example' when it only illustrates), 'none' the video's advice where no champion is named.",
   "checked": {
     "patch": "26.24",
     "dataDragon": "16.24.1",
@@ -29,6 +29,31 @@
         "champion": "ekko",
         "claim": "the faded image showing when Chronobreak is ready",
         "note": "Riot's text describes the rewind, not what the trailing image shows."
+      },
+      {
+        "champion": "jhin",
+        "claim": "the mark staying hidden while Deadly Flourish is down",
+        "note": "Riot's text says recent damage from Jhin, his allies or his traps lets it root, not when the mark shows."
+      },
+      {
+        "champion": "twitch",
+        "claim": "Contaminate lighting up near a poisoned enemy",
+        "note": "Riot's text describes the damage per stack, not what the icon shows."
+      },
+      {
+        "champion": "vayne",
+        "claim": "Flash changing the angle of Condemn",
+        "note": "Riot's text describes the knockback, not Flash during the bolt's flight."
+      },
+      {
+        "champion": "samira",
+        "claim": "a root leaving Inferno Trigger spinning",
+        "note": "Riot's text describes the shots, not which crowd control stops them."
+      },
+      {
+        "champion": "sivir",
+        "claim": "Spell Shield missing the end of a tether",
+        "note": "Riot's text says the shield blocks one enemy ability, not how a tether already attached is treated."
       }
     ]
   },
@@ -75,6 +100,24 @@
       "captions": "auto",
       "role": "MID",
       "stance": "against"
+    },
+    "is1BFqUWweQ": {
+      "creator": "therealraven",
+      "title": "The Only ADC Matchup Tree Guide You'll Ever Need",
+      "url": "https://www.youtube.com/watch?v=is1BFqUWweQ",
+      "duration": 653,
+      "captions": "auto",
+      "role": "BOT",
+      "stance": "types"
+    },
+    "scd2KLM2KA4": {
+      "creator": "therealraven",
+      "title": "How to Beat Every Bot Laner (One Trick for Each)",
+      "url": "https://www.youtube.com/watch?v=scd2KLM2KA4",
+      "duration": 1949,
+      "captions": "auto",
+      "role": "BOT",
+      "stance": "against"
     }
   },
   "laneTypes": {
@@ -112,7 +155,11 @@
         "into": [
           {
             "type": "early",
-            "why": "Punishes a poke carry who steps up too far. Needs the all-in, since trading at range suits poke."
+            "why": "Goes both ways. A poke carry who steps up too far can be killed, but early pressure can't easily stay on one who keeps range.",
+            "depends": {
+              "video": "is1BFqUWweQ",
+              "t": 71
+            }
           }
         ]
       },
@@ -141,7 +188,8 @@
         "none": "Mages aren't in the lane grid. The advice is engage from your support, since most mages can't dash away."
       }
     },
-    "grid": 62
+    "grid": 63,
+    "wholeGame": 292
   },
   "tips": [
     {
@@ -261,8 +309,8 @@
     },
     {
       "champion": "jhin",
-      "video": "37ynidQoMUM",
-      "t": 480,
+      "video": "scd2KLM2KA4",
+      "t": 481,
       "spell": {
         "key": "R",
         "name": "Curtain Call",
@@ -271,7 +319,7 @@
       },
       "strength": "From level 6 Curtain Call can kill an immobile carry who stays in lane at half health. Without a dash, respect it or heal up before farming low.",
       "weakness": "Four shots, then a reload where he can't attack. Count his shots and step up as he fires the fourth.",
-      "trick": "Deadly Flourish roots you only if his side has damaged you recently. After any small hit, expect it and step sideways."
+      "trick": "Deadly Flourish only roots while his flower mark is over your head. If he hits you and no mark shows, it isn't ready, so step up."
     },
     {
       "champion": "jinx",
@@ -401,8 +449,8 @@
     },
     {
       "champion": "nilah",
-      "video": "37ynidQoMUM",
-      "t": 1005,
+      "video": "scd2KLM2KA4",
+      "t": 1006,
       "spell": {
         "key": "W",
         "name": "Jubilant Veil",
@@ -411,12 +459,12 @@
       },
       "strength": "Her W makes basic attacks miss her for a couple of seconds. When she presses it to all-in, use spells or walk away until it ends.",
       "weakness": "She has to walk up to farm, and her W dodges basic attacks but only softens magic damage. Poke her with spells and fight once both of her dashes are used.",
-      "trick": "Her ultimate spins before it pulls you in. Save your dash or Flash for the pull, since it also heals her."
+      "trick": "Her ultimate spins before it pulls you in. Save your dash or Flash for the pull, such as Ezreal's Arcane Shift, since it also heals her."
     },
     {
       "champion": "samira",
-      "video": "37ynidQoMUM",
-      "t": 1061,
+      "video": "scd2KLM2KA4",
+      "t": 1062,
       "spell": {
         "key": "P",
         "name": "Daredevil Impulse",
@@ -425,12 +473,12 @@
       },
       "strength": "Any stun, root or knock-up on you, even from her support, lets her dash in. Against a hook or stun support, stay behind your minions.",
       "weakness": "She does poorly in long poke trades early, and Blade Whirl only blocks projectiles. Poke from range and keep crowd control that isn't a projectile for after her dash.",
-      "trick": "Inferno Trigger hits everyone around her while she spins. Keep a dash or a slow for it and leave the circle instead of trading inside."
+      "trick": "A root won't stop Inferno Trigger, only a stun or a knock-up will. Use a root or your dash to leave the circle instead of trading inside."
     },
     {
       "champion": "sivir",
-      "video": "37ynidQoMUM",
-      "t": 1114,
+      "video": "scd2KLM2KA4",
+      "t": 1115,
       "spell": {
         "key": "W",
         "name": "Ricochet",
@@ -439,7 +487,8 @@
       },
       "strength": "With Ricochet on, her attacks bounce off your minions onto you, even into a brush.",
       "weakness": "Spell Shield is her only answer to crowd control and has a long cooldown. Bait it with your cheapest spell and keep the ones that matter for when it is down.",
-      "trick": "Boomerang Blade cuts through everyone on its line and then comes back. Step off that line after it passes you, not only before."
+      "trick": "Boomerang Blade cuts through everyone on its line and then comes back. Step off that line after it passes you, not only before.",
+      "partners": "Spell Shield stops a tether only as it attaches. Once Karma's Focused Resolve or Morgana's Soul Shackles is on her, the shield can't save her from the root or stun at the end, so walk in with it."
     },
     {
       "champion": "smolder",
@@ -499,7 +548,7 @@
     },
     {
       "champion": "twitch",
-      "video": "37ynidQoMUM",
+      "video": "scd2KLM2KA4",
       "t": 1402,
       "spell": {
         "key": "Q",
@@ -509,7 +558,7 @@
       },
       "strength": "At level 1, leaving stealth gives him a big attack speed boost that can win an early 2v2. Don't walk into an unwarded lane brush at level 1.",
       "weakness": "Once he leaves stealth his Q is down for a while. Step back for the seconds he has the attack speed, then trade.",
-      "trick": "Contaminate hits harder for each stack of poison on you. When several are up, step away and let them drop before you trade again."
+      "trick": "Brush and fog don't hide you while you are poisoned: Contaminate lights up when a poisoned enemy is near. It also hits harder per stack, so back away until the poison drops."
     },
     {
       "champion": "varus",
@@ -527,15 +576,15 @@
     },
     {
       "champion": "vayne",
-      "video": "37ynidQoMUM",
-      "t": 1503,
+      "video": "scd2KLM2KA4",
+      "t": 1504,
       "spell": {
         "key": "E",
         "name": "Condemn",
         "icon": "VayneCondemn.png",
         "cue": "Knockback that stuns against terrain"
       },
-      "strength": "Condemn stuns only when it drives you into terrain. She can have it from level 2, so stay off the walls and fight in the open.",
+      "strength": "Condemn stuns only when it drives you into terrain, and she can Flash as it flies to change the angle. She can have it from level 2, so fight in the open.",
       "weakness": "Her wave clear is poor. Push her under her turret and keep her there, and don't overstep for trades.",
       "trick": "Her early all-in is stronger than it looks, especially with Ghost. Below half health, be very careful stepping up for last hits."
     },
@@ -2278,6 +2327,17 @@
       "none": {
         "t": 138,
         "text": "No single champion named. The advice is any engage support, the one you play best."
+      },
+      "style": {
+        "label": "Engage supports",
+        "t": 138,
+        "why": "The video names a style here, not a champion: only engage troubles him.",
+        "examples": [
+          "leona",
+          "nautilus",
+          "rell",
+          "rakan"
+        ]
       }
     },
     {
@@ -2813,15 +2873,16 @@
       "picks": [
         {
           "champion": "ziggs",
-          "t": 692,
+          "t": 687,
           "why": "He outranges her attacks and clears the wave with bombs.",
           "when": "He can't move away well. Engage beside Caitlyn at an early level still punishes him."
         },
         {
           "champion": "jhin",
-          "t": 420,
+          "t": 417,
           "why": "The video cites good results for him here but gives no reason.",
-          "when": "A past ranked sample, not a reason to pick him by itself."
+          "when": "A past ranked sample, not a reason to pick him by itself.",
+          "example": true
         }
       ]
     },
@@ -2832,9 +2893,295 @@
       "picks": [
         {
           "champion": "twitch",
-          "t": 317,
+          "t": 316,
           "why": "Late in the game he can hit her from outside her range.",
-          "when": "A late-game answer. In lane both of them are still scaling."
+          "when": "A late-game answer. In lane both of them are still scaling.",
+          "phase": "Late game"
+        }
+      ]
+    },
+    {
+      "champion": "aphelios",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 85,
+        "text": "No champion is named into Aphelios. The advice is to fight at level 1, when he has no gun spells yet."
+      }
+    },
+    {
+      "champion": "ashe",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 519,
+        "text": "No champion is named into Ashe. The advice is to go in right after Volley, since she has no dash."
+      }
+    },
+    {
+      "champion": "corki",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 276,
+        "text": "No champion is named into Corki. The advice is to go in when Gatling Gun ends."
+      }
+    },
+    {
+      "champion": "draven",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 189,
+        "text": "No champion is named into Draven. The advice is to aim at his axe markers and hit him as he walks to one."
+      }
+    },
+    {
+      "champion": "ezreal",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 501,
+        "text": "No champion is named into Ezreal. The advice is to trade hard as soon as Arcane Shift is used."
+      }
+    },
+    {
+      "champion": "jhin",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 506,
+        "text": "No champion is named into Jhin. The advice is to count his four shots and step up as he reloads."
+      }
+    },
+    {
+      "champion": "kaisa",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 594,
+        "text": "No champion is named into Kai'Sa. The advice is to fight beside your minions, so Icathian Rain spreads out."
+      }
+    },
+    {
+      "champion": "kalista",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 211,
+        "text": "No champion is named into Kalista. The advice is to trade when her support has walked away."
+      }
+    },
+    {
+      "champion": "kog-maw",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 372,
+        "text": "No champion is named into Kog'Maw. The advice is to bait Bio-Arcane Barrage, back off, then trade once it ends."
+      }
+    },
+    {
+      "champion": "lucian",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 819,
+        "text": "No champion is named into Lucian. The advice is to engage right after he dashes."
+      }
+    },
+    {
+      "champion": "mel",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 925,
+        "text": "No champion is named into Mel. The advice is to sidestep Solar Snare and hit her while it is down."
+      }
+    },
+    {
+      "champion": "miss-fortune",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 217,
+        "text": "No champion is named into Miss Fortune. The advice is to trade while she keeps attacking the same target, before Love Tap resets."
+      }
+    },
+    {
+      "champion": "nilah",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 1019,
+        "text": "No champion is named into Nilah. The advice is to poke with spells as she walks up, and fight once both dashes are gone."
+      }
+    },
+    {
+      "champion": "samira",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 234,
+        "text": "No champion is named into Samira. The advice is to stay behind minions when her support has a hook."
+      }
+    },
+    {
+      "champion": "senna",
+      "role": "BOT",
+      "video": "ehU7WipcNSQ",
+      "picks": [],
+      "none": {
+        "t": 1230,
+        "text": "No champion is named into Senna. The advice is to go in when she uses her mist to walk up or poke."
+      }
+    },
+    {
+      "champion": "sivir",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 1128,
+        "text": "No champion is named into Sivir. The advice is to draw out Spell Shield with a cheap spell first."
+      }
+    },
+    {
+      "champion": "smolder",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 400,
+        "text": "No champion is named into Smolder. The advice is to fight him before his first Dragon Practice upgrade."
+      }
+    },
+    {
+      "champion": "swain",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 1268,
+        "text": "No champion is named into Swain. The advice is long fights before level 6, and walking up when Nevermove misses."
+      }
+    },
+    {
+      "champion": "tristana",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 1378,
+        "text": "No champion is named into Tristana. The advice is to poke her early, since she needs health to jump in."
+      }
+    },
+    {
+      "champion": "twitch",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 388,
+        "text": "No champion is named into Twitch. The advice is to step back when he leaves stealth, then trade while Ambush is down."
+      }
+    },
+    {
+      "champion": "varus",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 539,
+        "text": "No champion is named into Varus. The advice is to walk at him once Hail of Arrows is used."
+      }
+    },
+    {
+      "champion": "vayne",
+      "role": "BOT",
+      "video": "y9LJuVDBZbQ",
+      "picks": [],
+      "none": {
+        "t": 360,
+        "text": "No champion is named into Vayne. The advice is to push her under her tower and give her no openings."
+      }
+    },
+    {
+      "champion": "viktor",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 1630,
+        "text": "No champion is named into Viktor. The advice is to keep fighting after the charged attack from Siphon Power is used."
+      }
+    },
+    {
+      "champion": "xayah",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 1685,
+        "text": "No champion is named into Xayah. The advice is to trade at level 1 and poke from range. Long range is said to beat her."
+      }
+    },
+    {
+      "champion": "yasuo",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 1743,
+        "text": "No champion is named into Yasuo. The advice is to hit him at level 1 and keep the wave near your tower."
+      }
+    },
+    {
+      "champion": "yunara",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 1789,
+        "text": "No champion is named into Yunara. The advice is to go in at levels 3 to 5, once her Q ends."
+      }
+    },
+    {
+      "champion": "ziggs",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [],
+      "none": {
+        "t": 1901,
+        "text": "No champion is named into Ziggs. The advice is to follow your engage support in at the early levels."
+      }
+    },
+    {
+      "champion": "zeri",
+      "role": "BOT",
+      "video": "37ynidQoMUM",
+      "picks": [
+        {
+          "champion": "lucian",
+          "t": 1842,
+          "why": "Before level 6 she usually loses long trades, and he is the example given.",
+          "when": "Keep hitting her after Spark Surge instead of backing off. She scales past him later.",
+          "example": true,
+          "phase": "Before level 6"
         }
       ]
     },
@@ -2866,7 +3213,8 @@
           "champion": "twisted-fate",
           "t": 152,
           "why": "Destiny reveals every enemy champion, even inside Twilight Shroud.",
-          "when": "From level 6, and it helps your team more than it helps you in lane."
+          "when": "From level 6, and it helps your team more than it helps you in lane.",
+          "phase": "Outside lane"
         },
         {
           "champion": "galio",

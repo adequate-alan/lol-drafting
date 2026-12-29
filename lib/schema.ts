@@ -828,7 +828,12 @@ const PlayingAdvice = z.object({
 // condition from the kit; `matched` says a name was recovered from what the video describes. No named pick = `none`.
 const CreatorCounters = z.object({
   champion: ChampionId, role: Role, video: z.string(),
-  picks: z.array(z.object({ champion: ChampionId, t: z.number().int().nonnegative(), why: Line, when: Line, matched: Line.optional() }).strict()),
+  picks: z.array(z.object({ champion: ChampionId, t: z.number().int().nonnegative(), why: Line, when: Line, matched: Line.optional(),
+    example: z.literal(true).optional(), // the video uses the pair to illustrate, without recommending the pick
+    phase: z.string().max(16).optional(), // when the video's point holds, if not in the lane as a whole
+  }).strict()),
+  // A style the video names instead of a champion ("engage supports"); `examples` are the ones its videos call that.
+  style: z.object({ label: z.string(), t: z.number().int().nonnegative(), why: Line, examples: z.array(ChampionId).nonempty() }).strict().optional(),
   none: z.object({ t: z.number().int().nonnegative(), text: Line }).strict().optional(),
 }).strict().refine((c) => (c.picks.length > 0) !== !!c.none, "named picks, or the reason there are none");
 export const ChampionTips = z.object({
@@ -843,9 +848,10 @@ export const ChampionTips = z.object({
     stance: z.enum(["against", "types"]), // tips against each champion, or an overview of lane types
   })),
   laneTypes: z.object({ video: z.string(), grid: z.number().int().nonnegative(), // the moment of the lane-type matchup grid
+    wholeGame: z.number().int().nonnegative(), // where the video says why whole-game results differ from lane
     types: z.record(LaneType, z.object({
       label: z.string(), t: z.number().int().nonnegative(), read: Line, readAt: z.number().int().nonnegative(),
-      into: z.array(z.object({ type: LaneType, why: Line }).strict()), none: Line.optional(), // the types ahead of it in lane, by that grid
+      into: z.array(z.object({ type: LaneType, why: Line, depends: z.object({ video: z.string(), t: z.number().int().nonnegative() }).strict().optional() }).strict()), none: Line.optional(), // the types ahead of it in lane, by that grid; `depends`: goes both ways, with the moment that says so
     })) }),
   tips: z.array(ChampionTip),
   counters: z.array(CreatorCounters),

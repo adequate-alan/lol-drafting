@@ -1,87 +1,199 @@
 "use client";
-// Measured counters on the Overview (alan, 2026-12-29), beside Synergy: who this champion does well and badly into in the
-// open role, as chips with the actual win rate. A chip opens its reason in place (win rate, games, patch, rank, and a
-// reading of the stored kits); only "View <champion>" leaves the card's champion. DPM.LOL data, never a score.
+// Counters on the Overview (alan, 2026-12-29), beside Synergy. TheRealRaven's named picks lead in both directions, each with
+// this champion's ranked win rate and whether it backs the pick, is about even or differs; ranked rows no video names follow
+// in their own group. A chip opens its reason in place; only "View <champion>" leaves the card's champion. The videos are
+// attributed opinion and the rows are DPM.LOL data: neither changes the other, and nothing here is a score.
 import { useId, useState } from "react";
 import { ChampIcon } from "@/components/ChampIcon";
 import { Fold } from "@/components/Fold";
+import { Watch } from "@/components/drawer/LaneAdvice";
 import { Section, roleName } from "@/components/drawer/parts";
 import { shortDate } from "@/lib/evidence";
 import { matchupRead, NO_READ_TEXT, READ_DISCLAIMER, UNREAD_TEXT, type MatchupBook } from "@/lib/matchup-read";
 import { counterKey, isOlder, type CounterRow, type OverviewCounters as Data } from "@/lib/overview-counters";
 import { patchLabel } from "@/lib/patch";
 import type { Role } from "@/lib/schema";
+import { cardVideo, inferred, type NamedPick, type TypePick, type Verdict, type VideoCounters } from "@/lib/video-counters";
 
 const rate = (r: CounterRow) => `${(r[1] / 100).toFixed(1)}%`;
+const count = (r: CounterRow) => `${r[2].toLocaleString("en-US")} games`;
 const NOTE: Partial<Record<Role, string>> = {
   JUNGLE: "Jungler against jungler only. Invades, tempo and objectives are not measured.",
-  BOT: "One champion against one, not the whole bot lane.", SUPPORT: "One champion against one, not the whole bot lane.",
+  BOT: "One champion against one. Both lane partners can change it.", SUPPORT: "One champion against one. Both lane partners can change it.",
+};
+const VERDICT: Record<Verdict, string> = { backs: "Ranked agrees", even: "Ranked about even", differs: "Ranked differs", thin: "Too few ranked games", none: "No ranked data" };
+const READS: Record<Exclude<Verdict, "none" | "thin">, string> = {
+  backs: "That points the same way.",
+  even: "That is close to even, so it neither backs nor rules out the pick.",
+  differs: "That points the other way. Whole games also count teamfights and scaling, so weigh the reason above for the lane.",
 };
 
-export function OverviewCounters({ data, book, id, role, nameOf, onView }: {
-  data: Data; book: MatchupBook; id: string; role: Role; nameOf: (id: string) => string; onView?: (id: string) => void;
+type List = "vs" | "vw" | "rs" | "rw"; // video or ranked, strong or weak
+
+export function OverviewCounters({ data, video, book, id, role, nameOf, onView }: {
+  data: Data; video: VideoCounters; book: MatchupBook; id: string; role: Role; nameOf: (id: string) => string; onView?: (id: string) => void;
 }) {
-  const [open, setOpen] = useState<string>();
+  // One reason open per list. Each list's panels sit under all of its chips, so opening one never closes anything above the
+  // control that was pressed: it stays where the finger is.
+  const [open, setOpen] = useState<Partial<Record<List, string>>>({});
   const base = useId();
   const name = nameOf(id);
   const mine = data.by[counterKey(id, role)];
-  const rows = [...(mine?.strong ?? []), ...(mine?.weak ?? [])];
+  const card = cardVideo(video, id, role);
+  const creator = video.lane.grid.creator;
+  const pairRow = (other: string): CounterRow | undefined => data.pairs[`${id}|${role}|${other}`];
+  const ranked = [...(mine?.strong ?? []), ...(mine?.weak ?? [])];
+  const rows = [...ranked, ...[...card.strong.map((p) => p.into), ...card.weak.map((p) => p.pick)].map(pairRow).filter((r): r is CounterRow => !!r)];
   const patches = [...new Set(rows.map((r) => data.sets[r[3]].patch))];
   const old = patches.filter((p) => isOlder(p, data.newest));
 
+  const toggle = (list: List, key: string) => setOpen((o) => ({ ...o, [list]: o[list] === key ? undefined : key }));
+  const panel = (key: string) => `${base}-${key}`;
+  const control = (list: List, key: string) => ({ type: "button" as const, "aria-expanded": open[list] === key, "aria-controls": panel(key), onClick: () => toggle(list, key) });
+  const chevron = <span className="la-chevron" aria-hidden="true" />;
+
+  const source = (r: CounterRow, them: string) => {
+    const s = data.sets[r[3]];
+    return <>Patch <span className="tnum">{patchLabel(s.patch)}</span>{s.rank ? ` · ${s.rank}` : ""} · collected {shortDate(s.updated)}
+      {isOlder(s.patch, data.newest) && <> · older than <span className="tnum">{patchLabel(data.newest!)}</span></>}
+      {r[4] ? ` · read from ${them}'s page, the same games from the other side` : ""}.</>;
+  };
+  const measured = (r: CounterRow, them: string) => <><b>{name} wins {rate(r)} into {them}</b> <span className="la-rest">over <span className="tnum">{r[2].toLocaleString("en-US")}</span> ranked games as {roleName(role).toLowerCase()}.</span></>;
+  const actions = (other: string, r: CounterRow | undefined, watch?: NamedPick["credit"]) => {
+    const url = r && data.urls[counterKey(r[4] ? other : id, role)];
+    return (
+      <div className="la-actions">
+        {onView && <button type="button" className="btn sm" onClick={() => onView(other)}>View {nameOf(other)}</button>}
+        {watch && <span className="xs la-source"><Watch credit={watch} /></span>}
+        {url && <span className="xs la-source"><a href={url} target="_blank" rel="noopener noreferrer">DPM.LOL ↗</a></span>}
+      </div>
+    );
+  };
+
+  // ---------- Named by a video ----------
+  const namedChip = (p: NamedPick, list: List) => {
+    const other = p.pick === id ? p.into : p.pick, r = pairRow(other), key = `v-${other}`;
+    return (
+      <button key={key} {...control(list, key)} className="la-chip oc-chip">
+        <ChampIcon id={other} name={nameOf(other)} size="md" />
+        <span className="oc-text"><span className="oc-top"><span className="oc-name">{nameOf(other)}</span>{r && p.verdict !== "thin" && <> <span className="oc-rate tnum">{rate(r)}</span></>}</span>
+          <span className={`oc-tag ${p.verdict}`}>{p.phase ? `${p.phase} · ` : ""}{VERDICT[p.verdict]}</span></span>{chevron}
+      </button>
+    );
+  };
+  const namedDetail = (p: NamedPick) => {
+    const other = p.pick === id ? p.into : p.pick, them = nameOf(other), r = pairRow(other);
+    return (
+      <div className="la-detail" role="group" aria-label={`${nameOf(p.pick)} into ${nameOf(p.into)}`}>
+        <p><b>{nameOf(p.pick)} into {nameOf(p.into)}.</b> {p.why}</p>
+        <p className="la-rest"><b>Keep in mind:</b> {p.when}</p>
+        {p.phase && <p className="la-rest"><b>When it holds:</b> {p.phase.toLowerCase()}.</p>}
+        {p.example && <p className="la-rest">The video uses this pair as an example. It does not recommend the pick.</p>}
+        {p.matched && <p className="xs muted">{p.matched}</p>}
+        {r ? (
+          <div className="oc-ranked">
+            <p>{measured(r, them)} <span className="la-rest">{p.verdict === "thin" ? "Too few to read either way." : READS[p.verdict as "backs"]}</span></p>
+            <p className="xs muted">{source(r, them)}</p>
+          </div>
+        ) : <p className="xs muted oc-ranked">No ranked record of this pair is stored, so the pick rests on the video alone.</p>}
+        {actions(other, r, p.credit)}
+      </div>
+    );
+  };
+  const typeChip = (t: TypePick, side: List) => (
+    <button key={t.key} {...control(side, `${side}-${t.key}`)} className="la-chip oc-chip plain">
+      <span className="oc-text"><span className="oc-name">{t.label}</span><span className="oc-tag">{t.kind === "lane" ? (t.both ? "Lane type · either way" : "Lane type") : "Support style"}</span></span>{chevron}
+    </button>
+  );
+  const typeDetail = (t: TypePick) => (
+    <div className="la-detail" role="group" aria-label={t.label}>
+      <p><b>{t.label}.</b> {t.why}</p>
+      {t.examples.length > 0 && <p className="la-rest">{t.kind === "lane" ? "Filed there by the video" : "Called that in the video"}: {t.examples.map(nameOf).join(", ")}.</p>}
+      <p className="xs muted">{t.kind === "lane" ? "About the lane only, and the video says there are exceptions. No champion is named here." : "A style, not a named champion."}</p>
+      <div className="la-actions"><span className="xs la-source"><Watch credit={t.credit} /></span></div>
+    </div>
+  );
+  const videoSide = (label: string, picks: NamedPick[], types: TypePick[], strong: boolean) => {
+    const side: List = strong ? "vs" : "vw";
+    return (
+      <div className="oc-side" role="group" aria-label={`${name} is ${label.toLowerCase()}, from the video`}>
+        <span className={`la-label ${strong ? "t-weak" : "t-strong"}`}>{label}</span>
+        {picks.length + types.length > 0 && <div className="la-chips">{picks.map((p) => namedChip(p, side))}{types.map((t) => typeChip(t, side))}</div>}
+        {picks.map((p) => { const k = `v-${p.pick === id ? p.into : p.pick}`; return <Fold key={k} id={panel(k)} open={open[side] === k}>{namedDetail(p)}</Fold>; })}
+        {types.map((t) => <Fold key={t.key} id={panel(`${side}-${t.key}`)} open={open[side] === `${side}-${t.key}`}>{typeDetail(t)}</Fold>)}
+        {!strong && card.none && <p className="oc-none-named">{card.none.text} <span className="xs la-source"><Watch credit={card.none.credit} /></span></p>}
+        {strong && !picks.length && !types.length && <p className="xs muted oc-none">The videos name {name} into no one here.</p>}
+      </div>
+    );
+  };
+
+  // ---------- Ranked rows no video names ----------
   const detail = (r: CounterRow, strong: boolean) => {
-    const [enemy, , games, set, back] = r;
-    const s = data.sets[set], them = nameOf(enemy);
+    const enemy = r[0], them = nameOf(enemy);
     const read = matchupRead(book, strong ? id : enemy, strong ? enemy : id, role, nameOf);
-    const url = data.urls[counterKey(back ? enemy : id, role)];
+    const lean = inferred(video, id, enemy, role);
+    const fits = lean && (lean.side === 1) === strong;
     return (
       <div className="la-detail" role="group" aria-label={`${name} into ${them}`}>
-        <p><b>{name} wins {rate(r)} into {them}</b> <span className="la-rest">over <span className="tnum">{games.toLocaleString("en-US")}</span> ranked games as {roleName(role).toLowerCase()}.</span></p>
+        {lean && (
+          <p><b>{lean.kind === "lane" ? "In lane" : "By style"}, the video favors {lean.side === 1 ? name : them}</b> <span className="la-rest">({lean.text}). It does not name this pair. {fits
+            ? "The ranked games point the same way."
+            : <>The ranked games point the other way over whole games, and the video says scaling after lane can do that. <span className="xs la-source"><Watch credit={video.lane.wholeGame} /></span></>}</span></p>
+        )}
+        <p>{measured(r, them)}</p>
         {read.status === "read"
           ? <><p className="la-rest">Likely reasons, from the stored kits:</p><ul className="oc-why">{read.lines.map((l) => <li key={l.kind}>{l.text}</li>)}</ul></>
           : <p className="la-rest">{read.status === "none" ? NO_READ_TEXT : UNREAD_TEXT}</p>}
         {read.against.length > 0 && <p className="la-rest"><b>In {strong ? them : name}&apos;s favor:</b> {read.against.map((l) => l.text).join(" ")}</p>}
-        <p className="xs muted">
-          Patch <span className="tnum">{patchLabel(s.patch)}</span>{s.rank ? ` · ${s.rank}` : ""} · collected {shortDate(s.updated)}
-          {isOlder(s.patch, data.newest) && <> · older than <span className="tnum">{patchLabel(data.newest!)}</span></>}
-          {back ? ` · read from ${them}'s page, the same games from the other side` : ""}. {read.status === "read" && READ_DISCLAIMER}
-        </p>
-        <div className="la-actions">
-          {onView && <button type="button" className="btn sm" onClick={() => onView(enemy)}>View {them}</button>}
-          {url && <span className="xs la-source"><a href={url} target="_blank" rel="noopener noreferrer">DPM.LOL ↗</a></span>}
-        </div>
+        <p className="xs muted">{source(r, them)} {read.status === "read" && READ_DISCLAIMER}</p>
+        {actions(enemy, r, lean?.credit)}
       </div>
     );
   };
-  const side = (label: string, list: CounterRow[], strong: boolean) => (
-    <div className="oc-side" role="group" aria-label={`${name} is ${label.toLowerCase()}`}>
-      <span className={`la-label ${strong ? "t-weak" : "t-strong"}`}>{label}</span>
+  const rankedSide = (label: string, list: CounterRow[], strong: boolean) => (
+    <div className="oc-side" role="group" aria-label={`${name} is ${label.toLowerCase()}, ranked games only`}>
+      <span className="la-label">{label}</span>
       {list.length ? (
         <div className="la-chips">
-          {list.map((r) => (
-            <button key={r[0]} type="button" className="la-chip" aria-expanded={open === r[0]} aria-controls={`${base}-${r[0]}`}
-              onClick={() => setOpen((o) => (o === r[0] ? undefined : r[0]))}>
-              <ChampIcon id={r[0]} name={nameOf(r[0])} size="md" /><span>{nameOf(r[0])}</span> <span className="oc-rate tnum">{rate(r)}</span><span className="la-chevron" aria-hidden="true" />
-            </button>
-          ))}
+          {list.map((r) => {
+            const lean = inferred(video, id, r[0], role);
+            return (
+              <button key={r[0]} {...control(strong ? "rs" : "rw", `r-${r[0]}`)} className="la-chip oc-chip">
+                <ChampIcon id={r[0]} name={nameOf(r[0])} size="md" />
+                <span className="oc-text"><span className="oc-top"><span className="oc-name">{nameOf(r[0])}</span> <span className="oc-rate tnum">{rate(r)}</span></span>
+                  <span className="oc-tag">{!lean ? count(r) : (lean.side === 1) === strong ? `${lean.kind === "lane" ? "Lane type" : "Style"} agrees` : `${lean.kind === "lane" ? "Lane type" : "Style"} favors ${lean.side === 1 ? name : nameOf(r[0])}`}</span></span>{chevron}
+              </button>
+            );
+          })}
         </div>
-      ) : <p className="xs muted oc-none">No opponent clears the bar this way.</p>}
-      {list.map((r) => <Fold key={r[0]} id={`${base}-${r[0]}`} open={open === r[0]}>{detail(r, strong)}</Fold>)}
+      ) : <p className="xs muted oc-none">No {card.covered ? "other " : ""}opponent clears the bar this way.</p>}
+      {list.map((r) => <Fold key={r[0]} id={panel(`r-${r[0]}`)} open={open[strong ? "rs" : "rw"] === `r-${r[0]}`}>{detail(r, strong)}</Fold>)}
     </div>
   );
 
   return (
     <Section layer="counter" title="Counters" end={rows.length > 0 && <span className="xs faint tnum">{patches.map(patchLabel).join(", ")} ranked</span>} className="dw-counters">
-      {rows.length ? (
-        <>
-          <p className="xs muted oc-sub">{name}&apos;s win rate into each opponent.{old.length > 0 && <> Data from <span className="tnum">{old.map(patchLabel).join(", ")}</span>, not the current <span className="tnum">{patchLabel(data.newest!)}</span>.</>}</p>
-          {side("Strong against", mine.strong, true)}
-          {side("Weak against", mine.weak, false)}
-          {NOTE[role] && <p className="xs muted oc-foot">{NOTE[role]}</p>}
-        </>
-      ) : <p className="xs muted">{mine?.seen
-        ? `None of the ${mine.seen} measured ${roleName(role).toLowerCase()} matchups shows a clear edge either way.`
-        : `Not enough ranked games to name a ${roleName(role).toLowerCase()} counter for ${name}.`}</p>}
+      {card.covered && (
+        <div className="oc-group oc-video">
+          <h4 className="oc-head">{creator}&apos;s read</h4>
+          <p className="xs muted oc-sub">Matchups the videos name come first. The number is {name}&apos;s ranked win rate over whole games.</p>
+          {videoSide("Strong against", card.strong, card.strongTypes, true)}
+          {videoSide("Weak against", card.weak, card.weakTypes, false)}
+        </div>
+      )}
+      <div className="oc-group oc-data">
+        <h4 className="oc-head">{card.covered ? "Ranked data only" : "Ranked data"}</h4>
+        {ranked.length ? (
+          <>
+            <p className="xs muted oc-sub">{card.covered ? "The videos don't name these." : `No video covers ${name} as ${roleName(role).toLowerCase()}.`} {name}&apos;s win rate into each opponent.{old.length > 0 && <> Data from <span className="tnum">{old.map(patchLabel).join(", ")}</span>, not the current <span className="tnum">{patchLabel(data.newest!)}</span>.</>}</p>
+            {rankedSide("Strong against", mine.strong, true)}
+            {rankedSide("Weak against", mine.weak, false)}
+          </>
+        ) : <p className="xs muted oc-sub">{mine?.seen
+          ? card.covered ? "No other measured matchup shows a clear edge either way." : `None of the ${mine.seen} measured ${roleName(role).toLowerCase()} matchups shows a clear edge either way.`
+          : `Not enough ranked games to name a ${roleName(role).toLowerCase()} counter for ${name}.`}</p>}
+        {NOTE[role] && rows.length > 0 && <p className="xs muted oc-foot">{NOTE[role]}</p>}
+      </div>
     </Section>
   );
 }
