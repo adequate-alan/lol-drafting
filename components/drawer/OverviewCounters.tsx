@@ -243,10 +243,11 @@ export function OverviewCounters({ data, video, tips, book, id, role, nameOf, on
         </div>
       )}
       <div className="oc-group oc-data">
+        {/* `covered` means a named pick, style or lane type, not that a chapter exists: Hwei bot has a chapter and no named pick. */}
         <h4 className="oc-head">{card.covered ? "Ranked data only" : "Ranked data"}</h4>
         {ranked.length ? (
           <>
-            <p className="xs muted oc-sub">{card.covered ? "The videos don't name these." : `No video covers ${name} as ${roleName(role).toLowerCase()}.`} {name}&apos;s win rate into each opponent.{old.length > 0 && <> Data from <span className="tnum">{old.map(patchLabel).join(", ")}</span>, not the current <span className="tnum">{patchLabel(data.newest!)}</span>.</>}</p>
+            <p className="xs muted oc-sub">{card.covered ? "The videos don't name these." : `No video names a counter pick or lane type for ${name} as ${roleName(role).toLowerCase()}.`} {name}&apos;s win rate into each opponent.{old.length > 0 && <> Data from <span className="tnum">{old.map(patchLabel).join(", ")}</span>, not the current <span className="tnum">{patchLabel(data.newest!)}</span>.</>}</p>
             {rankedSide("Strong against", mine.strong, true)}
             {rankedSide("Weak against", mine.weak, false)}
           </>

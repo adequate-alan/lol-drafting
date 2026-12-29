@@ -115,7 +115,13 @@ describe("the videos' picks beside the ranked data", () => {
     expect(v).toContain('class="oc-more" aria-expanded="false"');
     for (const p of vayne.strong) expect(v.split(`aria-label="${names.vayne} into ${names[p.into].replace("'", "&#x27;")}"`).length, p.into).toBe(2);
     expect(html("nautilus", "SUPPORT")).toContain("TheRealRaven&#x27;s read");
-    expect(html("smolder", "TOP")).toMatch(/No video covers Smolder as top/);
+    expect(html("smolder", "TOP")).toMatch(/No video names a counter pick or lane type for Smolder as top/);
+    // A chapter without a named pick is not "no video": Hwei bot has one, and its ranked chips cite it.
+    const hwei = html("hwei", "BOT");
+    expect(cardVideo(video, "hwei", "BOT").covered).toBe(false);
+    expect(hwei).toContain("No video names a counter pick or lane type for Hwei as bot.");
+    expect(hwei).not.toMatch(/No video covers/);
+    expect(hwei).toMatch(/Video-informed matchup read[\s\S]*TheRealRaven on Hwei/);
   });
 
   it("says so when the ranked games point the other way, without changing either side", () => {

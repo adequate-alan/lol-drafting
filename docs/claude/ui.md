@@ -78,7 +78,7 @@
      to trade is never turned into a pick, and one pick read from both cards is the same claim, not two.
   2. *Ranked data only* (`lib/overview-counters.ts`): up to four each way that no video names, at the Counters' own bar
      (300+ games, 52% either way), with the kit read (`lib/matchup-read.ts`). A row a lane type or style speaks to says
-     whom the video favors, in a neutral tone: lane against whole games is not a contradiction. No video for the champion: this group stands alone and says so.
+     whom the video favors, in a neutral tone: lane against whole games is not a contradiction. No named pick, style or lane type for the champion: this group stands alone and says exactly that, since a chapter may still exist and feed the chip reads.
   Win rates are whole games, never a lane claim, and are shown as stored with games, patch, rank and date; a row held only
   on the opponent's page is marked. Each list keeps its own open panel under all of its chips, so nothing above a pressed
   chip ever closes and moves it. Not in `counters.json`, the Counters views, a score or a saved pairing (tested). Names

@@ -50,7 +50,7 @@ describe("measured counters on the Overview", () => {
       const v = data.by[`${id}|${role}`], h = html(data, id, role);
       expect(v.strong.length, id).toBeGreaterThan(0);
       expect(v.weak.length, id).toBeGreaterThan(0);
-      for (const s of ["Strong against", "Weak against", "win rate into each opponent", "No video covers", "ranked games", 'aria-expanded="false"', "DPM.LOL"]) expect(h, id).toContain(s);
+      for (const s of ["Strong against", "Weak against", "win rate into each opponent", "No video names a counter pick or lane type", "ranked games", 'aria-expanded="false"', "DPM.LOL"]) expect(h, id).toContain(s);
       expect(h).toContain(`${names[id]} wins ${(v.weak[0][1] / 100).toFixed(1)}% into ${names[v.weak[0][0]]}`);
       expect(h).not.toMatch(/Raven|delta|best pick|guarantee/i);
     }
