@@ -5,7 +5,8 @@ import { getCounters, getDraftData } from "@/lib/data";
 import { parseEnemyPicks, readEnemy } from "@/lib/enemy-roles";
 import type { Draft } from "@/lib/evaluate";
 import { recommend } from "@/lib/recommend";
-import { ROLES, type Role } from "@/lib/schema";
+import { ROLES } from "@/lib/schema";
+import { compareBoards, type ReplayBoard } from "../scripts/top-role-replay-compare";
 
 const data = getDraftData();
 const ADDED = ["karma", "pantheon", "poppy"];
@@ -27,9 +28,24 @@ describe("the three added top laners", () => {
     ];
     for (const [draft, enemy] of boards) {
       const now = recommend(draft, enemy, data, Infinity), then = recommend(draft, enemy, before, Infinity);
-      const rows = (r: Role, x: typeof now) => (x[r] ?? []).filter((c) => r !== "TOP" || !ADDED.includes(c.champion)).map((c) => [c.champion, c.score, c.fixes, r === "TOP" ? null : c.bestFix]);
-      for (const r of ROLES) expect(rows(r, now), `${r} ${JSON.stringify(draft)}`).toEqual(rows(r, then));
+      const rows = (x: typeof now) => Object.fromEntries(ROLES.map((r) => [r, (x[r] ?? []).map(({ champion, score, fixes, bestFix }) => ({ champion, score, fixes, bestFix }))]));
+      const board = { draft, enemy: enemy.map((id) => ({ id })), byRole: {} };
+      expect(compareBoards([{ ...board, rows: rows(then) }], [{ ...board, rows: rows(now) }]).errors, JSON.stringify(draft)).toEqual([]);
     }
+  });
+
+  it("rejects silent bestFix, score, ranking and confirmed-role changes, while accepting only a new TOP bestFix", () => {
+    const old: ReplayBoard = { draft: {}, enemy: [{ id: "ornn", role: "TOP" }], byRole: { TOP: "ornn" },
+      rows: { TOP: [{ champion: "sion", score: 2, fixes: ["frontline"], bestFix: true }, { champion: "rumble", score: 1, fixes: [], bestFix: false }], MID: [{ champion: "ahri", score: 1, fixes: ["engage"], bestFix: true }] } };
+    const check = (change: (b: ReplayBoard) => void) => { const b = structuredClone(old); change(b); return compareBoards([old], [b]); };
+    expect(check((b) => { b.rows.TOP![0].bestFix = false; }).errors).not.toEqual([]);
+    expect(check((b) => { b.rows.MID![0].bestFix = false; }).errors).not.toEqual([]);
+    expect(check((b) => { b.rows.TOP![0].score++; }).errors).not.toEqual([]);
+    expect(check((b) => { b.rows.TOP!.reverse(); }).errors).not.toEqual([]);
+    expect(check((b) => { b.byRole.TOP = "poppy"; }).errors).not.toEqual([]);
+    const allowed = check((b) => { b.rows.TOP![0].bestFix = false; b.rows.TOP!.push({ champion: "poppy", score: 1, fixes: ["frontline"], bestFix: true }); });
+    expect(allowed.errors).toEqual([]);
+    expect(allowed.topFixChanges).toEqual([0]);
   });
 
   it("can be locked top, read from a link and confirmed top as an enemy, without moving out of their main role on their own", () => {
