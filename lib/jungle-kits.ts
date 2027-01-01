@@ -3,6 +3,7 @@
 import { convertKits } from "./model-v2/kits";
 import type { ChampionKit } from "./model-v2/schema";
 import type { BoardFacts, FactBook } from "./jungle-context";
+import type { ArchetypeFacts } from "./jungle-guide";
 import type { Champion, Role } from "./schema";
 
 function factsOf(k: ChampionKit, role: Role): BoardFacts {
@@ -20,4 +21,13 @@ function factsOf(k: ChampionKit, role: Role): BoardFacts {
 /** Every champion with a kit, one fact set per role it plays. */
 export function factBook(champions: Champion[]): FactBook {
   return Object.fromEntries(convertKits(champions).map((k) => [k.id, Object.fromEntries(k.roles.map((r) => [r, factsOf(k, r)]))]));
+}
+
+/** The kit values the jungle type filing reads (lib/jungle-guide.ts), for every champion listed as a jungler. */
+export function archetypeFacts(champions: Champion[]): Record<string, ArchetypeFacts | undefined> {
+  const kits = new Map(convertKits(champions).map((k) => [k.id, k]));
+  return Object.fromEntries(champions.filter((c) => c.roles.includes("JUNGLE")).map((c) => {
+    const k = kits.get(c.id);
+    return [c.id, k && { frontline: k.attrs.frontline, burst: k.attrs.burst, sustained: k.attrs.sustainedDps, early: k.kit.curve.early, late: k.kit.curve.late, demand: k.kit.resourceDemand, start: k.fightStart }];
+  }));
 }

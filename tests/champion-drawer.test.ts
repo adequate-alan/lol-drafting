@@ -13,6 +13,8 @@ import { withProAlternatives } from "@/lib/pro-alternatives";
 import { draftsFromGames, sourcesFromGames } from "@/lib/pro-games";
 import { newestGameFirst, withGameSides } from "@/lib/draft-side";
 import { matchupBook } from "@/lib/matchup-kits";
+import { jungleGuide } from "@/lib/jungle-guide";
+import { archetypeFacts } from "@/lib/jungle-kits";
 import { overviewCounters } from "@/lib/overview-counters";
 import { videoCounters } from "@/lib/video-counters";
 import { withoutConfirmed } from "@/lib/proposed";
@@ -42,6 +44,7 @@ function drawerData(): DrawerData {
     counters: overviewCounters(load("champions.json"), load("counters.json").dpm),
     videoCounters: videoCounters(load("champion-tips.json"), { pairs: {} }),
     matchupBook: matchupBook(load("champions.json")),
+    jungleGuide: jungleGuide(load("jungle-guide.json"), archetypeFacts(load("champions.json"))),
     builds: championIndex(builds.builds, [...proGames.games, ...(builds.games ?? [])]),
     buildGames: [...new Set(builds.builds.map((b) => b.game))],
     shells: shells.map((s) => ({ id: s.id, name: s.name, kind: s.kind, slots: Object.fromEntries(Object.entries(s.slots).map(([r, v]) => [r, v.champion])) as Record<Role, string> })),

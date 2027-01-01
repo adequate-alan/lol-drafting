@@ -16,6 +16,7 @@ import { storedKitQueue } from "./kit-review";
 import { commentaryCounts } from "./analyst-commentary";
 import { laneAdvice } from "./champion-tips";
 import { duoGuide } from "./duo-types";
+import { jungleGuide, type JungleGuide } from "./jungle-guide";
 import { championIndex, type ChampionBuilds } from "./pro-builds";
 import { withoutConfirmed } from "./proposed";
 import { lessonBook, newestPatchOf, pairGames, type PairGame } from "./pairings";
@@ -24,7 +25,7 @@ import { Files, ROLES, type Role } from "./schema";
 import { brief, duoSelections, LANE_ROLES, laneSelections, roleBook, topUsageMarks, type LaneRole, type TopDraftBundle, type TopUsageMarks } from "./top-draft";
 import { blindReads } from "./top-blind";
 import { boardTraits, compResponses, type CompResponse, type FactBook } from "./jungle-context";
-import { factBook } from "./jungle-kits";
+import { archetypeFacts, factBook } from "./jungle-kits";
 import { overviewCounters, type OverviewCounters } from "./overview-counters";
 import { namedPairs, videoCounters, type VideoCounters } from "./video-counters";
 import { matchupBook } from "./matchup-kits";
@@ -168,6 +169,7 @@ export function getDraftData() {
     jungleBoard: getJungleBoard(), // Jungle composition responses (a label, General Draft Logic over the enemy board)
     videoCounters: getVideoCounters(), // the counters TheRealRaven's videos name, each beside its measured row, a label only
     matchupBook: getMatchupBook(), // the Counter card's kit read (General Draft Logic over the stored kits, never a score)
+    jungleGuide: getJungleGuide(), // the jungle type read under the board (attributed video guidance, a label only, never a score)
     enemyRoles: getEnemyRoleBook(), // recorded pro picks per role: where an enemy champion is placed automatically (a label, never a score)
     pairingNotes: load("pairing-notes.json").notes, // written bot-lane reads for the preview's Lane plan line (never a score)
   };
@@ -208,6 +210,9 @@ export function getJungleBoard(): { facts: FactBook; responses: Record<string, C
 export type DraftData = ReturnType<typeof getDraftData>;
 
 let overview: OverviewCounters | undefined;
+let jungleRead: JungleGuide | undefined;
+/** The jungle type guide (lib/jungle-guide.ts): the video's filings, the kit filings for the rest. Never read by a score. */
+export const getJungleGuide = () => (jungleRead ??= jungleGuide(load("jungle-guide.json"), archetypeFacts(getChampions())));
 const getOverviewCounters = () => (overview ??= overviewCounters(getChampions(), getCounters().dpm, getCounterFreshness().newest ?? undefined, namedPairs(load("champion-tips.json"))));
 let videoPicks: VideoCounters | undefined;
 const getVideoCounters = () => (videoPicks ??= videoCounters(load("champion-tips.json"), getOverviewCounters()));
@@ -231,6 +236,7 @@ export function getDrawerData() {
     videoCounters: getVideoCounters(), // the counters TheRealRaven's videos name, each beside its measured row, a label only
     matchupBook: getMatchupBook(), // the stored kit facts a counter's reason is read from
     tips: getChampionTips(), // lane advice per champion (attributed tips and general reasoning, display only)
+    jungleGuide: getJungleGuide(), // the jungle type read on a jungler's card (attributed video guidance, display only)
     buildGames: getBuildGames(), // games with recorded builds, so a recorded game can offer its builds
     shells: getLibrary().shells.map((s) => ({ id: s.id, name: s.name, kind: s.kind, slots: Object.fromEntries(ROLES.map((r) => [r, s.slots[r].champion])) as Record<Role, string> })),
   };

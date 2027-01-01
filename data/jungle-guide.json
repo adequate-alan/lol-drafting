@@ -1,0 +1,81 @@
+{
+  "note": "The five jungle types from one creator video alan shared (2027-01-01). Attributed opinion about how junglers of each type play into each other, not an evidence layer: never read by a score, a ranking, Counters, a saved pairing or a pool tier, and it changes none of them. A type is what a jungler is trying to do, so 'grid' holds tendencies between types, never counter picks. Written from review notes on the automatic captions (0:00 to 7:45), supplied with the video; the captions garble some names, so 'champions' holds only junglers the notes confirm were named aloud. The on-screen portrait chart was not inspected ('chart'), so no champion is filed from it. Every other jungler is filed from the stored kit values at load (lib/jungle-guide.ts), marked as such, or left unfiled. Grid statements sit between 1:15 and 1:54 and link to 1:15. No transcript or video file is stored.",
+  "video": {
+    "creator": "TheRealRaven",
+    "title": "Every Jungle Matchup Explained (Who Beats Who)",
+    "url": "https://www.youtube.com/watch?v=jgHpbaX9wYE",
+    "uploaded": "2026-10-31",
+    "duration": 465,
+    "captions": "auto"
+  },
+  "review": { "from": "review-notes", "providedOn": "2027-01-01", "chart": "not-inspected" },
+  "intro": 42,
+  "types": {
+    "tempo": {
+      "label": "Tempo ganker", "plural": "Tempo gankers", "t": 120,
+      "goal": "Get lanes ahead early with ganks that are likely to work.",
+      "play": { "text": "Keep clearing between ganks. Gank only when it is likely to work, and contest the crab when the nearby lanes have priority.", "t": 120 },
+      "risk": { "text": "A skirmisher tends to win the direct fight, so the early pace has to come from the lanes.", "t": 75 }
+    },
+    "farm": {
+      "label": "Power farmer", "plural": "Power farmers", "t": 167,
+      "goal": "Farm fast into a gold lead, because gold is what gives a jungler impact on the map.",
+      "play": { "text": "Take safe objectives when the enemy jungler shows elsewhere, and take the dives and openings the kit allows.", "t": 167 },
+      "risk": { "text": "Vulnerable early. Forcing ganks that are unlikely to work is how a farmer falls behind.", "t": 167 }
+    },
+    "skirmish": {
+      "label": "Skirmisher", "plural": "Skirmishers", "t": 241,
+      "goal": "Win the fights that break out around lanes and objectives.",
+      "play": { "text": "Full clear, path toward the lane that has priority and look for a skirmish there.", "t": 241 },
+      "risk": { "text": "Some tempo junglers can win the 2v2 and outpace a skirmisher. Lee Sin is the video's example.", "t": 75 }
+    },
+    "tank": {
+      "label": "Tank", "plural": "Tanks", "t": 286,
+      "goal": "Enable the winning lane with crowd control and engage.",
+      "play": { "text": "Play toward the lane that is winning. Crowd control and engage keep their value even from behind.", "t": 286 },
+      "risk": { "text": "May lose the direct meeting with the other jungler, so the value has to come through the team.", "t": 75 }
+    },
+    "assassin": {
+      "label": "Assassin", "plural": "Assassins", "t": 349,
+      "goal": "Build a lead by bursting targets caught alone.",
+      "play": { "text": "Burst isolated targets. Invade only when strong and when vision allows it.", "t": 349 },
+      "risk": { "text": "Struggles in long fights into tanks and skirmishers, and leans on snowballing a lead.", "t": 75 }
+    }
+  },
+  "grid": [
+    { "a": "tempo", "b": "farm", "side": "a", "text": "Tempo gankers can outpace farmers, who are vulnerable early.", "t": 75 },
+    { "a": "tempo", "b": "tank", "side": "a", "text": "Tempo gankers can outpace tanks early. The tank keeps its utility for later.", "t": 75 },
+    { "a": "tempo", "b": "skirmish", "side": "depends", "text": "Skirmishers tend to win the fight, but some tempo junglers, Lee Sin for one, can win the 2v2 and outpace them.", "t": 75 },
+    { "a": "farm", "b": "skirmish", "side": "b", "text": "Farmers are vulnerable early to every type but tanks, and skirmishers tend to win fights.", "t": 75 },
+    { "a": "farm", "b": "tank", "side": "depends", "text": "Tanks generally can't exploit a farmer's weak early game, so neither type is said to be ahead.", "t": 75 },
+    { "a": "farm", "b": "assassin", "side": "b", "text": "Assassins punish farmers.", "t": 75 },
+    { "a": "skirmish", "b": "tank", "side": "a", "text": "Tanks may lose the direct meeting. They keep their crowd control and engage for the team.", "t": 75 },
+    { "a": "skirmish", "b": "assassin", "side": "a", "text": "Assassins struggle in long fights into skirmishers.", "t": 75 },
+    { "a": "tank", "b": "assassin", "side": "a", "text": "Tanks hold up against assassins, who struggle in long fights into them.", "t": 75 },
+    { "a": "assassin", "b": "assassin", "side": "depends", "text": "The video's assassin mirror goes to whoever gets the lead and snowballs it.", "t": 349 }
+  ],
+  "champions": [
+    { "champion": "lee-sin", "types": ["tempo"], "t": 120 },
+    { "champion": "master-yi", "types": ["farm"], "t": 167 },
+    { "champion": "hecarim", "types": ["skirmish"], "t": 241 },
+    { "champion": "nunu-willump", "types": ["tank", "tempo"], "t": 286, "note": "Named with the tanks, and said to overlap with tempo gankers." },
+    { "champion": "skarner", "types": ["tank"], "t": 286 },
+    { "champion": "sejuani", "types": ["tank"], "t": 286 },
+    { "champion": "chogath", "types": ["tank", "farm"], "t": 286, "note": "A tank who leans toward power farming through stacking and securing objectives." },
+    { "champion": "khazix", "types": ["assassin"], "t": 349 },
+    { "champion": "qiyana", "types": ["assassin"], "t": 349, "note": "Named as the other half of the assassin mirror with Kha'Zix." }
+  ],
+  "examples": [
+    { "a": "hecarim", "b": "qiyana", "lean": "a", "scope": "early fights", "text": "The video's example: Hecarim is favored in the early fights. It is about those fights, not a promise of the game.", "t": 241 },
+    { "a": "khazix", "b": "qiyana", "lean": "none", "scope": "whoever gets the lead", "text": "The video's assassin mirror. It goes to whoever gets ahead and snowballs, and neither is named as the pick.", "t": 349 }
+  ],
+  "core": [
+    { "text": "Winning the jungle duel and winning with the team are different things. A type can lose the meeting and still do its job.", "t": 106 },
+    { "text": "Clear steadily, take the ganks that are likely to work, and turn any lead into what your type is for.", "t": 401 },
+    { "text": "Avoid the fights that favor the other jungler. Lane priority, your team's crowd control and the enemy comp can outweigh the jungle duel.", "t": 401 }
+  ],
+  "leftOut": [
+    { "what": "A win-rate figure for Hecarim into Qiyana", "at": 281, "reason": "The creator cites an older Master+ statistic. It is not current Emerald+ data, so it is not shown and never mixed with the ranked rows." },
+    { "what": "The on-screen portrait chart of each type", "at": 42, "reason": "Not inspected, so no champion is filed from it. Only junglers named aloud are filed as the creator's." }
+  ]
+}

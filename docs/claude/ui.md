@@ -105,6 +105,19 @@
   pairings, read only; the enemy comparison waits for all four champions and keeps Lane and Game apart. No win rate, gold
   or game count from the video is stored, `pairs` names the pairs that break their type, and nothing here scores or
   changes a saved pairing. The captions garble Yunara, so pairs that can't be told apart are left out.
+- **Jungle matchup read** (alan, 2027-01-01; `lib/jungle-guide.ts`, `data/jungle-guide.json`, `components/drawer/JungleRead.tsx`,
+  `components/JungleTypeLine.tsx`, `tests/jungle-guide.test.ts`): TheRealRaven's five jungle types (tempo ganker, power
+  farmer, skirmisher, tank, assassin) lead the Counters section of a jungle card, the way the lane videos lead theirs, with
+  the ranked rows as their own group below. The video teaches types and in-game goals, not champion-into-champion
+  counters, so every read is a tendency between types ("Tends ahead", "Tends behind", "Depends", "Not covered"), never a
+  counter pick, and it never sees a win rate. A jungler is filed as **named** only when the video names it aloud (nine so
+  far; the on-screen chart was not inspected, `review.chart`), otherwise **from the kit** by the one rule in `FILING`
+  (General Draft Logic, kits unreviewed), said on the chip; a jungler the kit can't place is "Not filed" and gets no read.
+  Two types are shown both ways. A ranked jungle chip opens the pair's "Jungle type read" in place of the kit-only
+  line. Under the Draft Room board a "Jungle read" line appears only when both junglers are known (a placed enemy is
+  marked "likely opponent"); its popover is the same read. The video's Master+ figure is left out and never mixed with the
+  26.24 Emerald+ rows. Display only: no score, ranking, role, tier, saved pairing or Counter label reads it. No transcript
+  or video file is stored. A second jungle video, or the chart once read, extends `champions` in the data file only.
 - **Pro Drafts side strips** (alan, 2026-10-11): each row has a 3px strip on its far left, `--team-blue` / `--team-red`
   for the side recorded for that game (`ProDraft.side`, from the Gol.gg game page via `data/pro-games.json`; stored LCK
   drafts inherit it from their game source's `sides`, backfilled once on 2026-10-11 by `scripts/backfill-lck-sides.mjs`,

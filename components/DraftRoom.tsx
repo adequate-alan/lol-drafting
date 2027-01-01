@@ -28,6 +28,7 @@ import { PairingCard, type CardRecord } from "./PairingCard";
 import { proposedCard } from "@/lib/proposed";
 import { Disclosure } from "./Disclosure";
 import { LaneMatchups } from "./LaneMatchups";
+import { JungleTypeLine } from "./JungleTypeLine";
 import { CounterTrigger, MetaEvidenceTrigger, ProEvidenceTrigger, type ProCtx } from "./EvidenceCards";
 import { Select } from "./Select";
 import { Popover } from "./Popover";
@@ -728,6 +729,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       </div>
 
       <LaneMatchups reads={laneReads} names={names} fresh={data.counterFreshness} top={draft.TOP ? { id: draft.TOP, jungle: draft.JUNGLE } : undefined} unconfirmed={Object.fromEntries(ROLES.map((r) => [r, placementAt(r)?.status !== "confirmed"]))} />
+      <JungleTypeLine guide={data.jungleGuide} mine={draft.JUNGLE} theirs={foeRead.byRole.JUNGLE} names={names} unconfirmed={placementAt("JUNGLE")?.status !== "confirmed"} />
 
       {/* Narrow screens put Comp Check below the list: one line says what the draft is missing, here and pinned */}
       <CompSummaryLine read={planRead} active={active} className="cc-summary-board" preview={previewLine} />
