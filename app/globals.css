@@ -1633,7 +1633,7 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .lane-reads + .jungle-type-line { margin-top: 0; }
 .jr-pair p { margin: 0; }
 /* On touch a source link is 44px tall: it takes its own line under the sentence, so the sentence keeps its line height. */
-@media (pointer: coarse), (max-width: 760px) { .jr p > .la-source, .jr-pair p > .la-source { display: block; } }
+@media (pointer: coarse), (max-width: 760px) { .jr p > .la-source, .jr-pair p > .la-source, .jr-reading { display: block; } }
 .ce-card .jr-pair { margin-top: var(--s3); font-size: var(--fs-sm); line-height: 1.45; }
 .lane-read { font-weight: var(--w-control); }
 .lane-read-role { color: var(--text); }

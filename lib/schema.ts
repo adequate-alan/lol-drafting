@@ -897,7 +897,8 @@ export const JungleGuideFile = z.object({
   review: z.object({ from: z.enum(["review-notes", "captions"]), providedOn: Day, chart: z.enum(["not-inspected", "inspected"]) }).strict(),
   intro: z.number().int().nonnegative(),
   types: z.record(ARCHETYPE, z.object({ label: z.string(), plural: z.string(), t: z.number().int().nonnegative(), goal: Line, play: Moment, risk: Moment }).strict()),
-  grid: z.array(z.object({ a: ARCHETYPE, b: ARCHETYPE, side: z.enum(["a", "b", "depends"]), text: Line, t: z.number().int().nonnegative() }).strict()),
+  grid: z.array(z.object({ a: ARCHETYPE, b: ARCHETYPE, side: z.enum(["a", "b", "depends"]), text: Line, t: z.number().int().nonnegative(),
+    reading: z.literal("interpreted").optional() }).strict()), // interpreted: our reading of the guidance, not a direct statement in the video
   champions: z.array(z.object({ champion: ChampionId, types: z.array(ARCHETYPE).min(1).max(2), t: z.number().int().nonnegative(), note: Line.optional() }).strict()),
   examples: z.array(z.object({ a: ChampionId, b: ChampionId, lean: z.enum(["a", "b", "none"]), scope: z.string(), text: Line, t: z.number().int().nonnegative() }).strict()),
   core: z.array(Moment).nonempty(),

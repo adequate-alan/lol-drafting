@@ -1,7 +1,7 @@
 // The Jungle matchup read (alan, 2027-01-01): TheRealRaven's five jungle types and how they tend to meet, on a jungler's
 // card and under the Draft Room board when both junglers are known. The video teaches types and in-game goals, not
 // champion-into-champion counters, so everything here is a tendency between types:
-//   named  the video names the jungler aloud under that type, with the moment
+//   named  the video names the jungler aloud under that type, with the moment (read from its captions)
 //   kit    filed from the stored kit values by the rule below (General Draft Logic, kits unreviewed by alan)
 //   none   the kit settles no type: shown as not filed, never guessed
 // A jungler can hold two types. The read never sees a win rate, is never turned into a counter pick and is the same claim
@@ -46,7 +46,7 @@ export interface JungleGuide {
   creator: string; title: string; uploaded: string; chart: "not-inspected" | "inspected";
   intro: Credit; // where the five types are introduced
   types: Record<Archetype, { label: string; plural: string; goal: string; credit: Credit; play: Said; risk: Said }>;
-  grid: { a: Archetype; b: Archetype; side: "a" | "b" | "depends"; text: string; credit: Credit }[];
+  grid: { a: Archetype; b: Archetype; side: "a" | "b" | "depends"; text: string; credit: Credit; interpreted?: true }[]; // interpreted: our reading of the guidance, not a direct statement
   filed: Record<string, Filing>; // every jungler on the roster, and no one else
   examples: { a: string; b: string; lean: "a" | "b" | "none"; scope: string; text: string; credit: Credit }[];
   core: Said[];
@@ -65,7 +65,7 @@ export function jungleGuide(file: JungleGuideFile, facts: Record<string, Archety
   return {
     creator: file.video.creator, title: file.video.title, uploaded: file.video.uploaded, chart: file.review.chart, intro: credit(file.intro),
     types: Object.fromEntries(ARCHETYPES.map((k) => { const x = file.types[k]!; return [k, { label: x.label, plural: x.plural, goal: x.goal, credit: credit(x.t), play: said(x.play), risk: said(x.risk) }]; })) as JungleGuide["types"],
-    grid: file.grid.map(({ t, ...g }) => ({ ...g, credit: credit(t) })),
+    grid: file.grid.map(({ t, reading, ...g }) => ({ ...g, credit: credit(t), ...(reading && { interpreted: true as const }) })),
     filed: Object.fromEntries(Object.keys(facts).sort().map((id): [string, Filing] => {
       const n = named.get(id), f = facts[id];
       return [id, n ? { types: n.types, basis: "named", credit: credit(n.t), ...(n.note && { note: n.note }) } : { types: f ? kitTypes(f) : [], basis: "kit" }];
@@ -76,14 +76,14 @@ export function jungleGuide(file: JungleGuideFile, facts: Record<string, Archety
 }
 
 /** How two types meet, read from `me`. A pair the video doesn't speak to is unsaid, never filled in. */
-export function typeMeeting(g: JungleGuide, me: Archetype, them: Archetype): { side: Side; text?: string; credit?: Credit } {
+export function typeMeeting(g: JungleGuide, me: Archetype, them: Archetype): { side: Side; text?: string; credit?: Credit; interpreted?: true } {
   const m = g.grid.find((x) => (x.a === me && x.b === them) || (x.a === them && x.b === me));
   if (!m) return { side: "unsaid" };
   const side: Side = m.side === "depends" || m.a === m.b ? "depends" : (m.side === "a") === (m.a === me) ? "me" : "them";
-  return { side, text: m.text, credit: m.credit };
+  return { side, text: m.text, credit: m.credit, ...(m.interpreted && { interpreted: true as const }) };
 }
 
-export interface TypeRead { as: Archetype; into: Archetype; side: Side; text?: string; credit?: Credit }
+export interface TypeRead { as: Archetype; into: Archetype; side: Side; text?: string; credit?: Credit; interpreted?: true }
 export interface JungleMeeting {
   mine?: Filing; theirs?: Filing; // undefined: not a jungler on this roster
   reads: TypeRead[]; // one per pair of types the two hold; empty when either is not filed
@@ -110,4 +110,8 @@ export function filedUnder(g: JungleGuide, type: Archetype, except?: string): { 
   return { named: ids.filter((id) => g.filed[id].basis === "named"), kit: ids.filter((id) => g.filed[id].basis === "kit") };
 }
 
+/** Said wherever a champion or a pair is not the creator's: the captions were read, the on-screen chart was not, so the
+ *  site never claims the video leaves a champion out. */
+export const INTERPRETED_NOTE = "An interpretation of the creator's guidance, not a direct statement in the video.";
+export const CHART_NOTE = "Read from the video's captions. Its on-screen chart was not verified.";
 export const SIDE_LABEL: Record<Side | "unfiled", string> = { me: "Tends ahead", them: "Tends behind", depends: "Depends", unsaid: "Not covered", unfiled: "Type not filed" };

@@ -58,7 +58,7 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
     const first = async (id, role) => { await page.goto("about:blank"); await page.goto(`${base}/pool/#champion=${id}&role=${role}`); await page.locator(".oc-data .la-chip").first().waitFor({ timeout: 10000 }); return page.locator(".oc-data .la-chip [data-champ]").first().getAttribute("data-champ"); };
     const [none, noLinks] = await open("vi", "jungle", await first("vi", "jungle"));
     // A jungler (alan, 2027-01-01): the chip reads the pair by jungle type, says Vi's type comes from the kit, and links only the jungle guide.
-    if (!/^Jungle type read[\s\S]*Vi is filed as tempo ganker from the stored kit, not by the video[\s\S]*never sees the win rate/.test(none) || noLinks.split(",").some((l) => !l.startsWith("jgHpbaX9wYE&t="))) bad.push(["vi", none, noLinks]);
+    if (!/^Jungle type read[\s\S]*Vi is filed as tempo ganker from the stored kit, and is not named in the reviewed captions[\s\S]*never sees the win rate[\s\S]*on-screen chart was not verified/.test(none) || noLinks.split(",").some((l) => !l.startsWith("jgHpbaX9wYE&t="))) bad.push(["vi", none, noLinks]);
     check(`counters ${w} ${theme}: a ranked chip explains why and how to play from both chapters, turns round on the weak side, and says when no video covers it`, !bad.length, JSON.stringify(bad).slice(0, 900));
     { // The jungle type read (alan, 2027-01-01): leads a jungle card with no figure in it, opens in place, and sits under the board only when both junglers are known.
       const jb = [];
@@ -68,7 +68,7 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
       const y = (await type.boundingBox()).y; await (w < 1000 ? type.tap() : type.click()); await settled(page);
       if (Math.abs((await type.boundingBox()).y - y) > 1) jb.push("the pressed chip moved");
       const said = await jr.innerText();
-      if (!/Named in the video[\s\S]*Goal:[\s\S]*How to play it:[\s\S]*Risk:[\s\S]*Ranked data is kept apart/.test(said) || /\d%|DPM/.test(said)) jb.push(["card", said.slice(0, 300)]);
+      if (!/Named in the video[\s\S]*Goal:[\s\S]*How to play it:[\s\S]*Risk:[\s\S]*Ranked data is kept apart[\s\S]*on-screen chart was not verified/.test(said) || /\d%|DPM/.test(said)) jb.push(["card", said.slice(0, 300)]);
       if (w < 1000 && (await jr.locator(".la-chip, .fold.open a").evaluateAll((l) => l.some((e) => e.getBoundingClientRect().height < 44)))) jb.push("small target");
       if (await page.evaluate(() => { const b = document.querySelector(".drawer-body"); return b.scrollWidth > b.clientWidth; })) jb.push("card sideways");
       await page.goto("about:blank"); await page.goto(`${base}/?jungle=lee-sin&vs=jungle:master-yi`, { waitUntil: "load" });

@@ -9,18 +9,18 @@ import { Disclosure } from "@/components/Disclosure";
 import { Fold } from "@/components/Fold";
 import { Watch } from "@/components/drawer/LaneAdvice";
 import { shortDate } from "@/lib/evidence";
-import { ARCHETYPES, SIDE_LABEL, filedUnder, jungleMeeting, typeMeeting, type Archetype, type Filing, type JungleGuide, type JungleMeeting, type Side } from "@/lib/jungle-guide";
+import { ARCHETYPES, CHART_NOTE, INTERPRETED_NOTE, SIDE_LABEL, filedUnder, jungleMeeting, typeMeeting, type Archetype, type Filing, type JungleGuide, type JungleMeeting, type Side } from "@/lib/jungle-guide";
 
 const BASIS = { named: "Named in the video", kit: "From the kit" } as const;
 const TONE: Record<Side | "unfiled", string> = { me: "backs", them: "differs", depends: "", unsaid: "", unfiled: "" };
 const list = (ids: string[], nameOf: (id: string) => string) => ids.map(nameOf).join(", ");
 
-/** "Lee Sin is named in the video as a tempo ganker; Viego's type is from the stored kit." */
+/** "Lee Sin is named aloud in the video as tempo ganker." Anyone else is "not named in the reviewed captions": the chart was not read. */
 function filingLine(g: JungleGuide, f: Filing | undefined, name: string) {
   if (!f) return `${name} is not listed as a jungler here.`;
-  if (!f.types.length) return `${name} is not filed: the video doesn't name ${name} and the stored kit settles no type.`;
+  if (!f.types.length) return `${name} is not filed: not named in the reviewed captions, and the stored kit settles no type.`;
   const types = f.types.map((t) => g.types[t].label.toLowerCase()).join(" and ");
-  return f.basis === "named" ? `${name} is named in the video as ${types}.` : `${name} is filed as ${types} from the stored kit, not by the video.`;
+  return f.basis === "named" ? `${name} is named aloud in the video as ${types}.` : `${name} is filed as ${types} from the stored kit, and is not named in the reviewed captions.`;
 }
 
 /** One pair of junglers read by type: shared by the ranked counter chips and the Draft Room. Never shows a win rate. */
@@ -33,13 +33,14 @@ export function JunglePairRead({ guide, me, them, nameOf, meeting = jungleMeetin
       {m.reads.map((r) => (
         <p key={`${r.as}-${r.into}`}>
           <b>{guide.types[r.as].label} into {guide.types[r.into].label.toLowerCase()}: {SIDE_LABEL[r.side].toLowerCase()}.</b>{" "}
-          <span className="la-rest">{r.text ?? "The video doesn't say how these two types meet."}</span>
+          <span className="la-rest">{r.text ?? "The reviewed captions don't say how these two types meet."}</span>
+          {r.interpreted && <> <span className="xs muted jr-reading">{INTERPRETED_NOTE}</span></>}
           {r.credit && <> <span className="xs la-source"><Watch credit={r.credit} /></span></>}
         </p>
       ))}
       {m.mine?.types.length ? <p><b>How to play it:</b> <span className="la-rest">{guide.types[m.mine.types[0]].play.text}</span> <span className="xs la-source"><Watch credit={guide.types[m.mine.types[0]].play.credit} /></span></p> : null}
       <p className="xs muted">{filingLine(guide, m.mine, nameOf(me))} {filingLine(guide, m.theirs, nameOf(them))}</p>
-      <p className="xs muted">{m.reads.length ? "A tendency between types, not a counter pick. " : ""}The video names no pick for this pair{m.example ? " beyond the example" : ""}, and the read never sees the win rate.</p>
+      <p className="xs muted">{m.reads.length ? "A tendency between types, not a counter pick. " : ""}{m.example ? "Beyond the example, this pair is not a named matchup in the reviewed captions" : "Not a named matchup in the reviewed captions"}, and the read never sees the win rate.{guide.chart === "not-inspected" ? ` ${CHART_NOTE}` : ""}</p>
     </div>
   );
 }
@@ -85,8 +86,8 @@ export function JungleRead({ guide, id, nameOf }: { guide: JungleGuide; id: stri
                     <p><b>Risk:</b> <span className="la-rest">{x.risk.text}</span></p>
                     {filing.note && <p className="la-rest">{filing.note}</p>}
                     <p className="xs muted">{filing.basis === "named"
-                      ? <>{name} is named in the video{filing.types.length > 1 ? " under both types" : ` as ${x.label.toLowerCase()}`}.</>
-                      : <>The video doesn&apos;t name {name}. Filed from the stored kit values{filing.types.length > 1 ? ", which support two types" : ""}; the goal and risk are the video&apos;s for that type.</>}</p>
+                      ? <>{name} is named aloud in the video{filing.types.length > 1 ? " under both types" : ` as ${x.label.toLowerCase()}`}.</>
+                      : <>{name} is not named in the reviewed captions. Filed from the stored kit values{filing.types.length > 1 ? ", which support two types" : ""}; the goal and risk are the video&apos;s for that type.</>}</p>
                     <div className="la-actions">
                       {filing.credit && <span className="xs la-source">{name}: <Watch credit={filing.credit} /></span>}
                       <span className="xs la-source">{x.label}: <Watch credit={x.credit} /></span>
@@ -96,7 +97,7 @@ export function JungleRead({ guide, id, nameOf }: { guide: JungleGuide; id: stri
               );
             })}
           </>
-        ) : <p className="xs muted">Not filed. The video doesn&apos;t name {name}, and the stored kit settles no single type. The five types and the advice below still apply.</p>}
+        ) : <p className="xs muted">Not filed. {name} is not named in the reviewed captions, and the stored kit settles no single type. The five types and the advice below still apply.</p>}
       </div>
 
       {filing.types.length > 0 && (
@@ -120,14 +121,15 @@ export function JungleRead({ guide, id, nameOf }: { guide: JungleGuide; id: stri
                   {r.reads.map((x) => (
                     <p key={x.as}>
                       {filing.types.length > 1 && <b>As {guide.types[x.as].label.toLowerCase()}: </b>}
-                      {x.text ?? `The video doesn't say how ${guide.types[x.as].plural.toLowerCase()} and ${guide.types[t].plural.toLowerCase()} meet.`}
+                      {x.text ?? `The reviewed captions don't say how ${guide.types[x.as].plural.toLowerCase()} and ${guide.types[t].plural.toLowerCase()} meet.`}
+                      {x.interpreted && <> <span className="xs muted jr-reading">{INTERPRETED_NOTE}</span></>}
                       {x.credit && <> <span className="xs la-source"><Watch credit={x.credit} /></span></>}
                     </p>
                   ))}
                   <p className="la-rest"><b>What they want:</b> {guide.types[t].goal}</p>
-                  {under.named.length > 0 && <p className="la-rest"><b>Named in the video:</b> {list(under.named, nameOf)}.</p>}
-                  {under.kit.length > 0 && <p className="la-rest"><b>From the kit, not the video:</b> {list(under.kit, nameOf)}.</p>}
-                  <p className="xs muted">About the type, not any one jungler. No champion here is named as a pick into {name}.</p>
+                  {under.named.length > 0 && <p className="la-rest"><b>Named aloud in the video:</b> {list(under.named, nameOf)}.</p>}
+                  {under.kit.length > 0 && <p className="la-rest"><b>From the kit, not named in the reviewed captions:</b> {list(under.kit, nameOf)}.</p>}
+                  <p className="xs muted">About the type, not any one jungler. No champion here is named as a pick into {name} in the reviewed captions.</p>
                 </div>
               </Fold>
             );
@@ -145,7 +147,7 @@ export function JungleRead({ guide, id, nameOf }: { guide: JungleGuide; id: stri
       <Disclosure summary="What outweighs the jungle duel">
         {guide.core.map((c) => <p key={c.text} className="small">{c.text} <span className="xs la-source"><Watch credit={c.credit} /></span></p>)}
       </Disclosure>
-      <p className="xs muted dw-tip-credit">{guide.creator}, {shortDate(guide.uploaded)} · <Watch credit={guide.intro} /> · Ranked data is kept apart, below.</p>
+      <p className="xs muted dw-tip-credit">{guide.creator}, {shortDate(guide.uploaded)} · <Watch credit={guide.intro} /> · Ranked data is kept apart, below.{guide.chart === "not-inspected" && <span className="dw-tip-open">{CHART_NOTE} Only junglers named aloud are marked as named.</span>}</p>
     </div>
   );
 }

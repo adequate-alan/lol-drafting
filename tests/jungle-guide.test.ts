@@ -11,7 +11,7 @@ import { OverviewCounters } from "@/components/drawer/OverviewCounters";
 import { JunglePairRead } from "@/components/drawer/JungleRead";
 import { laneAdvice } from "@/lib/champion-tips";
 import { getDraftData } from "@/lib/data";
-import { ARCHETYPES, FILING, jungleGuide, jungleMeeting, kitTypes, typeMeeting, type Side } from "@/lib/jungle-guide";
+import { ARCHETYPES, CHART_NOTE, FILING, INTERPRETED_NOTE, jungleGuide, jungleMeeting, kitTypes, typeMeeting, type Side } from "@/lib/jungle-guide";
 import { archetypeFacts } from "@/lib/jungle-kits";
 import { matchupBook } from "@/lib/matchup-kits";
 import { overviewCounters } from "@/lib/overview-counters";
@@ -88,7 +88,7 @@ describe("role-specific claims", () => {
     expect(videoCounters(rawTips, measured).named.filter((p) => p.role === "JUNGLE")).toEqual([]);
     const h = card("hecarim", "JUNGLE");
     expect(h).not.toMatch(/Ranked agrees|Ranked differs/); // those tags belong to a named pick, and the jungle guide names none
-    expect(h).toContain("No champion here is named as a pick into Hecarim");
+    expect(h).toContain("No champion here is named as a pick into Hecarim in the reviewed captions");
   });
 });
 
@@ -112,7 +112,7 @@ describe("named, hybrid and unfiled junglers", () => {
     for (const f of Object.values(g.filed)) expect(f.types.length).toBeLessThanOrEqual(2);
     const h = card("elise", "JUNGLE");
     expect(h).toContain("From the kit");
-    expect(h).toContain("The video doesn't name Elise. Filed from the stored kit values, which support two types");
+    expect(h).toContain("Elise is not named in the reviewed captions. Filed from the stored kit values, which support two types");
     expect(h).not.toContain("Named in the video</span>");
     expect(FILING).toEqual({ tankFrontline: 3, assassinBurst: 3, farmDemand: 3, tempoEarly: 3, tempoDemand: 1, skirmishDps: 2 });
   });
@@ -125,7 +125,7 @@ describe("named, hybrid and unfiled junglers", () => {
     const m = jungleMeeting(g, "wukong", "lee-sin");
     expect(m).toMatchObject({ reads: [], lean: "unfiled" });
     const h = card("wukong", "JUNGLE");
-    expect(h).toContain("Not filed. The video doesn't name Wukong");
+    expect(h).toContain("Not filed. Wukong is not named in the reviewed captions");
     expect(h).not.toContain("Into each type");
     expect(line("wukong", "lee-sin")).toContain("Type not filed");
     expect(pair("lee-sin", "wukong")).toContain("Wukong is not filed");
@@ -180,7 +180,7 @@ describe("ranked data stays separate, with honest fallbacks", () => {
     expect(guide).not.toMatch(/\d%|dpm\.lol|ranked games/i);
     expect(guide).toContain("Ranked data is kept apart, below");
     expect(ranked).toMatch(/Patch <span class="tnum">26\.24<\/span> · Emerald\+/);
-    expect(ranked).toContain("The guide above teaches types, not counter picks, so no video names these.");
+    expect(ranked).toContain("The guide above teaches types, not counter picks. None of these is a named matchup in the reviewed captions.");
     for (const block of ranked.split('class="oc-informed jr-pair"').slice(1).map((b) => b.slice(0, b.indexOf("</div>")))) {
       expect(block).toContain("Jungle type read");
       expect(block).not.toMatch(/\d%|dpm\.lol/i);
@@ -210,8 +210,50 @@ describe("ranked data stays separate, with honest fallbacks", () => {
     expect(all).toContain("A tendency between types, not a counter pick.");
     expect(all).not.toMatch(/hard counter|always wins|guaranteed|Counter<\/span>|best pick/i);
     expect(pair("hecarim", "qiyana")).toMatch(/TheRealRaven's example\.[\s\S]*not a promise of the game/);
-    expect(pair("lee-sin", "master-yi")).toContain("Lee Sin is named in the video as tempo ganker. Master Yi is named in the video as power farmer.");
-    expect(pair("lee-sin", "vi")).toContain("Vi is filed as tempo ganker from the stored kit, not by the video.");
+    expect(pair("lee-sin", "master-yi")).toContain("Lee Sin is named aloud in the video as tempo ganker. Master Yi is named aloud in the video as power farmer.");
+    expect(pair("lee-sin", "vi")).toContain("Vi is filed as tempo ganker from the stored kit, and is not named in the reviewed captions.");
+  });
+});
+
+describe("attribution while the chart is unverified", () => {
+  const everything = () => [...junglers.map((id) => card(id, "JUNGLE")), pair("lee-sin", "vi"), pair("vi", "wukong"), pair("hecarim", "qiyana"), line("vi", "wukong"), line("lee-sin", "master-yi")].join(" ");
+
+  it("never claims the video leaves a champion or a pair out: only the captions were reviewed", () => {
+    const all = everything();
+    expect(all).not.toMatch(/video doesn't name|doesn't name|not by the video|not the video|no video names|video names no|video doesn't say/i);
+    for (const s of ["is not named in the reviewed captions", "Not a named matchup in the reviewed captions", "None of these is a named matchup in the reviewed captions", "From the kit, not named in the reviewed captions:"]) expect(all).toContain(s);
+    expect(pair("hecarim", "qiyana")).toContain("Beyond the example, this pair is not a named matchup in the reviewed captions");
+  });
+
+  it("states that the on-screen chart was not verified, on every jungle card and every pair read", () => {
+    expect(CHART_NOTE).toBe("Read from the video's captions. Its on-screen chart was not verified.");
+    for (const id of junglers) expect(card(id, "JUNGLE").split('<div class="oc-group oc-data">')[0], id).toContain(`${CHART_NOTE} Only junglers named aloud are marked as named.`);
+    for (const h of [pair("lee-sin", "master-yi"), pair("vi", "wukong")]) expect(h).toContain(CHART_NOTE); // the Draft Room popover renders this same pair read
+    const read = jungleGuide({ ...file, review: { ...file.review, chart: "inspected" } }, facts); // the note goes once the chart is read
+    expect(clean(renderToStaticMarkup(createElement(JunglePairRead, { guide: read, me: "lee-sin", them: "master-yi", nameOf })))).not.toContain("chart");
+  });
+
+  it("keeps the nine spoken names labelled as named, and no one else", () => {
+    for (const id of junglers) {
+      const h = card(id, "JUNGLE"), own = h.slice(0, h.indexOf("Into each type") > 0 ? h.indexOf("Into each type") : h.indexOf("What outweighs"));
+      expect(own.includes("Named in the video</span>"), id).toBe(SPOKEN.includes(id));
+      expect(own.includes(`${names[id]} is named aloud in the video`), id).toBe(SPOKEN.includes(id));
+    }
+  });
+
+  it("marks exactly the three interpreted type relationships as interpretation, both ways round, and changes no tendency", () => {
+    const key = (a: string, b: string) => [a, b].sort().join();
+    expect(file.grid.filter((x) => x.reading).map((x) => key(x.a, x.b)).sort()).toEqual([key("farm", "skirmish"), key("skirmish", "tank"), key("farm", "tank")].sort());
+    for (const a of ARCHETYPES) for (const b of ARCHETYPES) expect(!!typeMeeting(g, a, b).interpreted, `${a} ${b}`).toBe(!!typeMeeting(g, b, a).interpreted);
+    expect(file.grid.map((x) => `${x.a}>${x.b}:${x.side}`)).toEqual(["tempo>farm:a", "tempo>tank:a", "tempo>skirmish:depends", "farm>skirmish:b", "farm>tank:depends", "farm>assassin:b",
+      "skirmish>tank:a", "skirmish>assassin:a", "tank>assassin:a", "assassin>assassin:depends"]);
+    expect(pair("master-yi", "hecarim")).toContain(INTERPRETED_NOTE); // farmer into skirmisher
+    expect(pair("hecarim", "sejuani")).toContain(INTERPRETED_NOTE); // skirmisher into tank
+    expect(pair("sejuani", "master-yi")).toContain(INTERPRETED_NOTE); // tank into farmer
+    expect(pair("lee-sin", "master-yi")).not.toContain(INTERPRETED_NOTE); // tempo into farmer is said directly
+    expect(pair("khazix", "sejuani")).not.toContain(INTERPRETED_NOTE);
+    const yi = card("master-yi", "JUNGLE").split('<div class="oc-group oc-data">')[0];
+    expect(yi.split(INTERPRETED_NOTE).length - 1).toBe(2); // into skirmishers and into tanks, nowhere else
   });
 });
 

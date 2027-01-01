@@ -117,7 +117,10 @@
   line. Under the Draft Room board a "Jungle read" line appears only when both junglers are known (a placed enemy is
   marked "likely opponent"); its popover is the same read. The video's Master+ figure is left out and never mixed with the
   26.24 Emerald+ rows. Display only: no score, ranking, role, tier, saved pairing or Counter label reads it. No transcript
-  or video file is stored. A second jungle video, or the chart once read, extends `champions` in the data file only.
+  or video file is stored. Copy rule (alan, 2027-01-01, after Dot's review): the captions were read and the chart was not,
+  so the site never says the video "doesn't name" a champion or pair; it says "not named in the reviewed captions" / "not
+  a named matchup in the reviewed captions" and carries `CHART_NOTE`. Grid entries with `reading: "interpreted"` (farmer and
+  skirmisher, skirmisher and tank, farmer and tank) show `INTERPRETED_NOTE`. A second jungle video, or the chart once read, extends `champions` in the data file only.
 - **Pro Drafts side strips** (alan, 2026-10-11): each row has a 3px strip on its far left, `--team-blue` / `--team-red`
   for the side recorded for that game (`ProDraft.side`, from the Gol.gg game page via `data/pro-games.json`; stored LCK
   drafts inherit it from their game source's `sides`, backfilled once on 2026-10-11 by `scripts/backfill-lck-sides.mjs`,

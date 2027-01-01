@@ -1,5 +1,5 @@
 {
-  "note": "The five jungle types from one creator video alan shared (2027-01-01). Attributed opinion about how junglers of each type play into each other, not an evidence layer: never read by a score, a ranking, Counters, a saved pairing or a pool tier, and it changes none of them. A type is what a jungler is trying to do, so 'grid' holds tendencies between types, never counter picks. Written from review notes on the automatic captions (0:00 to 7:45), supplied with the video; the captions garble some names, so 'champions' holds only junglers the notes confirm were named aloud. The on-screen portrait chart was not inspected ('chart'), so no champion is filed from it. Every other jungler is filed from the stored kit values at load (lib/jungle-guide.ts), marked as such, or left unfiled. Grid statements sit between 1:15 and 1:54 and link to 1:15. No transcript or video file is stored.",
+  "note": "The five jungle types from one creator video alan shared (2027-01-01). Attributed opinion about how junglers of each type play into each other, not an evidence layer: never read by a score, a ranking, Counters, a saved pairing or a pool tier, and it changes none of them. A type is what a jungler is trying to do, so 'grid' holds tendencies between types, never counter picks. Written from review notes on the automatic captions (0:00 to 7:45), supplied with the video; the captions garble some names, so 'champions' holds only junglers the notes confirm were named aloud. The on-screen portrait chart was not inspected ('chart'), so no champion is filed from it. Every other jungler is filed from the stored kit values at load (lib/jungle-guide.ts), marked as such, or left unfiled. Grid statements sit between 1:15 and 1:54 and link to 1:15. A grid entry with 'reading': 'interpreted' is our reading of the creator's guidance, not a direct statement in the video, and the card says so. No transcript or video file is stored.",
   "video": {
     "creator": "TheRealRaven",
     "title": "Every Jungle Matchup Explained (Who Beats Who)",
@@ -46,10 +46,10 @@
     { "a": "tempo", "b": "farm", "side": "a", "text": "Tempo gankers can outpace farmers, who are vulnerable early.", "t": 75 },
     { "a": "tempo", "b": "tank", "side": "a", "text": "Tempo gankers can outpace tanks early. The tank keeps its utility for later.", "t": 75 },
     { "a": "tempo", "b": "skirmish", "side": "depends", "text": "Skirmishers tend to win the fight, but some tempo junglers, Lee Sin for one, can win the 2v2 and outpace them.", "t": 75 },
-    { "a": "farm", "b": "skirmish", "side": "b", "text": "Farmers are vulnerable early to every type but tanks, and skirmishers tend to win fights.", "t": 75 },
-    { "a": "farm", "b": "tank", "side": "depends", "text": "Tanks generally can't exploit a farmer's weak early game, so neither type is said to be ahead.", "t": 75 },
+    { "a": "farm", "b": "skirmish", "side": "b", "text": "Farmers are vulnerable early to every type but tanks, and skirmishers tend to win fights.", "t": 75, "reading": "interpreted" },
+    { "a": "farm", "b": "tank", "side": "depends", "text": "Tanks generally can't exploit a farmer's weak early game, so neither type is said to be ahead.", "t": 75, "reading": "interpreted" },
     { "a": "farm", "b": "assassin", "side": "b", "text": "Assassins punish farmers.", "t": 75 },
-    { "a": "skirmish", "b": "tank", "side": "a", "text": "Tanks may lose the direct meeting. They keep their crowd control and engage for the team.", "t": 75 },
+    { "a": "skirmish", "b": "tank", "side": "a", "text": "Tanks may lose the direct meeting. They keep their crowd control and engage for the team.", "t": 75, "reading": "interpreted" },
     { "a": "skirmish", "b": "assassin", "side": "a", "text": "Assassins struggle in long fights into skirmishers.", "t": 75 },
     { "a": "tank", "b": "assassin", "side": "a", "text": "Tanks hold up against assassins, who struggle in long fights into them.", "t": 75 },
     { "a": "assassin", "b": "assassin", "side": "depends", "text": "The video's assassin mirror goes to whoever gets the lead and snowballs it.", "t": 349 }
