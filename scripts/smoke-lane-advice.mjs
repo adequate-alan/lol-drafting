@@ -73,7 +73,7 @@ export async function laneAdviceChecks(browser, base, check, { shots, art = true
       if (await page.evaluate(() => { const b = document.querySelector(".drawer-body"); return b.scrollWidth > b.clientWidth; })) jb.push("card sideways");
       await page.goto("about:blank"); await page.goto(`${base}/?jungle=lee-sin&vs=jungle:master-yi`, { waitUntil: "load" });
       const line = page.locator(".jungle-type-line"); await line.waitFor({ timeout: 10000 }).catch(() => jb.push("no line under the board"));
-      if (!/Tempo ganker into power farmer · Tends ahead/.test(await line.innerText().catch(() => ""))) jb.push("line text");
+      if (!/By type: Tempo ganker into power farmer · Tends ahead/.test(await line.innerText().catch(() => ""))) jb.push("line text");
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) jb.push("board sideways");
       await page.goto("about:blank"); await page.goto(`${base}/?jungle=lee-sin`, { waitUntil: "load" }); await page.locator(".board").waitFor({ timeout: 10000 });
       if (await page.locator(".jungle-type-line").count()) jb.push("a line with one jungler");

@@ -29,7 +29,7 @@ export function JunglePairRead({ guide, me, them, nameOf, meeting = jungleMeetin
   return (
     <div className="oc-informed jr-pair" role="group" aria-label="Jungle type read">
       <span className="la-label">Jungle type read</span>
-      {m.example && <p><b>{guide.creator}&apos;s example.</b> <span className="la-rest">{m.example.text}</span> <span className="xs la-source"><Watch credit={m.example.credit} /></span></p>}
+      {m.example && <p><b>{guide.creator}&apos;s example, about {m.example.scope}.</b> <span className="la-rest">{m.example.text}</span> <span className="xs la-source"><Watch credit={m.example.credit} /></span></p>}
       {m.reads.map((r) => (
         <p key={`${r.as}-${r.into}`}>
           <b>{guide.types[r.as].label} into {guide.types[r.into].label.toLowerCase()}: {SIDE_LABEL[r.side].toLowerCase()}.</b>{" "}
@@ -40,7 +40,7 @@ export function JunglePairRead({ guide, me, them, nameOf, meeting = jungleMeetin
       ))}
       {m.mine?.types.length ? <p><b>How to play it:</b> <span className="la-rest">{guide.types[m.mine.types[0]].play.text}</span> <span className="xs la-source"><Watch credit={guide.types[m.mine.types[0]].play.credit} /></span></p> : null}
       <p className="xs muted">{filingLine(guide, m.mine, nameOf(me))} {filingLine(guide, m.theirs, nameOf(them))}</p>
-      <p className="xs muted">{m.reads.length ? "A tendency between types, not a counter pick. " : ""}{m.example ? "Beyond the example, this pair is not a named matchup in the reviewed captions" : "Not a named matchup in the reviewed captions"}, and the read never sees the win rate.{guide.chart === "not-inspected" ? ` ${CHART_NOTE}` : ""}</p>
+      <p className="xs muted">{m.example ? `The creator names this pair as an example about ${m.example.scope}, not a full-game or pick prediction. ` : ""}{m.reads.length ? "A tendency between types, not a counter pick. " : ""}{m.example ? "The read never sees the win rate." : "Not a named matchup in the reviewed captions, and the read never sees the win rate."}{guide.chart === "not-inspected" ? ` ${CHART_NOTE}` : ""}</p>
     </div>
   );
 }

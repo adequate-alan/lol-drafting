@@ -253,7 +253,7 @@ export function OverviewCounters({ data, video, tips, book, jungle, id, role, na
         <h4 className="oc-head">{card.covered ? "Ranked data only" : "Ranked data"}</h4>
         {ranked.length ? (
           <>
-            <p className="xs muted oc-sub">{card.covered ? "The videos don't name these." : byType ? "The guide above teaches types, not counter picks. None of these is a named matchup in the reviewed captions." : `No video names a counter pick or lane type for ${name} as ${roleName(role).toLowerCase()}.`} {name}&apos;s win rate into each opponent.{old.length > 0 && <> Data from <span className="tnum">{old.map(patchLabel).join(", ")}</span>, not the current <span className="tnum">{patchLabel(data.newest!)}</span>.</>}</p>
+            <p className="xs muted oc-sub">{card.covered ? "The videos don't name these." : byType ? "Ranked results measure full games. The guide covers jungle types and labels the creator's specific examples." : `No video names a counter pick or lane type for ${name} as ${roleName(role).toLowerCase()}.`} {name}&apos;s win rate into each opponent.{old.length > 0 && <> Data from <span className="tnum">{old.map(patchLabel).join(", ")}</span>, not the current <span className="tnum">{patchLabel(data.newest!)}</span>.</>}</p>
             {rankedSide("Strong against", mine.strong, true)}
             {rankedSide("Weak against", mine.weak, false)}
           </>

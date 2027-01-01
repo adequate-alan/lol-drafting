@@ -180,7 +180,7 @@ describe("ranked data stays separate, with honest fallbacks", () => {
     expect(guide).not.toMatch(/\d%|dpm\.lol|ranked games/i);
     expect(guide).toContain("Ranked data is kept apart, below");
     expect(ranked).toMatch(/Patch <span class="tnum">26\.24<\/span> · Emerald\+/);
-    expect(ranked).toContain("The guide above teaches types, not counter picks. None of these is a named matchup in the reviewed captions.");
+    expect(ranked).toContain("Ranked results measure full games. The guide covers jungle types and labels the creator's specific examples.");
     for (const block of ranked.split('class="oc-informed jr-pair"').slice(1).map((b) => b.slice(0, b.indexOf("</div>")))) {
       expect(block).toContain("Jungle type read");
       expect(block).not.toMatch(/\d%|dpm\.lol/i);
@@ -209,7 +209,7 @@ describe("ranked data stays separate, with honest fallbacks", () => {
     const all = [pair("lee-sin", "master-yi"), pair("hecarim", "qiyana"), pair("khazix", "qiyana"), card("khazix", "JUNGLE"), line("lee-sin", "master-yi")].join(" ");
     expect(all).toContain("A tendency between types, not a counter pick.");
     expect(all).not.toMatch(/hard counter|always wins|guaranteed|Counter<\/span>|best pick/i);
-    expect(pair("hecarim", "qiyana")).toMatch(/TheRealRaven's example\.[\s\S]*not a promise of the game/);
+    expect(pair("hecarim", "qiyana")).toMatch(/TheRealRaven's example, about early fights\.[\s\S]*not a promise of the game/);
     expect(pair("lee-sin", "master-yi")).toContain("Lee Sin is named aloud in the video as tempo ganker. Master Yi is named aloud in the video as power farmer.");
     expect(pair("lee-sin", "vi")).toContain("Vi is filed as tempo ganker from the stored kit, and is not named in the reviewed captions.");
   });
@@ -221,8 +221,38 @@ describe("attribution while the chart is unverified", () => {
   it("never claims the video leaves a champion or a pair out: only the captions were reviewed", () => {
     const all = everything();
     expect(all).not.toMatch(/video doesn't name|doesn't name|not by the video|not the video|no video names|video names no|video doesn't say/i);
-    for (const s of ["is not named in the reviewed captions", "Not a named matchup in the reviewed captions", "None of these is a named matchup in the reviewed captions", "From the kit, not named in the reviewed captions:"]) expect(all).toContain(s);
-    expect(pair("hecarim", "qiyana")).toContain("Beyond the example, this pair is not a named matchup in the reviewed captions");
+    for (const s of ["is not named in the reviewed captions", "Not a named matchup in the reviewed captions", "From the kit, not named in the reviewed captions:"]) expect(all).toContain(s);
+    expect(all).not.toMatch(/None of these is a named matchup|Beyond the example/);
+  });
+
+  it("never denies a pair the creator names: the Hecarim into Qiyana ranked chip shows the example, its early-fight scope and the ranked source", () => {
+    const by = measured.by["hecarim|JUNGLE"];
+    expect(by.strong[0][0]).toBe("qiyana"); // the first Strong against chip on Hecarim's jungle card
+    const h = card("hecarim", "JUNGLE"), ranked = h.split('<div class="oc-group oc-data">')[1];
+    const at = ranked.indexOf('aria-label="Hecarim into Qiyana"');
+    expect(at).toBeGreaterThan(0);
+    const chip = ranked.slice(at, ranked.indexOf('aria-label="Hecarim into', at + 10));
+    // The creator's example with its qualifier.
+    expect(chip).toContain("TheRealRaven's example, about early fights.");
+    expect(chip).toContain("Hecarim is favored in the early fights. It is about those fights, not a promise of the game.");
+    expect(chip).toContain("The creator names this pair as an example about early fights, not a full-game or pick prediction.");
+    expect(chip).toMatch(/jgHpbaX9wYE&t=241s/);
+    expect(chip).toContain(CHART_NOTE);
+    // The ranked figure, apart from the read, with its patch, bracket, sample and source.
+    expect(chip).toMatch(/Hecarim wins 55\.\d% into Qiyana<\/b>[\s\S]*<span class="tnum">5,299<\/span> ranked games as jungle/);
+    expect(chip).toMatch(/Patch <span class="tnum">26\.24<\/span> · Emerald\+ · collected/);
+    expect(chip).toContain("https://dpm.lol/champions/");
+    const read = chip.slice(chip.indexOf('class="oc-informed jr-pair"'), chip.indexOf("<details"));
+    expect(read).not.toMatch(/\d%|dpm\.lol/);
+    // Nothing on the card denies that the pair is named.
+    expect(chip).not.toMatch(/not a named matchup|no video names|Beyond the example/i);
+    expect(h).not.toMatch(/None of these is a named matchup|no video names|Beyond the example/i); // no blanket line over the whole ranked group
+    expect(ranked).toContain("Ranked results measure full games. The guide covers jungle types and labels the creator's specific examples.");
+    // The mirror and the other example hold the same way; a pair with no example still says it is not a named matchup.
+    expect(pair("qiyana", "hecarim")).toContain("an example about early fights, not a full-game or pick prediction");
+    expect(pair("khazix", "qiyana")).toContain("an example about whoever gets the lead, not a full-game or pick prediction");
+    for (const p of [pair("hecarim", "qiyana"), pair("khazix", "qiyana")]) expect(p).not.toMatch(/not a named matchup/i);
+    expect(pair("hecarim", "sejuani")).toContain("Not a named matchup in the reviewed captions");
   });
 
   it("states that the on-screen chart was not verified, on every jungle card and every pair read", () => {
@@ -262,7 +292,9 @@ describe("Draft Room", () => {
     expect(line("lee-sin", undefined)).toBe("");
     expect(line(undefined, "master-yi")).toBe("");
     const h = line("lee-sin", "master-yi", true);
-    for (const s of ["Jungle read", "Tempo ganker into power farmer", "Tends ahead", "likely opponent"]) expect(h).toContain(s);
+    for (const s of ["Jungle read", "By type: Tempo ganker into power farmer", "Tends ahead", "likely opponent"]) expect(h).toContain(s);
+    expect(line("hecarim", "qiyana")).toMatch(/By type: Skirmisher into assassin · Tends ahead[\s\S]*creator example inside/);
+    expect(h).not.toContain("creator example");
     expect(line("lee-sin", "master-yi")).not.toContain("likely opponent");
     expect(line("master-yi", "lee-sin")).toContain("Tends behind");
   });
