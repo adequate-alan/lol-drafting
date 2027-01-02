@@ -10,7 +10,7 @@ alan's motion brief of Dec 18, 2026 turned ten transitions from a private creato
 
 ## 1. Read first (in this order)
 
-1. `DESIGN.md`, "Motion and interaction standard", the Draft Assistant block, and **"Motion patterns"** (the table of ten, what each does, guardrails, evidence checklist).
+1. `DESIGN.md`, "Motion and interaction standard", the Draft Assistant block, and **"Motion patterns"** (the table of ten, what each does, guardrails, evidence checklist). Then **"Motion refinement"** (Jan 2, 2027): the timing tiers, items 11 to 15 (lock-in handoff, re-rank glide, recorded game frame, changed Comp Check values, honest loading), the hover rule and the seven-technique map.
 2. `docs/claude/design-knowledge.md`, "Motion patterns reference" (per-pattern decisions, what was and was not verified) and "Rejected".
 3. `docs/claude/ui.md` for the page you are touching.
 
@@ -30,6 +30,10 @@ The reference clip is private: `transitions.mp4` with `Frames.jpg` and `Start-he
 | a confirmed success | 8 check draw | `<CheckDraw />` beside the result label |
 | manual navigation among a few siblings | 9 depth | `SeriesDepth` in `ProDraftsView.tsx`, `lib/series-depth.ts` |
 | removing an entry from a list that closes up | 10 collapse | `snapshot` / `collapse` in `lib/collapse.ts` |
+| carrying a chosen thing to where it now lives | 11 handoff | `portraitOf` + `flyPick` in `lib/pick-flight.ts` |
+| a list re-ranked by one outside cause | 12 re-rank glide | `<ListGlide box scope cause order />`, rows with `data-glide-key` |
+| a selection frame among sibling cards | 13 frame | add the strip to `STRIP` / `ITEM` in `components/SlideSelection.tsx` |
+| a view waiting for data | 15 honest loading | `<p className="load-line" role="status" aria-busy="true">` naming what loads |
 
 If nothing fits, or a fit would be decorative or destructive (a drag with no safe move behind it, a swipe that removes, motion on tables, scores or rankings), do not add it: write down why, as `design-knowledge.md` does for each decision.
 

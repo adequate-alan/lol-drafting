@@ -167,7 +167,7 @@ Reduced motion keeps fades only (Adequate removes those too, see its block).
 - **Sidebar marker**: the current section's surface and gold bar are one element that slides to the new section over `--dur-slide`. The first placement and resizes don't animate. With reduced motion it moves without sliding.
 - **Reduced motion:** no slide; short opacity fades stay, the lock ring included.
 - **Motion patterns** (alan, Dec 18, 2026): the ten patterns under "Motion patterns" below amend three shared rules for this site only, each in one place: the theme switch (a wipe, crossfade fallback), removal (bans close up) and drag (enemy role slots, the role menu's existing move). Read that section before adding any animation, transition or gesture.
-- **Never:** stagger in candidate lists, Pro Drafts, Meta, Pick order or any table.
+- **Never:** stagger in candidate lists, Pro Drafts, Meta, Pick order or any table. (The one candidate-list move is the enemy-driven re-rank glide under "Motion refinement" below: all rows at once, no stagger.)
 
 ### Motion patterns for contributors (alan's motion brief, Dec 11, 2026)
 
@@ -223,6 +223,44 @@ Guardrails for every pattern, now and later:
 - Tokens only (`--dur-*`, `--ease-*`); transform and opacity, except the theme mask and the check's stroke; no new dependency.
 
 Evidence checklist before a motion PR (with the browser check in step 6 below): both themes; 320, 390 and desktop widths; keyboard only; touch (CDP touch events or a real phone); reduced motion; rapid repeats and reversals; the failure path (refused clipboard, cancelled drag, short swipe); console clean; state verified after each step. Say which results are Chromium, WebKit emulation or a real iPhone; a real iPhone or Safari pass is never claimed without one. Rendered checks: `scripts/smoke-motion-patterns.mjs` (run by `scripts/smoke-pages.mjs`); unit tests: `tests/motion-patterns.test.ts`; the `/motion-pattern` skill (`.claude/skills/motion-pattern`) walks through it.
+
+## Motion refinement (alan, Jan 2, 2027)
+
+A coordinated pass over every route, at 320, 390, 430, 768, 1440 and 1920 in both themes, that kept the tokens and patterns above and fixed real gaps only. Its references (a 67-second studio reel, Linear's design refresh, Framer's scroll and reduced-motion guidance, Vercel's interface guidelines) are direction, never a look to copy: this is a drafting tool, so motion tracks a draft decision or reports real state, and nothing decorates. The building session could not open the reel or the reference sites; the seven techniques below are as alan's reviewer watched and listed them. Per-item evidence is in `docs/claude/design-knowledge.md`, "Motion refinement reference".
+
+**Timing tiers.** The existing tokens, grouped; add no parallel set. Script motion reads them through `tokenMs` and `tokenEase` (`lib/panel-motion.ts`), never a literal.
+
+| Tier | Range | Tokens |
+| --- | --- | --- |
+| Press and hover feedback | 80–120ms | `--dur-hover` 100 |
+| Micro and state changes | 120–180ms | `--dur-select` 140, `--dur-pop` 140, `--dur-swap` 160, `--dur-release` 160 |
+| Panels, reorder, travel | 180–240ms | `--dur-slide` 180, `--dur-panel` 220 |
+| Exits (faster than arrivals) | 90–160ms | `--dur-pop-out` 90, `--dur-panel-out` 160 |
+| Rare, deliberate moments | over 240ms | `--dur-wipe` 380, `--dur-decode` 360, `--dur-draw` 420, `--dur-confirm` 600 (a held ring, not a move) |
+
+**Added, each for a draft decision:**
+
+11. **Lock-in handoff** (`lib/pick-flight.ts`): locking a candidate from the recommendation list carries one copy of that row's own drawn portrait (its loaded picture, or its initials when the picture failed or has not arrived) onto the slot, or onto that role's cell of the pinned summary when the board is scrolled away. Why: the row used to vanish while a portrait appeared elsewhere; now the eye is carried to where the pick lives, just before the next role's list arrives. The lock, role tab, list, focus and announcement are committed first. One copy, fixed, inert, `aria-hidden`, transform only, `--dur-panel` on `--ease-move`, no delay. It replaces the in-place `lock-in` scale for that lock (so the destination is measured at rest); the ring, the shackle and the role handoff are unchanged. A newer lock, Undo, Clear, a resize or rotation, a scroll that moves its destination, or a switch to reduced motion removes it at once. A typed pick, a restored draft, a shared link, a covered or off-screen row or slot, and reduced motion keep the existing in-place lock.
+12. **Re-rank glide** (`lib/list-glide.ts`, `components/ListGlide.tsx`; amends "never reorder with motion" for one case, like the sort-only table glide): when an enemy pick re-ranks the role being picked, the order, scores and labels change at once and rows that were already on screen glide to their new place (transform only, `--dur-slide`, at most 30 rows and 96px). Why: the opponent's pick is the moment a drafter compares what rose and what fell. Only when the enemy's draft changed and the role, view, filter, "Show all", my picks, bans and patch did not; only when surviving rows changed order or were out-ranked by a new row. Never on a role handoff, tab, filter, ban or unban, patch switch or my own lock; a new row gets no entrance; positions are measured from the first row, so a line appearing above the list is not mistaken for rank. A second enemy pick continues from the drawn position. Reduced motion: none. Rows keep their React keys (`Fragment key={c.champion}`), so nothing remounts or flickers.
+13. **Recorded game frame** (`components/SlideSelection.tsx`, kind "frame"): in Pro Builds' strip of recorded games the gold frame travels from the card that had it to the picked one over `--dur-slide`, while that game's build arrives from the same side (the existing directional swap). Why: the evidence on screen is visibly the game that was chosen. Selection, URL and focus change at once; the same single indicator layer as tabs. Reduced motion: the frame is simply on the picked card.
+14. **What the pick changed** (Comp Check grid): after a lock, removal or Undo, only the values that differ from the ones shown before fade up once (opacity .25 to 1, `--dur-swap`). Why: the drafter sees which capabilities that pick moved without re-reading twelve cells. No new number, colour or score; never on first paint, the first pick (every cell fills from "—") or the pick that opens the full read.
+15. **Honest loading** (Pro Builds, pinned players): a view waiting for its data says what is loading in words, as `role="status"` with `aria-busy`, on a line that holds a screen's height so the footer is not drawn under it and pushed away; a page with static sections above a view that is still mounting holds a screen's height too. The rows replace the line the moment they exist and fade in once (`--dur-swap`, opacity only). No spinner, skeleton, placeholder row or minimum wait.
+
+**Pointers.** Every `:hover` style sits inside `@media (hover: hover)`, so a tap on a phone never leaves a hover tint behind; touch and keyboard keep the press tint and the .97 press. Focus rings are unchanged. Write new hover rules the same way (`tests/motion-refine.test.ts` fails on a bare one).
+
+**The reel's seven techniques here** (as listed by alan's reviewer; not a requirement to copy):
+
+| # | Technique | Here | Example | Check |
+| --- | --- | --- | --- | --- |
+| 1 | Section transitions | Retained | tabs and segments slide one highlight and fade their section; role handoff | `smoke-tab-slide.mjs`, `smoke-role-handoff.mjs` |
+| 2 | Page transitions | Retained | the section crossfade (press dims, new section rises, never blank) | `smoke-route-fade.mjs` |
+| 3 | Parallax | Intentional omission | none: layers moving at different rates carry no draft information and delay reading | `tests/motion-refine.test.ts` "adds no scroll-linked motion" |
+| 4 | Scroll animations | Intentional omission | none: content is there when scrolled to; the pinned summary is the one scroll-driven surface and it is a control, not a reveal | same test; `design-knowledge.md` Rejected |
+| 5 | Cursor interactions | Applied, narrowed | hover only for hover-capable pointers, press tint for touch and keyboard; no cursor replacement, magnet or spotlight | `smoke-motion-refine.mjs` "touch", "fine pointer"; unit "every :hover style" |
+| 6 | Media showcase | Applied to evidence | recorded game frame plus directional build swap; series depth row; portraits keep a fixed tile whatever the image does | `smoke-motion-refine.mjs` "recorded game", `smoke-games-slide.mjs`, `smoke-motion-patterns.mjs` 9 |
+| 7 | Micro interactions | Applied and retained | lock-in handoff, re-rank glide, changed Comp Check values; lock ring, odometer, Undo, toasts, checkmark | `smoke-motion-refine.mjs`, `smoke-motion-patterns.mjs`, `smoke-local-undo.mjs` |
+
+Rendered checks: `scripts/smoke-motion-refine.mjs` (run by `scripts/smoke-pages.mjs`); unit tests: `tests/motion-refine.test.ts`.
 
 ## UI checklist exceptions
 
