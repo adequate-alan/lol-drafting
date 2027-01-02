@@ -196,7 +196,9 @@ export async function motionPatternChecks(browser, base, check, engine = "chromi
       getComputedStyle(document.querySelector(".copy-link .cd-ring")).animationName, document.querySelector(".draft-count .sr-only")?.textContent]);
     const tb = await page.locator(".theme-toggle").first().boundingBox();
     await page.mouse.click(tb.x + 10, tb.y + 10);
-    const wipe = await page.evaluate(() => document.getAnimations().some((a) => a.effect?.pseudoElement));
+    // The theme wipe is the view transition. The lock's key light (a slot ::before that fades in place, kept under reduced
+    // motion because it carries the state) is not a wipe, so only view-transition pseudo-elements count here.
+    const wipe = await page.evaluate(() => document.getAnimations().some((a) => /^::view-transition/.test(a.effect?.pseudoElement ?? "")));
     check(`motion reduced ${engine}: final states directly (no band, sheen or drawn rule, roll, check stroke or wipe), values unchanged`, r[0] === false && r[1] === false && r[2] === "none" && r[3] === "5" && !wipe, JSON.stringify({ r, wipe }));
     await ctx.close();
   }
