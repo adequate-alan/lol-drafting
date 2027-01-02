@@ -47,6 +47,24 @@ describe("accessible names", () => {
   });
 });
 
+describe("brand link and phone top bar", () => {
+  const sidebar = readFileSync("components/Sidebar.tsx", "utf8");
+  it("names the brand link by its visible words, with no label that leaves the tagline out", () => {
+    const link = sidebar.slice(sidebar.indexOf('<Link href="/" className="brand"'), sidebar.indexOf("</Link>", sidebar.indexOf('<Link href="/" className="brand"')));
+    expect(link).not.toContain("aria-label");
+    expect(link).toContain('Draft Assistant{" "}<span className="brand-sub">League drafting tool</span>');
+    expect(link).toContain('<BrandMark />'); // the mark stays decorative (aria-hidden in BrandMark)
+    expect(sidebar).toMatch(/<svg className=\{className\} viewBox="9 7 109 109" aria-hidden="true">/);
+  });
+  it("puts the phone top bar in one banner landmark", () => {
+    expect(sidebar).toContain('<header className="topbar">');
+    expect(sidebar).not.toContain('<div className="topbar">');
+    // One top-level header only: page headers live inside <main>, so they are not banners.
+    expect(sidebar.match(/<header\b/g)).toHaveLength(1);
+    expect(readFileSync("app/layout.tsx", "utf8")).not.toMatch(/<header\b|role="banner"/);
+  });
+});
+
 describe.each([
   ["light", ':root, :root[data-theme="light"] {'],
   ["dark", ':root[data-theme="dark"] {'],

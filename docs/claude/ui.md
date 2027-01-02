@@ -19,6 +19,10 @@
   picked fills the row) and every locked slot keeps its own Change button (and, since 2026-12-08, a one-step remove; see "Slot controls without hover").
   Risk tags use the caution amber; oxblood is enemy and Counters only. No eyebrow labels, hero-metric strips or side
   stripes thicker than 1px (Impeccable craft floor), except the Pro Drafts draft-side strip below.
+  Accessibility remediation (alan, 2027-01-02): the 4.5:1 floor also holds on hover, selected and pressed surfaces
+  (`--press-*`), focus uses `--focus`, fields use `--control-border`, and small controls are 24px targets. Rules and
+  techniques are in `DESIGN.md` ("Contrast holds in every state", "Targets are at least 24px"); guarded by
+  `tests/accessibility-remediation.test.ts`.
 - **Champion drawer** (alan, 2026-10-12, "interactive scouting panel"; `components/ChampionDrawer.tsx`, tabs in
   `components/drawer/`, helpers in `lib/drawer.ts`, `tests/champion-drawer.test.ts`): one shared drawer for every page.
   Sticky header (portrait, name, role, pool tier, role switches, expand control), tabs Overview | Synergies | Pro |

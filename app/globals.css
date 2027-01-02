@@ -1293,6 +1293,8 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .pinned-rail ul { padding: var(--s2); }
 .pinned-rail li button { padding: var(--s2) var(--s3); }
 .pinned-rail li button.active { background: var(--accent-subtle); box-shadow: inset 2px 0 0 var(--accent); }
+/* A selected item keeps its keyboard focus ring: the selection mark alone replaced it (WCAG 2.4.7). */
+.pinned-rail li button.active:focus-visible { box-shadow: inset 2px 0 0 var(--accent), var(--focus-ring); }
 .pinned-rail li button .rail-name { font-family: var(--font-display); font-weight: var(--w-control); }
 .pinned-rail li button .rail-sub { font-size: var(--fs-xs); }
 .pinned-rail li button .player-avatar { flex: none; }
@@ -1335,6 +1337,7 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .pick-rail li button:hover { background: var(--surface-hover); }
 .pick-rail li button:focus-visible { box-shadow: var(--focus-ring); }
 .pick-rail li button.active { background: var(--accent-subtle); box-shadow: inset 1px 0 0 var(--accent); }
+.pick-rail li button.active:focus-visible { box-shadow: inset 1px 0 0 var(--accent), var(--focus-ring); }
 .pick-rail button.active .champ { box-shadow: 0 0 0 1px var(--accent); }
 .pick-rail button.active .rail-name { color: var(--accent-text); }
 .builds-main { display: grid; gap: var(--s5); min-width: 0; scroll-margin-top: 60px; }
@@ -2294,6 +2297,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .pick-rail li a { display: flex; align-items: center; gap: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--r); color: var(--text); transition: background var(--t-fast); }
 .pick-rail li a:hover { background: var(--surface-hover); text-decoration: none; }
 .pick-rail li a.active { background: var(--accent-subtle); box-shadow: inset 1px 0 0 var(--accent); }
+.pick-rail li a.active:focus-visible { box-shadow: inset 1px 0 0 var(--accent), var(--focus-ring); }
 .pick-rail a.active .champ { box-shadow: 0 0 0 1px var(--accent); }
 .pick-rail .rail-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .pick-rail .rail-name { font-size: var(--fs-md); }
@@ -3208,6 +3212,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .ins-topics button { display: inline-flex; align-items: center; gap: var(--s2); height: var(--control-h); padding: 0 var(--s3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); color: var(--text-muted); font: inherit; font-family: var(--font-display); font-size: var(--fs-sm); cursor: pointer; transition: border-color var(--t-fast), color var(--t-fast); }
 .ins-topics button:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); }
 .ins-topics button.active { color: var(--text); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ins-topics button.active:focus-visible { box-shadow: inset 0 0 0 1px var(--accent), var(--focus-ring); }
 .ins-topics button:disabled { opacity: .5; cursor: default; }
 .ins-topics .count { color: var(--text-faint); font-family: var(--font-mono); font-size: var(--fs-xs); }
 /* A lesson is a compact row that opens in place. */
@@ -3235,6 +3240,7 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .ins-lane { gap: var(--s1); padding: var(--s1); }
 .ins-lane button { height: 40px; justify-content: center; padding: 0 var(--s5); font-size: var(--fs-sm); font-weight: var(--w-strong); border-radius: var(--r-sm); transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-ring); }
 .ins-lane button.active { color: var(--accent-text); background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent); }
+.ins-lane button.active:focus-visible { box-shadow: inset 0 0 0 1px var(--accent), var(--focus-ring); }
 @media (max-width: 620px) { .ins-lane { display: flex; width: 100%; } .ins-lane button { flex: 1; padding: 0 var(--s2); } }
 .ins-px-head p { margin: 0; max-width: 72ch; }
 .ins-list { display: grid; gap: var(--s4); }

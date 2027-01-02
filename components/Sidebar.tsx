@@ -64,9 +64,10 @@ function BrandMark({ className = "brand-mark" }: { className?: string }) {
 
 function Brand() {
   return (
-    <Link href="/" className="brand" aria-label="Draft Assistant, Draft Room">
+    // Named by what it shows (WCAG 2.5.3): an aria-label that left the tagline out did not match the visible words.
+    <Link href="/" className="brand">
       <BrandMark />
-      <span className="brand-name">Draft Assistant<span className="brand-sub">League drafting tool</span></span>
+      <span className="brand-name">Draft Assistant{" "}<span className="brand-sub">League drafting tool</span></span>
     </Link>
   );
 }
@@ -163,7 +164,9 @@ export function Sidebar() {
   const moreActive = !PRIMARY_SECTIONS.some((s) => active(s === "/synergies" ? synergies : s));
   return (
     <>
-      <div className="topbar">
+      {/* The phone top bar is the page's banner landmark, so the brand and menu button are not outside every region.
+          Desktop hides it (display: none), where the brand sits in the sidebar's complementary landmark. */}
+      <header className="topbar">
         <Brand />
         <button ref={menuBtn} className="menu-btn" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="sidebar"
           onClick={() => setOpen((o) => !o)}>
@@ -172,7 +175,7 @@ export function Sidebar() {
             <path className="bar top" d="M2.5 4.5h11" /><path className="bar mid" d="M2.5 8h11" /><path className="bar bot" d="M2.5 11.5h11" />
           </svg>
         </button>
-      </div>
+      </header>
       {open && <button className="scrim" aria-label="Close navigation" onClick={() => setOpen(false)} />}
       <aside id="sidebar" className={`sidebar ${open ? "open" : ""}`}>
         <Brand />
