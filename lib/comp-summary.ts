@@ -8,7 +8,7 @@ export interface CompSummary {
   state: "none" | "early" | "read";
   picks: number;
   needs: string[];                                            // the open role's top needs, highest priority first
-  weak?: { label: string; text: string; severity: "major" | "moderate" }; // the top weak point worth acting on
+  weak?: { id: string; label: string; text: string; severity: "major" | "moderate" }; // the top weak point worth acting on
   clean: boolean;                                             // a read with nothing to act on
   incomplete?: boolean;                                       // a locked pick has no kit: never called clean
 }
@@ -28,7 +28,7 @@ export function compSummary(p: PlanRead, active?: Role): CompSummary {
     state: p.confidence === "early" ? "early" : "read",
     picks,
     needs,
-    weak: top ? { label: labelOf(top, p.plan?.label), text: top.why, severity: top.tier === "critical" || top.tier === "needed" ? "major" : "moderate" } : undefined,
+    weak: top ? { id: top.id, label: labelOf(top, p.plan?.label), text: top.why, severity: top.tier === "critical" || top.tier === "needed" ? "major" : "moderate" } : undefined,
     clean: !top && !needs.length && !incomplete,
     incomplete,
   };

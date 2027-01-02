@@ -1,6 +1,6 @@
 ---
 name: motion-pattern
-description: Add, change or review any animation, transition, gesture or feedback toast in Draft Assistant. Reuses alan's ten motion patterns (theme wipe, odometer, text decode, drag lift, fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse), their guardrails and the evidence checklist. Use before writing motion code or when asked to /motion-pattern.
+description: Add, change or review any animation, transition, gesture or feedback toast in Draft Assistant. Reuses alan's ten motion patterns (theme wipe, odometer, final read, drag lift, fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse), their guardrails and the evidence checklist. Use before writing motion code or when asked to /motion-pattern.
 argument-hint: <what should move, and where>
 ---
 
@@ -10,7 +10,7 @@ alan's motion brief of Dec 18, 2026 turned ten transitions from a private creato
 
 ## 1. Read first (in this order)
 
-1. `DESIGN.md`, "Motion and interaction standard", the Draft Assistant block, and **"Motion patterns"** (the table of ten, what each does, guardrails, evidence checklist).
+1. `DESIGN.md`, "Motion and interaction standard", the Draft Assistant block, and **"Motion patterns"** (the table of ten, what each does, guardrails, evidence checklist). Then **"Motion refinement"** (Jan 2, 2027): the timing tiers, items 11 to 15 (lock-in handoff, re-rank glide, recorded game frame, changed Comp Check values, honest loading), the hover rule and the seven-technique map.
 2. `docs/claude/design-knowledge.md`, "Motion patterns reference" (per-pattern decisions, what was and was not verified) and "Rejected".
 3. `docs/claude/ui.md` for the page you are touching.
 
@@ -22,7 +22,7 @@ The reference clip is private: `transitions.mp4` with `Frames.jpg` and `Start-he
 | --- | --- | --- |
 | a rare, whole-page state change from one control | 1 wipe | `lib/theme-wipe.ts` (theme only today) |
 | a small count the user watches change | 2 odometer | `<Odometer value={n} />` |
-| one heading revealed by a deliberate, rare action | 3 decode | `<DecodeText text run keep />` |
+| a completed state worth marking | 3 final read | a rule drawn under real words (`.cc-headline.final`); text is never scrambled or masked |
 | moving an item where a safe move action already exists | 4 drag lift | `useEnemyDrag` in `components/useSlotGestures.ts` as the model |
 | a compact lineup to read on demand | 5 fan-out | `<FanStack />` |
 | page-level feedback with undo or an error that must stay | 6 toast stack | `<Toasts />` + `lib/toast-stack.ts` |
@@ -30,6 +30,10 @@ The reference clip is private: `transitions.mp4` with `Frames.jpg` and `Start-he
 | a confirmed success | 8 check draw | `<CheckDraw />` beside the result label |
 | manual navigation among a few siblings | 9 depth | `SeriesDepth` in `ProDraftsView.tsx`, `lib/series-depth.ts` |
 | removing an entry from a list that closes up | 10 collapse | `snapshot` / `collapse` in `lib/collapse.ts` |
+| carrying a chosen thing to where it now lives | 11 handoff | `portraitOf` + `flyPick` in `lib/pick-flight.ts` |
+| a list re-ranked by one outside cause | 12 re-rank glide | `<ListGlide box scope cause order />`, rows with `data-glide-key` |
+| a selection frame among sibling cards | 13 frame | add the strip to `STRIP` / `ITEM` in `components/SlideSelection.tsx` |
+| a view waiting for data | 15 honest loading | `<p className="load-line" role="status" aria-busy="true">` naming what loads |
 
 If nothing fits, or a fit would be decorative or destructive (a drag with no safe move behind it, a swipe that removes, motion on tables, scores or rankings), do not add it: write down why, as `design-knowledge.md` does for each decision.
 

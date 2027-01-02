@@ -2481,6 +2481,18 @@ if (shots) {
     const { motionPatternChecks } = await import("./smoke-motion-patterns.mjs");
     await motionPatternChecks(browser, base, check, "chromium");
   }
+  // The Jan 2, 2027 motion refinement (lock-in handoff, re-rank glide, loading line, recorded game frame, Comp Check
+  // changed values, hover for hover-capable pointers): scripts/smoke-motion-refine.mjs
+  {
+    const { motionRefineChecks } = await import("./smoke-motion-refine.mjs");
+    await motionRefineChecks(browser, base, check, "chromium");
+  }
+  // The stage light concept (alan, 2027-01-02: lit board, lock-in sheen, completion band, real-word final read, light
+  // on what an enemy pick changed): scripts/smoke-stage-light.mjs
+  {
+    const { stageLightChecks } = await import("./smoke-stage-light.mjs");
+    await stageLightChecks(browser, base, check, "chromium");
+  }
   // Pro Builds recorded-games strip slides from the side of the picked game (alan's motion brief, Dec 11): scripts/smoke-games-slide.mjs
   {
     const { gamesSlideChecks } = await import("./smoke-games-slide.mjs");

@@ -6,7 +6,7 @@
 // Explanatory only: pro evidence never feeds it and it never feeds a score.
 import Link from "next/link";
 import { PHASES, PHASE_LABEL, strongestPhases, strongestText } from "@/lib/timing-peak";
-import { useMemo, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { analyze, bestFix, CONFIDENCE_LABEL, IDENTITY_LABEL, SIEGE_LABEL, type Insight } from "@/lib/model-v2/analyze";
 import type { Draft } from "@/lib/model-v2/analyze";
 import { convertKits } from "@/lib/model-v2/kits";
@@ -14,7 +14,7 @@ import { analyzePlan, type PlanFinding, type PlanRead } from "@/lib/model-v2/pla
 import { previewEffect, type PreviewEffect } from "@/lib/candidate-preview";
 import type { BotPairing, Champion, Role } from "@/lib/schema";
 import { SourceBadge } from "./ui";
-import { DecodeText } from "./DecodeText";
+import { clearLights, enemyAdded, light, newlyIn } from "@/lib/stage-light";
 import { compSummary, summaryText } from "@/lib/comp-summary";
 import { scrollBehavior } from "@/lib/motion";
 import { FINDING_LESSONS, lessonHref } from "@/lib/draft-insights";
@@ -54,7 +54,7 @@ function PlanPoint({ w, open }: { w: PlanFinding; open: Role | null }) {
   const sev = tierSev(w);
   return (
     <details className={`cc-point ${sev}`}>
-      <summary><span className={`sev ${sev}`}>{tierLabel(w, open)}</span>{w.label}
+      <summary data-finding={w.id}><span className={`sev ${sev}`}>{tierLabel(w, open)}</span>{w.label}
         {/* How to play around it (lib/model-v2/playbook.ts), visible while folded; the reason stays inside. */}
         {w.tier !== "accepted" && PLAY_AROUND[w.id] && <span className="cc-play">{PLAY_AROUND[w.id]}</span>}</summary>
       <p>{w.why}{w.tier === "needed" ? ` ${fixersText(w)}` : ""}{switchText(w)}</p>
@@ -137,7 +137,7 @@ export function CompStatus({ read: p }: { read: PlanRead }) {
  *  condition needs? Plan jobs, critical gaps, weaknesses, accepted tradeoffs, what the open role should bring, and
  *  enemy-exposure tags. Explanatory only: it never feeds a score. Best fix / Best overall come from the
  *  recommendation ranking and say so. `legacy` (?legacy=1, a debugging switch) adds the previous rule list. */
-export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions, botPairings, active, bestOverall, bestFixId, proIds = [], names, grid, preview, lead = false, reveal = 0, children }: {
+export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions, botPairings, active, bestOverall, bestFixId, proIds = [], names, grid, preview, lead = false, completing = false, enemyPick = 0, onExposed, children }: {
   read: PlanRead;
   preview?: ReactNode; // a previewed candidate's read (components/CandidateCompare.tsx), under the real read's head, never mixed into it
   legacy?: boolean; draft: Draft; enemyIds: string[]; champions: Champion[]; botPairings: BotPairing[]; active?: Role; bestOverall?: string;
@@ -146,8 +146,13 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
   names: Record<string, string>; grid?: (siege: SiegeCell, disengage: SiegeCell) => ReactNode; children?: ReactNode;
   // Comp Check leads the page (all five roles locked, audit H1): same sections, laid out in two columns on wide screens.
   lead?: boolean;
-  /** Counts deliberate completions of the draft (the fifth ally lock): each new value resolves the plan headline once. */
-  reveal?: number;
+  /** True only while the lock that completed my team is being marked (the Draft Room's one completion clock): the final
+   *  read's rule draws. A role reopened, Undo, Restore, a load and a shared link never set it. */
+  completing?: boolean;
+  /** The Draft Room's count of champions the enemy deliberately added: only a pick not yet answered can light a finding. */
+  enemyPick?: number;
+  /** Findings an enemy pick has just made exploitable (their own "Against this enemy" tag), for the page's status line. */
+  onExposed?: (found: PlanFinding[]) => void;
 }) {
   const kits = useMemo(() => convertKits(champions), [champions]);
   // The enemy list is rebuilt on every Draft Room render; key the reads on its contents.
@@ -170,10 +175,41 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
   const disengage: SiegeCell = !r.facts.n ? { value: "—", title: "No picks yet" }
     : { value: `${Math.round(r.facts.disengage)} total`, title: `Team total disengage from kits · counter-engage ${Math.round(r.facts.counterEngage)}` };
   const identities = r.identity.all.filter((i) => i.score > 0).sort((a, b) => b.score - a.score);
-  const champNames = useMemo(() => Object.values(names), [names]);
+  // The final read (alan, 2027-01-02, replacing the text decode): the headline is simply there, whole and readable, the
+  // moment the fifth pick locks. A short gold rule under it draws once on that lock and stays while the team is
+  // complete; nothing masks, scrambles or delays the words. Never on load, a shared link, Undo or Restore: the draw
+  // follows the Draft Room's `completing`, which a reopened role ends for good (alan's review, 2027-01-02: Remove
+  // then Undo inside the completion window used to draw it again).
+  const drawing = lead && completing;
+  // A weak point the enemy can now exploit (stage light, lib/stage-light.ts): when an enemy pick, and nothing on my
+  // side, turns a finding's existing exposure tag to "exploited", oxblood light falls once on that finding's line.
+  // The finding, its tier and its text are the plan read's own; this adds no rule and no score.
+  const root = useRef<HTMLElement>(null);
+  const shownExposure = useRef<{ mine: string; vs: string; ids: string[] }>(undefined);
+  const answered = useRef(enemyPick), pickNow = useRef(enemyPick);
+  pickNow.current = enemyPick;
+  const announce = useRef(onExposed);
+  announce.current = onExposed;
+  useLayoutEffect(() => {
+    const all = [...p.weaknesses, ...p.more];
+    const ids = all.filter((w) => w.exposure === "exploited").map((w) => w.id);
+    const mine = JSON.stringify(draft), was = shownExposure.current;
+    shownExposure.current = { mine, vs, ids };
+    // Any newer read ends the washes the last one left: they pointed at findings as they were then.
+    root.current?.querySelectorAll("[data-finding]").forEach((el) => clearLights(el));
+    const added = !!was && enemyAdded(was.vs.split(","), vs.split(",").filter(Boolean));
+    const deliberate = added && pickNow.current !== answered.current; // not Undo, Restore or a link putting a champion back
+    if (added) answered.current = pickNow.current;
+    if (!was || was.mine !== mine || !deliberate) return;
+    const fresh = newlyIn(was.ids, ids);
+    if (!fresh.length) return;
+    fresh.forEach((id) => light(root.current?.querySelector(`[data-finding="${CSS.escape(id)}"]`), "enemy"));
+    announce.current?.(all.filter((w) => fresh.includes(w.id)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p]);
 
   return (
-    <aside className={lead ? "comp-check lead" : "comp-check"} id="comp-check" aria-label="Comp Check" tabIndex={-1}>
+    <aside ref={root} className={lead ? "comp-check lead" : "comp-check"} id="comp-check" aria-label="Comp Check" tabIndex={-1}>
       <div className="cc-head">
         <h2>Comp Check</h2>
         <span className="cc-head-tags">
@@ -188,7 +224,7 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
         <div className="cc-col cc-col-read">
           <div className="cc-section cc-identity">
             <div className="cc-label">Plan</div>
-            <p className="cc-headline"><DecodeText text={p.plan ? p.lead : p.headline} run={reveal} keep={champNames} /></p>
+            <p className={`cc-headline${lead ? " final" : ""}${drawing ? " drawing" : ""}`}>{p.plan ? p.lead : p.headline}</p>
             {/* A dive's fight line ("Go in together: X starts; Y follows") says what its win condition says, with roles. */}
             {p.winCondition && !(p.plan?.identity === "dive" && p.play.fight) && <p className="cc-win">{p.winCondition}</p>}
             {(p.play.fight || p.play.timing) && (
@@ -211,7 +247,7 @@ export function CompCheck({ read: p, legacy = false, draft, enemyIds, champions,
                 const w = jobFinding(j.id);
                 const state = j.met ? "met" : j.unread ? "unread" : w?.tier === "needed" ? "needed" : "missing";
                 return (
-                  <li key={j.id} className={state}><span aria-hidden="true">{j.met ? "✓" : state === "unread" ? "?" : state === "needed" ? "○" : "✗"}</span><span className="sr-only">{j.met ? "Has" : state === "unread" ? "Not read yet" : state === "needed" ? "Needed from the last pick" : "Missing"}: </span>{j.label}
+                  <li key={j.id} className={state} data-finding={w?.id}><span aria-hidden="true">{j.met ? "✓" : state === "unread" ? "?" : state === "needed" ? "○" : "✗"}</span><span className="sr-only">{j.met ? "Has" : state === "unread" ? "Not read yet" : state === "needed" ? "Needed from the last pick" : "Missing"}: </span>{j.label}
                     {state === "unread" && <span className="t">Not read yet: {j.unread!.map((id) => names[id] ?? id).join(" or ")} could be doing this.</span>}
                     {!j.met && state !== "unread" && <span className="t">{cap(j.missing)}.{w && state === "needed" ? ` ${tierLabel(w, p.open)}: ${fixersText(w)}` : ""}{w ? switchText(w) : ""}</span>}
                     {w && <Exposure w={w} />}
@@ -321,12 +357,21 @@ function unreadText(p: PlanRead, names: Record<string, string>): string {
 
 /** Narrow screens, where the rail sits below the list: one line naming what the draft is missing; tap to jump to the
  *  full Comp Check. Same analysis, nothing added. */
-export function CompSummaryLine({ read: p, active, className = "", preview }: { read: PlanRead; active?: Role; className?: string;
+export function CompSummaryLine({ read: p, active, className = "", preview, exposed }: { read: PlanRead; active?: Role; className?: string;
+  exposed?: { n: number; ids: string[] }; // findings an enemy pick just made exploitable: the line is lit once when it names one
   preview?: { name: string; text: string }; // a previewed candidate: its read replaces the line until it is locked or dropped
 }) {
   // The same plan read as the rail (usePlanRead), so the line and the full Comp Check describe one comp.
   const s = compSummary(p, active);
   const line = summaryText(s);
+  const btn = useRef<HTMLButtonElement>(null), litRun = useRef(exposed?.n ?? 0);
+  useLayoutEffect(() => {
+    clearLights(btn.current); // a newer read supersedes the last wash
+    if (!exposed || exposed.n === litRun.current) return;
+    litRun.current = exposed.n;
+    if (s.weak && exposed.ids.includes(s.weak.id)) light(btn.current, "enemy");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exposed?.n, p]);
   const jump = () => {
     const el = document.getElementById("comp-check");
     el?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
@@ -341,7 +386,7 @@ export function CompSummaryLine({ read: p, active, className = "", preview }: { 
     </button>
   );
   return (
-    <button type="button" className={`cc-summary ${s.state} ${className}`} onClick={jump} title={s.weak ? `${s.weak.label}: ${s.weak.text}` : line}
+    <button ref={btn} type="button" className={`cc-summary ${s.state} ${className}`} onClick={jump} title={s.weak ? `${s.weak.label}: ${s.weak.text}` : line}
       aria-label={`Comp Check: ${line}${s.state === "early" ? " (early read)" : ""}. Open the full Comp Check`}>
       <span className="cc-sum-k">Comp Check</span>
       {s.state === "early" && <span className="cc-sum-tag">Early read</span>}
