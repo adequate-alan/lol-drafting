@@ -5,9 +5,10 @@
 // already on screen glide a short way from where they were drawn to their new place, so a champion that rose or fell
 // is seen rising or falling. Same contract as the sort-only table glide (components/useRowFlip.ts):
 //   - transform only, --dur-slide on --ease-out, at most MAX_ROWS rows on screen, at most MAX_SHIFT px;
-//   - only a true re-rank: the same role, view, filter and team, where surviving rows changed order or were out-ranked
-//     by a new row. A role handoff, a tab, a filter, "Show all", the first pick's switch from starting picks to ranked
-//     rows and a row that only leaves (a ban) never glide, and a new row never gets an entrance: it is simply there;
+//   - only an opponent-driven re-rank: the enemy's draft changed and nothing else did (same role, view, filter, "Show
+//     all", my picks, bans and patch), and surviving rows changed order or were out-ranked by a new row. A role handoff,
+//     a tab, a filter, a ban or unban, a patch switch and the first pick's switch from starting picks to ranked rows
+//     never glide, and a new row never gets an entrance: it is simply there;
 //   - latest input wins: a second re-rank starts each row from where it is drawn, and any change that is not a
 //     reorder stops every glide at once;
 //   - never blocks: rows stay clickable, nothing waits on it, no timers; none under reduced motion.
@@ -44,13 +45,18 @@ export function reordered(before: string[], after: string[]): boolean {
   return after.slice(0, last).some((k) => !was.has(k));
 }
 
-/** Where every keyed row is drawn, read before React changes the list. */
+/** Where every keyed row is drawn, measured from the first row, read before React changes the list. */
 export function snapshot(box: HTMLElement | null | undefined, scope: string, order: string): Snapshot | null {
   if (!box || reducedMotion()) return null;
-  return { scope, order, tops: new Map(rowsOf(box).map((el) => [el.dataset.glideKey!, el.offsetTop + offsetOf(el)])) };
+  const rows = rowsOf(box), start = rows[0]?.offsetTop ?? 0;
+  return { scope, order, tops: new Map(rows.map((el) => [el.dataset.glideKey!, el.offsetTop - start + offsetOf(el)])) };
 }
 
-/** After the commit: glide the rows a true reorder moved; anything else stops what was moving. Returns how many glide. */
+/**
+ * After the commit: glide the rows a true re-rank moved; anything else stops what was moving. Returns how many glide.
+ * Positions are measured from the first row on both sides, so a line that appears or grows above the list (the "vs"
+ * context, a counters note, the compare panel) moves the list without being mistaken for a change of rank.
+ */
 export function glide(box: HTMLElement | null | undefined, was: Snapshot | null, scope: string, order: string): number {
   if (!box) return 0;
   const rows = rowsOf(box);
@@ -58,6 +64,7 @@ export function glide(box: HTMLElement | null | undefined, was: Snapshot | null,
   const ms = tokenMs("--dur-slide", 180), easing = tokenEase("--ease-out");
   const view = box.getBoundingClientRect();
   const top = Math.max(view.top, 0), bottom = Math.min(view.bottom, window.innerHeight);
+  const start = rows[0]?.offsetTop ?? 0;
   stopGlide(box);
   let n = 0;
   for (const el of rows) {
@@ -66,7 +73,7 @@ export function glide(box: HTMLElement | null | undefined, was: Snapshot | null,
     if (from === undefined) continue; // new to the list: it is simply there
     const r = el.getBoundingClientRect();
     if (r.bottom < top || r.top > bottom) continue; // off screen after the re-rank: nothing to see
-    const dy = Math.max(-MAX_SHIFT, Math.min(MAX_SHIFT, from - el.offsetTop));
+    const dy = Math.max(-MAX_SHIFT, Math.min(MAX_SHIFT, from - (el.offsetTop - start)));
     if (Math.abs(dy) < 1) continue;
     n++;
     shift.set(el, dy);
@@ -74,3 +81,9 @@ export function glide(box: HTMLElement | null | undefined, was: Snapshot | null,
   }
   return n;
 }
+
+/**
+ * The one change that glides (unit tested): the enemy's draft (`cause`) changed while everything else the list depends
+ * on (`scope`: role, view, filter, "Show all", my picks, bans, patch) stayed the same.
+ */
+export const opponentDriven = (was: { scope: string; cause: string }, now: { scope: string; cause: string }) => was.scope === now.scope && was.cause !== now.cause;

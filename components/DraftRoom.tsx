@@ -3,7 +3,8 @@ import { useKeyboardRoom } from "./useKeyboardRoom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ListGlide } from "@/components/ListGlide";
-import { flyPick, landNow, type Box } from "@/lib/pick-flight";
+import { tokenEase, tokenMs } from "@/lib/panel-motion";
+import { flyPick, landNow, portraitOf, uncovered, type Box } from "@/lib/pick-flight";
 import { Fragment, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { picksOf, profile, RULES, warnings, type Draft, type DraftWarning } from "@/lib/evaluate";
 import { teamNeeds, type Recommendation } from "@/lib/recommend";
@@ -501,11 +502,12 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const refocus = useRef<{ from: Role; at: number; keys: boolean }>(undefined);
   // Lock-in handoff (lib/pick-flight.ts): the row's portrait is measured before the lock takes the row away; after the
   // commit a copy travels from there onto the slot (or the pinned summary's cell when the board is scrolled away).
-  const flight = useRef<{ role: Role; from: Box }>(undefined);
+  const flight = useRef<{ role: Role; from: Box; look: HTMLElement }>(undefined);
   const lockCandidate = (id: string, keys = false) => {
     if (!active || takenNow.includes(id)) return;
-    const r = listPanel.current?.querySelector<HTMLElement>(`.fit-row[data-glide-key="${CSS.escape(id)}"] .fit-icon .champ`)?.getBoundingClientRect();
-    flight.current = r ? { role: active, from: { left: r.left, top: r.top, width: r.width, height: r.height } } : undefined;
+    const src = listPanel.current?.querySelector<HTMLElement>(`.fit-row[data-glide-key="${CSS.escape(id)}"] .fit-icon .champ`);
+    const r = src && uncovered(src) ? src.getBoundingClientRect() : undefined;
+    flight.current = src && r ? { role: active, from: { left: r.left, top: r.top, width: r.width, height: r.height }, look: portraitOf(src) } : undefined;
     refocus.current = { from: active, at: Date.now(), keys };
     lock(active, id);
   };
@@ -516,7 +518,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     if (!f || !draft[f.role]) { landNow(); return; }
     const to = document.querySelector<HTMLElement>(`.draft-mini.show .mini-team:not(.enemy) .mini-slot.role-${f.role} .champ`)
       ?? document.querySelector<HTMLElement>(`.board .draft-slot.role-${f.role} .slot-icon .champ`);
-    flyPick(f.from, to);
+    flyPick(f.from, to, f.look);
   }, [draft]);
   useEffect(() => landNow, []);
   useEffect(() => {
@@ -830,10 +832,12 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                         names={names} proCtx={proCtx} busy={simBusy} collapsed={cmpFolded} onCollapse={setCmpFolded} onLock={lockCandidate}
                         onRemove={(id) => setCompare(toggleCompare(compare, active, id))} onClear={() => setCompare({ ...compare, [active]: [] })} onOpen={(id) => setDrawer({ id, role: active })} />
                     )}
-                    {/* A re-rank of this same list glides the rows that moved (lib/list-glide.ts): the enemy's draft changing what is
-                        best here. A role, view or filter change never does, nor any change to my own picks (the role handoff and
-                        the lock already show those), so the scope carries the picks the rows were ranked for. */}
-                    <ListGlide box={listPanel} scope={`${active}|${listStarted ? "ranked" : "start"}|${viewFilter}|${showAll ? "all" : "top"}|${ROLES.map((r) => dDraft[r] ?? "").join(",")}`} order={visibleRows.map((c) => c.champion).join("|")} />
+                    {/* An enemy pick that re-ranks this list glides the rows that moved (lib/list-glide.ts). Nothing else does: the
+                        scope carries the role, view, filter, "Show all", my picks, the bans and the patch the rows were
+                        ranked for, and the cause is the enemy's draft they were ranked against. */}
+                    <ListGlide box={listPanel} order={visibleRows.map((c) => c.champion).join("|")}
+                      scope={[active, listStarted ? "ranked" : "start", viewFilter, showAll ? "all" : "top", ROLES.map((r) => dDraft[r] ?? "").join(","), bans.join(","), roomPatch ?? "", chosenPatch ?? ""].join("|")}
+                      cause={dRead.placements.map((p) => `${p.id}:${p.role ?? ""}:${p.status ?? ""}`).join(",")} />
                     {!listStarted && !visibleRows.length && startView === "all"
                       ? <div className="rec-empty start"><GenRang size={44} /><span>No recorded pro picks for {ROLE_LABEL[active]}{scope ? ` on patch ${scope}` : ""}. Lock a pick and recommendations for the open role appear here.</span></div>
                       : visibleRows.length
@@ -1512,8 +1516,28 @@ function Indicators({ prof, flags, picks, siege, disengage }: { prof: ReturnType
     { label: "Objective control", value: picks ? scale(m.objectiveControl.best) : "—" },
     { label: "Side lane", value: picks ? scale(m.sidePressure.best) : "—" },
   ];
+  // What the last pick changed (alan, 2027-01-02, "team comp progress without new scores"): after a lock, removal or
+  // Undo, the values that are different from the ones shown before fade up once (opacity only, --dur-swap), so the eye
+  // lands on the capabilities that pick moved instead of re-reading twelve cells. Never on the first render, never a
+  // new number or colour, and nothing moves; a newer change restarts only the cells it changed.
+  // The first pick fills every cell from "—", which is not a change worth pointing at, so it never fades.
+  const grid = useRef<HTMLDivElement>(null), shown = useRef<{ values: string[]; picks: number }>(undefined);
+  const values = cells.map((c) => c.value).join("|");
+  useLayoutEffect(() => {
+    const now = values.split("|"), was = shown.current?.picks ? shown.current.values : undefined;
+    shown.current = { values: now, picks };
+    if (!was || !picks || !grid.current) return;
+    const ms = tokenMs("--dur-swap", 160), easing = tokenEase("--ease-out");
+    now.forEach((v, i) => {
+      if (v === was[i]) return;
+      const el = grid.current!.children[i]?.querySelector<HTMLElement>(".cc-v");
+      if (!el || typeof el.animate !== "function") return;
+      el.getAnimations().forEach((a) => { if (a.id === "cc-changed") a.cancel(); });
+      el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: ms, easing, id: "cc-changed" });
+    });
+  }, [values, picks]);
   return (
-    <div className="cc-grid">
+    <div className="cc-grid" ref={grid}>
       {cells.map((c) => (
         <div key={c.label} className={`cc-cell ${flags[c.label] ? "bad" : ""}`} title={flags[c.label] ?? c.title}>
           <span className="cc-k">{c.label}</span><span className="cc-v">{c.value}</span>
