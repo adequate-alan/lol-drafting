@@ -165,7 +165,7 @@ function Grouped({ kind, entries, render }: { kind: Kind; entries: PatchEntry[];
 }
 
 function SubjectIcon({ e, names }: { e: PatchEntry; names: Record<string, string> }) {
-  if (e.kind === "champion" && e.ref) return <InteractiveChampion id={e.ref}><ChampIcon id={e.ref} name={names[e.ref] ?? e.subject} size="md" /></InteractiveChampion>;
+  if (e.kind === "champion" && e.ref) return <InteractiveChampion id={e.ref} label={`${names[e.ref] ?? e.subject} details`}><ChampIcon id={e.ref} name={names[e.ref] ?? e.subject} size="md" /></InteractiveChampion>;
   if (e.icon && e.kind !== "system") return <Img className="pn-icon" src={e.icon} size={32} fallback={<span className="pn-icon sys" aria-hidden="true">{e.subject.slice(0, 2)}</span>} />;
   return <span className="pn-icon sys" aria-hidden="true">{e.category === "bugfix" ? "fix" : e.subject.slice(0, 2)}</span>;
 }

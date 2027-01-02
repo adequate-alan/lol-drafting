@@ -293,7 +293,7 @@ export function CompsView({ names, sources, drafts, allShells, extras, evidence,
                 {hits.length > 0 && <p className="shell-hit xs">{hits.map((c) => names[c] ?? c).join(", ")} in a lineup filed under this comp</p>}
                 {x?.family && (
                   <p className="shell-family xs muted" title={x.family.note}>
-                    {x.family.name} family: {x.family.others.map((o, i) => <span key={o.id}>{i > 0 && ", "}<a href={`#${o.id}`}>{o.name}</a></span>)}
+                    {x.family.name} family: {x.family.others.map((o, i) => <span key={o.id}>{i > 0 && ", "}<a className="text-link" href={`#${o.id}`}>{o.name}</a></span>)}
                   </p>
                 )}
                 {named.length > 0 && (

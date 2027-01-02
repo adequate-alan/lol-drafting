@@ -101,7 +101,12 @@
   --border-strong: var(--warm-gray);
   --text: var(--black);
   --text-muted: var(--taupe);
-  --text-faint: #776D5F;
+  /* Quiet text, inputs' edges and pressed rows are tuned to WCAG 2.2 AA (2027-01-02): --text-faint holds 4.5:1 on the
+     page, hover and selected tints; a held row's surface is darker, so quiet and coloured text step one cut deeper there
+     (--press-*, applied with --surface-press in section 8); --control-border gives a field's edge 3:1. */
+  --text-faint: #736959;
+  --control-border: #8F8573;
+  --press-faint: #6A6155; --press-accent-text: #765E24; --press-logic: #676156; --press-pro: #4B666B; --press-caution: #88561B; --press-success: #3C6C4A;
   /* Champagne is too light for text on ivory: text uses the deep cut, fills and rules use the strong cut. */
   --accent: var(--champagne-strong);
   --accent-text: var(--champagne-deep);
@@ -153,7 +158,9 @@
   --border-strong: var(--black-line);
   --text: var(--cream-text);
   --text-muted: var(--taupe-light);
-  --text-faint: #8A847C;
+  --text-faint: #958F87;
+  --control-border: #79746B;
+  --press-faint: var(--text-muted); --press-accent-text: #DCC696; --press-logic: #A9A398; --press-pro: #8BA8AD; --press-caution: #DDAA6A; --press-success: #86B58F;
   --accent: var(--champagne);
   --accent-text: #DCC696;
   --accent-hover: #DDC797;
@@ -197,6 +204,8 @@ body {
 }
 a { color: var(--text); text-decoration: none; }
 a:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+/* A link inside a sentence is underlined at rest: colour alone does not set it apart from the words around it (WCAG 1.4.1). */
+.text-link { text-decoration: underline; text-underline-offset: 2px; }
 p { margin: 0 0 var(--s3); }
 p:last-child { margin-bottom: 0; }
 b, strong { font-weight: var(--w-strong); }
@@ -528,6 +537,10 @@ th .role-tag, .seg .role-tag { font-size: inherit; color: inherit; font-weight: 
 /* Source links: compact; status lives in the tooltip, only a pending refresh is spelled out. */
 .source-links { display: inline-flex; flex-wrap: wrap; gap: 2px var(--s4); font-size: var(--fs-xs); }
 .source-links a { color: var(--pro); white-space: nowrap; }
+/* Target size (WCAG 2.5.8): each link's box is 24px tall without moving a line (the padding is taken back by the margin);
+   wrapped rows sit 10px apart so two rows' boxes never overlap. Inline lists (the open game's meta line) keep their line. */
+.source-links:not(.game-panel-meta *) { row-gap: 10px; }
+.source-links:not(.game-panel-meta *) > a { padding-block: 5px; margin-block: -5px; }
 .source-links a.unverified { text-decoration: underline dotted var(--border-strong); text-underline-offset: 3px; }
 .source-links .state { color: var(--text-faint); }
 .game-link { font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; border-bottom: 1px dotted var(--border-strong); }
@@ -544,6 +557,7 @@ th .role-tag, .seg .role-tag { font-size: inherit; color: inherit; font-weight: 
 /* Tables: one header style, one row height, numbers right-aligned in mono, sticky header inside tall tables. */
 .table-wrap { overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .table-wrap.tall { max-height: calc(100vh - 200px); }
+.table-wrap:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-sm); }
 th, td { height: var(--row-h); padding: 4px var(--s4); text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border); }
 th:first-child, td:first-child { padding-left: var(--pad-card); }
@@ -560,10 +574,10 @@ tr.selected td:first-child { box-shadow: inset 1px 0 0 var(--accent); }
 td a.cell-link { color: var(--text); font-weight: var(--w-strong); white-space: nowrap; }
 td a.cell-link:hover { color: var(--accent-text); }
 td.wrap { min-width: 220px; white-space: normal; line-height: 1.35; }
-th button.sort { all: unset; cursor: pointer; }
+th button.sort { all: unset; cursor: pointer; padding-block: 5px; } /* 24px target: vertical padding on an inline box moves nothing */
 th button.sort:hover { color: var(--text); }
 th button.sort.active { color: var(--accent-text); }
-th button.sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+th button.sort:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 table.mini { font-size: var(--fs-xs); }
 table.mini th, table.mini td { height: auto; padding: 3px var(--s3); }
 table.mini th { position: static; background: transparent; font-size: var(--fs-2xs); }
@@ -572,32 +586,32 @@ table.mini th { position: static; background: transparent; font-size: var(--fs-2
 .click-row:hover > td, .pool-row:hover > td { background: var(--surface-hover); }
 .click-row.open > td, .pool-row.open > td { background: var(--accent-subtle); border-bottom-color: transparent; }
 .click-row.open > td:first-child, .pool-row.open > td:first-child { box-shadow: inset 1px 0 0 var(--accent); }
-.click-row:focus-visible, .pool-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: none; }
+.click-row:focus-visible, .pool-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; box-shadow: none; }
 .row-detail > td, .hub-detail > td, .pool-detail > td { height: auto; padding: var(--s4) var(--pad-card); background: var(--surface-subtle); white-space: normal; }
 .heat-hi { color: var(--text); font-weight: var(--w-strong); }
 
 /* Controls */
 input, select {
   height: var(--control-h); padding: 0 var(--s4); font: inherit; color: var(--text);
-  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r);
+  background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--r);
   transition: border-color var(--t-fast), box-shadow var(--t-ring);
 }
 input::placeholder { color: var(--text-faint); }
 input:hover { border-color: var(--text-faint); }
-input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-subtle); border-radius: var(--r); }
+input:focus-visible { border-color: var(--focus); box-shadow: 0 0 0 3px var(--accent-subtle); border-radius: var(--r); }
 /* Checkbox (`Checkbox` in components/ui.tsx): the native input drawn as a token box; checked = gold fill, dark tick */
 .check { display: inline-flex; align-items: center; gap: var(--s3); min-height: 22px; color: var(--text-muted); cursor: pointer; transition: color var(--t-fast); }
 .check:hover { color: var(--text); }
 .check-ctl { position: relative; display: inline-grid; flex: none; width: 14px; height: 14px; }
 .check input {
   appearance: none; width: 14px; height: 14px; margin: 0; padding: 0; cursor: pointer;
-  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+  background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--r-sm);
   transition: background-color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-ring);
 }
 .check:hover input { border-color: var(--accent); }
 .check input:checked { background: var(--accent); border-color: var(--accent); }
 .check:hover input:checked { background: var(--accent-hover); border-color: var(--accent-hover); }
-.check input:focus-visible { border-color: var(--accent); box-shadow: var(--focus-ring); border-radius: var(--r-sm); }
+.check input:focus-visible { border-color: var(--focus); box-shadow: var(--focus-ring); border-radius: var(--r-sm); }
 .check-mark {
   position: absolute; inset: 0; width: 14px; height: 14px; pointer-events: none;
   fill: none; stroke: var(--accent-contrast); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
@@ -724,11 +738,12 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .select-trigger {
   display: inline-flex; align-items: center; gap: var(--s4); min-width: 120px; max-width: 100%; height: var(--control-h-sm); padding: 0 var(--s3) 0 var(--s4);
   font: inherit; font-family: var(--font-display); font-size: var(--fs-sm); font-weight: var(--w-control); color: var(--text); text-align: left;
-  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r); cursor: pointer;
+  background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--r); cursor: pointer;
   transition: border-color var(--t-fast), box-shadow var(--t-ring);
 }
 .select-trigger:hover { border-color: var(--text-faint); }
 .select-trigger:focus-visible, .select-trigger[aria-expanded="true"] { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-subtle); }
+.select-trigger:focus-visible { border-color: var(--focus); }
 .select-trigger.is-set { border-color: var(--accent); }
 .select-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .select-trigger:not(.is-set) .select-value { color: var(--text-muted); }
@@ -913,7 +928,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .drawer-roles { display: inline-flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
 .role-switch { all: unset; cursor: pointer; font-family: var(--font-display); font-size: var(--fs-2xs); color: var(--text-faint); letter-spacing: .04em; }
 .role-switch:hover { color: var(--accent-text); }
-.role-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: var(--r-sm); }
+.role-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: var(--r-sm); }
 .drawer-nav { display: flex; gap: var(--s1); margin-left: auto; }
 .drawer-nav .icon-btn { width: 28px; height: 28px; font-size: var(--fs-lg); }
 .drawer-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
@@ -935,7 +950,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .drawer-head .champ.lg { flex: none; }
 .dw-trail { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: var(--s2); max-width: 90px; font-family: var(--font-display); font-size: var(--fs-xs); font-weight: var(--w-control); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dw-trail:hover { color: var(--text); }
-.dw-trail:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+.dw-trail:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
 .dw-tier .tier { font-size: inherit; }
 .drawer-tabs { display: flex; gap: var(--s5); padding: 0 var(--pad-card); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; flex: none; }
 .drawer-tab {
@@ -945,7 +960,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 }
 .drawer-tab:hover { color: var(--text); border-color: var(--border-strong); }
 .drawer-tab.active { color: var(--text); font-weight: var(--w-strong); border-color: var(--accent); }
-.drawer-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-sm); }
+.drawer-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--r-sm); }
 .drawer-tab .count { font-size: var(--fs-2xs); color: var(--text-faint); }
 .drawer-tab.active .count { color: var(--text-muted); }
 .drawer-panel, .dw-pairing { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
@@ -953,7 +968,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-section .layer-label .push a, .dw-more-link { color: var(--accent-text); font-weight: var(--w-control); }
 .dw-more-link { all: unset; cursor: pointer; font-family: var(--font-display); font-size: var(--fs-xs); font-weight: var(--w-control); color: var(--accent-text); white-space: nowrap; }
 .dw-more-link:hover, .dw-link:hover { color: var(--text); }
-.dw-more-link:focus-visible, .dw-link:focus-visible, .dw-back:focus-visible, .dw-cell-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+.dw-more-link:focus-visible, .dw-link:focus-visible, .dw-back:focus-visible, .dw-cell-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
 .dw-link, .dw-cell-btn { all: unset; cursor: pointer; font: inherit; color: var(--accent-text); }
 .dw-cell-btn { color: inherit; font-family: var(--font-mono); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 2px; }
 .dw-sub { margin: var(--s3) 0 var(--s2); }
@@ -987,7 +1002,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .la-cue { font-size: var(--fs-sm); line-height: 1.35; color: var(--text-muted); }
 .la-key { flex: none; min-width: 20px; padding: 0 var(--s2); border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface-sunken); font-family: var(--font-mono); font-size: var(--fs-sm); line-height: 18px; text-align: center; white-space: nowrap; }
 .la-ability:hover, .la-chip:hover { background: var(--surface-hover); }
-.la-ability:active, .la-chip:active { background: var(--surface-press); }
+.la-ability:active, .la-chip:active { background: var(--surface-press); --text-faint: var(--press-faint); --accent-text: var(--press-accent-text); --clash: var(--press-accent-text); --logic: var(--press-logic); --pro: var(--press-pro); --caution: var(--press-caution); --success: var(--press-success); }
 .la-ability[aria-expanded="true"], .la-chip[aria-expanded="true"] { border-color: var(--accent); background: var(--surface-sunken); }
 .la-ability:focus-visible, .la-chip:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .la-chevron { flex: none; width: 10px; height: 10px; margin-left: auto; background: var(--text-muted); mask: var(--chevron-mask) center / contain no-repeat; -webkit-mask: var(--chevron-mask) center / contain no-repeat; transition: transform var(--dur-slide) var(--ease-out); }
@@ -1067,7 +1082,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
   transition: background var(--t-fast);
 }
 .dw-row:hover { background: var(--surface-hover); text-decoration: none; }
-.dw-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dw-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .dw-row .champ, .dw-row .avatar { flex: none; }
 .dw-row-main { display: grid; gap: 1px; min-width: 0; flex: 1 1 auto; }
 .dw-row-name { font-family: var(--font-display); font-size: var(--fs-sm); font-weight: var(--w-control); color: var(--text); line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
@@ -1089,7 +1104,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-pin.open .dw-pin-head > .dw-row { margin: 0; }
 .dw-pin-link { flex: none; padding: var(--s2) 0 var(--s2) var(--s3); color: var(--accent-text); font-family: var(--font-display); font-weight: var(--w-control); white-space: nowrap; }
 .dw-pin-link:hover { color: var(--text); }
-.dw-pin-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+.dw-pin-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
 .dw-row-name .pin-icon { margin-right: var(--s2); }
 .dw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); margin: 0; }
 .dw-actions .source-links { font-size: inherit; }
@@ -1107,7 +1122,8 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-draft-picks { display: flex; gap: var(--s2); }
 .dw-pick { all: unset; cursor: pointer; display: inline-grid; border-radius: var(--r-sm); }
 .dw-pick:disabled { cursor: default; }
-.dw-pick:hover .champ, .dw-pick:focus-visible .champ { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dw-pick:hover .champ { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dw-pick:focus-visible .champ { outline: 2px solid var(--focus); outline-offset: 1px; }
 .dw-pick.mark .champ { outline: 2px solid var(--pro); outline-offset: 1px; }
 .dw-pick.me .champ { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Pro tab: statistics for the selected patch, and the patch strip under the chart */
@@ -1130,7 +1146,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-toolbar { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s3); }
 .dw-stat-line { all: unset; cursor: pointer; display: grid; gap: 1px; width: 100%; padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3)); width: calc(100% + 2 * var(--s3)); border-radius: var(--r-sm); box-sizing: border-box; transition: background var(--t-fast); }
 .dw-stat-line:hover { background: var(--surface-hover); }
-.dw-stat-line:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dw-stat-line:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .dw-duos { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
 .dw-duo { display: inline-flex; align-items: center; gap: 3px; }
 .dw-duo-half { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; padding: 0 2px; border-radius: var(--r-sm); font-size: var(--fs-sm); color: var(--text); }
@@ -1139,7 +1155,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .dw-shell-picks { display: inline-flex; gap: 2px; }
 .dw-mate { all: unset; cursor: pointer; font: inherit; }
 .dw-mate:hover { color: var(--accent-text); }
-.dw-mate:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+.dw-mate:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
 @media (max-width: 620px) {
   .drawer {
     top: auto; left: 0; width: 100%; max-height: 86vh; border-left: 0; border-top: 1px solid var(--border-strong);
@@ -1161,7 +1177,7 @@ input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .player-picker input { flex: 1; min-width: 0; width: 100%; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; outline: none; box-shadow: none; height: auto; }
 .player-picker input::placeholder { color: var(--text-muted); }
 .player-picker .select-trigger.is-set input::placeholder { color: var(--text); }
-.player-picker .select-trigger:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-subtle); }
+.player-picker .select-trigger:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px var(--accent-subtle); }
 .player-menu { width: max-content; max-width: min(280px, calc(100vw - 16px)); }
 .player-menu .select-option { justify-content: space-between; }
 .player-menu .player-option-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -1549,7 +1565,7 @@ button.link:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--
 .picker-list.up { top: auto; bottom: calc(100% + 4px); }
 .picker-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--s4); height: 32px; padding: 0 var(--s3); border-radius: var(--r-sm); cursor: pointer; transition: background var(--t-fast); }
 .picker-list li:hover:not(.active) { background: var(--surface-hover); }
-.picker-list li.active { background: var(--accent-subtle); box-shadow: inset 1px 0 0 var(--accent); }
+.picker-list li.active { background: var(--accent-subtle); box-shadow: inset 1px 0 0 var(--focus); }
 .picker-list .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .picker-list mark { background: transparent; color: var(--accent-text); font-weight: 700; }
 .picker-list .roles { font-size: var(--fs-2xs); color: var(--text-faint); white-space: nowrap; }
@@ -1735,7 +1751,7 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .ban-add input { width: 100%; height: var(--control-h-sm); padding: 0 var(--s3); font-size: var(--fs-sm); }
 /* Ten bans: the field is off, so it stops looking like one to type in; its text is the reason and keeps its contrast. */
 .ban-add input[readonly] { width: 220px; color: var(--text-muted); background: transparent; border-color: transparent; padding-inline: 0; cursor: default; }
-.ban-add input[readonly]:focus-visible { border-color: var(--accent); }
+.ban-add input[readonly]:focus-visible { border-color: var(--focus); }
 .ban-add:has(input[readonly]) { width: 220px; }
 .ban-add .picker-list { width: 240px; }
 @media (pointer: coarse) {
@@ -1788,7 +1804,7 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .draft-slot input { width: 100%; height: 26px; padding: 0 var(--s3); font-size: var(--fs-sm); background: transparent; border-color: transparent; }
 .draft-slot input:hover { border-color: transparent; }
 .draft-slot.active input, .draft-slot input:focus-visible { background: var(--surface); border-color: var(--border-strong); }
-.draft-slot input:focus-visible { border-color: var(--accent); }
+.draft-slot input:focus-visible { border-color: var(--focus); }
 .draft-slot:nth-child(n+4) .picker-list { left: auto; right: 0; }
 /* Locked slot (audit M1, alan 2026-12-08): "Change" and a one-step remove sit in the corner all the time, faint at rest
    and firmer under the pointer or focus, so neither depends on hover. They never take space from the name. */
@@ -1814,6 +1830,15 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
   .draft-slot.enemy .slot-change svg { display: block; }
   .draft-slot.enemy.locked .role-tag, .draft-slot.enemy.provisional .role-tag { padding-right: 16px; }
 }
+/* Target size (WCAG 2.5.8): on desktop boards the corner controls are 24px boxes. Their text and glyph stay where they
+   were (3px less offset, 3px more padding); only the outline a pointer or focus draws is 6px taller. "Change" moves 1px
+   left so the two boxes do not overlap. Phone boards already use a 24px corner control. */
+@media (min-width: 761px) {
+  .slot-change, .slot-remove { top: 1px; }
+  .slot-change { right: calc(var(--s2) + 21px); padding-block: 4px; }
+  .slot-remove { right: 1px; width: 24px; height: 24px; }
+}
+@media (min-width: 761px) and (max-width: 1439px) { .draft-slot.enemy .slot-change { right: 1px; width: 24px; height: 24px; } }
 .draft-slot:hover .slot-change, .draft-slot:hover .slot-remove, .draft-slot:focus-within .slot-change, .draft-slot:focus-within .slot-remove { color: var(--text-muted); }
 .slot-change:hover, .slot-remove:hover, .draft-slot .slot-change:hover, .draft-slot .slot-remove:hover { color: var(--text); border-color: var(--border-strong); }
 /* My Role (alan, 2026-10-12): the role I play. A thin bar above the board; my slot gets a gold name and a "You" tag,
@@ -1951,13 +1976,21 @@ button.mini-slot { cursor: pointer; }
   margin-left: calc(-1 * var(--dot-slot)); clip-path: inset(-6px -100vw -6px var(--dot-slot)); }
 .sig-line.record.all .record-items { max-height: none; }
 .record-items > .sig, .record-items > .pop-trigger, .record-items > a { flex: none; font-size: inherit; line-height: inherit; font-weight: 400; }
+/* Target size (WCAG 2.5.8): a tag that opens something is 24px tall, and so is "+n". The 5px above and below is padding
+   that a negative margin takes back, so the line, its baseline and the row's height do not move. The list keeps the same
+   5px inside its clip, and wrapped rows sit 10px apart, so a hidden second row never shows and two rows' tags never overlap. */
+.record-items { row-gap: 10px; padding-block: 5px; margin-block: -5px; max-height: calc(1.3em + 10px); }
+.record-items > .pop-trigger, .record-items > a { padding-block: 5px; margin-block: -5px; }
 .record-items > *::before { content: "·"; display: inline-block; width: .2em; margin-right: var(--dot-gap); text-align: center; color: var(--text-faint); font-weight: 400; }
-.record-more { position: relative; z-index: 1; flex: none; margin-left: auto; padding: 0 var(--s2); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text-muted); font: inherit; font-family: var(--font-mono); line-height: 1.2; cursor: pointer; }
-.record-more:hover { border-color: var(--border-strong); color: var(--text); }
+.record-more { position: relative; z-index: 1; flex: none; min-width: 24px; margin-block: -5px; margin-left: auto; padding: 5px var(--s2); border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: var(--text-muted); font: inherit; font-family: var(--font-mono); line-height: 1.2; cursor: pointer; }
+/* The drawn chip keeps its size; the button around it is the 24px target (see the note above). */
+.record-more::before { content: ""; position: absolute; z-index: -1; inset: 4px -1px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); transition: border-color var(--t-fast); }
+.record-more:hover { color: var(--text); }
+.record-more:hover::before { border-color: var(--border-strong); }
 @media (pointer: coarse) {
   .record-more::after { content: ""; position: absolute; inset: -8px -6px; }
   /* Opened on a touch screen the tags stack: 25px apart, each with its own 25px target, so no tag takes its neighbour's tap. */
-  .sig-line.record.all .record-items { row-gap: 12px; padding-block: 5px; }
+  .sig-line.record.all .record-items { row-gap: 12px; padding-block: 5px; margin-block: 0; }
   .sig-line.record.all .record-items > .pop-trigger::after { inset: -6px -3px; }
 }
 /* Phones: the reason may take two lines, so a tradeoff ("Less peel for Ziggs") is not cut off beside the Lock column. */
@@ -3050,7 +3083,10 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
   .vs-row .vs-team { display: block; }
   .mu-shared { grid-column: 1; }
   .lab-grid { grid-template-columns: minmax(0, 1fr); }
-  .road-table .cell-name { display: none; }
+  /* Portrait only on a phone, but the name stays in the accessibility tree: it is the button's only name (Pro Drafts picks do the same).
+     The cell anchors the hidden text so it cannot widen the scrolling table (`/ui-quality` section 8). */
+  .road-table .cell-champ { position: relative; }
+  .road-table .cell-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .road-read { white-space: normal; }
 }
 .patterns { columns: 2; column-gap: var(--s7); }
@@ -3058,6 +3094,10 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 @media (max-width: 900px) { .patterns { columns: 1; } }
 .pattern-group > .section-header { margin: 0 0 var(--s4); }
 .pattern { padding: var(--s4) 0 var(--s4) var(--s5); border-top: 1px solid var(--border); }
+/* Target size (WCAG 2.5.8): a pattern's game links are 24px boxes. The extra height is above the text, taken back by a
+   negative margin, so the dotted underline and the line stay put; wrapped rows sit 10px apart so boxes never overlap. */
+.pattern > .row { row-gap: 10px; }
+.pattern > .row > .game-link { padding-top: 8px; margin-top: -8px; }
 .pattern.earlier { color: var(--text-muted); }
 .pattern .p-title { font-family: var(--font-display); font-weight: var(--w-strong); }
 .pattern p { margin: 2px 0 var(--s2); font-size: var(--fs-sm); }
@@ -3695,19 +3735,21 @@ th button.sort, td a.cell-link, .disclosure > summary, .src-toggle, .game-link, 
 /* ---------- Pressed rows, tabs, options and list cards (alan, 2026-12-22, UI audit F6) ----------
    While held they take one step past hover, --surface-press, within --dur-hover. Colour only: they never scale (buttons
    keep their .97, portraits their .96), so nothing moves under reduced motion either. A control inside a row answers its
-   own press and leaves the row alone. Kept last so it reads over hover, selected and open tints while the press lasts. */
+   own press and leaves the row alone. Kept last so it reads over hover, selected and open tints while the press lasts.
+   The held surface is the darkest tint text sits on, so each rule also hands its quiet and coloured text the --press-*
+   cuts (section 1): 4.5:1 holds while the press lasts, and nothing changes at rest. */
 :is(.tabs a, .seg a, .seg button, .role-tab, .select-trigger, .select-option, .picker-list li, .pick-rail li a, .pick-rail li button,
   .dw-row, .dw-stat-line, .dw-duo-half, .build-line, .build-pick, .home-player, .home-chip, .top-games > li > button, .pair-list > li > button,
   .lu-champ, .swap-item, .pinned-filters .chip, .pinned-only, .ins-row, .ins-topics button, .px-slot, .px-pick, .px-quick-pair, .tm-chip, .lab-pick, .depth-card,
   .cc-summary, .slot-body, .slot-change, .slot-remove, .fit-toggle, a.player-chip, .game-panel .pick-btn, .drafts-table tbody.game-rows):active:not(:disabled, [aria-disabled="true"], :has(:is(.btn, .icon-btn, .champ-btn, .pin-btn, .fit-icon):active)) {
-  background: var(--surface-press);
+  background: var(--surface-press); --text-faint: var(--press-faint); --accent-text: var(--press-accent-text); --clash: var(--press-accent-text); --logic: var(--press-logic); --pro: var(--press-pro); --caution: var(--press-caution); --success: var(--press-success);
 }
-.fit-row:active:not(:has(:is(.btn, .icon-btn, .fit-icon, .fit-toggle, .pop-trigger):active)) { background: var(--surface-press); }
+.fit-row:active:not(:has(:is(.btn, .icon-btn, .fit-icon, .fit-toggle, .pop-trigger):active)) { background: var(--surface-press); --text-faint: var(--press-faint); --accent-text: var(--press-accent-text); --clash: var(--press-accent-text); --logic: var(--press-logic); --pro: var(--press-pro); --caution: var(--press-caution); --success: var(--press-success); }
 :is(.click-row, .pool-row):active:not(:has(:is(.btn, .icon-btn, .champ-btn, .pin-btn):active)) > td,
-.drafts-table tbody.game-rows:active:not(:has(.champ-btn:active)) td { background: var(--surface-press); }
-.disclosure > summary:active { color: var(--text); background: var(--surface-press); box-shadow: 0 0 0 4px var(--surface-press); border-radius: 1px; }
+.drafts-table tbody.game-rows:active:not(:has(.champ-btn:active)) td { background: var(--surface-press); --text-faint: var(--press-faint); --accent-text: var(--press-accent-text); --clash: var(--press-accent-text); --logic: var(--press-logic); --pro: var(--press-pro); --caution: var(--press-caution); --success: var(--press-success); }
+.disclosure > summary:active { --text-faint: var(--press-faint); --accent-text: var(--press-accent-text); --clash: var(--press-accent-text); --logic: var(--press-logic); --pro: var(--press-pro); --caution: var(--press-caution); --success: var(--press-success); color: var(--text); background: var(--surface-press); box-shadow: 0 0 0 4px var(--surface-press); border-radius: 1px; }
 .src-toggle:active, th button.sort:active { color: var(--accent-text); }
-th:has(> button.sort:active) { background: var(--surface-press); }
+th:has(> button.sort:active) { background: var(--surface-press); --text-faint: var(--press-faint); --accent-text: var(--press-accent-text); --clash: var(--press-accent-text); --logic: var(--press-logic); --pro: var(--press-pro); --caution: var(--press-caution); --success: var(--press-success); }
 :is(.nav-item, .botnav-item):active { background: var(--side-border); }
 
 /* ---------- Bottom navigation prototype (alan, 2026-12-09; components/Sidebar.tsx) ----------

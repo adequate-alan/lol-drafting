@@ -65,7 +65,7 @@ export function MetaView({ names, sources, input, rules, drawerData, freshness }
 
       {/* 2. Tournaments */}
       <SectionHeader title="Tournaments" meta={`${hub.events.length} recorded`} />
-      <div className="table-wrap hub-events">
+      <div className="table-wrap hub-events" role="region" aria-label="Tournaments" tabIndex={0}>
         <table>
           <thead><tr><th>Tournament</th><th className="num">Patch</th><th className="hide-sm">Dates</th><th>Status</th><th className="num" title="Total games played in the tournament">Games</th><th className="num" title="Games stored in this repo">Recorded</th><th className="num hide-sm">Champions</th><th className="hide-sm">Freshness</th></tr></thead>
           <tbody>
