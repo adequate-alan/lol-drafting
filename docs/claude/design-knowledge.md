@@ -61,7 +61,7 @@ Update this table in the PR that ships or drops an item.
 | --- | --- | --- |
 | 1 | Wipe from the theme button; crossfade kept as fallback | Brief: replace the single crossfade for manual changes where supported. Amends the shared crossfade rule for this site only. |
 | 2 | Odometer replaces the Dec 11 tick on the three board counts | Same counts, clearer direction; tables, scores and win rates never roll. |
-| 3 | Decode on Comp Check's plan headline, only on the fifth ally lock | The one deliberate "completed draft" moment; load, links, Undo and Restore never decode. |
+| 3 | Decode on Comp Check's plan headline, only on the fifth ally lock. **Removed Jan 2, 2027** (alan: mid-lock it showed an unreadable headline; "replace this entirely with real words throughout, not a shorter scramble"). The headline is real words at once; a rule draws under it (`DESIGN.md` "Stage light") | Text is never scrambled, masked or dimmed on this site, even briefly. |
 | 4 | Drag only for enemy slots (mouse, pen) | The enemy role menu already moves a champion between roles safely; my team has no role-move action and rankings must never reorder, so neither drags. Touch keeps the menu. |
 | 5 | Fan-out on "Similar comps" lineups | The site had no overlapping portraits; a similar comp was names only. The stack adds its lineup in the row's spare width, reserved, so nothing moves. |
 | 6 | Toast stack in the Draft Room for copy, removal, Clear and undo | Extra to the in-place confirmations, which stay; undo toasts live exactly as long as their undo. |

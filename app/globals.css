@@ -3663,7 +3663,11 @@ html.slot-dragging .hovercard { display: none; } /* no champion card opens under
   background: linear-gradient(90deg, var(--light-wash), transparent 72%); box-shadow: inset 2px 0 0 var(--accent); }
 .stage-light[data-tone="enemy"] { background: linear-gradient(90deg, var(--light-wash-enemy), transparent 72%); box-shadow: inset 2px 0 0 var(--enemy); }
 /* Phones keep an open slot unpositioned (its picker spans the row), so only locked tiles carry the key light there. */
-@media (max-width: 760px) { .board .draft-slot:not(.locked)::before { display: none; } }
+@media (max-width: 760px) {
+  .board .draft-slot:not(.locked)::before { display: none; }
+  /* Compact tiles do not fill the row, so the joined rule would run past the last pick: each tile keeps its own. */
+  .board .team-row.ally.complete > .draft-slots::after { display: none; }
+}
 /* Reduced motion: nothing slides, scales or travels; surfaces still fade so the change of state stays legible. */
 @media (prefers-reduced-motion: reduce) {
   /* Stage light: no light travels (no sheen, no band, no drawn rule). The key light and the washes fade in place. */

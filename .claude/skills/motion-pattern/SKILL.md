@@ -1,6 +1,6 @@
 ---
 name: motion-pattern
-description: Add, change or review any animation, transition, gesture or feedback toast in Draft Assistant. Reuses alan's ten motion patterns (theme wipe, odometer, text decode, drag lift, fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse), their guardrails and the evidence checklist. Use before writing motion code or when asked to /motion-pattern.
+description: Add, change or review any animation, transition, gesture or feedback toast in Draft Assistant. Reuses alan's ten motion patterns (theme wipe, odometer, final read, drag lift, fan-out, toast stack, swipe actions, checkmark draw, carousel depth, delete collapse), their guardrails and the evidence checklist. Use before writing motion code or when asked to /motion-pattern.
 argument-hint: <what should move, and where>
 ---
 
@@ -22,7 +22,7 @@ The reference clip is private: `transitions.mp4` with `Frames.jpg` and `Start-he
 | --- | --- | --- |
 | a rare, whole-page state change from one control | 1 wipe | `lib/theme-wipe.ts` (theme only today) |
 | a small count the user watches change | 2 odometer | `<Odometer value={n} />` |
-| one heading revealed by a deliberate, rare action | 3 decode | `<DecodeText text run keep />` |
+| a completed state worth marking | 3 final read | a rule drawn under real words (`.cc-headline.final`); text is never scrambled or masked |
 | moving an item where a safe move action already exists | 4 drag lift | `useEnemyDrag` in `components/useSlotGestures.ts` as the model |
 | a compact lineup to read on demand | 5 fan-out | `<FanStack />` |
 | page-level feedback with undo or an error that must stay | 6 toast stack | `<Toasts />` + `lib/toast-stack.ts` |
