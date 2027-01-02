@@ -28,6 +28,15 @@ export function materialChange(before: string[], after: string[], top = TOP): { 
 /** The ids in `now` that were not in `was`: findings an enemy pick newly exposed. Pure. */
 export const newlyIn = (was: readonly string[], now: readonly string[]) => now.filter((id) => !was.includes(id));
 
+/** Whether the enemy's draft gained a champion (pure): the light and its status line speak of "the enemy pick", so a
+ *  removal, an Undo, a role change or a swap of the same champions never counts. `was` and `now` are champion ids. */
+export const enemyAdded = (was: readonly string[], now: readonly string[]) => now.some((id) => !was.includes(id));
+
+/** Ends every wash inside `box` at once: a newer input supersedes what the last one pointed at (latest input wins). */
+export function clearLights(box: Element | null | undefined) {
+  box?.querySelectorAll(".stage-light").forEach((n) => { n.getAnimations().forEach((a) => a.cancel()); n.remove(); });
+}
+
 /** Lets light fall on `el` once and fade. The element keeps its content, size and focus; the overlay is removed after. */
 export function light(el: Element | null | undefined, tone: Tone = "gold") {
   if (!el || typeof (el as HTMLElement).animate !== "function" || typeof document === "undefined") return undefined;
@@ -39,7 +48,7 @@ export function light(el: Element | null | undefined, tone: Tone = "gold") {
   el.classList.add("lit-host");
   el.appendChild(glow);
   const a = glow.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: tokenMs("--dur-confirm", 600), easing: "linear", id: LIGHT_ID });
-  const done = () => glow.remove();
-  a.finished.then(done, done);
+  const done = () => glow.remove(); // a cancelled wash (clearLights) is already gone
+  a.finished.then(done, () => {});
   return a;
 }

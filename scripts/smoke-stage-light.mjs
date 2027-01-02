@@ -12,6 +12,8 @@
 //   4 enemy pick: rows are lit only when the leader or the top three changed; the fixture's Nautilus changes neither
 //     and lights nothing; a weak point the enemy can now exploit is lit in oxblood and announced.
 //   5 reduced motion: no band, sheen, drawn rule, flight or glide; the lit washes still fade in place; same state.
+//   7 latest input wins: a completion that is reopened and undone inside its window never replays; a removed enemy
+//     pick ends its washes in that commit and announces only the removal; two findings on one pick are both announced.
 //   6 phone: the same, with the band on the pinned summary when the board is scrolled away, and no sideways scroll.
 const FIXTURE = "/?top=aatrox&jungle=vi&mid=ahri&bot=ezreal&vs=zed,syndra";
 const frames = (page, n = 2) => page.evaluate((n) => new Promise((r) => { const f = (i) => (i ? requestAnimationFrame(() => f(i - 1)) : r()); f(n); }), n);
@@ -199,6 +201,73 @@ export async function stageLightChecks(browser, base, check, engine = "chromium"
       pinned && mini.band && mini.hidden === "true" && mini.over <= 0 && mini.locked === 5 && /^[A-Z]/.test(mini.head ?? ""), JSON.stringify({ pinned, mini }));
     await page.waitForTimeout(1100);
     check(`stage phone ${engine}: the band is gone afterwards`, (await page.evaluate(() => document.querySelectorAll(".stage-sweep").length)) === 0, "");
+    await c.close();
+  }
+  // ---- 7. Latest input wins (alan's review of 1a99f85) ----
+  // a. Karma locks, MID is removed and put back inside the completion window: nothing of the completion returns.
+  for (const [label, opts] of [["", {}], [" reduced", { reducedMotion: "reduce" }], [" phone", { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }]]) {
+    const { c, page } = await open(opts);
+    await fresh(page, base, FIXTURE);
+    await page.locator('.fit-row[data-glide-key="karma"] .fit-lock-btn').waitFor();
+    const t0 = Date.now();
+    await page.evaluate(() => document.querySelector('.fit-row[data-glide-key="karma"] .fit-lock-btn').click());
+    await page.evaluate(() => document.querySelector(".board .team-row.ally .draft-slot.role-MID .slot-remove").click());
+    await page.locator(".board .team-row.ally .draft-slot.role-MID .slot-undo").waitFor();
+    await page.evaluate(() => document.querySelector(".board .team-row.ally .draft-slot.role-MID .slot-undo").click());
+    const read = () => page.evaluate(() => ({ cls: document.querySelector(".cc-headline")?.className, head: document.querySelector(".cc-headline")?.textContent,
+      rule: document.getAnimations().filter((a) => a.animationName === "stage-rule").length, band: document.querySelectorAll(".stage-sweep").length,
+      drawing: document.querySelectorAll(".completing, .drawing").length, locked: document.querySelectorAll(".board .team-row.ally .draft-slot.locked").length }));
+    await page.locator(".board .team-row.ally.complete").waitFor();
+    const at0 = await read(), took = Date.now() - t0;
+    await page.waitForTimeout(150);
+    const at150 = await read();
+    const still = (r) => r.cls === "cc-headline final" && r.rule === 0 && r.band === 0 && r.drawing === 0 && r.locked === 5 && /^[A-Z]/.test(r.head ?? "");
+    check(`stage${label} ${engine}: lock, remove and Undo inside the completion window never bring the band or the drawn rule back`,
+      took < 600 && still(at0) && still(at150), JSON.stringify({ took, at0, at150 }));
+    await c.close();
+  }
+  // b. An enemy pick lights the list; removing it at once ends those washes and says nothing about an enemy pick.
+  {
+    const { c, page } = await open();
+    const notes = async () => (await page.locator(".sr-only[role=status]").allTextContents()).filter(Boolean);
+    const top = () => page.locator(".fit-row").evaluateAll((els) => els.slice(0, 3).map((e) => e.dataset.glideKey));
+    await fresh(page, base, "/?mid=yone&jungle=maokai&bot=ziggs&top=gnar");
+    await page.locator(".fit-row .fit-lock-btn").first().waitFor();
+    const b = await top();
+    await addEnemy(page, b[0].replace(/-/g, " "));
+    const lit = await sawLights(page);
+    const said = await notes();
+    await page.locator(".board .team-row.enemy .draft-slot.locked .slot-body").focus();
+    await page.keyboard.press("Delete");
+    const gone = await lights(page), after = await notes();
+    await page.waitForTimeout(120);
+    const later = await lights(page), later2 = await notes(), back = await top();
+    const quiet = (n) => !n.some((t) => /enemy pick/.test(t));
+    check(`stage ${engine}: removing the enemy pick ends its washes in that commit and announces only the removal`,
+      lit.length >= 1 && said.some((t) => / is now first\./.test(t)) && gone.length === 0 && later.length === 0 && back.join() === b.join() && quiet(after) && quiet(later2) && after.some((t) => / removed\. Undo is available\./.test(t)),
+      JSON.stringify({ b, lit: lit.map((l) => l.on), said, gone: gone.length, later: later.length, back, after, later2 }));
+    // Undo puts the enemy champion back: the list re-ranks without light or "enemy pick" words (nothing was picked).
+    await page.locator(".board .team-row.enemy .slot-undo").click();
+    await page.waitForTimeout(150);
+    const undone = await lights(page), un = await notes(), t2 = await top();
+    check(`stage ${engine}: Undo of an enemy removal re-ranks without light or an enemy pick announcement`, t2[0] !== b[0] && undone.length === 0 && quiet(un), JSON.stringify({ t2, undone: undone.length, un }));
+    // c. One pick that both re-ranks and exposes a weak point announces both, each in its own status line.
+    await fresh(page, base, `${FIXTURE},nautilus`);
+    await page.locator(".fit-row .fit-lock-btn").first().waitFor();
+    await addEnemy(page, "Ziggs");
+    const both = await sawLights(page);
+    await page.waitForTimeout(200);
+    const two = await notes();
+    check(`stage ${engine}: a pick that re-ranks the role and exposes a weak point announces both`,
+      two.some((t) => /recommendations changed after the enemy pick/.test(t)) && two.some((t) => /The enemy pick exposes a weak point/.test(t)) && both.length >= 1, JSON.stringify({ two, both: both.map((l) => `${l.tone}:${l.on}`) }));
+    // A further pick while those washes are still up: what stays lit is only what this pick changed, and nothing stale.
+    await addEnemy(page, "Caitlyn");
+    await page.waitForTimeout(120);
+    const l3 = await lights(page), t3 = await top(), n3 = await notes();
+    const findings = await page.evaluate(() => [...document.querySelectorAll("[data-finding]")].map((e) => e.dataset.finding));
+    check(`stage ${engine}: a further enemy pick leaves no wash from the earlier one on a row outside the top three or on a second status line`,
+      l3.filter((l) => l.tone === "gold").every((l) => t3.includes(l.on)) && l3.filter((l) => l.tone === "enemy").every((l) => findings.includes(l.on) || /cc-summary/.test(l.on)) && n3.filter((t) => /recommendations changed/.test(t)).length <= 1 && n3.filter((t) => /exposes/.test(t)).length <= 1,
+      JSON.stringify({ t3, l3: l3.map((l) => `${l.tone}:${l.on}`), n3 }));
     await c.close();
   }
 }

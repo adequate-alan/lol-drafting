@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { materialChange, newlyIn } from "@/lib/stage-light";
+import { enemyAdded, materialChange, newlyIn } from "@/lib/stage-light";
 
 const root = join(__dirname, "..");
 const read = (f: string) => readFileSync(join(root, f), "utf8");
@@ -29,6 +29,12 @@ describe("what an enemy pick materially changed", () => {
     expect(materialChange([], ["a"])).toEqual({ risen: [] });
     expect(materialChange(["a"], [])).toEqual({ risen: [] });
   });
+  it("counts only a champion the enemy gained as an enemy pick", () => {
+    expect(enemyAdded(["zed"], ["zed", "leona"])).toBe(true);
+    expect(enemyAdded(["zed", "leona"], ["zed"])).toBe(false); // a removal
+    expect(enemyAdded(["zed", "leona"], ["leona", "zed"])).toBe(false); // a role change or a swap
+    expect(enemyAdded([], [])).toBe(false);
+  });
   it("finds only the findings that became exploitable", () => {
     expect(newlyIn(["x"], ["x", "y"])).toEqual(["y"]);
     expect(newlyIn(["x", "y"], ["x"])).toEqual([]);
@@ -42,17 +48,19 @@ describe("source guarantees", () => {
     expect(lib.match(/^import .*$/gm)).toEqual(['import { tokenMs } from "./panel-motion";']);
   });
   it("lights the list only for an opponent-driven change of order", () => {
-    expect(glide).toMatch(/if \(!opponentDriven\(prev, this\.props\) \|\| prev\.order === this\.props\.order\) return;/);
+    expect(glide).toMatch(/if \(!deliberate \|\| !opponentDriven\(prev, this\.props\) \|\| prev\.order === this\.props\.order\) return;/);
+    expect(glide).toMatch(/const deliberate = added && this\.props\.pick !== this\.answered;/);
   });
   it("lights a weak point only when the enemy changed, my picks did not, and the read's own tag became exploited", () => {
-    expect(cc).toMatch(/if \(!was \|\| was\.mine !== mine \|\| was\.vs === vs\) return;/);
+    expect(cc).toMatch(/if \(!was \|\| was\.mine !== mine \|\| !deliberate\) return;/);
+    expect(room.match(/setEnemyPicks\(\(n\) => n \+ 1\)/g)?.length).toBe(2); // a typed enemy slot and "Add champion", never Undo or Restore
     expect(cc).toMatch(/all\.filter\(\(w\) => w\.exposure === "exploited"\)/);
   });
   it("every light layer is inert and hidden from assistive technology, and the change is announced in words", () => {
     expect(lib).toMatch(/glow\.setAttribute\("aria-hidden", "true"\)/);
     expect(room).toMatch(/<span className="slot-light" aria-hidden="true" \/>/);
     expect(room.match(/className="stage-sweep" aria-hidden="true"/g)?.length).toBe(2);
-    expect(room).toMatch(/<span className="sr-only" role="status">\{stageNote\}<\/span>/);
+    expect(room).toMatch(/<span className="sr-only" role="status">\{rankNote\}<\/span>\s*<span className="sr-only" role="status">\{exposeNote\}<\/span>/);
     for (const sel of [".board .draft-slot::before {", ".board .slot-light {", ".stage-sweep {", ".stage-light {"]) {
       const rule = stage.slice(stage.indexOf(`\n${sel}`));
       expect(rule.slice(0, rule.indexOf("}"))).toMatch(/pointer-events: none/);
@@ -64,6 +72,15 @@ describe("source guarantees", () => {
     for (const m of frames) expect(m[2].replace(/(from|to|\d+%(, \d+%)?) \{|\}/g, "").split(";").map((d) => d.split(":")[0].trim()).filter(Boolean).every((p) => p === "opacity" || p === "transform")).toBe(true);
     expect(stage).not.toMatch(/infinite|animation-delay|\d+ms|[\d.]+s\b/);
     expect(stage).not.toMatch(/blur\(|backdrop-filter|filter:/);
+  });
+  it("a newer input ends every wash the last one left, and clears its status lines", () => {
+    expect(room).toMatch(/setRankNote\(""\); setExposeNote\(""\);\s*clearLights\(board\.current\?\.closest\("\.draft-room"\)\);/);
+    expect(glide).toMatch(/clearLights\(this\.props\.box\.current\);/);
+    expect(lib).toMatch(/n\.getAnimations\(\)\.forEach\(\(a\) => a\.cancel\(\)\); n\.remove\(\);/);
+  });
+  it("the final read's rule draws only while the Draft Room's own completion is running", () => {
+    expect(cc).toMatch(/const drawing = lead && completing;/);
+    expect(cc).not.toMatch(/setDrawing|useState/);
   });
   it("completion plays once per completing lock and ends when a role reopens", () => {
     expect(room).toMatch(/const completing = reveal > swept && !open\.length;/);

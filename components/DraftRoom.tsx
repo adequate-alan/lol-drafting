@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ListGlide } from "@/components/ListGlide";
 import { flyPick, landNow, portraitOf, uncovered, type Box } from "@/lib/pick-flight";
-import { light } from "@/lib/stage-light";
+import { clearLights, light } from "@/lib/stage-light";
 import { Fragment, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { picksOf, profile, RULES, warnings, type Draft, type DraftWarning } from "@/lib/evaluate";
 import { teamNeeds, type Recommendation } from "@/lib/recommend";
@@ -219,7 +219,13 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // shared link, Undo and Restore never replay it, and reopening a role ends it at once.
   const [swept, setSwept] = useState(0);
   // What the enemy's pick changed, said once for assistive technology (the light itself is aria-hidden).
-  const [stageNote, setStageNote] = useState("");
+  // Two lines, so a pick that both re-ranks the role and exposes a weak point announces both. Every board change clears
+  // them first (`update`), so a line never outlives the board it described and the same words can be said again.
+  // Counts champions the enemy deliberately added (typed into a slot or "Add champion"). Only such a pick is "the enemy
+  // pick" the light and its status lines speak of: Undo, Restore, a shared link or a role change re-rank without them.
+  const [enemyPicks, setEnemyPicks] = useState(0);
+  const [rankNote, setRankNote] = useState("");
+  const [exposeNote, setExposeNote] = useState("");
   const [exposed, setExposed] = useState<{ n: number; ids: string[] }>({ n: 0, ids: [] });
   const [returned, setReturned] = useState<{ at: RemovedAt; id: string; n: number }>();
   useEffect(() => {
@@ -273,6 +279,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const update = (next: Draft, nextEnemy = foes, nextPatch = chosenPatch, nextBans = bans) => {
     setDraft(next);
     setFoes(nextEnemy);
+    setRankNote(""); setExposeNote("");
+    clearLights(board.current?.closest(".draft-room")); // any board input ends the washes the last one left (latest input wins)
     if (nextBans !== bans) setBans(nextBans);
     writeUrl(next, nextEnemy, nextPatch, focus, nextBans);
   };
@@ -319,6 +327,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   const lockEnemy = (i: number, id: string | undefined) => {
     setFresh(`enemy:${ROLES[i]}`);
     const next = placeInSlot(foes, ROLES[i], enemy[i], id);
+    if (id) setEnemyPicks((n) => n + 1);
     if (!id && enemy[i]) noteRemoval({ kind: "enemy", role: ROLES[i] }, enemy[i]!, { draft, foes: next, bans });
     update(draft, next);
   };
@@ -326,6 +335,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     const next = [...foes.filter((p) => p.id !== id), { id }];
     const at = readFoes(next).placements.find((p) => p.id === id)?.role;
     if (at) setFresh(`enemy:${at}`);
+    setEnemyPicks((n) => n + 1);
     update(draft, next);
   };
   const setEnemyRole = (id: string, action: RoleAction) => {
@@ -773,7 +783,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       <CompSummaryLine read={planRead} active={active} className="cc-summary-board" preview={previewLine} exposed={exposed} />
       <MiniBoard show={pinned} draft={draft} enemy={enemy} active={active} names={names} onActivate={setFocus} fresh={fresh} completing={completing}
         summary={<CompSummaryLine read={planRead} active={active} className="cc-summary-mini" preview={previewLine} exposed={exposed} />} />
-      <span className="sr-only" role="status">{stageNote}</span>
+      <span className="sr-only" role="status">{rankNote}</span>
+      <span className="sr-only" role="status">{exposeNote}</span>
 
       {/* All five locked (audit H1): the recommendation column has nothing left to say, so Comp Check takes the page;
           it goes back to the rail the moment a role reopens. */}
@@ -851,8 +862,8 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                     {/* An enemy pick that re-ranks this list glides the rows that moved (lib/list-glide.ts). Nothing else does: the
                         scope carries the role, view, filter, "Show all", my picks, the bans and the patch the rows were
                         ranked for, and the cause is the enemy's draft they were ranked against. */}
-                    <ListGlide box={listPanel} order={visibleRows.map((c) => c.champion).join("|")}
-                      onShift={({ first, risen }) => setStageNote(first
+                    <ListGlide box={listPanel} pick={enemyPicks} order={visibleRows.map((c) => c.champion).join("|")}
+                      onShift={({ first, risen }) => setRankNote(first
                         ? `${ROLE_LABEL[active]} recommendations changed after the enemy pick: ${names[first] ?? first} is now first.`
                         : `${ROLE_LABEL[active]} recommendations changed after the enemy pick: ${risen.map((id) => names[id] ?? id).join(" and ")} moved into the top three.`)}
                       scope={[active, listStarted ? "ranked" : "start", viewFilter, showAll ? "all" : "top", ROLES.map((r) => dDraft[r] ?? "").join(","), bans.join(","), roomPatch ?? "", chosenPatch ?? ""].join("|")}
@@ -882,9 +893,9 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
 
         </div>
 
-        <CompCheck lead={!open.length} reveal={reveal} onExposed={(found) => {
+        <CompCheck lead={!open.length} completing={completing} enemyPick={enemyPicks} onExposed={(found) => {
             setExposed((e) => ({ n: e.n + 1, ids: found.map((w) => w.id) }));
-            setStageNote(`The enemy pick exposes ${found.length === 1 ? "a weak point" : "weak points"}: ${found.map((w) => `${w.label}${w.against ? ` (${w.against})` : ""}`).join("; ")}.`);
+            setExposeNote(`The enemy pick exposes ${found.length === 1 ? "a weak point" : "weak points"}: ${found.map((w) => `${w.label}${w.against ? ` (${w.against})` : ""}`).join("; ")}.`);
           }} preview={previewId && active ? <PreviewBlock name={names[previewId] ?? previewId} effect={effects[previewId]} busy={simBusy}
             compared={compared.includes(previewId)} full={compared.length >= COMPARE_MAX} onLock={() => lockCandidate(previewId)} onCompare={() => toggleCompareOf(previewId)} /> : undefined}
           read={planRead} legacy={legacyCheck} draft={dDraft} enemyIds={enemyIds} champions={data.champions} botPairings={data.botPairings} active={active}
@@ -1552,6 +1563,7 @@ function Indicators({ prof, flags, picks, siege, disengage }: { prof: ReturnType
     const now = values.split("|"), was = shown.current?.picks ? shown.current.values : undefined;
     shown.current = { values: now, picks };
     if (!was || !picks || !grid.current) return;
+    clearLights(grid.current); // a newer change supersedes the cells the last one lit
     now.forEach((v, i) => { if (v !== was[i]) light(grid.current!.children[i], "gold"); });
   }, [values, picks]);
   return (

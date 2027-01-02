@@ -79,7 +79,7 @@ describe("3. final read (replaced the text decode)", () => {
     const room = read("components/DraftRoom.tsx"), cc = read("components/CompCheck.tsx");
     expect(room).toMatch(/if \(id && !draft\[role\] && ROLES\.every\(\(r\) => r === role \|\| draft\[r\]\)\) setReveal/);
     expect(room.match(/setReveal\(/g)?.length).toBe(1);
-    expect(cc).toMatch(/<p className=\{`cc-headline\$\{lead \? " final" : ""\}\$\{lead && drawing \? " drawing" : ""\}`\}>\{p\.plan \? p\.lead : p\.headline\}<\/p>/);
+    expect(cc).toMatch(/<p className=\{`cc-headline\$\{lead \? " final" : ""\}\$\{drawing \? " drawing" : ""\}`\}>\{p\.plan \? p\.lead : p\.headline\}<\/p>/);
     expect(cc + room + css).not.toMatch(/DecodeText|decode-mask|decodeFrame|[^-]color: transparent/);
     expect(() => read("components/DecodeText.tsx")).toThrow();
     expect(() => read("lib/text-decode.ts")).toThrow();
