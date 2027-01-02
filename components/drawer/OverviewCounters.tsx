@@ -7,10 +7,12 @@ import { useId, useState } from "react";
 import { ChampIcon } from "@/components/ChampIcon";
 import { Disclosure } from "@/components/Disclosure";
 import { Fold } from "@/components/Fold";
+import { JunglePairRead, JungleRead } from "@/components/drawer/JungleRead";
 import { Watch } from "@/components/drawer/LaneAdvice";
 import { Section, roleName } from "@/components/drawer/parts";
 import type { ChampionAdvice } from "@/lib/champion-tips";
 import { shortDate } from "@/lib/evidence";
+import type { JungleGuide } from "@/lib/jungle-guide";
 import { matchupRead, NO_READ_TEXT, READ_DISCLAIMER, UNREAD_TEXT, type MatchupBook } from "@/lib/matchup-read";
 import { counterKey, isOlder, type CounterRow, type OverviewCounters as Data } from "@/lib/overview-counters";
 import { patchLabel } from "@/lib/patch";
@@ -35,9 +37,11 @@ const CAP = 6; // named picks shown per side before "more": Vayne is named into 
 
 type List = "vs" | "vw" | "vsm" | "vwm" | "rs" | "rw"; // video, its "more" list, or ranked; strong or weak
 
-export function OverviewCounters({ data, video, tips, book, id, role, nameOf, onView }: {
+export function OverviewCounters({ data, video, tips, book, jungle, id, role, nameOf, onView }: {
   data: Data; video: VideoCounters; tips: Record<string, ChampionAdvice>; book: MatchupBook; id: string; role: Role; nameOf: (id: string) => string; onView?: (id: string) => void;
+  jungle?: JungleGuide; // the jungle type guide: a ranked jungle chip reads its pair by type, apart from the figure
 }) {
+  const byType = role === "JUNGLE" ? jungle : undefined;
   // One reason open per list. Each list's panels sit under all of its chips, so opening one never closes anything above the
   // control that was pressed: it stays where the finger is.
   const [open, setOpen] = useState<Partial<Record<List, string>>>({});
@@ -204,8 +208,8 @@ export function OverviewCounters({ data, video, tips, book, id, role, nameOf, on
             : <>The ranked games point the other way over whole games, and the video says scaling after lane can do that. <span className="xs la-source"><Watch credit={video.lane.wholeGame} /></span></>}</span></p>
         )}
         <p>{measured(r, them)}</p>
-        {informed(enemy, strong)}
-        {plan.video ? <Disclosure summary="What the stored kits add">{kits}</Disclosure> : kits}
+        {byType ? <JunglePairRead guide={byType} me={id} them={enemy} nameOf={nameOf} /> : informed(enemy, strong)}
+        {plan.video || byType ? <Disclosure summary="What the stored kits add">{kits}</Disclosure> : kits}
         <p className="xs muted">{source(r, them)}</p>
         {actions(enemy, r, lean?.credit)}
       </div>
@@ -242,12 +246,14 @@ export function OverviewCounters({ data, video, tips, book, id, role, nameOf, on
           {videoSide("Weak against", card.weak, card.weakTypes, false)}
         </div>
       )}
+      {/* Junglers (alan, 2027-01-01): the creator's type read leads, as the lane videos do; the ranked rows stay their own group below. */}
+      {byType && <JungleRead guide={byType} id={id} nameOf={nameOf} />}
       <div className="oc-group oc-data">
         {/* `covered` means a named pick, style or lane type, not that a chapter exists: Twitch support has no named pick, and his chips still cite his bot lane chapter. */}
         <h4 className="oc-head">{card.covered ? "Ranked data only" : "Ranked data"}</h4>
         {ranked.length ? (
           <>
-            <p className="xs muted oc-sub">{card.covered ? "The videos don't name these." : `No video names a counter pick or lane type for ${name} as ${roleName(role).toLowerCase()}.`} {name}&apos;s win rate into each opponent.{old.length > 0 && <> Data from <span className="tnum">{old.map(patchLabel).join(", ")}</span>, not the current <span className="tnum">{patchLabel(data.newest!)}</span>.</>}</p>
+            <p className="xs muted oc-sub">{card.covered ? "The videos don't name these." : byType ? "Ranked results measure full games. The guide covers jungle types and labels the creator's specific examples." : `No video names a counter pick or lane type for ${name} as ${roleName(role).toLowerCase()}.`} {name}&apos;s win rate into each opponent.{old.length > 0 && <> Data from <span className="tnum">{old.map(patchLabel).join(", ")}</span>, not the current <span className="tnum">{patchLabel(data.newest!)}</span>.</>}</p>
             {rankedSide("Strong against", mine.strong, true)}
             {rankedSide("Weak against", mine.weak, false)}
           </>

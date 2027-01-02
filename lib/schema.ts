@@ -885,6 +885,27 @@ export const DuoTypes = z.object({
 }).strict();
 export type DuoTypes = z.infer<typeof DuoTypes>;
 
+// ---------- jungle-guide.json (attributed video guidance, alan 2027-01-01: the Jungle matchup read) ----------
+// Five jungle types and how they tend to meet. A tendency between types, never a counter pick: nothing reads it for a
+// score, a ranking, Counters or a saved pairing. `champions` holds only junglers the video names aloud; every other
+// jungler is filed from the stored kits at load (lib/jungle-guide.ts) and marked as such.
+const ARCHETYPE = z.enum(["tempo", "farm", "skirmish", "tank", "assassin"]);
+export const JungleGuideFile = z.object({
+  note: z.string(),
+  video: z.object({ creator: z.string(), title: z.string(), url: z.string().url(), uploaded: Day, duration: z.number().int().positive(), captions: z.enum(["manual", "auto"]) }).strict(),
+  // Where the text came from, and whether the on-screen chart was read. Until it is, no champion is filed from it.
+  review: z.object({ from: z.enum(["review-notes", "captions"]), providedOn: Day, chart: z.enum(["not-inspected", "inspected"]) }).strict(),
+  intro: z.number().int().nonnegative(),
+  types: z.record(ARCHETYPE, z.object({ label: z.string(), plural: z.string(), t: z.number().int().nonnegative(), goal: Line, play: Moment, risk: Moment }).strict()),
+  grid: z.array(z.object({ a: ARCHETYPE, b: ARCHETYPE, side: z.enum(["a", "b", "depends"]), text: Line, t: z.number().int().nonnegative(),
+    reading: z.literal("interpreted").optional() }).strict()), // interpreted: our reading of the guidance, not a direct statement in the video
+  champions: z.array(z.object({ champion: ChampionId, types: z.array(ARCHETYPE).min(1).max(2), t: z.number().int().nonnegative(), note: Line.optional() }).strict()),
+  examples: z.array(z.object({ a: ChampionId, b: ChampionId, lean: z.enum(["a", "b", "none"]), scope: z.string(), text: Line, t: z.number().int().nonnegative() }).strict()),
+  core: z.array(Moment).nonempty(),
+  leftOut: z.array(z.object({ what: z.string(), at: z.number().int().nonnegative(), reason: z.string() }).strict()),
+}).strict();
+export type JungleGuideFile = z.infer<typeof JungleGuideFile>;
+
 // ---------- pairing-notes.json (General Draft Logic, alan 2026-11-13: Pairing Explorer) ----------
 // Written reads of specific pairs (lane plan, ability interactions, strengths, weaknesses, power curve), kept apart from
 // alan's saved records and from pro evidence. Analysis, unreviewed: never read by a score, a ranking or a saved record.
@@ -929,4 +950,5 @@ export const Files = {
   "pairing-notes.json": PairingNotes,
   "champion-tips.json": ChampionTips,
   "duo-types.json": DuoTypes,
+  "jungle-guide.json": JungleGuideFile,
 } as const;
