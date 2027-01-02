@@ -120,7 +120,7 @@ export function PinnedPlayersView({ names, events, drawerData }: { names: Record
             {filtered && <button type="button" className="btn sm ghost" onClick={() => update({ event: undefined, patch: undefined })}>Clear filters</button>}
           </div>
           {failed ? <p className="small caution-text">The build data could not be loaded. Reload the page to try again.</p>
-            : !all ? <p className="small faint" aria-busy="true">Loading recorded games…</p>
+            : !all ? <p className="small faint" role="status" aria-busy="true">Loading recorded games…</p>
             : player ? <Profile rows={all} id={player} fallbackName={pinNames[player]} filter={filter} champion={get("champion")} result={get("result") as PlayerFilter["result"]}
                 game={get("game")} view={get("view")} pinned={isPinned(player)} onPin={(p) => toggle(p.id, p.name)} name={name} evName={evName} update={update} />
             : <Overview profiles={profiles} filtered={filtered} name={name} onOpen={open} onUnpin={(p) => toggle(p.id, p.name)} />}

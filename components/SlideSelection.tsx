@@ -10,8 +10,8 @@
 // everywhere on the site.
 import { useEffect } from "react";
 
-const STRIP = ".tabs, .seg, .drawer-tabs, .role-tabs";
-const ITEM = ".tabs > a, .tabs > button, .seg > a, .seg > button, .drawer-tab, .role-tab";
+const STRIP = ".tabs, .seg, .drawer-tabs, .role-tabs, .build-picks";
+const ITEM = ".tabs > a, .tabs > button, .seg > a, .seg > button, .drawer-tab, .role-tab, .build-picks > .build-pick";
 // strips whose content is a section (faded in on a switch); a filter or the Draft Room role list never fades
 const SECTION = ".tabs, .drawer-tabs";
 
@@ -30,7 +30,10 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const token = (name: string, fallback: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 // the build's CSS minifier writes 180ms as .18s
 const msOf = (v: string) => { const n = parseFloat(v); return /ms$/.test(v) ? n : /s$/.test(v) ? n * 1000 : n; };
-const kind = (s: Element) => (s.matches(".seg") ? "pill" : "line");
+// "frame" (alan, 2027-01-02): Pro Builds' strip of recorded games. The chosen game's gold frame travels from the card
+// that had it to the card that was picked, while that game's build slides in from the same side (useDirectionalSwap),
+// so the evidence on screen is visibly the game that was chosen. The cards keep their own surface; only the frame moves.
+const kind = (s: Element) => (s.matches(".seg") ? "pill" : s.matches(".build-picks") ? "frame" : "line");
 function single(s: Element): HTMLElement | null {
   const on = [...s.children].filter((c) => c.matches(ITEM) && c.classList.contains("active"));
   return on.length === 1 ? (on[0] as HTMLElement) : null;
@@ -43,7 +46,7 @@ function keyOf(s: Element) {
 // the highlight in viewport coordinates: the whole option for a segment, its bottom border for a tab
 function box(it: HTMLElement, k: string): Box {
   const r = it.getBoundingClientRect();
-  if (k === "pill") return { x: r.left, y: r.top, w: r.width, h: r.height };
+  if (k !== "line") return { x: r.left, y: r.top, w: r.width, h: r.height };
   const h = parseFloat(getComputedStyle(it).borderBottomWidth) || 2;
   return { x: r.left, y: r.bottom - h, w: r.width, h };
 }
@@ -118,6 +121,7 @@ export function SlideSelection() {
       ind.className = "sw-ind";
       ind.setAttribute("aria-hidden", "true");
       if (k === "pill") { ind.style.background = cs.backgroundColor; ind.style.boxShadow = cs.boxShadow; ind.style.borderRadius = cs.borderRadius; }
+      else if (k === "frame") { ind.style.boxShadow = `inset 0 0 0 2px ${cs.borderLeftColor}`; ind.style.borderRadius = cs.borderRadius; }
       else ind.style.background = cs.borderBottomColor;
       s.classList.add("sw-run"); it.classList.add("sw-hold"); s.appendChild(ind);
       // strip coordinates, so the copy scrolls with a strip that scrolls sideways

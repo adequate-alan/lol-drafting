@@ -91,10 +91,10 @@ export function BuildsHome({ rows, failed, filter, notFound, name, evName, onCle
           {filter.game && <button type="button" className="btn sm ghost push" onClick={onClearGame}>Show all recent builds</button>}
         </div>
         {failed ? <p className="small caution-text">The build data could not be loaded. Reload the page to try again.</p>
-          : !rows ? <p className="small faint" aria-busy="true">Loading builds…</p>
+          : !rows ? <p className="small faint load-line" role="status" aria-busy="true">Loading builds…</p>
           : !recent.length ? <p className="small muted">No recorded builds match{q ? ` “${filter.q}”` : ""} in this scope.</p>
           : <>
-            <div className="table-wrap">
+            <div className="table-wrap arrive">
               <table className="recent-builds">
                 <thead><tr>
                   <th>Player</th><th>Champion</th><th className="hide-phone">Role</th><th>Opponent</th>

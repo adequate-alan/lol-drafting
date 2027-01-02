@@ -214,7 +214,7 @@ export function ProBuildsView({ index, names, events, drawerData }: {
 
         <div className="builds-main" ref={main}>
           {home ? (
-            sel.kind === "record" && !all && !failed ? <p className="small faint" aria-busy="true">Opening the recorded build…</p>
+            sel.kind === "record" && !all && !failed ? <p className="small faint load-line" role="status" aria-busy="true">Opening the recorded build…</p>
               : <BuildsHome rows={all} failed={failed} filter={{ q, role: homeRole, patch: scopePatch, game: sel.kind === "home" ? sel.game : undefined }}
                 notFound={sel.kind === "record" && !!all && !record} name={name} evName={evName} onClearGame={() => update({ game: undefined, player: undefined })} />
           ) : !entry && champion ? (
@@ -270,7 +270,7 @@ export function ProBuildsView({ index, names, events, drawerData }: {
             </div>
 
             {failed ? <p className="small caution-text">The build data could not be loaded. Reload the page to try again.</p>
-              : !all ? <p className="small faint" aria-busy="true">Loading builds…</p>
+              : !all ? <p className="small faint load-line" role="status" aria-busy="true">Loading builds…</p>
               : !rows.length ? <p className="small muted">No recorded games match these filters.{get("patch") && <> <button type="button" className="btn sm ghost" onClick={() => update({ patch: undefined, game: undefined, a: undefined, b: undefined })}>Show every patch</button></>}{vs && <> <button type="button" className="btn sm ghost" onClick={() => update({ vs: undefined, game: undefined, a: undefined, b: undefined })}>Show every matchup</button></>}</p>
               : mode === "common" ? <CommonView c={common(rows)} rows={rows} champion={champion} evName={evName} />
               : mode === "compare" ? <CompareView rows={rows} a={get("a")} b={get("b")} label={gameLabel} name={name} evName={evName} onPick={(k, v) => update({ [k]: v })} />
