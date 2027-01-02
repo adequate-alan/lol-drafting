@@ -66,23 +66,20 @@ export async function motionPatternChecks(browser, base, check, engine = "chromi
     // leave the page light for the checks below
     if (end2[0] !== "light") { await page.keyboard.press("Enter"); await page.waitForTimeout(1200); }
 
-    // 2 + 3. The lock that completes my team rolls the count and resolves the plan headline once; the words stay real.
+    // 2 + 3. The lock that completes my team rolls the count; the plan headline is real words at once (stage light).
     await page.locator(".board .team-row.ally .draft-slot.role-SUPPORT input").fill("Karma");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(30);
-    const d = await page.evaluate(() => {
-      const dec = document.querySelector(".cc-headline .decode");
-      return { run: dec?.classList.contains("running"), real: dec?.querySelector(".decode-text")?.textContent, mask: dec?.querySelector(".decode-mask")?.getAttribute("aria-hidden"),
-        roll: [...document.querySelectorAll(".draft-count .odo-strip")].some((s) => s.getAnimations().length), sr: document.querySelector(".draft-count .sr-only")?.textContent };
-    });
+    const d = await page.evaluate(() => ({ head: document.querySelector(".cc-headline")?.textContent, kids: document.querySelector(".cc-headline")?.children.length,
+      roll: [...document.querySelectorAll(".draft-count .odo-strip")].some((s) => s.getAnimations().length), sr: document.querySelector(".draft-count .sr-only")?.textContent }));
     await page.waitForTimeout(500);
-    const d2 = await page.evaluate(() => [document.querySelector(".cc-headline .decode")?.className, document.querySelector(".cc-headline")?.textContent]);
-    check(`motion 2+3 ${engine}: the fifth lock rolls "n/5 locked" and resolves the plan headline once, real text throughout`,
-      d.run && d.mask === "true" && d.roll && d.sr === "5" && d.real === d2[1] && d2[0] === "decode", JSON.stringify({ d, d2 }));
+    const d2 = await page.evaluate(() => document.querySelector(".cc-headline")?.textContent);
+    check(`motion 2+3 ${engine}: the fifth lock rolls "n/5 locked" and the plan headline is its real words at once (no decode)`,
+      d.roll && d.sr === "5" && d.kids === 0 && !!d.head && d.head === d2, JSON.stringify({ d, d2 }));
     await page.reload({ waitUntil: "networkidle" });
     await page.waitForTimeout(300);
-    const reload = await page.evaluate(() => document.querySelector(".cc-headline .decode")?.classList.contains("running"));
-    check(`motion 3 ${engine}: a full board that loads never decodes`, reload === false, String(reload));
+    const reload = await page.evaluate(() => document.querySelector(".cc-headline")?.classList.contains("drawing"));
+    check(`motion 3 ${engine}: a full board that loads never draws the final read's rule again`, reload === false, String(reload));
 
     // 8 + 6. A copy the clipboard accepts draws the check and toasts; a refused one never shows a check and its error stays.
     // WebKit and Firefox have no clipboard permission to grant: stand in an accepting clipboard so the success path runs.
@@ -195,12 +192,12 @@ export async function motionPatternChecks(browser, base, check, engine = "chromi
     await page.waitForTimeout(30);
     await page.locator(".copy-link").click();
     await page.waitForTimeout(60);
-    const r = await page.evaluate(() => [document.querySelector(".cc-headline .decode")?.classList.contains("running"), [...document.querySelectorAll(".odo-strip")].some((s) => s.getAnimations().length),
+    const r = await page.evaluate(() => [document.getAnimations().some((a) => /^stage-(sweep|sheen|rule)$/.test(a.animationName ?? "")), [...document.querySelectorAll(".odo-strip")].some((s) => s.getAnimations().length),
       getComputedStyle(document.querySelector(".copy-link .cd-ring")).animationName, document.querySelector(".draft-count .sr-only")?.textContent]);
     const tb = await page.locator(".theme-toggle").first().boundingBox();
     await page.mouse.click(tb.x + 10, tb.y + 10);
     const wipe = await page.evaluate(() => document.getAnimations().some((a) => a.effect?.pseudoElement));
-    check(`motion reduced ${engine}: final states directly (no decode, roll, check stroke or wipe), values unchanged`, r[0] === false && r[1] === false && r[2] === "none" && r[3] === "5" && !wipe, JSON.stringify({ r, wipe }));
+    check(`motion reduced ${engine}: final states directly (no band, sheen or drawn rule, roll, check stroke or wipe), values unchanged`, r[0] === false && r[1] === false && r[2] === "none" && r[3] === "5" && !wipe, JSON.stringify({ r, wipe }));
     await ctx.close();
   }
 

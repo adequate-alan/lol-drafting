@@ -97,7 +97,7 @@
   /* Stage light (Draft Room): where light falls on the board. Tints of the accent and the enemy colour, never a new hue. */
   --light-key: color-mix(in srgb, var(--accent) 30%, transparent); --light-key-enemy: color-mix(in srgb, var(--enemy-line) 46%, transparent);
   --light-wash: color-mix(in srgb, var(--accent) 26%, transparent); --light-wash-enemy: color-mix(in srgb, var(--enemy-line) 44%, transparent);
-  --light-band: color-mix(in srgb, var(--accent) 34%, transparent); --light-sheen: rgba(255, 253, 248, .55);
+  --light-band: color-mix(in srgb, var(--accent) 28%, transparent); --light-sheen: rgba(255, 253, 248, .6);
   --portrait-lit: rgba(255, 253, 248, .22); --portrait-shade: rgba(9, 9, 9, .3);
   --shadow-portrait: 0 1px 2px rgba(60, 45, 20, .22), 0 8px 14px -8px rgba(60, 45, 20, .5);
   --surface-subtle: #FCF6EC;
@@ -154,7 +154,7 @@
   --champ-ring: rgba(247, 241, 231, .16);
   --light-key: color-mix(in srgb, var(--accent) 20%, transparent); --light-key-enemy: color-mix(in srgb, var(--enemy) 30%, transparent);
   --light-wash: color-mix(in srgb, var(--accent) 18%, transparent); --light-wash-enemy: color-mix(in srgb, var(--enemy) 28%, transparent);
-  --light-band: rgba(247, 241, 231, .14); --light-sheen: rgba(247, 241, 231, .4);
+  --light-band: rgba(247, 241, 231, .2); --light-sheen: rgba(247, 241, 231, .5);
   --portrait-lit: rgba(247, 241, 231, .14); --portrait-shade: rgba(0, 0, 0, .46);
   --shadow-portrait: 0 1px 2px rgba(0, 0, 0, .6), 0 10px 16px -8px rgba(0, 0, 0, .85);
   --surface-subtle: #0D0E10;
@@ -3626,7 +3626,7 @@ html.slot-dragging .hovercard { display: none; } /* no champion card opens under
    surfaces: names, status, inputs, order and focus are final from the first frame and are never masked or moved.
    Opacity and transform only, existing colours only, and nothing loops. */
 /* Key light: falls from the top edge of the slot being picked and rests, lower, on a locked one. */
-.board .draft-slot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+.board .draft-slot::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; opacity: 0;
   background: radial-gradient(120% 100% at 50% 0%, var(--light-key), transparent 68%); transition: opacity var(--dur-select) var(--ease-out); }
 .board .draft-slot.enemy::before { background: radial-gradient(120% 100% at 50% 0%, var(--light-key-enemy), transparent 68%); }
 .board .draft-slot.open.active::before, .board .draft-slot.editing::before { opacity: 1; }

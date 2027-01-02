@@ -9,7 +9,7 @@
 //     a filter, a role tab or a role handoff; transform only, capped; none under reduced motion; order is the real one.
 //   3 loading: Pro Builds says "Loading builds…" as a status, holds the footer out of view and shifts nothing.
 //   4 recorded game: the gold frame travels to the picked card; selection and URL change at once.
-//   5 Comp Check: only the values a pick changed fade; nothing on first paint.
+//   5 Comp Check: only the cells a pick changed are lit (the value never dims); nothing on first paint.
 //   6 touch: a tap leaves no hover tint behind; a fine pointer still gets hover.
 
 const frames = (page, n = 2) => page.evaluate((n) => new Promise((r) => { const f = (i) => (i ? requestAnimationFrame(() => f(i - 1)) : r()); f(n); }), n);
@@ -286,17 +286,18 @@ export async function motionRefineChecks(browser, base, check, engine = "chromiu
     await room(page, base);
     for (let i = 0; i < 2; i++) { await page.locator(".fit-row .fit-lock-btn").first().click(); await page.waitForTimeout(900); }
     // the first pick fills every cell from "—" and the second opens the full read: neither is a change worth pointing at
-    const first = await page.evaluate(() => document.getAnimations().filter((a) => a.id === "cc-changed").length);
+    const first = await page.evaluate(() => document.querySelectorAll(".cc-grid .stage-light").length);
     const before = await page.locator(".cc-grid .cc-v").allTextContents();
     await page.locator(".fit-row .fit-lock-btn").first().click();
     let n = [];
-    for (let i = 0; i < 90 && !n.length; i++) { n = await page.evaluate(() => [...document.querySelectorAll(".cc-grid .cc-cell")].map((c, i) => (c.querySelector(".cc-v").getAnimations().some((a) => a.id === "cc-changed") ? i : -1)).filter((i) => i >= 0)); if (!n.length) await frames(page, 1); }
+    for (let i = 0; i < 90 && !n.length; i++) { n = await page.evaluate(() => [...document.querySelectorAll(".cc-grid .cc-cell")].map((c, i) => (c.querySelector(":scope > .stage-light") ? i : -1)).filter((i) => i >= 0)); if (!n.length) await frames(page, 1); }
     const after = await page.locator(".cc-grid .cc-v").allTextContents();
     const changed = after.map((v, i) => (v !== before[i] ? i : -1)).filter((i) => i >= 0);
-    const t = await page.evaluate(() => { const a = document.getAnimations().find((x) => x.id === "cc-changed"); const kf = a?.effect.getKeyframes() ?? []; return { ms: a?.effect.getTiming().duration ?? 0, props: Object.keys(kf[0] ?? {}).filter((x) => !["offset", "easing", "composite", "computedOffset"].includes(x)).join(",") }; });
-    check(`${engine} Comp Check: after a lock only the values that changed fade up, opacity only; nothing on first paint or the first pick`,
-      first === 0 && n.length > 0 && n.length < 12 && n.every((i) => changed.includes(i)) && t.props === "opacity" && t.ms >= 120 && t.ms <= 180,
-      `first paint ${first} · changed cells ${changed.join(",")} · faded ${n.join(",")} · ${t.props} ${t.ms}ms`);
+    const t = await page.evaluate(() => { const a = document.getAnimations().find((x) => x.id === "stage-light"); const kf = a?.effect.getKeyframes() ?? []; return { ms: a?.effect.getTiming().duration ?? 0, props: Object.keys(kf[0] ?? {}).filter((x) => !["offset", "easing", "composite", "computedOffset"].includes(x)).join(","),
+      dim: [...document.querySelectorAll(".cc-grid .cc-v")].some((v) => getComputedStyle(v).opacity !== "1") }; });
+    check(`${engine} Comp Check: after a lock only the cells whose value changed are lit, an opacity fade over the cell; no value ever dims; nothing on first paint or the first pick`,
+      first === 0 && n.length > 0 && n.length < 12 && n.every((i) => changed.includes(i)) && t.props === "opacity" && t.ms >= 500 && t.ms <= 640 && !t.dim,
+      `first paint ${first} · changed cells ${changed.join(",")} · lit ${n.join(",")} · ${t.props} ${t.ms}ms · dimmed ${t.dim}`);
     await c.close();
   }
 
