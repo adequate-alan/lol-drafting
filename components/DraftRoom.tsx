@@ -2,6 +2,8 @@
 import { useKeyboardRoom } from "./useKeyboardRoom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ListGlide } from "@/components/ListGlide";
+import { flyPick, landNow, type Box } from "@/lib/pick-flight";
 import { Fragment, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { picksOf, profile, RULES, warnings, type Draft, type DraftWarning } from "@/lib/evaluate";
 import { teamNeeds, type Recommendation } from "@/lib/recommend";
@@ -497,7 +499,26 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     else settlePanel(listPanel.current);
   }, [active]);
   const refocus = useRef<{ from: Role; at: number; keys: boolean }>(undefined);
-  const lockCandidate = (id: string, keys = false) => { if (active && !takenNow.includes(id)) { refocus.current = { from: active, at: Date.now(), keys }; lock(active, id); } };
+  // Lock-in handoff (lib/pick-flight.ts): the row's portrait is measured before the lock takes the row away; after the
+  // commit a copy travels from there onto the slot (or the pinned summary's cell when the board is scrolled away).
+  const flight = useRef<{ role: Role; from: Box }>(undefined);
+  const lockCandidate = (id: string, keys = false) => {
+    if (!active || takenNow.includes(id)) return;
+    const r = listPanel.current?.querySelector<HTMLElement>(`.fit-row[data-glide-key="${CSS.escape(id)}"] .fit-icon .champ`)?.getBoundingClientRect();
+    flight.current = r ? { role: active, from: { left: r.left, top: r.top, width: r.width, height: r.height } } : undefined;
+    refocus.current = { from: active, at: Date.now(), keys };
+    lock(active, id);
+  };
+  useLayoutEffect(() => {
+    const f = flight.current;
+    flight.current = undefined;
+    // Any other change to my team (Undo, Clear, a removal, a typed pick) ends a copy still in the air.
+    if (!f || !draft[f.role]) { landNow(); return; }
+    const to = document.querySelector<HTMLElement>(`.draft-mini.show .mini-team:not(.enemy) .mini-slot.role-${f.role} .champ`)
+      ?? document.querySelector<HTMLElement>(`.board .draft-slot.role-${f.role} .slot-icon .champ`);
+    flyPick(f.from, to);
+  }, [draft]);
+  useEffect(() => landNow, []);
   useEffect(() => {
     const asked = refocus.current;
     if (!asked || active === asked.from || ranking) return; // not asked, the room has not moved on, or the list is still catching up (its rows are replaced when it does)
@@ -809,6 +830,10 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                         names={names} proCtx={proCtx} busy={simBusy} collapsed={cmpFolded} onCollapse={setCmpFolded} onLock={lockCandidate}
                         onRemove={(id) => setCompare(toggleCompare(compare, active, id))} onClear={() => setCompare({ ...compare, [active]: [] })} onOpen={(id) => setDrawer({ id, role: active })} />
                     )}
+                    {/* A re-rank of this same list glides the rows that moved (lib/list-glide.ts): the enemy's draft changing what is
+                        best here. A role, view or filter change never does, nor any change to my own picks (the role handoff and
+                        the lock already show those), so the scope carries the picks the rows were ranked for. */}
+                    <ListGlide box={listPanel} scope={`${active}|${listStarted ? "ranked" : "start"}|${viewFilter}|${showAll ? "all" : "top"}|${ROLES.map((r) => dDraft[r] ?? "").join(",")}`} order={visibleRows.map((c) => c.champion).join("|")} />
                     {!listStarted && !visibleRows.length && startView === "all"
                       ? <div className="rec-empty start"><GenRang size={44} /><span>No recorded pro picks for {ROLE_LABEL[active]}{scope ? ` on patch ${scope}` : ""}. Lock a pick and recommendations for the open role appear here.</span></div>
                       : visibleRows.length
@@ -1116,7 +1141,7 @@ function FitRow({ c, duo, tier, bot, names, proCtx, hovered, previewed, compareA
         : s.href ? <Link key={s.key} className={`sig ${s.key} sig-link`} href={s.href} title={s.title}>{s.label}</Link>
           : <span key={s.key} className={`sig ${s.key}`} title={s.title}>{s.label}</span>;
   return (
-    <div className={`fit-row ${open ? "open" : ""} ${hovered ? "hovered" : ""} ${previewed ? "previewed" : ""} ${c.theoretical ? "ref" : ""}`} onMouseEnter={() => onHover(true)} onMouseLeave={() => onHover(false)} onClick={onRow}>
+    <div className={`fit-row ${open ? "open" : ""} ${hovered ? "hovered" : ""} ${previewed ? "previewed" : ""} ${c.theoretical ? "ref" : ""}`} data-glide-key={c.champion} onMouseEnter={() => onHover(true)} onMouseLeave={() => onHover(false)} onClick={onRow}>
       <button className="fit-icon" onClick={onOpen} aria-label={`${name} details`} title={`${name}: details`}>
         <ChampIcon id={c.champion} name={name} role={c.role} size="md" />
       </button>

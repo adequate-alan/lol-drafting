@@ -1785,6 +1785,9 @@ button.slot-body:hover .slot-name { text-decoration: underline; text-decoration-
 .mini-slot.locked.fresh .champ { animation: lock-in var(--dur-slide) var(--ease-out) both, mini-ring var(--dur-confirm) linear; }
 @keyframes mini-ring { 0%, 30% { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 1px; } to { outline: 2px solid transparent; outline-offset: 4px; } }
 @keyframes lock-in { from { opacity: .5; transform: scale(.94); } }
+/* Lock-in handoff (lib/pick-flight.ts): the one copy of a portrait travelling from its recommendation row to its slot.
+   Fixed above the page and under the toasts, the phone menu and the drawer; inert; it exists only while it moves. */
+.pick-flight { position: fixed; z-index: 33; margin: 0; pointer-events: none; transform-origin: 0 0; box-shadow: var(--shadow-pop); }
 .draft-slot input { width: 100%; height: 26px; padding: 0 var(--s3); font-size: var(--fs-sm); background: transparent; border-color: transparent; }
 .draft-slot input:hover { border-color: transparent; }
 .draft-slot.active input, .draft-slot input:focus-visible { background: var(--surface); border-color: var(--border-strong); }
