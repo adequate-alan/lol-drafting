@@ -457,8 +457,8 @@ function PairDetail({ a, b, lane, names, data, saved: records, proposed, read, n
     <article id="px-detail" className="px-detail panel" aria-label={`${nm(a)} and ${nm(b)}`}>
       <header className="px-detail-head">
         <span className="px-duo">
-          <InteractiveChampion id={a} role={RA}><ChampIcon id={a} name={nm(a)} role={RA} size="xl" /></InteractiveChampion>
-          <InteractiveChampion id={b} role={RB}><ChampIcon id={b} name={nm(b)} role={RB} size="xl" /></InteractiveChampion>
+          <InteractiveChampion id={a} role={RA} label={`${nm(a)} details`}><ChampIcon id={a} name={nm(a)} role={RA} size="xl" /></InteractiveChampion>
+          <InteractiveChampion id={b} role={RB} label={`${nm(b)} details`}><ChampIcon id={b} name={nm(b)} role={RB} size="xl" /></InteractiveChampion>
         </span>
         <div className="px-detail-id">
           <h3 ref={head} tabIndex={-1}>{nm(a)} + {nm(b)}</h3>

@@ -13,13 +13,15 @@ export interface ChampionCtxValue {
 }
 export const ChampionCtx = createContext<ChampionCtxValue | null>(null);
 
-/** Makes any champion rendering interactive inside a ChampionProvider; plain children outside one. */
-export function InteractiveChampion({ id, role, children, className = "" }: { id: string; role?: Role; children: React.ReactNode; className?: string }) {
+/** Makes any champion rendering interactive inside a ChampionProvider; plain children outside one.
+ *  `label`: the accessible name for a trigger that shows only a portrait (ChampIcon is decorative, so the button would
+ *  otherwise have no name). Leave it out when the champion's name is among the children: the visible text names it. */
+export function InteractiveChampion({ id, role, children, className = "", label }: { id: string; role?: Role; children: React.ReactNode; className?: string; label?: string }) {
   const ctx = useContext(ChampionCtx);
   if (!ctx) return <>{children}</>;
   const t = { id, role };
   return (
-    <button type="button" className={`champ-btn ${className}`.trim()} data-drawer-trigger aria-haspopup="dialog"
+    <button type="button" className={`champ-btn ${className}`.trim()} data-drawer-trigger aria-haspopup="dialog" aria-label={label}
       onClick={(e) => { e.stopPropagation(); ctx.openDrawer(t); }}
       // Touch has no hover: a tap goes straight to the drawer.
       onPointerEnter={(e) => { if (e.pointerType === "mouse") { const el = e.currentTarget; hoverEnter(e, el, () => ctx.hover(t, el)); } }}

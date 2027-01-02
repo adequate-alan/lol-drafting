@@ -67,7 +67,7 @@ export function BuildsHome({ rows, failed, filter, notFound, name, evName, onCle
               </Link></li>
             ))}
           </ul>
-        ) : <p className="small muted">No pinned players yet. Pin a player from the Player filter on a champion, or from <Link href="/pro-builds/pinned/">Pinned players</Link>.</p>}
+        ) : <p className="small muted">No pinned players yet. Pin a player from the Player filter on a champion, or from <Link className="text-link" href="/pro-builds/pinned/">Pinned players</Link>.</p>}
       </section>
 
       {viewed.length > 0 && (

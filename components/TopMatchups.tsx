@@ -102,8 +102,8 @@ function Detail({ id, r, data, names, row, lessons, stale, scopeLabel, onClose }
     <article id="tm-detail" className="tm-detail panel" aria-label={`${me} against ${them}`}>
       <header className="tm-detail-head">
         <span className="px-duo">
-          <InteractiveChampion id={id} role="TOP"><ChampIcon id={id} name={me} role="TOP" size="lg" /></InteractiveChampion>
-          <InteractiveChampion id={r.enemy} role="TOP"><ChampIcon id={r.enemy} name={them} role="TOP" size="lg" /></InteractiveChampion>
+          <InteractiveChampion id={id} role="TOP" label={`${me} details`}><ChampIcon id={id} name={me} role="TOP" size="lg" /></InteractiveChampion>
+          <InteractiveChampion id={r.enemy} role="TOP" label={`${them} details`}><ChampIcon id={r.enemy} name={them} role="TOP" size="lg" /></InteractiveChampion>
         </span>
         <div className="tm-detail-id">
           <h4>{me} into {them}</h4>

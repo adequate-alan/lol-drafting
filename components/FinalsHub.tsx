@@ -194,7 +194,7 @@ function Pairs({ list, of, names, roles }: { list: Tendencies["midJungle"]; of: 
 function UsageTable({ a, b }: { a: Tendencies; b: Tendencies }) {
   const cell = (t: Tendencies, r: Role) => { const u = t.usage[r]; return <><td className="tnum">{u.blind}<span className="faint">/{t.games}</span></td><td className="tnum">{u.response}<span className="faint">/{t.games}</span></td><td className="tnum muted">{u.uncertain}</td></>; };
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" role="region" aria-label="Blind and response by role" tabIndex={0}>
       <table className="usage-table">
         <thead>
           <tr><th rowSpan={2}>Role</th><th colSpan={3}>Gen.G</th><th colSpan={3}>BLG</th></tr>

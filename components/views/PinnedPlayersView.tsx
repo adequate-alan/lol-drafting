@@ -325,7 +325,7 @@ function ChampionTable({ list, champion, player, name, onPick }: {
             return (
               <tr key={`${c.champion}-${c.role}`} className={`click-row ${on ? "selected" : ""}`} aria-selected={on} onClick={pick}
                 tabIndex={0} onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pick(); } }} title={on ? "Show every champion" : `Show ${player}'s ${name(c.champion)} games and builds`}>
-                <td><span className="cell-champ"><InteractiveChampion id={c.champion} role={c.role}><ChampIcon id={c.champion} name={name(c.champion)} size="sm" /></InteractiveChampion>{name(c.champion)}</span></td>
+                <td><span className="cell-champ"><InteractiveChampion id={c.champion} role={c.role} label={`${name(c.champion)} details`}><ChampIcon id={c.champion} name={name(c.champion)} size="sm" /></InteractiveChampion>{name(c.champion)}</span></td>
                 {roles.size > 1 && <td className="hide-phone">{ROLE_NAME[c.role]}</td>}
                 <td className="num tnum">{c.games}</td>
                 <td className="num tnum nowrap">{c.wins}–{c.losses} <Rate wins={c.wins} games={c.games} /></td>
