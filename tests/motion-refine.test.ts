@@ -161,9 +161,10 @@ describe("recorded game frame and Comp Check", () => {
     expect(s).toMatch(/\.build-picks > \.build-pick/);
     expect(css).toMatch(/\.build-picks\.sw-run > \.sw-ind \{ z-index: 2; \}/);
   });
-  it("fades only changed Comp Check values, opacity only, never the first pick", () => {
+  it("lights only changed Comp Check cells, never dims a value, never the first pick", () => {
     const room = read("components/DraftRoom.tsx");
-    expect(room).toMatch(/el\.animate\(\[\{ opacity: 0\.25 \}, \{ opacity: 1 \}\], \{ duration: ms, easing, id: "cc-changed" \}\)/);
+    expect(room).toMatch(/now\.forEach\(\(v, i\) => \{ if \(v !== was\[i\]\) light\(grid\.current!\.children\[i\], "gold"\); \}\);/);
+    expect(room).not.toMatch(/opacity: 0\.25/);
     expect(room).toMatch(/was = shown\.current\?\.picks \? shown\.current\.values : undefined;/);
   });
 });

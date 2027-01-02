@@ -88,6 +88,10 @@ export function flyPick(from: Box | undefined, target: HTMLElement | null | unde
   // its tile (and the ring the lock draws on it) stays, as the place the pick is travelling to.
   const hide = Array.from(target.children, (c) => c.animate([{ opacity: 0 }, { opacity: 0 }], { duration: ms, id: `${FLIGHT_ID}-hold` }));
   const a = ghost.animate([{ transform: flightFrom(from, to) }, { transform: "none" }], { duration: ms, easing: tokenEase("--ease-move"), id: FLIGHT_ID });
+  // The lock-in light crosses the portrait as it lands, not over the empty tile it is travelling to (stage light,
+  // app/globals.css "stage-sheen"): that one paint-only pass starts when the copy arrives. The slot's ring and key
+  // light, which mark the destination, still start with the lock.
+  target.closest(".draft-slot")?.getAnimations({ subtree: true }).forEach((s) => { if ((s as CSSAnimation).animationName === "stage-sheen") s.currentTime = -ms; });
   // The copy is fixed to the screen, so anything that moves its destination under it (a scroll, a resize or rotation,
   // the on-screen keyboard) or a switch to reduced motion ends it at once instead of landing on stale coordinates.
   const mq = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : undefined;

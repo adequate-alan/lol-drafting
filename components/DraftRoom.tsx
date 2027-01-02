@@ -3,8 +3,8 @@ import { useKeyboardRoom } from "./useKeyboardRoom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ListGlide } from "@/components/ListGlide";
-import { tokenEase, tokenMs } from "@/lib/panel-motion";
 import { flyPick, landNow, portraitOf, uncovered, type Box } from "@/lib/pick-flight";
+import { light } from "@/lib/stage-light";
 import { Fragment, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { picksOf, profile, RULES, warnings, type Draft, type DraftWarning } from "@/lib/evaluate";
 import { teamNeeds, type Recommendation } from "@/lib/recommend";
@@ -214,6 +214,13 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // fades in where it was and takes focus, so the keyboard carries on from it.
   const [removal, setRemoval] = useState<Removal>();
   const [reveal, setReveal] = useState(0);
+  // Draft completion (stage light): the lock that completes my team sends one band of light across my five picks and
+  // draws the row's gold rule, once. `swept` is the last completion already played, so a full board that loads, a
+  // shared link, Undo and Restore never replay it, and reopening a role ends it at once.
+  const [swept, setSwept] = useState(0);
+  // What the enemy's pick changed, said once for assistive technology (the light itself is aria-hidden).
+  const [stageNote, setStageNote] = useState("");
+  const [exposed, setExposed] = useState<{ n: number; ids: string[] }>({ n: 0, ids: [] });
   const [returned, setReturned] = useState<{ at: RemovedAt; id: string; n: number }>();
   useEffect(() => {
     if (!removal || held) return;
@@ -299,7 +306,7 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
     // Locking the role being picked hands the room to the next open role (lib/role-handoff.ts). Asked before the commit,
     // while the locked tab is still the active one, so the underline can slide from it; the effect below decides.
     if (!id && draft[role]) noteRemoval({ kind: "ally", role }, draft[role]!, { draft: next, foes, bans });
-    // The lock that completes my team resolves Comp Check's plan headline once (pattern 3, components/DecodeText.tsx).
+    // The lock that completes my team: one band of light across my five picks and the final read's rule, once (stage light).
     if (id && !draft[role] && ROLES.every((r) => r === role || draft[r])) setReveal((n) => n + 1);
     if (id && role === active) { handoff.current = { from: role, at: Date.now() }; slideFromActive(roleTabs.current); }
     update(next);
@@ -461,6 +468,13 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
   // with the strongest fit.
   const topScore = (r: Role) => recs[r]?.[0]?.score ?? (listStarted ? -99 : -99 - ROLES.indexOf(r)); // nothing locked: Top first
   const partnered = open.filter((r) => PARTNER[r] && draft[PARTNER[r]!]);
+  const completing = reveal > swept && !open.length;
+  useEffect(() => {
+    if (reveal <= swept) return;
+    if (open.length) { setSwept(reveal); return; } // a role reopened mid-sweep: latest input wins
+    const t = setTimeout(() => setSwept(reveal), 900); // the band ends itself; this also covers reduced motion and hidden tabs
+    return () => clearTimeout(t);
+  }, [reveal, swept, open.length]);
   const active: Role | undefined = focus && open.includes(focus) ? focus
     : [...(partnered.length ? partnered : open)].sort((a, b) => topScore(b) - topScore(a))[0];
   // How surely the active lane's opponent is there: Counter, Potential counter or Conditional counter (lib/enemy-roles.ts).
@@ -716,9 +730,10 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       </div>
 
       <div className="board" ref={board}>
-        <div className="team-row ally">
+        <div className={`team-row ally${open.length ? "" : " complete"}${completing ? " completing" : ""}`}>
           <div className="team-label">My team</div>
           <div className="draft-slots">
+            {completing && <span className="stage-sweep" aria-hidden="true" onAnimationEnd={() => setSwept(reveal)} />}
             {trayFor("ally")}
             {ROLES.map((role) => (
               <DraftSlot key={role} side="ally" role={role} value={draft[role]} fresh={fresh === `ally:${role}`} active={role === active} mine={role === myRole} builds={role === myRole ? myHref : undefined} preview={role === active ? hover ?? previewId : undefined}
@@ -755,9 +770,10 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
       <JungleTypeLine guide={data.jungleGuide} mine={draft.JUNGLE} theirs={foeRead.byRole.JUNGLE} names={names} unconfirmed={placementAt("JUNGLE")?.status !== "confirmed"} />
 
       {/* Narrow screens put Comp Check below the list: one line says what the draft is missing, here and pinned */}
-      <CompSummaryLine read={planRead} active={active} className="cc-summary-board" preview={previewLine} />
-      <MiniBoard show={pinned} draft={draft} enemy={enemy} active={active} names={names} onActivate={setFocus} fresh={fresh}
-        summary={<CompSummaryLine read={planRead} active={active} className="cc-summary-mini" preview={previewLine} />} />
+      <CompSummaryLine read={planRead} active={active} className="cc-summary-board" preview={previewLine} exposed={exposed} />
+      <MiniBoard show={pinned} draft={draft} enemy={enemy} active={active} names={names} onActivate={setFocus} fresh={fresh} completing={completing}
+        summary={<CompSummaryLine read={planRead} active={active} className="cc-summary-mini" preview={previewLine} exposed={exposed} />} />
+      <span className="sr-only" role="status">{stageNote}</span>
 
       {/* All five locked (audit H1): the recommendation column has nothing left to say, so Comp Check takes the page;
           it goes back to the rail the moment a role reopens. */}
@@ -836,6 +852,9 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
                         scope carries the role, view, filter, "Show all", my picks, the bans and the patch the rows were
                         ranked for, and the cause is the enemy's draft they were ranked against. */}
                     <ListGlide box={listPanel} order={visibleRows.map((c) => c.champion).join("|")}
+                      onShift={({ first, risen }) => setStageNote(first
+                        ? `${ROLE_LABEL[active]} recommendations changed after the enemy pick: ${names[first] ?? first} is now first.`
+                        : `${ROLE_LABEL[active]} recommendations changed after the enemy pick: ${risen.map((id) => names[id] ?? id).join(" and ")} moved into the top three.`)}
                       scope={[active, listStarted ? "ranked" : "start", viewFilter, showAll ? "all" : "top", ROLES.map((r) => dDraft[r] ?? "").join(","), bans.join(","), roomPatch ?? "", chosenPatch ?? ""].join("|")}
                       cause={dRead.placements.map((p) => `${p.id}:${p.role ?? ""}:${p.status ?? ""}`).join(",")} />
                     {!listStarted && !visibleRows.length && startView === "all"
@@ -863,7 +882,10 @@ export function DraftRoom({ data, sources, drawerData, initial, initialEnemy, in
 
         </div>
 
-        <CompCheck lead={!open.length} reveal={reveal} preview={previewId && active ? <PreviewBlock name={names[previewId] ?? previewId} effect={effects[previewId]} busy={simBusy}
+        <CompCheck lead={!open.length} reveal={reveal} onExposed={(found) => {
+            setExposed((e) => ({ n: e.n + 1, ids: found.map((w) => w.id) }));
+            setStageNote(`The enemy pick exposes ${found.length === 1 ? "a weak point" : "weak points"}: ${found.map((w) => `${w.label}${w.against ? ` (${w.against})` : ""}`).join("; ")}.`);
+          }} preview={previewId && active ? <PreviewBlock name={names[previewId] ?? previewId} effect={effects[previewId]} busy={simBusy}
             compared={compared.includes(previewId)} full={compared.length >= COMPARE_MAX} onLock={() => lockCandidate(previewId)} onCompare={() => toggleCompareOf(previewId)} /> : undefined}
           read={planRead} legacy={legacyCheck} draft={dDraft} enemyIds={enemyIds} champions={data.champions} botPairings={data.botPairings} active={active}
           bestOverall={activeRows.find((c) => !c.theoretical)?.champion} bestFixId={active ? fits[active]?.find((r) => r.bestFix)?.champion : undefined} proIds={proIds} names={names} grid={(siege, disengage) => <Indicators prof={prof} flags={planFlags(planRead)} picks={picks.length} siege={siege} disengage={disengage} />}>
@@ -1395,6 +1417,8 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
           onPointerEnter={(e) => { if (e.pointerType === "mouse") { const el = e.currentTarget; hoverEnter(e, el, () => onHover({ id: value, role }, el)); } }}
           onPointerLeave={(e) => { if (e.pointerType === "mouse") { hoverLeave(e.currentTarget); onUnhover(); } }}>
           <span className="slot-icon" key={value}><ChampIcon id={value} name={name} role={ally ? role : undefined} size={ally ? "xxl" : "lg"} />
+            {/* Portrait depth and the lock-in light (stage light): an inert layer over the picture, never the picture itself. */}
+            <span className="slot-light" aria-hidden="true" />
             {/* Phones drop the role line, so an unconfirmed enemy role keeps a "?" on the portrait (audit L4): not the dashed border alone. */}
             {provisional && <span className="slot-unsure" aria-hidden="true">?</span>}</span>
           <span className="slot-text">{roleTag}<span className="slot-name truncate">{name}</span>{provisional && <span className="slot-unsure-text">, {unsureText(role, tagNote)}</span>}</span>
@@ -1470,8 +1494,8 @@ function DraftSlot({ side, role, value, fresh = false, active = false, mine = fa
   );
 }
 
-function MiniBoard({ show, draft, enemy, active, names, onActivate, summary, fresh }: {
-  show: boolean; draft: Draft; enemy: (string | undefined)[]; active?: Role; names: Record<string, string>; onActivate: (r: Role) => void; summary?: React.ReactNode; fresh?: string;
+function MiniBoard({ show, draft, enemy, active, names, onActivate, summary, fresh, completing = false }: {
+  show: boolean; draft: Draft; enemy: (string | undefined)[]; active?: Role; names: Record<string, string>; onActivate: (r: Role) => void; summary?: React.ReactNode; fresh?: string; completing?: boolean;
 }) {
   const cell = (id: string | undefined, role: Role, ally: boolean) => {
     const on = ally && role === active;
@@ -1483,7 +1507,7 @@ function MiniBoard({ show, draft, enemy, active, names, onActivate, summary, fre
   };
   return (
     <div className={`draft-mini ${show ? "show" : ""}`} inert={!show} aria-label="Draft summary">
-      <span className="mini-team">{ROLES.map((r) => cell(draft[r], r, true))}</span>
+      <span className="mini-team">{completing && show && <span className="stage-sweep" aria-hidden="true" />}{ROLES.map((r) => cell(draft[r], r, true))}</span>
       <span className="mini-vs">vs</span>
       <span className="mini-team enemy">{ROLES.map((r, i) => cell(enemy[i], r, false))}</span>
       {active && <span className="mini-active">Picking <b>{ROLE_LABEL[active]}</b></span>}
@@ -1517,7 +1541,8 @@ function Indicators({ prof, flags, picks, siege, disengage }: { prof: ReturnType
     { label: "Side lane", value: picks ? scale(m.sidePressure.best) : "—" },
   ];
   // What the last pick changed (alan, 2027-01-02, "team comp progress without new scores"): after a lock, removal or
-  // Undo, the values that are different from the ones shown before fade up once (opacity only, --dur-swap), so the eye
+  // Undo, the cells whose value is different from the one shown before are lit once (lib/stage-light.ts; the value itself is
+  // already final and never dims: alan, 2027-01-02, "keep actual state, text and focus immediate, readable"), so the eye
   // lands on the capabilities that pick moved instead of re-reading twelve cells. Never on the first render, never a
   // new number or colour, and nothing moves; a newer change restarts only the cells it changed.
   // The first pick fills every cell from "—", which is not a change worth pointing at, so it never fades.
@@ -1527,14 +1552,7 @@ function Indicators({ prof, flags, picks, siege, disengage }: { prof: ReturnType
     const now = values.split("|"), was = shown.current?.picks ? shown.current.values : undefined;
     shown.current = { values: now, picks };
     if (!was || !picks || !grid.current) return;
-    const ms = tokenMs("--dur-swap", 160), easing = tokenEase("--ease-out");
-    now.forEach((v, i) => {
-      if (v === was[i]) return;
-      const el = grid.current!.children[i]?.querySelector<HTMLElement>(".cc-v");
-      if (!el || typeof el.animate !== "function") return;
-      el.getAnimations().forEach((a) => { if (a.id === "cc-changed") a.cancel(); });
-      el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: ms, easing, id: "cc-changed" });
-    });
+    now.forEach((v, i) => { if (v !== was[i]) light(grid.current!.children[i], "gold"); });
   }, [values, picks]);
   return (
     <div className="cc-grid" ref={grid}>

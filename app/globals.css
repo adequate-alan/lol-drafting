@@ -72,7 +72,8 @@
   --dur-swap: 160ms;     /* the section a tab switches, and a new page, fading in (opacity only) */
   --dur-wipe: 380ms;     /* a manual theme switch revealed from the toggle (lib/theme-wipe.ts); rare, so longer than a panel */
   --dur-draw: 420ms;     /* a success check: the ring draws, then the tick (components/CheckDraw.tsx) */
-  --dur-decode: 360ms;   /* a completed draft's plan headline resolving once (components/DecodeText.tsx) */
+  --dur-strike: 420ms;   /* the lock-in light: one sheen crossing the locked portrait (stage light) */
+  --dur-sweep: 600ms;    /* draft completion: one band of light across my five picks while the row's rule draws; rare */
   --dur-release: 160ms;  /* a pressed button (scale .97) returning to rest; the press itself uses --dur-hover */
   --ease-move: cubic-bezier(.4, 0, .2, 1); /* crossfades and on-screen moves */
   --t-fast: var(--dur-hover) ease-out;
@@ -93,6 +94,12 @@
   --surface-raised: var(--near-white);
   --surface-pop: var(--near-white); --surface-pop-hover: #F6EEDF; --surface-pop-press: #EADFC8; /* menus, popovers, tips: light separates them by border and shadow */
   --champ-ring: rgba(9, 9, 9, .14);
+  /* Stage light (Draft Room): where light falls on the board. Tints of the accent and the enemy colour, never a new hue. */
+  --light-key: color-mix(in srgb, var(--accent) 30%, transparent); --light-key-enemy: color-mix(in srgb, var(--enemy-line) 46%, transparent);
+  --light-wash: color-mix(in srgb, var(--accent) 26%, transparent); --light-wash-enemy: color-mix(in srgb, var(--enemy-line) 44%, transparent);
+  --light-band: color-mix(in srgb, var(--accent) 34%, transparent); --light-sheen: rgba(255, 253, 248, .55);
+  --portrait-lit: rgba(255, 253, 248, .22); --portrait-shade: rgba(9, 9, 9, .3);
+  --shadow-portrait: 0 1px 2px rgba(60, 45, 20, .22), 0 8px 14px -8px rgba(60, 45, 20, .5);
   --surface-subtle: #FCF6EC;
   --surface-sunken: var(--cream);
   --surface-hover: #F6EEDF;
@@ -145,6 +152,11 @@
   /* Dark: a shadow barely reads on near-black, so menus, popovers and tips sit one surface step lighter (alan, 2026-12-08). */
   --surface-pop: #1B1C20; --surface-pop-hover: #25262B; --surface-pop-press: #33353B;
   --champ-ring: rgba(247, 241, 231, .16);
+  --light-key: color-mix(in srgb, var(--accent) 20%, transparent); --light-key-enemy: color-mix(in srgb, var(--enemy) 30%, transparent);
+  --light-wash: color-mix(in srgb, var(--accent) 18%, transparent); --light-wash-enemy: color-mix(in srgb, var(--enemy) 28%, transparent);
+  --light-band: rgba(247, 241, 231, .14); --light-sheen: rgba(247, 241, 231, .4);
+  --portrait-lit: rgba(247, 241, 231, .14); --portrait-shade: rgba(0, 0, 0, .46);
+  --shadow-portrait: 0 1px 2px rgba(0, 0, 0, .6), 0 10px 16px -8px rgba(0, 0, 0, .85);
   --surface-subtle: #0D0E10;
   --surface-sunken: #070708;
   --surface-hover: #1B1B1E;
@@ -3529,10 +3541,11 @@ details.rules ul { margin: 4px 0 0; padding-left: 16px; font-size: var(--fs-xs);
 .theme-wipe::view-transition-old(root) { animation: none; }
 .theme-wipe::view-transition-new(root) { animation: none; mask-image: var(--wipe-mask); mask-repeat: no-repeat; mask-size: 0 0; }
 /* ---------- Motion patterns (alan's motion brief, Dec 18, 2026; DESIGN.md "Motion patterns") ---------- */
-/* 3. Text decode: the real headline stays in the page, transparent while an aria-hidden copy resolves over it. */
-.decode { position: relative; display: block; }
-.decode.running .decode-text { color: transparent; }
-.decode-mask { position: absolute; left: 0; top: 0; right: 0; overflow: hidden; color: var(--text); pointer-events: none; }
+/* 3. Final read (replaced the text decode, alan 2027-01-02): the completed draft's headline is real words from the
+   first frame; a short gold rule under it draws once on the completing lock and stays while the team is complete. */
+.cc-headline.final { position: relative; padding-bottom: var(--s3); }
+.cc-headline.final::after { content: ""; position: absolute; left: 0; bottom: 0; width: 40px; height: 2px; border-radius: 1px; background: var(--accent); transform-origin: left; }
+.cc-headline.final.drawing::after { animation: stage-rule var(--dur-sweep) var(--ease-out) both; }
 /* 4. Drag lift (enemy slots, mouse or pen): the slot stays as a shaded placeholder, a lifted copy follows the pointer. */
 .drag-ghost { position: fixed; z-index: 60; margin: 0; pointer-events: none; background: var(--surface-pop); box-shadow: var(--shadow-pop); border-color: var(--border-strong); }
 .draft-slot.drag-source { background: var(--surface-sunken); }
@@ -3606,8 +3619,56 @@ html.slot-dragging .hovercard { display: none; } /* no champion card opens under
 /* 10. Delete collapse: the removed ban's stand-in fades where it was while the rest glide into its space. */
 .ban-strip { position: relative; }
 .collapse-ghost { position: absolute; margin: 0; pointer-events: none; }
+/* ---------- Stage light (alan, 2027-01-02; DESIGN.md "Stage light") ----------
+   One idea for the Draft Room: the board is lit, and light marks what a pick changed. Key light on the slot being
+   picked; depth on a locked portrait; a sheen across it when it locks; one band across my five picks when the draft
+   completes; a wash on the recommendation or weak point an enemy pick changed. Every layer is inert and sits over
+   surfaces: names, status, inputs, order and focus are final from the first frame and are never masked or moved.
+   Opacity and transform only, existing colours only, and nothing loops. */
+/* Key light: falls from the top edge of the slot being picked and rests, lower, on a locked one. */
+.board .draft-slot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(120% 100% at 50% 0%, var(--light-key), transparent 68%); transition: opacity var(--dur-select) var(--ease-out); }
+.board .draft-slot.enemy::before { background: radial-gradient(120% 100% at 50% 0%, var(--light-key-enemy), transparent 68%); }
+.board .draft-slot.open.active::before, .board .draft-slot.editing::before { opacity: 1; }
+.board .draft-slot.locked::before { opacity: .4; }
+.board .draft-slot.locked.provisional::before { opacity: 0; } /* an unconfirmed enemy role is not lit as a fact */
+.board .team-row.ally.complete .draft-slot.locked::before { opacity: .75; }
+/* The lock: the key light flares with the ring (held, then fading to rest) and one sheen crosses the portrait. */
+.board .draft-slot.locked.fresh::before { animation: stage-strike var(--dur-confirm) linear; }
+@keyframes stage-strike { 0%, 30% { opacity: 1; } }
+/* Portrait depth: lit from above, shaded below, lifted off the slot. A layer over the picture; the picture is untouched. */
+.slot-light { display: none; }
+.board .draft-slot.locked .slot-icon { position: relative; }
+.board .slot-light { display: block; position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); pointer-events: none; box-shadow: var(--shadow-portrait);
+  background: linear-gradient(180deg, var(--portrait-lit) 0%, transparent 38%, transparent 56%, var(--portrait-shade) 100%); }
+.board .team-row.ally.complete .slot-light { box-shadow: 0 0 0 1px var(--accent), var(--shadow-portrait); }
+.board .slot-light::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: 0; width: 55%; opacity: 0;
+  background: linear-gradient(100deg, transparent, var(--light-sheen) 50%, transparent); transform: translateX(-130%) skewX(-14deg); }
+.board .draft-slot.locked.fresh .slot-light::after { animation: stage-sheen var(--dur-strike) var(--ease-move) both; }
+@keyframes stage-sheen { from { opacity: 1; transform: translateX(-130%) skewX(-14deg); } to { opacity: 1; transform: translateX(260%) skewX(-14deg); } }
+/* Draft completion: my five picks become one line-up. The row's gold rule joins across the slots (drawn once on the
+   completing lock) and one band of light crosses them. The band is a tint, so every name under it stays readable. */
+.board .team-row.ally.complete > .draft-slots::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 1px; background: var(--accent); pointer-events: none; transform-origin: left; }
+.board .team-row.ally.completing > .draft-slots::after { animation: stage-rule var(--dur-sweep) var(--ease-out) both; }
+@keyframes stage-rule { from { transform: scaleX(0); } }
+.stage-sweep { position: absolute; inset: 0; z-index: 3; overflow: hidden; border-radius: var(--r-lg); pointer-events: none; }
+.stage-sweep::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: linear-gradient(100deg, transparent, var(--light-band) 50%, transparent);
+  transform: translateX(-110%) skewX(-14deg); animation: stage-sweep var(--dur-sweep) var(--ease-move) both; }
+@keyframes stage-sweep { to { transform: translateX(330%) skewX(-14deg); } }
+.mini-team { position: relative; }
+.mini-team > .stage-sweep { inset: -2px; border-radius: var(--r); }
+/* What an enemy pick changed (lib/stage-light.ts): an inert wash that is held, then fades. The content under it is final. */
+.lit-host { position: relative; }
+.stage-light { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, var(--light-wash), transparent 72%); box-shadow: inset 2px 0 0 var(--accent); }
+.stage-light[data-tone="enemy"] { background: linear-gradient(90deg, var(--light-wash-enemy), transparent 72%); box-shadow: inset 2px 0 0 var(--enemy); }
+/* Phones keep an open slot unpositioned (its picker spans the row), so only locked tiles carry the key light there. */
+@media (max-width: 760px) { .board .draft-slot:not(.locked)::before { display: none; } }
 /* Reduced motion: nothing slides, scales or travels; surfaces still fade so the change of state stays legible. */
 @media (prefers-reduced-motion: reduce) {
+  /* Stage light: no light travels (no sheen, no band, no drawn rule). The key light and the washes fade in place. */
+  .board .slot-light::after, .stage-sweep { display: none; }
+  .board .team-row.ally.completing > .draft-slots::after, .cc-headline.final.drawing::after { animation: none; }
   .nav-marker.moving { transition: none; }   /* the sidebar marker moves without sliding */
   /* Motion patterns (Dec 18, 2026): the final state, drawn directly. */
   .cd-ring, .cd-tick { animation: none; }

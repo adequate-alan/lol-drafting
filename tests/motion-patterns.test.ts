@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BLOB_INNER, canWipe, farthestCorner, wipeFrames } from "@/lib/theme-wipe";
 import { columns, digitsOf, offsetOf } from "@/lib/odometer";
-import { decodeFrame, protectedMask } from "@/lib/text-decode";
 import { axisOf, dropRole, slotAt, swipeStartOk, trayOffset, traySettles, EDGE, HOME_STRIP } from "@/lib/slot-gestures";
 import { dropToast, pushToast, stackLayout, MAX_TOASTS, type Toast } from "@/lib/toast-stack";
 import { depthOf, gameNo, seriesGames } from "@/lib/series-depth";
@@ -75,36 +74,19 @@ describe("2. odometer", () => {
   });
 });
 
-describe("3. text decode", () => {
-  it("never scrambles champion names, digits, spaces or punctuation", () => {
-    const text = "Lee Sin starts · 2 fights";
-    const keep = protectedMask(text, ["Lee Sin", "Sin"]);
-    const f = decodeFrame(text, 0, keep);
-    expect(f.slice(0, 7)).toBe("Lee Sin");
-    expect(f[14]).toBe(" ");
-    expect(f).toContain("·");
-    expect(f).toContain("2");
-    expect(f).not.toBe(text);
-  });
-  it("only protects whole names", () => {
-    expect(protectedMask("Vision", ["Vi"]).slice(0, 2)).toEqual([false, false]);
-  });
-  it("resolves left to right and ends on the text", () => {
-    const text = "Skirmish front to back", keep = protectedMask(text);
-    const half = decodeFrame(text, 0.6, keep);
-    expect(half.slice(0, 4)).toBe("Skir");
-    expect(decodeFrame(text, 1, keep)).toBe(text);
-    expect(decodeFrame(text, 0.5, keep)).toBe(decodeFrame(text, 0.5, keep)); // deterministic
-  });
-  it("runs only on the lock that completes my team, keeps the real text in the page, none under reduced motion", () => {
-    const room = read("components/DraftRoom.tsx");
+describe("3. final read (replaced the text decode)", () => {
+  it("shows the real headline from the first frame: no scramble, mask or transparent text anywhere", () => {
+    const room = read("components/DraftRoom.tsx"), cc = read("components/CompCheck.tsx");
     expect(room).toMatch(/if \(id && !draft\[role\] && ROLES\.every\(\(r\) => r === role \|\| draft\[r\]\)\) setReveal/);
     expect(room.match(/setReveal\(/g)?.length).toBe(1);
-    const d = read("components/DecodeText.tsx");
-    expect(d).toMatch(/<span className="decode-text">\{text\}<\/span>/);
-    expect(d).toMatch(/className="decode-mask" aria-hidden="true"/);
-    expect(d).toMatch(/prefers-reduced-motion/);
-    expect(css).toMatch(/\.decode\.running \.decode-text \{ color: transparent; \}/);
+    expect(cc).toMatch(/<p className=\{`cc-headline\$\{lead \? " final" : ""\}\$\{lead && drawing \? " drawing" : ""\}`\}>\{p\.plan \? p\.lead : p\.headline\}<\/p>/);
+    expect(cc + room + css).not.toMatch(/DecodeText|decode-mask|decodeFrame|[^-]color: transparent/);
+    expect(() => read("components/DecodeText.tsx")).toThrow();
+    expect(() => read("lib/text-decode.ts")).toThrow();
+  });
+  it("draws only a rule under the headline, once, and not under reduced motion", () => {
+    expect(css).toMatch(/\.cc-headline\.final\.drawing::after \{ animation: stage-rule var\(--dur-sweep\) var\(--ease-out\) both; \}/);
+    expect(reducedCss).toMatch(/\.cc-headline\.final\.drawing::after \{ animation: none; \}/);
   });
 });
 
